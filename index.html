@@ -89,7 +89,7 @@ input,select{font-family:inherit}
 .jump{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:13.5px}
 .jump:hover,.jump.on{border-color:var(--gold);color:var(--gold2)}
 .jump i{color:var(--gold);font-style:normal;font-size:11px;margin-left:3px}
-#pages img{aspect-ratio:945/1407}
+#pages figure img{aspect-ratio:945/1407}
 body.dim #pages img,body.dim .card img,body.dim .nsc img{filter:brightness(.7) sepia(.35)}
 .nsc{background:var(--panel2);border:1px solid var(--line);border-radius:8px;margin-bottom:8px;overflow:hidden}
 .nsc summary{padding:8px 10px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px}
@@ -111,6 +111,13 @@ body.dim #pages img,body.dim .card img,body.dim .nsc img{filter:brightness(.7) s
 .foe label{font-size:12.5px;color:var(--dim);display:flex;align-items:center;gap:3px}
 .addfoe{display:flex;flex-wrap:wrap;gap:4px}
 @media(max-width:1440px){#top h1{display:none}.tb{padding:6px 8px;font-size:13.5px}}
+.readbox{width:100%;max-width:var(--pw,860px);background:#efe6cf;color:#2b2520;border-left:4px solid var(--gold);border-radius:6px;padding:12px 18px 6px;box-shadow:0 2px 14px #000a}
+.readbox .lab{font-family:var(--caps);font-size:11px;letter-spacing:2px;color:#7a5b10;display:flex;justify-content:space-between;align-items:center}
+.readbox p{font-style:italic;font-size:18px;line-height:1.5;margin:8px 0}
+.picbox{width:100%;max-width:var(--pw,860px);position:relative}
+.picbox img{width:100%;aspect-ratio:auto;display:block;border-radius:6px;cursor:zoom-in;box-shadow:0 2px 14px #000a}
+.picbox .btns{position:absolute;right:10px;bottom:10px}
+body.dim .readbox{filter:brightness(.8)}
 /* right */
 #right{display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--panel);min-height:0}
 #tabs{display:flex;border-bottom:1px solid var(--line)}
@@ -307,7 +314,8 @@ const SCENES = [
  {part:"",id:"s3",n:"3",t:"Buchhandlung „Le Chat Noir“",s:"Colette und Février",pages:[17,18],maps:["k1","k2"],ho:["H2","F3"],music:["paris"],
   note:"Hier die Spielerfassungen von Karte 1 und Karte 2 (Colettes Skizze) aushändigen."},
  {part:"",id:"zw",n:"Z",t:"Zwischenspiel: Freitag in Paris",s:"optional · Blöcke bis Samstag 18 Uhr",pages:[20,21,22,51],maps:["k1"],ho:["G1"],music:["paris"]},
- {part:"",id:"s4",n:"4",t:"Auffahrt zur Villa",s:"Saint-Cloud, Samstagabend",pages:[18,19],maps:["k2","k1"],ho:["H2"],music:["diner"]},
+ {part:"",id:"s4",n:"4",t:"Auffahrt zur Villa",s:"Saint-Cloud, Samstagabend",pages:[18,19],maps:["k2","k1"],ho:["H2"],music:["diner"],
+  pic:{t:"Das Anwesen bei Nacht",img:"villa_auffahrt"},read:`Saint-Cloud, kurz vor acht Uhr abends. Euer Wagen rollt durch ein schmiedeeisernes Tor, das sich hinter euch sofort wieder schließt. Eine lange Kiesauffahrt windet sich zwischen alten Kastanien den Hang hinauf. Zu beiden Seiten brennen Fackeln, ihr Rauch hängt schwer in der feuchten Luft. Der Regen hat eben erst aufgehört, und jede Pfütze spiegelt das Feuer.</p><p>Oben, hoch über der Seine, steht die Villa: weiß, drei Stockwerke, hohe Fenster, aus denen warmes, goldenes Licht fällt, ein Dach voller Schornsteine und Mansarden. An einer Seite schließt sich ein langer, fensterloser Flügel an. Auf der anderen schimmert das Glas eines Wintergartens im Dunkel des Parks. Tief unten zieht der Fluss vorbei, schwarz und still.</p><p>Vor dem Portal parken schwarze Limousinen im Halbkreis, Chauffeure rauchen im Schatten. Aus einem offenen Fenster klingt ein Streichquartett, darunter Stimmen und Gläserklirren. Und über dem Eingang hängt ein Wappen, das neu sein muss – die Farbe glänzt noch: eine blasse, ausdruckslose Maske auf gelbem Grund. Je länger ihr hinseht, desto mehr scheint sie euch anzusehen.`},
  {part:"Teil 2 · Die Soirée",id:"s5",n:"5",t:"Empfang im Großen Salon",s:"20:00 Empfang · 20:45 Adler und Oberle",pages:[23,24],maps:["k2"],ho:["G2","F4","F5"],music:["diner"],clock:[0,1],sta:["V2 Salon: F4, F5 · STA 0/1"],
   narr:"Der Narr steht hinter Vautrin und ahmt jede seiner Bewegungen nach. Vautrin dreht sich einmal um, als hätte er ihn gespürt."},
  {part:"",id:"s6",n:"6",t:"Das Diner",s:"21:00 · Programmhefte",pages:[25],maps:["k2"],ho:["H3"],music:["diner"],clock:[2],
@@ -477,6 +485,9 @@ function renderScene(ref){
   h.querySelectorAll(".chip.sta").forEach(c=>c.onclick=()=>{ setTab("wuerfel"); $("#staF").value=c.dataset.f; $("#staF").focus(); $("#p-wuerfel").scrollTop=0; toast("STA "+c.dataset.f+" · Investigator wählen"); });
   const P=$("#pages"); P.innerHTML="";
   P.style.setProperty("--pw",S.zoom+"px");
+  if(!ref&&sc.pic){ const pb=el("div",{class:"picbox"}); const pi=el("img",{src:img(sc.pic.img),alt:sc.pic.t}); pi.onclick=()=>openViewer(sc.pic.t,img(sc.pic.img)); pb.appendChild(pi);
+    const bb=el("div",{class:"btns"}); bb.appendChild(el("button",{class:"btn pri",onclick:()=>showPlayer(img(sc.pic.img))},"Bild den Spielern zeigen")); pb.appendChild(bb); P.appendChild(pb); }
+  if(!ref&&sc.read) P.insertAdjacentHTML("beforeend",`<div class="readbox"><div class="lab"><span>Vorlesen · Die Ankunft</span><span>ca. 1 Min.</span></div><p>${sc.read}</p></div>`);
   const bk=!ref&&BLICK[sc.id];
   if(bk){
     const rows=(r)=>r.map(([a,b])=>`<tr><td>${a}</td><td>${b||"–"}</td></tr>`).join("");
