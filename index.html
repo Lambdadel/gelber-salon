@@ -370,7 +370,7 @@ const NSC={
  blasse:{n:"Die Blassen (8)",s:"Die Schauspieler · Souffleur"},
  fremder:{n:"Der Fremde",s:"Das Phantom der Wahrheit"}
 };
-const SCNSC={pro:[],s1:["pembroke"],s2:[],s3:["colette","fevrier","louis"],zw:["adler","colette","fevrier","louis"],s4:["leib","vautrin"],s5:["vautrin","adler","oberle","riedel","duclos","leib"],s6:["vautrin","adler","oberle","riedel","duclos","blasse"],s7:["leib","blasse","vautrin","oberle"],s8:["vautrin","adler","riedel"],s9:["duclos","vautrin","leib"],s10:["vautrin","blasse","leib","adler"],s11:["blasse","vautrin"],s12:["fremder","blasse","vautrin"],s13:["vautrin","colette","adler","leib","blasse","fremder"],aus:[],vor:[]};
+const SCNSC={pro:[],s1:["pembroke"],s2:[],s3:["colette","fevrier","louis"],zw:["adler","colette","fevrier","louis"],s4:["leib","vautrin"],s5:["vautrin","adler","oberle","riedel","duclos","leib"],s6:["vautrin","adler","oberle","riedel","duclos","colette","blasse"],s7:["leib","blasse","vautrin","oberle"],s8:["vautrin","adler","riedel"],s9:["duclos","vautrin","leib"],s10:["vautrin","blasse","leib","adler"],s11:["blasse","vautrin"],s12:["fremder","blasse","vautrin"],s13:["vautrin","colette","adler","leib","blasse","fremder"],aus:[],vor:[]};
 const FOES={
  leib:{n:"Leibwächter",ge:55,tp:13,a:"Handgemenge 55 % (27/11) 1W3+1W4 · Totschläger 55 % 1W8+1W4 · Revolver .38 45 % (22/9) 1W10",d:"Ausweichen 30 % · Statur 1",x:"Ziehen sich bei 6 TP zurück; nie im Theater"},
  blasse:{n:"Blasser",ge:50,tp:14,a:"Handgemenge 50 % (25/10) 1W3",d:"Ausweichen 25 % · Statur 0",x:"Kein Schmerz, keine schwere Wunde vor 0 TP; erst ab Stufe 2"},
@@ -385,10 +385,23 @@ const INVGE=[50,65,65,55,60];
 const AUDIO={
  vautrin_begruessung:{who:"vautrin",t:"Vautrin · Begrüßung",scene:"s5"},
  vautrin_rede:{who:"vautrin",t:"Vautrin · Die Rede",scene:"s8"},
- pembroke:{who:"pembroke",t:"Pembroke · Der Auftrag",scene:"s1"},
+ narr_prolog:{who:"",t:"Flüstern · Hier haben sie dich weggerissen",scene:"pro"},
+ pembroke:{who:"pembroke",t:"Pembroke · Nach dem Prolog",scene:"pro"},
+ pembroke_club:{who:"pembroke",t:"Pembroke · Reform Club",scene:"s1"},
+ zug_summen:{who:"",t:"Der Mann summt",scene:"s2"},
+ zug_mann:{who:"",t:"Mann im Zug · Sie gehen doch auch ins Theater?",scene:"s2"},
+ colette_lutetia:{who:"colette",t:"Colette · Der Deutsche im Lutetia",scene:"s3"},
+ brun_neun:{who:"",t:"Anatole Brun · Neun Schauspieler",scene:"zw"},
+ riedel:{who:"riedel",t:"W6 1–2 · Riedel: Sie essen nicht",scene:"s6"},
+ duclos_diner:{who:"duclos",t:"W6 3 · Duclos: Ist das nicht wunderbar?",scene:"s6"},
+ brun_traum:{who:"",t:"W6 5 · Brun: Wir waren alle tot",scene:"s6"},
+ colette_keller:{who:"colette",t:"W6 6 · Colette: Halb zwölf. Keller.",scene:"s6"},
+ leib_tueren:{who:"leib",t:"V1 · Leibwächter: Theatertüren",scene:"s7"},
+ chauffeur:{who:"",t:"V10 · Chauffeur: Motoren laufen lassen",scene:"s7"},
+ diener_masken:{who:"",t:"Diener · Die Masken",scene:"s10"},
  colette:{who:"colette",t:"Colette · Ihr seid spät dran",scene:"s3"},
  anselme:{who:"",t:"M. Anselme · Charenton",scene:"zw"},
- oberle:{who:"oberle",t:"Oberle · Vor allem das Publikum",scene:"s6"},
+ oberle:{who:"oberle",t:"W6 4 · Oberle: Vor allem das Publikum",scene:"s6"},
  adler:{who:"adler",t:"Adler · Hilf mir",scene:"s8"},
  duclos:{who:"duclos",t:"Duclos · Die beiden Sonnen",scene:"s9"},
  vautrin_frueh:{who:"vautrin",t:"Vautrin · Das Theater",scene:"s9"},
@@ -484,7 +497,7 @@ function renderScene(ref){
     const i=S.scene;
     let chips="";
     (sc.music||[]).forEach(k=>chips+=musicChip(k));
-    Object.keys(AUDIO).filter(k=>AUDIO[k].scene===sc.id).forEach(k=>chips+=`<span class="chip voice" data-a="${k}" title="Abspielen / Stopp">🔊 ${AUDIO[k].t}</span>`);
+    Object.keys(AUDIO).filter(k=>AUDIO[k].scene===sc.id).sort((a,b)=>AUDIO[a].t.startsWith("W6")&&AUDIO[b].t.startsWith("W6")?AUDIO[a].t.localeCompare(AUDIO[b].t):0).forEach(k=>chips+=`<span class="chip voice" data-a="${k}" title="Abspielen / Stopp">🔊 ${AUDIO[k].t}</span>`);
     (sc.sta||[]).forEach(s=>{ const f=(s.match(/(\d+W?\d*\/\d+W?\d*)/)||[])[1]||""; chips+=`<span class="chip sta" data-f="${f}" title="Stabilitätsprobe würfeln"><b>STA</b> ${s} 🎲</span>`; });
     h.innerHTML=`<h2>${sc.n?sc.n+" · ":""}${sc.t}</h2><div class="sub">${sc.s} · ${sc.pages.map(bookPage).filter((v,j,a)=>a.indexOf(v)===j).join(", ")}</div>
       ${chips?`<div class="chips">${chips}</div>`:""}
@@ -774,7 +787,7 @@ function renderNSC(){
     d.innerHTML=`<summary><b>${n.n}</b><small>${n.s}</small></summary>`;
     const im=el("img",{src:img("nsc_"+k),loading:"lazy",alt:n.n}); im.onclick=()=>openViewer(n.n,img("nsc_"+k)); d.appendChild(im);
     const vs=Object.keys(AUDIO).filter(a=>AUDIO[a].who===k);
-    if(vs.length){ const vb=el("div",{class:"btns"}); vs.forEach(a=>{ const b=el("button",{class:"btn sm vbtn","data-a":a},"🔊 "+AUDIO[a].t.split(" · ")[1]); b.onclick=()=>playVoice(a); vb.appendChild(b); }); d.appendChild(vb); }
+    if(vs.length){ const vb=el("div",{class:"btns"}); vs.forEach(a=>{ const b=el("button",{class:"btn sm vbtn","data-a":a},"🔊 "+AUDIO[a].t.replace(/^.*?(: | · )/,"")); b.onclick=()=>playVoice(a); vb.appendChild(b); }); d.appendChild(vb); }
     if(FOES[k]&&k!=="fremder"){ const bb=el("div",{class:"btns"}); bb.appendChild(el("button",{class:"btn sm",onclick:()=>{addFoe(k);setTab("kampf");}},"+ in den Kampf")); if(k==="blasse") bb.appendChild(el("button",{class:"btn sm",onclick:()=>{addFoe("souffleur");setTab("kampf");}},"+ Souffleur")); d.appendChild(bb); }
     return d; };
   P.appendChild(el("h3",{},here.length?"In dieser Szene":"Keine NSC in dieser Szene"));
