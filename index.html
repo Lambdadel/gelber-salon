@@ -118,6 +118,8 @@ body.dim #pages img,body.dim .card img,body.dim .nsc img{filter:brightness(.7) s
 .picbox img{width:100%;aspect-ratio:auto;display:block;border-radius:6px;cursor:zoom-in;box-shadow:0 2px 14px #000a}
 .picbox .btns{position:absolute;right:10px;bottom:10px}
 body.dim .readbox{filter:brightness(.8)}
+.vbtn.playing{background:#3f5a6d;color:#fff}
+.chip.voice{border-color:#3f5a6d;cursor:pointer}.chip.voice:hover,.chip.voice.playing{background:#3f5a6d;color:#fff}
 /* right */
 #right{display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--panel);min-height:0}
 #tabs{display:flex;border-bottom:1px solid var(--line)}
@@ -380,6 +382,10 @@ const FOES={
  fremder:{n:"Der Fremde",ge:99,tp:0,a:"keine",d:"unverwundbar",x:"Nur das Ende des Stücks hilft"}
 };
 const INVGE=[50,65,65,55,60];
+const AUDIO={
+ vautrin_begruessung:{who:"vautrin",t:"Vautrin · Begrüßung",scene:"s5"},
+ vautrin_rede:{who:"vautrin",t:"Vautrin · Die Rede",scene:"s8"}
+};
 const CLOCK = [["20:00","Empfang"],["20:45","Adler"],["21:00","Diner"],["21:45","Erkundung"],["22:30","Rede"],["22:45","Teich"],["23:00","Vorhang"],["23:30","Türen zu"],["23:50","Fremder"],["24:00","Maske"],["0:15","Bombe"]];
 const CLUES = ["Mitternacht ist entscheidend","Manuskript beim Souffleur","Licht löschen hilft","Bombe unter der Bühne","Fluchtweg Tunnel"];
 const WORLD = ["Bombe entschärft","Bombe umgestellt","Petit Louis ausgeschaltet","Manuskript gefunden","Manuskript vernichtet","Manuskript mitgenommen (Sonderauftrag)","Filmkoffer gefunden","Film verbrannt","Adlers Wagen sabotiert","Adler Verbündeter","Riedel Verbündeter","Colette vertraut der Gruppe","Weinkellerschlüssel","Tunnel bekannt","Ehering aus dem Teich"];
@@ -470,6 +476,7 @@ function renderScene(ref){
     const i=S.scene;
     let chips="";
     (sc.music||[]).forEach(k=>chips+=musicChip(k));
+    Object.keys(AUDIO).filter(k=>AUDIO[k].scene===sc.id).forEach(k=>chips+=`<span class="chip voice" data-a="${k}" title="Abspielen / Stopp">🔊 ${AUDIO[k].t}</span>`);
     (sc.sta||[]).forEach(s=>{ const f=(s.match(/(\d+W?\d*\/\d+W?\d*)/)||[])[1]||""; chips+=`<span class="chip sta" data-f="${f}" title="Stabilitätsprobe würfeln"><b>STA</b> ${s} 🎲</span>`; });
     h.innerHTML=`<h2>${sc.n?sc.n+" · ":""}${sc.t}</h2><div class="sub">${sc.s} · ${sc.pages.map(bookPage).filter((v,j,a)=>a.indexOf(v)===j).join(", ")}</div>
       ${chips?`<div class="chips">${chips}</div>`:""}
@@ -483,6 +490,7 @@ function renderScene(ref){
     $("#prev").onclick=()=>go(i-1); $("#next").onclick=()=>go(i+1);
   }
   h.querySelectorAll(".chip.music").forEach(c=>c.addEventListener("click",()=>markPlaying(c.dataset.m)));
+  h.querySelectorAll(".chip.voice").forEach(c=>c.onclick=()=>playVoice(c.dataset.a));
   h.querySelectorAll(".chip.sta").forEach(c=>c.onclick=()=>{ setTab("wuerfel"); $("#staF").value=c.dataset.f; $("#staF").focus(); $("#p-wuerfel").scrollTop=0; toast("STA "+c.dataset.f+" · Investigator wählen"); });
   const P=$("#pages"); P.innerHTML="";
   P.style.setProperty("--pw",S.zoom+"px");
@@ -519,6 +527,17 @@ function renderScene(ref){
     f.appendChild(im); P.appendChild(f);
   });
   if(ref){ $("#center").scrollTop=0; }
+}
+let voiceEl=null, voiceKey=null;
+function playVoice(k){
+  if(voiceEl){ voiceEl.pause(); voiceEl=null; }
+  const same=voiceKey===k; voiceKey=null;
+  document.querySelectorAll(".chip.voice,.vbtn").forEach(c=>c.classList.remove("playing"));
+  if(same) return;
+  voiceEl=new Audio("audio/"+k+".mp3"); voiceKey=k;
+  document.querySelectorAll(`[data-a="${k}"]`).forEach(c=>c.classList.add("playing"));
+  voiceEl.onended=()=>{ voiceKey=null; document.querySelectorAll(".chip.voice,.vbtn").forEach(c=>c.classList.remove("playing")); };
+  voiceEl.play().catch(()=>toast("Audio konnte nicht abgespielt werden"));
 }
 function jumpTo(pg,y){
   const f=document.querySelector(`#pages figure[data-p="${pg}"]`); if(!f) return;
@@ -746,6 +765,8 @@ function renderNSC(){
   const card=(k,open)=>{ const n=NSC[k]; const d=el("details",{class:"nsc"}); if(open) d.open=true;
     d.innerHTML=`<summary><b>${n.n}</b><small>${n.s}</small></summary>`;
     const im=el("img",{src:img("nsc_"+k),loading:"lazy",alt:n.n}); im.onclick=()=>openViewer(n.n,img("nsc_"+k)); d.appendChild(im);
+    const vs=Object.keys(AUDIO).filter(a=>AUDIO[a].who===k);
+    if(vs.length){ const vb=el("div",{class:"btns"}); vs.forEach(a=>{ const b=el("button",{class:"btn sm vbtn","data-a":a},"🔊 "+AUDIO[a].t.split(" · ")[1]); b.onclick=()=>playVoice(a); vb.appendChild(b); }); d.appendChild(vb); }
     if(FOES[k]&&k!=="fremder"){ const bb=el("div",{class:"btns"}); bb.appendChild(el("button",{class:"btn sm",onclick:()=>{addFoe(k);setTab("kampf");}},"+ in den Kampf")); if(k==="blasse") bb.appendChild(el("button",{class:"btn sm",onclick:()=>{addFoe("souffleur");setTab("kampf");}},"+ Souffleur")); d.appendChild(bb); }
     return d; };
   P.appendChild(el("h3",{},here.length?"In dieser Szene":"Keine NSC in dieser Szene"));
