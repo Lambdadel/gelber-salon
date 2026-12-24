@@ -120,6 +120,13 @@ body.dim #pages img,body.dim .card img,body.dim .nsc img{filter:brightness(.7) s
 body.dim .readbox{filter:brightness(.8)}
 .vbtn.playing{background:#3f5a6d;color:#fff}
 .chip.voice{border-color:#3f5a6d;cursor:pointer}.chip.voice:hover,.chip.voice.playing{background:#3f5a6d;color:#fff}
+.voices{width:100%;max-width:var(--pw,860px)}
+.vrow{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid #2f281f}
+.vrow button{width:40px;height:40px;border-radius:50%;border:1px solid #3f5a6d;background:#22303a;color:#cfe3f0;font-size:15px}
+.vrow button:hover,.vrow button.playing{background:#3f5a6d;color:#fff}
+.vrow b{font-weight:600;color:var(--gold2)}.vrow .q{font-style:italic;font-size:15px;line-height:1.3}
+.vrow .w{font-size:13.5px;color:var(--dim);margin-top:2px}.vrow .w::before{content:"▶ Wann: ";color:#8fb3c9;font-style:normal}
+.vscene{font-family:var(--caps);font-size:12px;letter-spacing:2px;color:var(--gold);margin:16px 0 4px}
 /* right */
 #right{display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--panel);min-height:0}
 #tabs{display:flex;border-bottom:1px solid var(--line)}
@@ -347,6 +354,7 @@ const REFS = [
  {t:"Mythos-Buch",pages:[48]},
  {t:"Wahnsinn",pages:[56]},
  {t:"Musik",pages:[56],music:true},
+ {t:"Stimmen",pages:[],voices:true,key:"s"},
  {t:"Figuren",pages:[65]},
  {t:"Aussprache",pages:[66,67],key:"a"}
 ];
@@ -358,11 +366,11 @@ const JUMPS={
 const ROOMHO={V2:["F4","F5"],V4:["F6"],V5:["H4"],V6:["H5","F7"],V7:["F8"],V8:["F9","N1"],V10:["F12"],K3:["F10"],K4:["F11"],T3:["F13"],T1:["F14"]};
 const NSC={
  vautrin:{n:"Sébastien Vautrin",s:"Gastgeber, Hohepriester des Stücks"},
- adler:{n:"Konrad Adler",s:"Filmproduzent aus Berlin"},
+ adler:{n:"Konrad Adler",s:"Filmproduzent aus Berlin",q:'„Ich habe die Probe gefilmt … Hilf mir, hier rauszukommen.“',w:'Nach der Rede, wenn Adler die Gruppe in den Wintergarten bittet (alte Bekanntschaft)'},
  oberle:{n:"Fritz Oberle",s:"Kameramann"},
  colette:{n:"„Colette“ (Madeleine Roux)",s:"Anarchistin, Le Chat Noir"},
  riedel:{n:"Hans Riedel",s:"Attaché der deutschen Botschaft"},
- duclos:{n:"Madame Duclos",s:"Gast der Soirée"},
+ duclos:{n:"Madame Duclos",s:"Gast der Soirée",q:'„Seht ihr sie nicht? Seht ihr nicht die beiden Sonnen?“',w:'Wintergarten: Madame Duclos steht im Teich'},
  leib:{n:"Leibwächter (6)",s:"Vautrins Männer"},
  pembroke:{n:"Arthur Pembroke",s:"Professor, Oxford"},
  fevrier:{n:"Gaston Février",s:"Antiquar, Le Chat Noir"},
@@ -383,29 +391,29 @@ const FOES={
 };
 const INVGE=[50,65,65,55,60];
 const AUDIO={
- vautrin_begruessung:{who:"vautrin",t:"Vautrin · Begrüßung",scene:"s5"},
- vautrin_rede:{who:"vautrin",t:"Vautrin · Die Rede",scene:"s8"},
- narr_prolog:{who:"",t:"Flüstern · Hier haben sie dich weggerissen",scene:"pro"},
- pembroke:{who:"pembroke",t:"Pembroke · Nach dem Prolog",scene:"pro"},
- pembroke_club:{who:"pembroke",t:"Pembroke · Reform Club",scene:"s1"},
- zug_summen:{who:"",t:"Der Mann summt",scene:"s2"},
- zug_mann:{who:"",t:"Mann im Zug · Sie gehen doch auch ins Theater?",scene:"s2"},
- colette_lutetia:{who:"colette",t:"Colette · Der Deutsche im Lutetia",scene:"s3"},
- brun_neun:{who:"",t:"Anatole Brun · Neun Schauspieler",scene:"zw"},
- riedel:{who:"riedel",t:"W6 1–2 · Riedel: Sie essen nicht",scene:"s6"},
- duclos_diner:{who:"duclos",t:"W6 3 · Duclos: Ist das nicht wunderbar?",scene:"s6"},
- brun_traum:{who:"",t:"W6 5 · Brun: Wir waren alle tot",scene:"s6"},
- colette_keller:{who:"colette",t:"W6 6 · Colette: Halb zwölf. Keller.",scene:"s6"},
- leib_tueren:{who:"leib",t:"V1 · Leibwächter: Theatertüren",scene:"s7"},
- chauffeur:{who:"",t:"V10 · Chauffeur: Motoren laufen lassen",scene:"s7"},
- diener_masken:{who:"",t:"Diener · Die Masken",scene:"s10"},
- colette:{who:"colette",t:"Colette · Ihr seid spät dran",scene:"s3"},
- anselme:{who:"",t:"M. Anselme · Charenton",scene:"zw"},
- oberle:{who:"oberle",t:"W6 4 · Oberle: Vor allem das Publikum",scene:"s6"},
+ vautrin_begruessung:{who:"vautrin",t:"Vautrin · Begrüßung",scene:"s5",q:'„Sébastien Vautrin. Willkommen in meinem Haus …“',w:'20:00, wenn Vautrin die Gruppe begrüßt'},
+ vautrin_rede:{who:"vautrin",t:"Vautrin · Die Rede",scene:"s8",q:'„Meine Freunde. Diese Stadt feiert seit Monaten das Neue …“',w:'22:30, nach dem Vorlesetext „Ein Glöckchen klingt …“ – Musik vorher leiser'},
+ narr_prolog:{who:"",t:"Flüstern · Hier haben sie dich weggerissen",scene:"pro",q:'„Hier haben sie dich weggerissen. Jetzt erfährst du endlich, wie es weitergeht.“',w:'Wenn der Gezeichnete die Stelle erreicht, an der er damals aufgehört hat (Sog +1) – leise, nur für ihn'},
+ pembroke:{who:"pembroke",t:"Pembroke · Nach dem Prolog",scene:"pro",q:'„Arthur Pembroke. Danke, dass Sie die weite Reise gemacht haben …“',w:'Ende des Prologs, wenn Pembroke die Gruppe empfängt'},
+ pembroke_club:{who:"pembroke",t:"Pembroke · Reform Club",scene:"s1",q:'„Henry Ashcombe war mein ältester Freund …“',w:'Im Lesezimmer nach dem Vorlesetext – nur wenn ihr ohne Prolog startet'},
+ zug_summen:{who:"",t:"Der Mann summt",scene:"s2",q:'(summt eine Melodie)',w:'Während der Zugfahrt leise im Hintergrund, Musik vorher leiser drehen'},
+ zug_mann:{who:"",t:"Mann im Zug · Sie gehen doch auch ins Theater?",scene:"s2",q:'„Sie gehen doch auch ins Theater?“',w:'Wenn jemand den summenden Mann anspricht'},
+ colette_lutetia:{who:"colette",t:"Colette · Der Deutsche im Lutetia",scene:"s3",q:'„Der Deutsche? Wohnt im Lutetia am Boulevard Raspail …“',w:'Wenn die Gruppe nach Adler fragt'},
+ brun_neun:{who:"",t:"Anatole Brun · Neun Schauspieler",scene:"zw",q:'„Ich habe neun Schauspieler gezählt. Vautrin sagt, es seien acht.“',w:'La Rotonde: nach gelungenem Charme unter Künstlern'},
+ riedel:{who:"riedel",t:"W6 1–2 · Riedel: Sie essen nicht",scene:"s6",q:'„Ich verstehe nichts vom Theater. Aber diese Schauspieler … Sie essen nicht.“',w:'Tischnachbar-W6 zeigt 1 oder 2'},
+ duclos_diner:{who:"duclos",t:"W6 3 · Duclos: Ist das nicht wunderbar?",scene:"s6",q:'„Vautrin sagt, nach heute Nacht wird niemand mehr Angst haben. Ist das nicht wunderbar?“',w:'Tischnachbar-W6 zeigt 3'},
+ brun_traum:{who:"",t:"W6 5 · Brun: Wir waren alle tot",scene:"s6",q:'„Ich habe geträumt, das Stück sei schon aufgeführt worden … Wir waren alle tot.“',w:'Tischnachbar-W6 zeigt 5'},
+ colette_keller:{who:"colette",t:"W6 6 · Colette: Halb zwölf. Keller.",scene:"s6",q:'„Halb zwölf. Keller.“',w:'Tischnachbar-W6 zeigt 6 – Colette schenkt als Kellnerin nach'},
+ leib_tueren:{who:"leib",t:"V1 · Leibwächter: Theatertüren",scene:"s7",q:'„Um halb zwölf werden die Theatertüren geschlossen. Egal, wer draußen ist.“',w:'V1 Eingangshalle: gelungenes Horchen (ab 20:40)'},
+ chauffeur:{who:"",t:"V10 · Chauffeur: Motoren laufen lassen",scene:"s7",q:'„Der Franzose hat gesagt, wir sollen um Mitternacht die Motoren laufen lassen.“',w:'V10 Garage: gelungener Charme bei den Chauffeuren'},
+ diener_masken:{who:"",t:"Diener · Die Masken",scene:"s10",q:'„Monsieur Vautrin bittet darum, dass Sie sie tragen.“',w:'Beim Einlass ins Theater, wenn die Masken verteilt werden'},
+ colette:{who:"colette",t:"Colette · Ihr seid spät dran",scene:"s3",q:'„Ich bin Colette. Ihr seid spät dran. … Um Mitternacht sollten Sie nicht mehr in diesem Theater sitzen.“',w:'Wenn die Gruppe im Laden „Wir suchen die Katze“ sagt und Colette auftaucht'},
+ anselme:{who:"",t:"M. Anselme · Charenton",scene:"zw",q:'„Er hat die Maske nicht abgenommen …“',w:'Charenton: nach gelungener Psychologie (schwierig) oder Medizin'},
+ oberle:{who:"oberle",t:"W6 4 · Oberle: Vor allem das Publikum",scene:"s6",q:'„Ich soll alles filmen. Auch das Publikum. Vor allem das Publikum.“',w:'Tischnachbar-W6 zeigt 4 – erst nach gelungenem Überreden'},
  adler:{who:"adler",t:"Adler · Hilf mir",scene:"s8"},
  duclos:{who:"duclos",t:"Duclos · Die beiden Sonnen",scene:"s9"},
- vautrin_frueh:{who:"vautrin",t:"Vautrin · Das Theater",scene:"s9"},
- cassilda:{who:"blasse",t:"Cassilda · Wir sind Carcosa",scene:"s10"}
+ vautrin_frueh:{who:"vautrin",t:"Vautrin · Das Theater",scene:"s9",q:'„Sie war schon immer etwas früh dran. … Meine Damen und Herren – das Theater.“',w:'Direkt nach Duclos, wenn die Diener sie herausziehen'},
+ cassilda:{who:"blasse",t:"Cassilda · Wir sind Carcosa",scene:"s10",q:'„Wir sind Carcosa. Wir waren immer Carcosa.“',w:'Wenn sich der Vorhang hebt – nach der Stille, vor der Aufführungsmusik'}
 };
 const CLOCK = [["20:00","Empfang"],["20:45","Adler"],["21:00","Diner"],["21:45","Erkundung"],["22:30","Rede"],["22:45","Teich"],["23:00","Vorhang"],["23:30","Türen zu"],["23:50","Fremder"],["24:00","Maske"],["0:15","Bombe"]];
 const CLUES = ["Mitternacht ist entscheidend","Manuskript beim Souffleur","Licht löschen hilft","Bombe unter der Bühne","Fluchtweg Tunnel"];
@@ -497,7 +505,7 @@ function renderScene(ref){
     const i=S.scene;
     let chips="";
     (sc.music||[]).forEach(k=>chips+=musicChip(k));
-    Object.keys(AUDIO).filter(k=>AUDIO[k].scene===sc.id).sort((a,b)=>AUDIO[a].t.startsWith("W6")&&AUDIO[b].t.startsWith("W6")?AUDIO[a].t.localeCompare(AUDIO[b].t):0).forEach(k=>chips+=`<span class="chip voice" data-a="${k}" title="Abspielen / Stopp">🔊 ${AUDIO[k].t}</span>`);
+    const nv=Object.keys(AUDIO).filter(k=>AUDIO[k].scene===sc.id).length; if(nv) chips+=`<span class="chip voice" id="toVoices" title="Zu den Stimmen springen">🔊 ${nv} ${nv===1?"Stimme":"Stimmen"} ↓</span>`;
     (sc.sta||[]).forEach(s=>{ const f=(s.match(/(\d+W?\d*\/\d+W?\d*)/)||[])[1]||""; chips+=`<span class="chip sta" data-f="${f}" title="Stabilitätsprobe würfeln"><b>STA</b> ${s} 🎲</span>`; });
     h.innerHTML=`<h2>${sc.n?sc.n+" · ":""}${sc.t}</h2><div class="sub">${sc.s} · ${sc.pages.map(bookPage).filter((v,j,a)=>a.indexOf(v)===j).join(", ")}</div>
       ${chips?`<div class="chips">${chips}</div>`:""}
@@ -511,10 +519,13 @@ function renderScene(ref){
     $("#prev").onclick=()=>go(i-1); $("#next").onclick=()=>go(i+1);
   }
   h.querySelectorAll(".chip.music").forEach(c=>c.addEventListener("click",()=>markPlaying(c.dataset.m)));
-  h.querySelectorAll(".chip.voice").forEach(c=>c.onclick=()=>playVoice(c.dataset.a));
+  const tv=h.querySelector("#toVoices"); if(tv) tv.onclick=()=>{ const v=document.querySelector("#pages .voices"); v&&( v.open=true, $("#center").scrollTo({top:v.offsetTop-$("#shead").offsetHeight-8,behavior:"smooth"}) ); };
   h.querySelectorAll(".chip.sta").forEach(c=>c.onclick=()=>{ setTab("wuerfel"); $("#staF").value=c.dataset.f; $("#staF").focus(); $("#p-wuerfel").scrollTop=0; toast("STA "+c.dataset.f+" · Investigator wählen"); });
   const P=$("#pages"); P.innerHTML="";
   P.style.setProperty("--pw",S.zoom+"px");
+  if(ref&&ref.voices){ const box=el("div",{class:"voices"}); box.innerHTML=`<p class="muted" style="font-style:normal">Alle Stimmen in Spielreihenfolge. ▶ spielt ab, nochmal ▶ stoppt. Musik im YouTube-Tab vorher leiser drehen.</p>`+SCENES.filter(s=>voiceKeys(s.id).length).map(s=>`<div class="vscene">${s.n?s.n+" · ":""}${s.t}</div><div class="spick" style="max-width:none">${voiceRows(voiceKeys(s.id))}</div>`).join(""); P.appendChild(box); bindVoices(box); }
+  const vk=!ref&&voiceKeys(sc.id);
+  if(vk&&vk.length){ const d=el("details",{class:"spick voices",open:""}); d.innerHTML=`<summary>Stimmen in dieser Szene · ${vk.length}</summary>`+voiceRows(vk); P.appendChild(d); bindVoices(d); }
   if(!ref&&sc.vis) sc.vis.forEach(v=>{
     const wrap=el("details",{class:"spick"}); if(!v.closed) wrap.open=true;
     wrap.innerHTML=`<summary>${v.lab}</summary>`;
@@ -549,15 +560,19 @@ function renderScene(ref){
   });
   if(ref){ $("#center").scrollTop=0; }
 }
+function voiceKeys(sid){ return Object.keys(AUDIO).filter(k=>AUDIO[k].scene===sid).sort((a,b)=>AUDIO[a].t.startsWith("W6")&&AUDIO[b].t.startsWith("W6")?AUDIO[a].t.localeCompare(AUDIO[b].t):0); }
+function voiceRows(keys){ return keys.map(k=>{ const a=AUDIO[k]; return `<div class="vrow"><button class="vbtn" data-a="${k}" title="Abspielen / Stopp">▶</button><div><b>${a.t.replace(/^W6 [0-9–]+ · /,"").replace(/^V[0-9]+ · /,"").split(/: | · /)[0]}</b>${a.t.startsWith("W6")?` <span class="muted">(${a.t.split(" · ")[0]})</span>`:""} <span class="q">${a.q||""}</span><div class="w">${a.w||""}</div></div></div>`; }).join(""); }
+function bindVoices(root){ root.querySelectorAll(".vrow .vbtn").forEach(b=>b.onclick=()=>playVoice(b.dataset.a)); }
 let voiceEl=null, voiceKey=null;
 function playVoice(k){
   if(voiceEl){ voiceEl.pause(); voiceEl=null; }
   const same=voiceKey===k; voiceKey=null;
-  document.querySelectorAll(".chip.voice,.vbtn").forEach(c=>c.classList.remove("playing"));
+  document.querySelectorAll(".chip.voice,.vbtn").forEach(c=>c.classList.remove("playing")); document.querySelectorAll(".vrow .vbtn").forEach(c=>c.textContent="▶");
   if(same) return;
   voiceEl=new Audio("audio/"+k+".mp3"); voiceKey=k;
   document.querySelectorAll(`[data-a="${k}"]`).forEach(c=>c.classList.add("playing"));
-  voiceEl.onended=()=>{ voiceKey=null; document.querySelectorAll(".chip.voice,.vbtn").forEach(c=>c.classList.remove("playing")); };
+  document.querySelectorAll(`.vrow .vbtn[data-a="${k}"]`).forEach(c=>c.textContent="■");
+  voiceEl.onended=()=>{ voiceKey=null; document.querySelectorAll(".chip.voice,.vbtn").forEach(c=>c.classList.remove("playing")); document.querySelectorAll(".vrow .vbtn").forEach(c=>c.textContent="▶"); };
   voiceEl.play().catch(()=>toast("Audio konnte nicht abgespielt werden"));
 }
 function jumpTo(pg,y){
@@ -940,6 +955,7 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="/"){ e.preventDefault(); $("#search").focus(); }
   else if(e.key.toLowerCase()==="w"){ setTab("wuerfel"); rollPct(); }
   else if(e.key.toLowerCase()==="a"){ renderScene(REFS.find(r=>r.key==="a")); }
+  else if(e.key.toLowerCase()==="s"){ renderScene(REFS.find(r=>r.voices)); }
   else if(e.key.toLowerCase()==="d"){ S.dim=!S.dim; save(); applyDim(); }
   else if(/^[1-6]$/.test(e.key)) setTab(["karte","handouts","nsc","kampf","tracker","wuerfel"][Number(e.key)-1]);
 });
