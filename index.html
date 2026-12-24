@@ -279,7 +279,7 @@ const MUSIC = {
 };
 const CUES={london:"Zum Spielstart",zug:"Die Gruppe verlässt London",paris:"Ankunft in Paris",diner:"Die Gäste betreten die Villa",erkundung:"Die Gruppe verlässt das Diner",rede1:"Vautrin klopft ans Glas",rede2:"Erste unheimliche Sätze",auff:"Nach der Stille, wenn der Vorhang oben ist",flucht:"Die Gruppe rennt",extra:"Die Gruppe tut etwas Unerwartetes"};
 const MAPS = {
-  k1:{t:"Karte 1 · Paris und Umgebung",sl:"Karte1_Paris_1925",sp:"Karte1_Paris_Spieler",hint:"Spielerfassung in Szene 3 aushändigen"},
+  k1:{t:"Karte 1 · Paris und Umgebung",sl:"Karte1_Paris_1925",sp:"Karte1_Paris_Spieler",hint:"Spielerfassung ab Szene 2 (Anreise) aushändigen"},
   k2:{t:"Karte 2 · Villa Vautrin, Erdgeschoss",sl:"Karte2_Villa_Spielleitung",sp:"Karte2_Villa_Spieler",hint:"Spielerfassung = Colettes Skizze (Szene 3)"},
   k3a:{t:"Karte 3a · Privattheater",sl:"Karte3a_Theater",sp:"Karte3a_Theater_Spieler",hint:"Spielerfassung in Szene 10"},
   k3b:{t:"Karte 3b · Keller",sl:"Karte3b_Keller",sp:"Karte3b_Keller_Spieler",hint:"Spielerfassung erst, wenn sie hinabsteigen"},
@@ -318,7 +318,7 @@ const SCENES = [
  {part:"Prolog",id:"pro",n:"P",t:"Der erste Akt",s:"Mr. Corbitt · Rückblende",pages:[10,11,12,13,14],maps:[],ho:["LEROI"],music:["extra"]},
  {part:"Teil 1 · Der Weg nach Paris",id:"s1",n:"1",t:"Der Auftrag",s:"London, Reform Club",pages:[15,16],maps:[],ho:["H1","H1B","G1","F1"],music:["london"],
   narr:"Als Pembroke Ashcombes Namen nennt, sitzt der Narr für einen Herzschlag in einem leeren Sessel und legt einen Finger auf die Lippen."},
- {part:"",id:"s2",n:"2",t:"Die Anreise",s:"Fähre und Zug",pages:[16,17],maps:[],ho:["F2"],music:["zug"],
+ {part:"",id:"s2",n:"2",t:"Die Anreise",s:"Fähre und Zug",pages:[16,17],maps:["k1"],ho:["F2"],music:["zug"],
   narr:"Im Fenster spiegelt sich der Narr statt des summenden Mannes. Beide lächeln gleich."},
  {part:"",id:"s3",n:"3",t:"Buchhandlung „Le Chat Noir“",s:"Colette und Février",pages:[17,18],maps:["k1","k2"],ho:["H2","F3"],music:["paris"],
   note:"Hier die Spielerfassungen von Karte 1 und Karte 2 (Colettes Skizze) aushändigen."},
