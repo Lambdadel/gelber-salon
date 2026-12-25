@@ -432,6 +432,21 @@ const AUDIO={
  adler:{who:"adler",t:"Adler · Hilf mir",scene:"s8"},
  duclos:{who:"duclos",t:"Duclos · Die beiden Sonnen",scene:"s9"},
  vautrin_frueh:{who:"vautrin",t:"Vautrin · Das Theater",scene:"s9",q:'„Sie war schon immer etwas früh dran. … Meine Damen und Herren – das Theater.“',w:'Direkt nach Duclos, wenn die Diener sie herausziehen'},
+ hobbs:{who:"",t:"G2 · Mrs. Hobbs: Er hat gelacht",scene:"s1",q:'„Er hat gelacht. Wie ein Kind, das sich freut … Sie war von innen verriegelt.“',w:'Ashcombes Wohnung: wenn die Gruppe die Hauswirtin nach der Nacht fragt'},
+ barlow:{who:"",t:"G2 · Inspector Barlow: Selbstmord, eindeutig",scene:"s1",q:'„Selbstmord, eindeutig. … Nur dieses Lachen … das gefällt mir nicht.“',w:'Scotland Yard: wenn die Gruppe nach Ashcombes Tod fragt'},
+ ainsworth:{who:"",t:"G2 · Dr. Ainsworth: Das Lächeln",scene:"s1",q:'„Schuss in die rechte Schläfe … Aber das Lächeln … das war schon da, als man ihn fand.“',w:'Leichenhalle: nach gelungener Medizin oder Überreden'},
+ pike:{who:"",t:"G2 · Mr. Pike: Er summt",scene:"s1",q:'„Der Professor schläft nicht mehr, Sir. … Und er summt. Immer dieselbe Melodie.“',w:'Oxford: wenn die Gruppe Pembrokes Scout über den Professor ausfragt'},
+ pembroke_gestaendnis:{who:"pembroke",t:"G2 · Pembroke: Ich habe es gelesen",scene:"s1",q:'„Ja. Ich habe es gelesen. … Ich muss wissen, wie es endet.“',w:'Wenn die Gruppe Pembroke mit seinem Wissen über das Stück konfrontiert'},
+ fevrier:{who:"fevrier",t:"G1 · Février: Die Wände haben Ohren",scene:"s3",q:'„Sie kommen von Professor Pembroke. Siebzehn Jahre schreiben wir uns … Kommen Sie nach hinten.“',w:'Le Chat Noir: wenn die Gruppe Pembrokes Namen oder Brief nennt'},
+ colette_lucien:{who:"colette",t:"G3 · Colette: Lucien",scene:"s3",q:'„Lucien war dreiundzwanzig. Zimmermann. … Lucien ist nie in seinem Leben in Belgien gewesen.“',w:'Wenn Colette ihr Motiv preisgibt (Vertrauen gewonnen)'},
+ adler_lutetia:{who:"adler",t:"G4 · Adler im Lutetia: Cognac?",scene:"zw",q:'„Kommen Sie herein, kommen Sie! Cognac? … Alle wollen das.“',w:'Hotel Lutetia: wenn Adler die Gruppe in seine Suite lässt'},
+ oberle_414:{who:"oberle",t:"G4 · Oberle in 414: Einmal reicht",scene:"zw",q:'„Herr Adler zeigt den Film niemandem. Ich habe ihn einmal gesehen. Einmal reicht.“',w:'Zimmer 414: Oberle betrunken, nach Charme oder Überreden'},
+ vautrin_tag:{who:"vautrin",t:"G5 · Vautrin bei Tag: Sie kommen zu früh",scene:"zw",q:'„Sie kommen zu früh. Aber Sie kommen.“',w:'Einbruch bei Tag: wenn Vautrin die Gruppe in der Villa ertappt'},
+ castel:{who:"castel",t:"G6 · Castel: Anarchisten!",scene:"s6",q:'„Anarchisten! Drohbriefe! Jede Woche einer. Lächerlich. …“',w:'Diner: wenn jemand Castel auf Drohungen oder die Bauarbeiter anspricht'},
+ riviere:{who:"riviere",t:"G6 · Rivière: Unterschrieben von einem Minister",scene:"s6",q:'„Drei Bauarbeiter verschwinden in einer Woche … Finden Sie das nicht auch interessant?“',w:'Diner: wenn die Gruppe mit Marthe Rivière über Castel redet'},
+ orlow:{who:"orlow",t:"G6 · Orlow: Da war niemand",scene:"s6",q:'„Ich habe ihn nachts im Garten gesehen. Er sprach mit jemandem. … Da war niemand.“',w:'Diner: Orlow über Vautrin, nach Vertrauen oder Wodka'},
+ ellery:{who:"ellery",t:"G6 · Ellery: Ausgezeichnete Werbung",scene:"s6",q:'„Bei Chambers liest niemand den zweiten Akt und bleibt, wer er war. …“',w:'Diner: wenn das Gespräch auf das Stück oder Chambers kommt'},
+ helene_brief:{who:"",t:"G7 · Hélènes Brief",scene:"s7",q:'„Wenn du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“',w:'O3 Hélènes Zimmer: wenn der Brief gefunden und vorgelesen wird – dieselbe Stimme wie Cassilda'},
  cassilda:{who:"blasse",t:"Cassilda · Wir sind Carcosa",scene:"s10",q:'„Wir sind Carcosa. Wir waren immer Carcosa.“',w:'Wenn sich der Vorhang hebt – nach der Stille, vor der Aufführungsmusik'}
 };
 const CLOCK = [["20:00","Empfang"],["20:45","Adler"],["21:00","Diner"],["21:45","Erkundung"],["22:30","Rede"],["22:45","Teich"],["23:00","Vorhang"],["23:30","Türen zu"],["23:50","Fremder"],["24:00","Maske"],["0:15","Bombe"]];
@@ -583,7 +598,7 @@ function renderScene(ref){
   if(ref){ $("#center").scrollTop=0; }
 }
 function voiceKeys(sid){ return Object.keys(AUDIO).filter(k=>AUDIO[k].scene===sid).sort((a,b)=>AUDIO[a].t.startsWith("W6")&&AUDIO[b].t.startsWith("W6")?AUDIO[a].t.localeCompare(AUDIO[b].t):0); }
-function voiceRows(keys){ return keys.map(k=>{ const a=AUDIO[k]; return `<div class="vrow"><button class="vbtn" data-a="${k}" title="Abspielen / Stopp">▶</button><div><b>${a.t.replace(/^W6 [0-9–]+ · /,"").replace(/^V[0-9]+ · /,"").split(/: | · /)[0]}</b>${a.t.startsWith("W6")?` <span class="muted">(${a.t.split(" · ")[0]})</span>`:""} <span class="q">${a.q||""}</span><div class="w">${a.w||""}</div></div></div>`; }).join(""); }
+function voiceRows(keys){ return keys.map(k=>{ const a=AUDIO[k]; return `<div class="vrow"><button class="vbtn" data-a="${k}" title="Abspielen / Stopp">▶</button><div><b>${a.t.replace(/^W6 [0-9–]+ · /,"").replace(/^V[0-9]+ · /,"").replace(/^G[0-9]+ · /,"").split(/: | · /)[0]}</b>${/^(W6|G[0-9])/.test(a.t)?` <span class="muted">(${a.t.split(" · ")[0]})</span>`:""} <span class="q">${a.q||""}</span><div class="w">${a.w||""}</div></div></div>`; }).join(""); }
 function bindVoices(root){ root.querySelectorAll(".vrow .vbtn").forEach(b=>b.onclick=()=>playVoice(b.dataset.a)); }
 let voiceEl=null, voiceKey=null;
 function playVoice(k){
