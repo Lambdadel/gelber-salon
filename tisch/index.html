@@ -146,6 +146,20 @@ h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
 .editing .sk{grid-template-columns:1fr 46px 26px}
 .notes{width:100%;min-height:80px;resize:vertical;font-size:14.5px}
 
+.attrs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0 2px}
+.attrs button{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:3px 0;font-size:13px;line-height:1.1}
+.attrs button b{display:block;font-size:16px;color:var(--ink)}
+.attrs button span{font-family:var(--caps);font-size:10.5px;letter-spacing:1px;color:var(--dim)}
+.attrs button:hover{border-color:var(--gold)}
+.bio{white-space:pre-line;font-size:14px;line-height:1.35;color:#d9cfb8;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.tpl{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-bottom:8px}
+.tpl .h{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.tpl .h b{font-size:16px}
+.tpl .r{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.tpl select{flex:1;min-width:0;padding:3px 6px;font-size:13.5px}
+.ed-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ed-grid label,.ed-row label{font-family:var(--caps);font-size:10.5px;letter-spacing:1.5px;color:var(--dim);display:block;margin-bottom:2px}
+.ed-grid input{width:100%}
 /* SL */
 .tabs{display:flex;gap:4px;margin:2px 0 10px}
 .tabs .btn{flex:1;font-family:var(--caps);font-size:11px;letter-spacing:1.5px;padding:6px 2px}
@@ -345,6 +359,7 @@ const AUDIO={
  helene_brief:{who:"",t:"G7 · Hélènes Brief",scene:"s7",q:'„Wenn du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“',w:'O3 Hélènes Zimmer: wenn der Brief gefunden und vorgelesen wird – dieselbe Stimme wie Cassilda'},
  cassilda:{who:"blasse",t:"Cassilda · Wir sind Carcosa",scene:"s10",q:'„Wir sind Carcosa. Wir waren immer Carcosa.“',w:'Wenn sich der Vorhang hebt – nach der Stille, vor der Aufführungsmusik'}
 };
+const SHEETS=[{"id": "hale", "name": "Dr. Thomas Hale", "occ": "Literaturwissenschaftler, 46", "attr": {"ST": 45, "GE": 50, "MA": 65, "KO": 55, "ER": 55, "BI": 90, "GR": 65, "IN": 85}, "tp": 12, "tpmax": 12, "mp": 13, "mpmax": 13, "sta": 65, "stamax": 99, "gl": 50, "glmax": 99, "skills": [["Anthropologie", 1, 1], ["Archäologie", 1, 1], ["Autofahren", 20, 20], ["Bibliotheksnutzung", 75, 20], ["Buchführung", 5, 5], ["Charme", 15, 15], ["Cthulhu-Mythos", 0, 0], ["Einschüchtern", 15, 15], ["Elektrische Reparaturen", 10, 10], ["Erste Hilfe", 30, 30], ["Finanzkraft", 40, 0], ["Fremdsprache: Französisch", 65], ["Fremdsprache: Latein", 50], ["Geschichte", 60, 5], ["Horchen", 35, 20], ["Kaschieren", 10, 10], ["Klettern", 20, 20], ["Mechanische Reparaturen", 10, 10], ["Medizin", 1, 1], ["Muttersprache: Englisch", 90], ["Naturkunde", 10, 10], ["Okkultismus", 35, 5], ["Orientierung", 10, 10], ["Psychoanalyse", 1, 1], ["Psychologie", 45, 10], ["Rechtswesen", 5, 5], ["Reiten", 5, 5], ["Schließtechnik", 1, 1], ["Schweres Gerät", 1, 1], ["Schwimmen", 20, 20], ["Springen", 20, 20], ["Spurensuche", 10, 10], ["Überreden", 5, 5], ["Überzeugen", 50, 10], ["Verborgen bleiben", 20, 20], ["Verborgenes erkennen", 45, 25], ["Verkleiden", 5, 5], ["Werfen", 20, 20], ["Werte schätzen", 40, 5], ["Ausweichen", 25, 25], ["Nahkampf (Handgemenge)", 25, 25], ["Fernkampf (Faustfeuerwaffe)", 20, 20], ["Fernkampf (Gewehr/Flinte)", 25, 25]], "pages": ["bogen_hale_1", "bogen_hale_2"]}, {"id": "marchand", "name": "Vivienne Marchand", "occ": "Chansonsängerin, 29", "attr": {"ST": 40, "GE": 65, "MA": 70, "KO": 50, "ER": 85, "BI": 60, "GR": 50, "IN": 65}, "tp": 10, "tpmax": 10, "mp": 14, "mpmax": 14, "sta": 70, "stamax": 99, "gl": 60, "glmax": 99, "skills": [["Anthropologie", 1, 1], ["Archäologie", 1, 1], ["Autofahren", 20, 20], ["Bibliotheksnutzung", 20, 20], ["Buchführung", 5, 5], ["Charme", 70, 15], ["Cthulhu-Mythos", 0, 0], ["Einschüchtern", 15, 15], ["Elektrische Reparaturen", 10, 10], ["Erste Hilfe", 30, 30], ["Finanzkraft", 30, 0], ["Fremdsprache: Englisch", 50], ["Geschichte", 5, 5], ["Handwerk/Kunst: Gesang", 80], ["Horchen", 45, 20], ["Kaschieren", 10, 10], ["Klettern", 20, 20], ["Mechanische Reparaturen", 10, 10], ["Medizin", 1, 1], ["Muttersprache: Französisch", 60], ["Naturkunde", 10, 10], ["Okkultismus", 5, 5], ["Orientierung", 10, 10], ["Psychoanalyse", 1, 1], ["Psychologie", 50, 10], ["Rechtswesen", 5, 5], ["Reiten", 5, 5], ["Schließtechnik", 1, 1], ["Schweres Gerät", 1, 1], ["Schwimmen", 20, 20], ["Springen", 20, 20], ["Spurensuche", 10, 10], ["Überreden", 55, 5], ["Überzeugen", 10, 10], ["Verborgen bleiben", 40, 20], ["Verborgenes erkennen", 45, 25], ["Verkleiden", 40, 5], ["Werfen", 20, 20], ["Werte schätzen", 5, 5], ["Ausweichen", 40, 32], ["Nahkampf (Handgemenge)", 25, 25], ["Fernkampf (Faustfeuerwaffe)", 30, 20], ["Fernkampf (Gewehr/Flinte)", 25, 25]], "pages": ["bogen_marchand_1", "bogen_marchand_2"]}, {"id": "morrow", "name": "Jack Morrow", "occ": "Chauffeur, Kriegsveteran, 31", "attr": {"ST": 70, "GE": 65, "MA": 50, "KO": 70, "ER": 45, "BI": 45, "GR": 65, "IN": 55}, "tp": 13, "tpmax": 13, "mp": 10, "mpmax": 10, "sta": 50, "stamax": 99, "gl": 55, "glmax": 99, "skills": [["Anthropologie", 1, 1], ["Archäologie", 1, 1], ["Autofahren", 70, 20], ["Bibliotheksnutzung", 20, 20], ["Buchführung", 5, 5], ["Charme", 15, 15], ["Cthulhu-Mythos", 0, 0], ["Einschüchtern", 15, 15], ["Elektrische Reparaturen", 40, 10], ["Erste Hilfe", 40, 30], ["Finanzkraft", 15, 0], ["Fremdsprache: Französisch", 20], ["Geschichte", 5, 5], ["Horchen", 45, 20], ["Kaschieren", 10, 10], ["Klettern", 20, 20], ["Mechanische Reparaturen", 65, 10], ["Medizin", 1, 1], ["Muttersprache: Englisch", 45], ["Naturkunde", 10, 10], ["Okkultismus", 5, 5], ["Orientierung", 10, 10], ["Psychoanalyse", 1, 1], ["Psychologie", 10, 10], ["Rechtswesen", 5, 5], ["Reiten", 5, 5], ["Schließtechnik", 1, 1], ["Schweres Gerät", 1, 1], ["Schwimmen", 20, 20], ["Springen", 20, 20], ["Spurensuche", 10, 10], ["Überreden", 5, 5], ["Überzeugen", 10, 10], ["Verborgen bleiben", 45, 20], ["Verborgenes erkennen", 50, 25], ["Verkleiden", 5, 5], ["Werfen", 20, 20], ["Werte schätzen", 5, 5], ["Sprengstoffe", 25], ["Ausweichen", 40, 32], ["Nahkampf (Handgemenge)", 60, 25], ["Fernkampf (Faustfeuerwaffe)", 50, 20], ["Fernkampf (Gewehr/Flinte)", 25, 25]], "pages": ["bogen_morrow_1", "bogen_morrow_2"]}, {"id": "albers", "name": "Dr. Margarethe Albers", "occ": "Ärztin, 38", "attr": {"ST": 45, "GE": 55, "MA": 60, "KO": 60, "ER": 60, "BI": 85, "GR": 55, "IN": 80}, "tp": 11, "tpmax": 11, "mp": 12, "mpmax": 12, "sta": 60, "stamax": 99, "gl": 45, "glmax": 99, "skills": [["Anthropologie", 1, 1], ["Archäologie", 1, 1], ["Autofahren", 20, 20], ["Bibliotheksnutzung", 50, 20], ["Buchführung", 5, 5], ["Charme", 15, 15], ["Cthulhu-Mythos", 0, 0], ["Einschüchtern", 15, 15], ["Elektrische Reparaturen", 10, 10], ["Erste Hilfe", 70, 30], ["Finanzkraft", 50, 0], ["Fremdsprache: Latein", 40], ["Fremdsprache: Französisch", 50], ["Geschichte", 5, 5], ["Horchen", 20, 20], ["Kaschieren", 10, 10], ["Klettern", 20, 20], ["Mechanische Reparaturen", 10, 10], ["Medizin", 70, 1], ["Muttersprache: Deutsch", 85], ["Naturkunde", 10, 10], ["Naturwissenschaft: Chemie", 50], ["Naturwissenschaft: Biologie", 40], ["Okkultismus", 5, 5], ["Orientierung", 10, 10], ["Psychoanalyse", 1, 1], ["Psychologie", 60, 10], ["Rechtswesen", 5, 5], ["Reiten", 5, 5], ["Schließtechnik", 1, 1], ["Schweres Gerät", 1, 1], ["Schwimmen", 20, 20], ["Springen", 20, 20], ["Spurensuche", 10, 10], ["Überreden", 5, 5], ["Überzeugen", 40, 10], ["Verborgen bleiben", 20, 20], ["Verborgenes erkennen", 45, 25], ["Verkleiden", 5, 5], ["Werfen", 20, 20], ["Werte schätzen", 5, 5], ["Fremdsprache: Englisch", 50], ["Ausweichen", 27, 27], ["Nahkampf (Handgemenge)", 25, 25], ["Fernkampf (Faustfeuerwaffe)", 20, 20], ["Fernkampf (Gewehr/Flinte)", 25, 25]], "pages": ["bogen_albers_1", "bogen_albers_2"]}, {"id": "ashby", "name": "Julian Ashby", "occ": "Maler und Dichter, 27", "attr": {"ST": 50, "GE": 60, "MA": 75, "KO": 45, "ER": 70, "BI": 65, "GR": 55, "IN": 75}, "tp": 10, "tpmax": 10, "mp": 15, "mpmax": 15, "sta": 70, "stamax": 97, "gl": 50, "glmax": 99, "skills": [["Anthropologie", 1, 1], ["Archäologie", 1, 1], ["Autofahren", 20, 20], ["Bibliotheksnutzung", 40, 20], ["Buchführung", 5, 5], ["Charme", 55, 15], ["Cthulhu-Mythos", 2, 0], ["Einschüchtern", 15, 15], ["Elektrische Reparaturen", 10, 10], ["Erste Hilfe", 30, 30], ["Finanzkraft", 25, 0], ["Fremdsprache: Französisch", 50], ["Geschichte", 35, 5], ["Handwerk/Kunst: Malerei", 70], ["Horchen", 20, 20], ["Kaschieren", 10, 10], ["Klettern", 20, 20], ["Mechanische Reparaturen", 10, 10], ["Medizin", 1, 1], ["Muttersprache: Englisch", 65], ["Naturkunde", 10, 10], ["Okkultismus", 40, 5], ["Orientierung", 10, 10], ["Psychoanalyse", 1, 1], ["Psychologie", 35, 10], ["Rechtswesen", 5, 5], ["Reiten", 5, 5], ["Schließtechnik", 1, 1], ["Schweres Gerät", 1, 1], ["Schwimmen", 20, 20], ["Springen", 20, 20], ["Spurensuche", 10, 10], ["Überreden", 5, 5], ["Überzeugen", 10, 10], ["Verborgen bleiben", 35, 20], ["Verborgenes erkennen", 55, 25], ["Verkleiden", 5, 5], ["Werfen", 20, 20], ["Werte schätzen", 50, 5], ["Ausweichen", 30, 30], ["Nahkampf (Handgemenge)", 25, 25], ["Fernkampf (Faustfeuerwaffe)", 20, 20], ["Fernkampf (Gewehr/Flinte)", 25, 25]], "pages": ["bogen_ashby_1", "bogen_ashby_2"]}];
 "use strict";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -360,6 +375,7 @@ Object.entries(H).forEach(([k,h])=>CAT.push({id:"h:"+k,t:h.t,img:h.img,cat:"Hand
 CAT.push({id:"b:villa",t:"Villa Vautrin · Auffahrt",img:"villa_auffahrt",cat:"Bilder"});
 [["Karte1_Paris_Spieler","Karte 1 · Paris und Umgebung"],["Karte2_Villa_Spieler","Karte 2 · Villa, Erdgeschoss (Colettes Skizze)"],["Karte2b_Obergeschoss_Spieler","Karte 2b · Villa, Obergeschoss"],["Karte3a_Theater_Spieler","Karte 3a · Privattheater"],["Karte3b_Keller_Spieler","Karte 3b · Keller"],["Karte4a_Ashcombe_Spieler","Karte 4a · Ashcombes Wohnung"],["Karte4b_Pembroke_Spieler","Karte 4b · Pembrokes Räume"],["Karte4c_Lutetia_Spieler","Karte 4c · Hôtel Lutetia"]].forEach(([f,t])=>CAT.push({id:"k:"+f,t,img:f,cat:"Karten"}));
 Object.entries(NSC).forEach(([k,n])=>CAT.push({id:"n:"+k,t:n.n,img:"nsc_"+k,cat:"Gesichter",sub:n.s}));
+SHEETS.forEach(t=>t.pages.forEach((pg,i)=>CAT.push({id:"s:"+pg,t:"Charakterbogen · "+t.name+" ("+(i+1)+"/2)",img:pg,cat:"Bögen"})));
 const CATBY=Object.fromEntries(CAT.map(c=>[c.id,c]));
 const SORD=["pro","s1","s2","s3","zw","s4","s5","s6","s7","s8","s9","s10","s11","s12","s13"];
 const VOICES=Object.entries(AUDIO).map(([k,a])=>({k,t:a.t,q:a.q||"",w:a.w||"",scene:a.scene})).sort((a,b)=>SORD.indexOf(a.scene)-SORD.indexOf(b.scene));
@@ -368,9 +384,11 @@ const SCN={pro:"Prolog",s1:"1 London",s2:"2 Anreise",s3:"3 Le Chat Noir",zw:"Zwi
 /* ---------- Zustand ---------- */
 let ME={role:null,name:"",char:"",code:""};
 let S={players:{},stage:null,shared:[],log:[],banner:""};   // beim SL: volle Wahrheit; beim Spieler: gefilterte Sicht
-let sheet=JSON.parse(localStorage.getItem("gs-sheet")||"null")||{tp:10,tpmax:10,sta:50,stamax:99,mp:10,mpmax:10,gl:50,glmax:99,skills:[["Verborgenes erkennen",25],["Horchen",20],["Psychologie",10],["Bibliotheksnutzung",20],["Überzeugen",10],["Ausweichen",20]],notes:"",occ:""};
+let sheet=JSON.parse(localStorage.getItem("gs-sheet")||"null")||{attr:{},bio:"",tp:10,tpmax:10,sta:50,stamax:99,mp:10,mpmax:10,gl:50,glmax:99,skills:[["Verborgenes erkennen",25],["Horchen",20],["Psychologie",10],["Bibliotheksnutzung",20],["Überzeugen",10],["Ausweichen",20]],notes:"",occ:""};
 let seen=new Set(JSON.parse(localStorage.getItem("gs-seen")||"[]"));
-let bonus=0,malus=0,sound=true,slTab="spieler";
+let bonus=0,malus=0,sound=true,slTab="spieler",showAll=false;
+const ATTR=["ST","GE","MA","KO","ER","BI","GR","IN"];
+if(!sheet.attr) sheet.attr={};
 
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600);}
 function rid(){return Math.random().toString(36).slice(2,10);}
@@ -390,7 +408,7 @@ function startHost(code){
  const open=()=>{
   const peer=new Peer(PREFIX+code.toLowerCase(),{debug:1}); NET.peer=peer;
   peer.on("open",()=>{setNet(true); enterRoom();});
-  peer.on("error",e=>{ if(e.type==="unavailable-id"){ $("#lobbyMsg").textContent="Raum "+code+" ist noch belegt – neuer Versuch in 5 s …"; peer.destroy(); setTimeout(open,5000); } else if(e.type==="network"||e.type==="server-error"||e.type==="socket-error"){ setNet(false); } else console.warn(e); });
+  peer.on("error",e=>{ if(e.type==="unavailable-id"){ $("#lobbyMsg").textContent="Raum "+code+" wird gerade frei – einen Moment …"; peer.destroy(); setTimeout(open,2500); } else if(e.type==="network"||e.type==="server-error"||e.type==="socket-error"){ setNet(false); } else console.warn(e); });
   peer.on("disconnected",()=>{setNet(false); setTimeout(()=>{try{peer.reconnect()}catch(_){}} ,2000);});
   peer.on("connection",conn=>{ const c={id:conn.peer,send:d=>{try{conn.send(d)}catch(_){}} ,name:null,conn}; conn.on("open",()=>NET.conns.set(conn.peer,c)); conn.on("data",d=>hostRecv(c,d)); conn.on("close",()=>onClose(c)); conn.on("error",()=>onClose(c)); });
  };
@@ -404,7 +422,7 @@ function startClient(code){
  const connect=()=>{ const conn=peer.connect(PREFIX+code.toLowerCase(),{reliable:true}); let opened=false, dead=false;
   conn.on("open",()=>{opened=true; tries=0; NET.host={send:d=>{try{conn.send(d)}catch(_){}}}; hello();});
   conn.on("data",clientRecv);
-  conn.on("close",()=>{ if(dead) return; dead=true; setNet(false); NET.host=null; setTimeout(connect,2500);});
+  conn.on("close",()=>{ if(dead) return; dead=true; setNet(false); NET.host=null; if(!$("#app").classList.contains("hide")) toast("Verbindung zum Tisch weg – verbinde neu …"); setTimeout(connect,2500);});
   conn.on("error",()=>{});
   setTimeout(()=>{ if(!opened&&!dead){ dead=true; tries++; try{conn.close()}catch(_){} if(tries>=2&&$("#app").classList.contains("hide")) $("#lobbyMsg").textContent="Raum "+code+" nicht erreichbar. Ist die Spielleitung schon da? Neuer Versuch …"; connect(); } },6000);
  };
@@ -433,7 +451,8 @@ function hostRecv(c,m){
 }
 function cleanSheet(s){ if(!s||typeof s!=="object")return null; const n=v=>Math.max(-9,Math.min(999,parseInt(v)||0));
  return {tp:n(s.tp),tpmax:n(s.tpmax),sta:n(s.sta),stamax:n(s.stamax),mp:n(s.mp),mpmax:n(s.mpmax),gl:n(s.gl),glmax:n(s.glmax),occ:String(s.occ||"").slice(0,60),
-  skills:(Array.isArray(s.skills)?s.skills:[]).slice(0,60).map(x=>[String(x[0]||"").slice(0,40),n(x[1])])}; }
+  attr:Object.fromEntries(ATTR.filter(a=>s.attr&&s.attr[a]!=null).map(a=>[a,n(s.attr[a])])),bio:String(s.bio||"").slice(0,4000),
+  skills:(Array.isArray(s.skills)?s.skills:[]).slice(0,80).map(x=>x.length>2&&x[2]!=null?[String(x[0]||"").slice(0,40),n(x[1]),n(x[2])]:[String(x[0]||"").slice(0,40),n(x[1])])}; }
 function checkRoll(r,who){ if(!r||typeof r!=="object")return null; r.who=who; r.id=String(r.id||rid()).slice(0,12); r.hidden=false; r.label=String(r.label||"").slice(0,60); return r; }
 
 function viewFor(name){ // gefilterte Sicht für einen Spieler
@@ -476,6 +495,7 @@ function clientRecv(m){
  else if(m.t==="voice") playVoice(m.k,true);
  else if(m.t==="stopvoice") stopVoice();
  else if(m.t==="hostup"&&NET.host) hello();
+ else if(m.t==="assign"){ sheet=m.sheet; if(!sheet.attr) sheet.attr={}; ME.char=m.char||ME.char; const me=JSON.parse(localStorage.getItem("gs-me")||"{}"); me.char=ME.char; localStorage.setItem("gs-me",JSON.stringify(me)); localStorage.setItem("gs-sheet",JSON.stringify(sheet)); editMode=false; editRerender=true; renderSheet(); toast("Dein Charakterbogen: "+ME.char); }
  else if(m.t==="setsheet"){ Object.assign(sheet,m.patch); saveSheet(false); renderLeft(); }
 }
 let seenInit=false, firstRender=true;
@@ -506,7 +526,10 @@ $("#hostBtn").onclick=()=>{
  code=code.toUpperCase(); localStorage.setItem("gs-hostcode",code);
  $("#lobbyMsg").textContent="Öffne Raum "+code+" …"; unlockAudio(); startHost(code);
 };
-if(!params.has("sl")&&params.get("raum")&&last.name&&last.code===params.get("raum").toUpperCase()) setTimeout(()=>$("#joinBtn").click(),100);
+function autoMsg(t){ $("#joinBox").classList.add("hide"); $("#lobbyMsg").innerHTML=t+'<div style="margin-top:14px"><button class="btn small" id="cancelAuto">Abbrechen</button></div>'; $("#cancelAuto").onclick=()=>{ localStorage.removeItem("gs-auto"); location.href=location.pathname+(LOCAL?"?local":""); }; }
+const RAUM=(params.get("raum")||"").toUpperCase();
+if(!params.has("sl")&&RAUM&&last.name&&last.code===RAUM){ setTimeout(()=>{ $("#joinBtn").click(); autoMsg("Willkommen zurück, "+esc(last.name)+". Verbinde mit Raum <b>"+RAUM+"</b> …"); },50); }
+else if(params.has("sl")&&RAUM&&localStorage.getItem("gs-hostcode")===RAUM){ setTimeout(()=>{ $("#hostBtn").click(); autoMsg("Öffne Raum <b>"+RAUM+"</b> wieder …"); },50); }
 if(params.has("sl")) { $("#hostBtn").classList.add("gold"); $("#joinBtn").classList.remove("gold"); }
 $("#code").addEventListener("keydown",e=>{if(e.key==="Enter")$("#joinBtn").click();});
 $("#roomcode").onclick=()=>{ const url=location.origin+location.pathname+"?raum="+ME.code+(LOCAL?"&local":""); navigator.clipboard&&navigator.clipboard.writeText(url).then(()=>toast("Einladungslink kopiert: "+url),()=>toast(url)); };
@@ -555,13 +578,15 @@ function renderSheet(){
  editRerender=false;
  L.className="sheet"+(editMode?" editing":"");
  L.innerHTML=`<div class="name">${esc(ME.char||ME.name)}</div><div class="occ">${editMode?`<input id="occ" value="${esc(sheet.occ)}" placeholder="Beruf" style="width:100%">`:esc(sheet.occ||ME.name)}</div>
+ ${ATTR.some(a=>sheet.attr[a]!=null)||editMode?`<div class="attrs">${ATTR.map(a=>editMode?`<div><span class="lab" style="font-family:var(--caps);font-size:10.5px;color:var(--dim)">${a}</span><input data-at="${a}" type="number" value="${sheet.attr[a]??""}" style="width:100%;padding:2px 4px;text-align:center"></div>`:`<button data-ar="${a}" title="${a}-Probe"><span>${a}</span><b>${sheet.attr[a]??"–"}</b></button>`).join("")}</div>`:""}
  ${bar("","TP","tp","tpmax")}${bar("sta","STA","sta","stamax")}${bar("mp","MP","mp","mpmax")}${bar("gl","Glück","gl","glmax")}
  <h3 style="display:flex;justify-content:space-between;align-items:center">Fertigkeiten <button class="btn small" id="editB">${editMode?"Fertig":"Bearbeiten"}</button></h3>
  <div class="muted" style="font-size:13px;margin:-4px 0 6px">${editMode?"Werte eintragen, Zeilen hinzufügen oder löschen.":"Anklicken würfelt eine Probe. Bonus/Straf rechts einstellen."}</div>
- <div class="skills">${sheet.skills.map((s,i)=>editMode?`<div class="sk"><input data-sn="${i}" value="${esc(s[0])}" style="text-align:left"><input data-sv="${i}" type="number" value="${s[1]}"><button class="x" data-del="${i}" title="Löschen">✕</button></div>`
+ <div class="skills">${sheet.skills.map((s,i)=>(!editMode&&!showAll&&s.length>2&&s[1]<=s[2])?"":editMode?`<div class="sk"><input data-sn="${i}" value="${esc(s[0])}" style="text-align:left"><input data-sv="${i}" type="number" value="${s[1]}"><button class="x" data-del="${i}" title="Löschen">✕</button></div>`
   :`<div class="sk" style="grid-template-columns:1fr"><button class="sn" data-roll="${i}"><span>${esc(s[0])}</span><small>${s[1]} % · ${Math.floor(s[1]/2)} · ${Math.floor(s[1]/5)}</small></button></div>`).join("")}</div>
- ${editMode?`<button class="btn small" id="addSk" style="margin-top:4px">+ Fertigkeit</button>`:""}
+ ${editMode?`<button class="btn small" id="addSk" style="margin-top:4px">+ Fertigkeit</button>`:(sheet.skills.some(s=>s.length>2&&s[1]<=s[2])?`<button class="btn small" id="allSk" style="margin-top:2px;width:100%">${showAll?"Nur wichtige Fertigkeiten":"Alle "+sheet.skills.length+" Fertigkeiten zeigen"}</button>`:"")}
  <div class="mod"><button class="btn" data-ch="gl">Glück-Probe</button><button class="btn" data-ch="sta">STA-Probe</button></div>
+ ${sheet.bio?`<details style="margin-top:12px"><summary class="muted" style="cursor:pointer;font-family:var(--caps);font-size:11px;letter-spacing:2px">Hintergrund</summary><div class="bio">${esc(sheet.bio)}</div></details>`:""}
  <h3>Notizen</h3><textarea class="notes" id="notes" placeholder="Nur für dich – Namen, Hinweise, Verdacht …">${esc(sheet.notes)}</textarea>
  <h3>Die anderen</h3><div id="others"></div>`;
  L.querySelectorAll(".bar button").forEach(b=>b.onclick=()=>{ sheet[b.dataset.k]=Math.max(0,sheet[b.dataset.k]+(+b.dataset.d)); saveSheet(); renderSheet(); });
@@ -573,6 +598,9 @@ function renderSheet(){
   L.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ sheet.skills.splice(+b.dataset.del,1); saveSheet(); editRerender=true; renderSheet(); });
   $("#addSk").onclick=()=>{ sheet.skills.push(["Neue Fertigkeit",20]); saveSheet(); editRerender=true; renderSheet(); const ins=L.querySelectorAll("[data-sn]"); ins[ins.length-1].select(); };
  }
+ if($("#allSk")) $("#allSk").onclick=()=>{ showAll=!showAll; renderSheet(); };
+ L.querySelectorAll("[data-ar]").forEach(b=>b.onclick=()=>doPct(sheet.attr[b.dataset.ar],b.dataset.ar+"-Probe"));
+ L.querySelectorAll("[data-at]").forEach(i=>i.oninput=()=>{ const v=parseInt(i.value); if(isNaN(v)) delete sheet.attr[i.dataset.at]; else sheet.attr[i.dataset.at]=Math.max(0,Math.min(99,v)); saveSheet(); });
  L.querySelectorAll("[data-roll]").forEach(b=>b.onclick=()=>{ const s=sheet.skills[+b.dataset.roll]; doPct(s[1],s[0]); });
  L.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{ const k=b.dataset.ch; doPct(sheet[k], k==="gl"?"Glück":"Stabilität"); });
  $("#notes").oninput=e=>{ sheet.notes=e.target.value; localStorage.setItem("gs-sheet",JSON.stringify(sheet)); };
@@ -593,7 +621,7 @@ function renderSL(){
  const L=$("#left"); const ae=document.activeElement;
  if(L.contains(ae)&&["INPUT","TEXTAREA"].includes(ae.tagName)){ if(slTab==="material") fillLib(); return; }
  L.className="";
- L.innerHTML=`<div class="tabs">${[["spieler","Spieler"],["material","Material"],["stimmen","Stimmen"]].map(([k,t])=>`<button class="btn ${slTab===k?"on":""}" data-tab="${k}">${t}</button>`).join("")}</div><div id="slBody"></div>`;
+ L.innerHTML=`<div class="tabs">${[["spieler","Spieler"],["boegen","Bögen"],["material","Material"],["stimmen","Stimmen"]].map(([k,t])=>`<button class="btn ${slTab===k?"on":""}" data-tab="${k}">${t}</button>`).join("")}</div><div id="slBody"></div>`;
  L.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{slTab=b.dataset.tab; renderSL();});
  const B=$("#slBody");
  if(slTab==="spieler"){
@@ -607,12 +635,31 @@ function renderSL(){
   list.forEach(p=>{ const s=p.sheet||{}; const d=document.createElement("div"); d.className="pcard"+(p.online?"":" off"); d.style.setProperty("--pc",COLORS[p.col%COLORS.length]);
    const f=(k,lab)=>`<span>${lab} <b class="ed" data-p="${esc(p.name)}" data-k="${k}" style="cursor:pointer;border-bottom:1px dotted var(--dim)">${s[k]??"–"}</b>${k==="sta"||k==="gl"?"":"/"+(s[k+"max"]??"–")}</span>`;
    d.innerHTML=`<div class="h"><b>${esc(p.char||"–")}</b><span class="muted" style="font-size:13px">${esc(p.name)}${p.online?"":" · weg"}</span></div><div class="mini">${f("tp","TP")}${f("sta","STA")}${f("mp","MP")}${f("gl","Glück")}</div>
-   <div class="sks">${(s.skills||[]).map(x=>esc(x[0])+" "+x[1]).join(" · ")}</div>`;
+   <div class="sks">${(s.skills||[]).filter(x=>!(x.length>2&&x[1]<=x[2])).map(x=>esc(x[0])+" "+x[1]).join(" · ")}</div>
+   <div class="r" style="display:flex;gap:6px;margin-top:6px"><select data-as="${esc(p.name)}" style="flex:1;min-width:0;padding:3px 6px;font-size:13.5px"><option value="">Bogen zuweisen …</option>${allTpl().map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("")}</select><button class="btn small" data-sv="${esc(p.name)}" title="Diesen Bogen als Vorlage speichern">Als Vorlage</button></div>`;
    PL.appendChild(d); });
+  PL.querySelectorAll("[data-as]").forEach(sel=>sel.onchange=()=>{ const t=allTpl().find(x=>x.id===sel.value); if(t) assign(sel.dataset.as,t); sel.value=""; });
+  PL.querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>{ const p=S.players[b.dataset.sv]; if(!p||!p.sheet) return; const t=Object.assign(JSON.parse(JSON.stringify(p.sheet)),{id:"c"+rid(),name:p.char||p.name,custom:1}); S.templates=S.templates||[]; S.templates.push(t); changed(); toast("Als Vorlage gespeichert: "+t.name); });
   PL.querySelectorAll(".ed").forEach(e=>e.onclick=()=>{ const name=e.dataset.p,k=e.dataset.k; const p=S.players[name]; const v=prompt((p.char||name)+" · "+k.toUpperCase()+" neu:",p.sheet?p.sheet[k]:""); if(v===null) return; const n=parseInt(v); if(isNaN(n)) return; p.sheet[k]=n; sendTo(name,{t:"setsheet",patch:{[k]:n}}); changed(); });
  }
+ else if(slTab==="boegen"){
+  B.innerHTML=`<div class="muted" style="font-size:13.5px;margin-bottom:8px">Bogen auswählen und einem Spieler zuweisen. Er ersetzt dessen Bogen, und bei den fünf vorgefertigten Figuren landen beide Seiten des Originalbogens in seiner Mappe.</div>
+   <button class="btn gold" id="newTpl" style="width:100%;margin-bottom:10px">+ Neuen Bogen anlegen</button><div id="tlist"></div>`;
+  $("#newTpl").onclick=()=>tplEditor(null);
+  const T=$("#tlist"); const players=Object.values(S.players);
+  allTpl().forEach(t=>{ const d=document.createElement("div"); d.className="tpl";
+   const owner=players.find(p=>p.char===t.name);
+   d.innerHTML=`<div class="h"><b>${esc(t.name)}</b><span class="muted" style="font-size:12.5px">${t.custom?"eigener Bogen":"Anhang F"}</span></div><div class="muted" style="font-size:13.5px">${esc(t.occ||"")}</div>
+    <div class="mini" style="display:flex;gap:10px;font-size:13.5px;margin-top:2px"><span>TP ${t.tp}</span><span>STA ${t.sta}</span><span>MP ${t.mp}</span><span>Glück ${t.gl??"–"}</span>${owner?`<span style="color:var(--gold2)">→ ${esc(owner.name)}</span>`:""}</div>
+    <div class="r"><select><option value="">Zuweisen an …</option>${players.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}${p.char?" ("+esc(p.char)+")":""}</option>`).join("")}</select><button class="btn small" data-e>${t.custom?"Bearbeiten":"Kopie bearbeiten"}</button>${t.custom?'<button class="btn small" data-x title="Löschen">✕</button>':""}${t.pages?'<button class="btn small" data-v title="Originalbogen ansehen">Bogen</button>':""}</div>`;
+   d.querySelector("select").onchange=e=>{ if(e.target.value) assign(e.target.value,t); e.target.value=""; };
+   d.querySelector("[data-e]").onclick=()=>tplEditor(t);
+   if(t.custom) d.querySelector("[data-x]").onclick=()=>{ if(!confirm("Bogen „"+t.name+"“ löschen?")) return; S.templates=S.templates.filter(x=>x.id!==t.id); changed(); };
+   if(t.pages) d.querySelector("[data-v]").onclick=()=>openLB(CATBY["s:"+t.pages[0]]);
+   T.appendChild(d); });
+ }
  else if(slTab==="material"){
-  const cats=["Handouts","Karten","Bilder","Gesichter"];
+  const cats=["Handouts","Karten","Bilder","Gesichter","Bögen"];
   B.innerHTML=`<div class="tabs">${cats.map(c=>`<button class="btn small ${libCat===c?"on":""}" data-c="${c}">${c}</button>`).join("")}</div><input id="libFilter" placeholder="Suchen …" value="${esc(libFilter)}"><div class="lib" id="lib"></div>
   <div class="muted" style="font-size:13px;margin-top:10px">Anklicken → auf den Tisch legen oder einzelnen Spielern in die Mappe geben. <span style="color:var(--red)">Verdeckt</span> = nur für bestimmte Spieler gedacht.</div>`;
   B.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{libCat=b.dataset.c; renderSL();});
@@ -634,6 +681,41 @@ function fillLib(){ const G=$("#lib"); if(!G) return; G.innerHTML=""; const q=li
   const got=S.shared.find(x=>x.id===c.id);
   d.innerHTML=`<img src="${IMG(c.img)}" loading="lazy" alt=""><span>${esc(c.t)}</span>${c.secret?'<span class="sec">verdeckt</span>':""}${got?`<span class="got">✓ ${got.to==="*"?"alle":esc(got.to.join(", "))}</span>`:""}`;
   d.onclick=()=>shareDlg(c); G.appendChild(d); }); }
+function allTpl(){ return SHEETS.concat(S.templates||[]); }
+function assign(name,t){
+ const p=S.players[name]; if(!p) return;
+ const sh=cleanSheet(JSON.parse(JSON.stringify(t))); sh.notes=""; 
+ p.sheet=sh; p.char=t.name;
+ if(t.pages) t.pages.forEach((pg,i)=>{ const id="s:"+pg; const ex=S.shared.find(x=>x.id===id); if(ex&&ex.to!=="*"){ if(!ex.to.includes(name)) ex.to.push(name); } else if(!ex) S.shared.push({id,to:[name],ts:Date.now()-i}); });
+ sendTo(name,{t:"assign",sheet:sh,char:t.name}); changed(); toast(t.name+" → "+name);
+}
+function parseSkills(txt){ const out=[]; txt.split(/\n|;/).forEach(line=>{ const m=line.trim().match(/^(.+?)[\s:=]+(\d{1,2})\s*%?$/); if(m) out.push([m[1].trim().replace(/[:=]$/,"").slice(0,40),parseInt(m[2])]); }); return out; }
+function tplEditor(t){
+ const isNew=!t||!t.custom; const src=t?JSON.parse(JSON.stringify(t)):{name:"",occ:"",attr:{},tp:10,tpmax:10,mp:10,mpmax:10,sta:50,stamax:99,gl:50,skills:[],bio:""};
+ if(t&&!t.custom) src.name=t.name+" (Kopie)";
+ const D=$("#dlg"); D.classList.remove("hide");
+ const keySk=(src.skills||[]).filter(x=>!(x.length>2&&x[1]<=x[2]));
+ D.innerHTML=`<div class="box"><div class="bh"><h2 style="font-size:16px;flex:1">${isNew?"Neuer Bogen":"Bogen bearbeiten"}</h2><button class="btn" id="dX">✕</button></div>
+ <div class="bb" style="flex-direction:column;gap:10px">
+  <div style="display:flex;gap:10px"><div style="flex:1" class="ed-row"><label>Name</label><input id="eN" value="${esc(src.name)}" style="width:100%"></div><div style="flex:1" class="ed-row"><label>Beruf, Alter</label><input id="eO" value="${esc(src.occ||"")}" style="width:100%"></div></div>
+  <div class="ed-grid">${ATTR.map(a=>`<div><label>${a}</label><input data-a="${a}" type="number" value="${src.attr&&src.attr[a]!=null?src.attr[a]:""}"></div>`).join("")}</div>
+  <div class="ed-grid">${[["tpmax","TP"],["mpmax","MP"],["sta","STA"],["gl","Glück"]].map(([k,l])=>`<div><label>${l}</label><input data-v="${k}" type="number" value="${src[k]??""}"></div>`).join("")}</div>
+  <div class="ed-row"><label>Fertigkeiten – eine pro Zeile, z. B. „Bibliotheksnutzung 75“</label><textarea id="eS" style="width:100%;min-height:170px">${esc(keySk.map(x=>x[0]+" "+x[1]).join("\n"))}</textarea></div>
+  <div class="ed-row"><label>Hintergrund (sieht der Spieler)</label><textarea id="eB" style="width:100%;min-height:70px">${esc(src.bio||"")}</textarea></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="eC">Abbrechen</button><button class="btn gold" id="eOk">Speichern</button></div>
+ </div></div>`;
+ const close=()=>D.classList.add("hide"); $("#dX").onclick=close; $("#eC").onclick=close;
+ $("#eOk").onclick=()=>{
+  const name=$("#eN").value.trim(); if(!name){toast("Bitte einen Namen eingeben");return;}
+  const attr={}; D.querySelectorAll("[data-a]").forEach(i=>{ const v=parseInt(i.value); if(!isNaN(v)) attr[i.dataset.a]=v; });
+  const v=k=>{ const x=parseInt(D.querySelector(`[data-v="${k}"]`).value); return isNaN(x)?null:x; };
+  const typed=parseSkills($("#eS").value);
+  const rest=(src.skills||[]).filter(x=>x.length>2&&x[1]<=x[2]&&!typed.some(y=>y[0]===x[0]));
+  const tpl={id:isNew?"c"+rid():t.id,custom:1,name,occ:$("#eO").value.trim(),attr,tp:v("tpmax")??10,tpmax:v("tpmax")??10,mp:v("mpmax")??10,mpmax:v("mpmax")??10,sta:v("sta")??50,stamax:99,gl:v("gl")??50,glmax:99,skills:typed.concat(rest),bio:$("#eB").value.slice(0,4000)};
+  if(t&&!t.custom&&t.pages) tpl.pages=t.pages;
+  S.templates=(S.templates||[]).filter(x=>x.id!==tpl.id); S.templates.push(tpl); changed(); close(); toast("Gespeichert: "+name);
+ };
+}
 function sendTo(name,m){ for(const c of NET.conns.values()) if(c.name===name) c.send(m); }
 
 function shareDlg(c){
@@ -761,6 +843,7 @@ function playVoice(k,fromSL){ stopVoice(); VA=new Audio("../audio/"+k+".mp3"); V
 function stopVoice(){ if(VA){ VA.pause(); VA=null; } }
 $("#vol").oninput=()=>{ if(VA) VA.volume=vol(); };
 
+addEventListener("pagehide",()=>{ try{ if(NET.peer) NET.peer.destroy(); }catch(_){} });
 /* SL-Reload: Raum direkt wieder öffnen */
 if(params.has("sl")&&params.get("raum")){ $("#lobbyMsg").innerHTML='Raum <b>'+esc(params.get("raum").toUpperCase())+'</b> – auf „Raum öffnen“ klicken, um weiterzumachen.'; }
 </script>
