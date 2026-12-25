@@ -58,7 +58,7 @@ h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
 #net{width:10px;height:10px;border-radius:50%;background:#777;display:inline-block;margin-right:4px}
 #net.ok{background:var(--green)} #net.bad{background:var(--red)}
 
-#left{border-right:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:10px 14px 40px}
+#left{overflow-x:hidden;border-right:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:10px 14px 40px}
 #center{display:flex;flex-direction:column;min-width:0;min-height:0}
 #right{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
 
@@ -189,11 +189,13 @@ h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
 .ed-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .ed-grid label,.ed-row label{font-family:var(--caps);font-size:10.5px;letter-spacing:1.5px;color:var(--dim);display:block;margin-bottom:2px}
 .ed-grid input{width:100%}
+#left>.tabs{flex-wrap:wrap}
+#left>.tabs .btn{flex:1 1 30%;font-size:11px;letter-spacing:1.2px}
 #slBody .tabs{flex-wrap:wrap}
 #slBody .tabs .btn{flex:1 1 30%}
 /* SL */
 .tabs{display:flex;gap:4px;margin:2px 0 10px}
-.tabs .btn{flex:1;font-family:var(--caps);font-size:11px;letter-spacing:1.5px;padding:6px 2px}
+.tabs .btn{flex:1 1 0;min-width:0;font-family:var(--caps);font-size:10.5px;letter-spacing:.8px;padding:6px 1px;overflow:hidden;text-overflow:ellipsis}
 .pcard{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--pc,#888);border-radius:6px;padding:8px 10px;margin-bottom:8px}
 .pcard .h{display:flex;justify-content:space-between;align-items:baseline}
 .pcard .h b{font-size:16px}
@@ -248,7 +250,16 @@ h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
 
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--gold);color:#16130f;padding:8px 16px;border-radius:7px;font-size:15.5px;z-index:60;box-shadow:0 6px 20px #000a;transition:opacity .3s;opacity:0;pointer-events:none}
 #toast.on{opacity:1}
-#vol{width:80px;accent-color:var(--gold)}
+#vol,#mvol{width:70px;accent-color:var(--gold);vertical-align:middle}
+.vlab{font-size:13px;color:var(--dim);white-space:nowrap}
+#nowPlaying{font-size:13px;color:var(--gold2);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+#nowPlaying.need{background:var(--gold);color:#16130f;padding:3px 10px;border-radius:5px;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.6}}
+#yt{position:fixed;left:-9999px;top:0;width:320px;height:180px;opacity:0;pointer-events:none}
+.mrow{display:flex;gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);margin-bottom:5px}
+.mrow.on{border-color:var(--gold);background:#c9a13b22}
+.mrow .tt{flex:1;min-width:0;line-height:1.2;font-size:14px}
+.mrow .tt small{display:block;color:var(--dim);font-size:12.5px}
 @media (max-width:1100px){#app{grid-template-columns:260px 1fr 320px}}
 </style>
 </head>
@@ -277,7 +288,9 @@ h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
   <span id="roomcode" title="Einladungslink kopieren"><span id="net"></span>Raum <b id="rc">----</b></span>
   <div id="banner"></div>
   <div id="people"></div>
-  <input type="range" id="vol" min="0" max="1" step="0.05" value="0.9" title="Lautstärke der Stimmen und Würfel">
+  <span id="nowPlaying" class="hide" title="Läuft gerade"></span>
+  <label class="vlab" title="Deine Lautstärke für die Musik">♫ <input type="range" id="mvol" min="0" max="100" step="1" value="45"></label>
+  <label class="vlab" title="Deine Lautstärke für Stimmen und Würfel">🗣 <input type="range" id="vol" min="0" max="1" step="0.05" value="0.9"></label>
   <button class="btn small" id="sndBtn" title="Würfelgeräusch an/aus">🎲 Ton</button>
  </div>
  <div id="left"></div>
@@ -315,7 +328,7 @@ h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
 
 <div id="dlg" class="hide"></div>
 <div id="lb" class="hide"><div class="cap"></div><button class="btn cl">Schließen ✕</button><img alt=""><div class="hint">Mausrad zoomt · ziehen verschiebt · Esc schließt</div></div>
-<div id="toast"></div>
+<div id="toast"></div><div id="yt"><div id="ytp"></div></div>
 
 <script src="peerjs.min.js"></script>
 <script>
@@ -432,6 +445,7 @@ CAT.push({id:"b:villa",t:"Villa Vautrin · Auffahrt",img:"villa_auffahrt",cat:"B
 const FACES=["pembroke","fevrier","colette","louis","vautrin","adler","oberle","riedel","duclos","leib","blasse"];
 FACES.forEach(k=>CAT.push({id:"n:"+k,t:NSC[k].n.replace(/ \(.*\)$/,""),img:"face_"+k,cat:"Gesichter",sub:NSC[k].s}));
 SHEETS.forEach(t=>t.pages.forEach((pg,i)=>CAT.push({id:"s:"+pg,t:"Charakterbogen · "+t.name+" ("+(i+1)+"/2)",img:pg,cat:"Bögen"})));
+const MUSIC={london:{t:"London · 1920er Hotel",id:"OJdfzfQctTg",cue:"Zum Spielstart",sc:"1 London"},zug:{t:"Dampfzug-Schlafwagen",id:"SfGxvQWeJHs",cue:"Die Gruppe verlässt London",sc:"2 Anreise"},paris:{t:"Paris · Buchhandlung",id:"pkrH4S6c4LA",cue:"Ankunft in Paris",sc:"3 Le Chat Noir · Zwischenspiel"},diner:{t:"Diner · Impressionistisches Klavier",id:"4oy6asWL2nU",cue:"Die Gäste betreten die Villa",sc:"4–6 Auffahrt, Empfang, Diner"},erkundung:{t:"Erkundung · Lovecraft",id:"_sz9mdXnOTQ",cue:"Die Gruppe verlässt das Diner",sc:"7 Villa"},rede1:{t:"Rede I · Streichquartett",id:"lKe8Z2-hFzQ",cue:"Vautrin klopft ans Glas",sc:"8 Rede"},rede2:{t:"Rede II · Die Maske fällt",id:"h0JM1FLbIeM",cue:"Erste unheimliche Sätze",sc:"8 Rede"},auff:{t:"Aufführung · King in Yellow",id:"lCg7JlBDv2k",cue:"Nach der Stille, wenn der Vorhang oben ist",sc:"10–12 Aufführung"},flucht:{t:"Flucht · Horror Chase",id:"Pk0d_JW7Tx0",cue:"Die Gruppe rennt",sc:"Finale"},extra:{t:"Extra · Notfall-Teppich",id:"bza8IUv3MzM",cue:"Die Gruppe tut etwas Unerwartetes",sc:"jederzeit"}};
 const CATBY=Object.fromEntries(CAT.map(c=>[c.id,c]));
 const SORD=["pro","s1","s2","s3","zw","s4","s5","s6","s7","s8","s9","s10","s11","s12","s13"];
 const VOICES=Object.entries(AUDIO).map(([k,a])=>({k,t:a.t,q:a.q||"",w:a.w||"",scene:a.scene})).sort((a,b)=>SORD.indexOf(a.scene)-SORD.indexOf(b.scene));
@@ -520,6 +534,7 @@ function viewFor(name){ // gefilterte Sicht für einen Spieler
  for(const [k,p] of Object.entries(S.players)) v.players[k]={name:p.name,char:p.char,col:p.col,color:p.color,online:p.online,sheet:p.sheet?{tp:p.sheet.tp,tpmax:p.sheet.tpmax,sta:p.sheet.sta,stamax:p.sheet.stamax,mp:p.sheet.mp,mpmax:p.sheet.mpmax,gl:p.sheet.gl,glmax:p.sheet.glmax}:null};
  v.shared=S.shared.filter(x=>x.to==="*"||x.to.includes(name)).map(x=>({id:x.id,ts:x.ts,all:x.to==="*"}));
  v.log=S.log.filter(r=>!r.hidden).slice(-80);
+ v.music=S.music?Object.assign({},S.music,{pos:(Date.now()-S.music.ts)/1000}):null;
  v.ann={}; (S.table||[]).forEach(id=>{ if(S.ann&&S.ann[id]) v.ann[id]=S.ann[id]; });
  v.mySheet=S.players[name]&&S.players[name].sheet;
  return v;
@@ -551,7 +566,7 @@ function clientRecv(m){
   S.table=S.table||[];
   if(S.stage&&S.stage.id!==oldStage){ viewId=null; if(!firstRender) toast("Die Spielleitung zeigt: "+(CATBY[S.stage.id]?CATBY[S.stage.id].t:"")); }
   else if(!firstRender) S.table.forEach(id=>{ if(!oldTable.has(id)) toast("Neu auf dem Tisch: "+(CATBY[id]?CATBY[id].t:"")); });
-  render(); firstRender=false;
+  render(); firstRender=false; S._recv=Date.now(); applyMusic();
  }
  else if(m.t==="roll") animateRoll(m.r);
  else if(m.t==="ping") showPing(m.x,m.y,m.who,m.id);
@@ -565,7 +580,7 @@ function clientRecv(m){
 let seenInit=false, firstRender=true, KICKED=false;
 
 /* ---------- Eingang ---------- */
-function enterRoom(){
+function enterRoom(){ setTimeout(()=>{ if(S.music) applyMusic(); },300);
  $("#lobby").classList.add("hide"); $("#app").classList.remove("hide");
  $("#rc").textContent=ME.code;
  document.querySelectorAll(".slonly").forEach(e=>e.classList.toggle("hide",ME.role!=="sl"));
@@ -777,7 +792,7 @@ function renderSL(){
  const L=$("#left"); const ae=document.activeElement;
  if(L.contains(ae)&&["INPUT","TEXTAREA"].includes(ae.tagName)){ if(slTab==="material") fillLib(); return; }
  L.className="";
- L.innerHTML=`<div class="tabs">${[["spieler","Spieler"],["boegen","Bögen"],["material","Material"],["stimmen","Stimmen"]].map(([k,t])=>`<button class="btn ${slTab===k?"on":""}" data-tab="${k}">${t}</button>`).join("")}</div><div id="slBody"></div>`;
+ L.innerHTML=`<div class="tabs">${[["spieler","Spieler"],["boegen","Bögen"],["material","Material"],["stimmen","Stimmen"],["musik","Musik"]].map(([k,t])=>`<button class="btn ${slTab===k?"on":""}" data-tab="${k}">${t}</button>`).join("")}</div><div id="slBody"></div>`;
  L.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{slTab=b.dataset.tab; renderSL();});
  const B=$("#slBody");
  if(slTab==="spieler"){
@@ -822,6 +837,23 @@ function renderSL(){
   B.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{libCat=b.dataset.c; renderSL();});
   const inp=$("#libFilter"); inp.oninput=()=>{ libFilter=inp.value; fillLib(); }; 
   fillLib();
+ }
+ else if(slTab==="musik"){
+  const m=S.music;
+  B.innerHTML=`<div class="muted" style="font-size:13.5px;margin-bottom:8px">▶ startet die Musik bei allen, sie läuft in Schleife. Jeder stellt oben bei ♫ seine eigene Lautstärke ein.</div>
+   <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><span class="muted" style="font-size:13px;white-space:nowrap">Für alle</span><input type="range" id="mMaster" min="0" max="100" value="${m?m.vol:100}" style="flex:1;accent-color:var(--gold)"><span id="mMv" style="font-size:13px;width:34px">${m?m.vol:100} %</span></div>
+   <div style="display:flex;gap:6px;margin-bottom:10px"><button class="btn small" data-mv="30">Leise (Rede)</button><button class="btn small" data-mv="100">Normal</button><button class="btn small" id="mStop" style="margin-left:auto">■ Stopp</button></div>
+   <div id="mlist"></div>
+   <h3>Eigener YouTube-Link</h3><div style="display:flex;gap:6px"><input id="mUrl" placeholder="https://www.youtube.com/watch?v=…" style="flex:1;min-width:0"><button class="btn" id="mGo">▶</button></div>
+   <div class="muted" style="font-size:12.5px;margin-top:8px;line-height:1.35">Hinweis: YouTube kann bei einzelnen Spielern Werbung einspielen. Lässt ein Video das Einbetten nicht zu, erscheint eine Meldung – dann einen anderen Link nehmen.</div>`;
+  const ML=$("#mlist");
+  Object.entries(MUSIC).forEach(([k,t])=>{ const r=document.createElement("div"); r.className="mrow"+(m&&m.key===k?" on":"");
+   r.innerHTML=`<button class="vb all" title="Für alle starten">${m&&m.key===k?"↻":"▶"}</button><div class="tt"><b>${esc(t.t)}</b><small>${esc(t.sc)} · ${esc(t.cue)}</small></div>`;
+   r.querySelector("button").onclick=()=>startMusic(k,t.id,t.t); ML.appendChild(r); });
+  $("#mStop").onclick=()=>{ S.music=null; changed(); applyMusic(); };
+  const mm=$("#mMaster"); mm.oninput=()=>{ $("#mMv").textContent=mm.value+" %"; if(S.music){ S.music.vol=+mm.value; applyVol(); } }; mm.onchange=()=>{ if(S.music) changed(); };
+  B.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{ if(!S.music) return; S.music.vol=+b.dataset.mv; changed(); applyVol(); });
+  $("#mGo").onclick=()=>{ const id=ytId($("#mUrl").value); if(!id){ toast("Das ist kein YouTube-Link"); return; } startMusic("custom:"+id,id,"Eigener Titel"); };
  }
  else if(slTab==="stimmen"){
   B.innerHTML=`<div style="display:flex;gap:6px;margin-bottom:6px"><button class="btn small ${vGroup==="szene"?"on":""}" data-g="szene" style="flex:1">Nach Szene</button><button class="btn small ${vGroup==="figur"?"on":""}" data-g="figur" style="flex:1">Nach Figur</button></div>
@@ -1046,6 +1078,32 @@ function stopVoice(){ if(VA){ VA.pause(); VA=null; } }
 $("#vol").oninput=()=>{ if(VA) VA.volume=vol(); };
 
 addEventListener("pagehide",()=>{ try{ if(NET.peer) NET.peer.destroy(); }catch(_){} });
+/* ---------- Musik (YouTube) ---------- */
+function ytId(u){ u=String(u||"").trim(); const m=u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/)||u.match(/^([\w-]{11})$/); return m?m[1]:null; }
+function startMusic(key,id,t){ S.music={key,id,t,ts:Date.now(),vol:S.music?S.music.vol:100}; changed(); applyMusic(); toast("Musik für alle: "+t); }
+let YT_READY=false, YTP=null, ytWant=null, ytLoaded=null, ytLoading=false;
+function loadYT(){ if(ytLoading) return; ytLoading=true; const sc=document.createElement("script"); sc.src="https://www.youtube.com/iframe_api"; sc.onerror=()=>toast("YouTube konnte nicht geladen werden"); document.head.appendChild(sc); }
+window.onYouTubeIframeAPIReady=()=>{ YTP=new YT.Player("ytp",{width:320,height:180,playerVars:{autoplay:1,controls:0,disablekb:1,playsinline:1,rel:0},events:{onReady:()=>{YT_READY=true; applyMusic();},onStateChange:onYtState,onError:onYtErr}}); };
+function onYtState(e){ if(e.data===YT.PlayerState.PLAYING){ $("#nowPlaying").classList.remove("need"); }
+ if(e.data===YT.PlayerState.ENDED&&ytWant){ YTP.seekTo(0); YTP.playVideo(); } }
+function onYtErr(e){ const c=e.data; toast(c===101||c===150?"Dieses Musikvideo erlaubt kein Abspielen auf anderen Seiten – bitte einen anderen Link nehmen":"Musik konnte nicht abgespielt werden ("+c+")"); }
+function musicNow(){ return ME.role==="sl"?S.music:(S.music?Object.assign({},S.music,{pos:S.music.pos+(Date.now()-(S._recv||Date.now()))/1000}):null); }
+function applyVol(){ if(!YT_READY||!YTP) return; const m=S.music; const v=Math.round((+$("#mvol").value)*((m?m.vol:100)/100)); YTP.setVolume(v); }
+function applyMusic(){
+ const m=musicNow(); const np=$("#nowPlaying");
+ np.classList.toggle("hide",!m); if(m) np.textContent="♫ "+m.t;
+ if(ME.role==="sl"&&slTab==="musik"&&!$("#left").contains(document.activeElement)) renderSL();
+ if(!m){ ytWant=null; ytLoaded=null; if(YT_READY&&YTP) YTP.stopVideo(); return; }
+ if(!YT_READY){ ytWant=m; loadYT(); return; }
+ const sig=m.id+"|"+m.ts; ytWant=m;
+ if(ytLoaded!==sig){ ytLoaded=sig; let pos=ME.role==="sl"?(Date.now()-m.ts)/1000:m.pos; const dur=YTP.getDuration&&YTP.getDuration(); 
+  YTP.loadVideoById({videoId:m.id,startSeconds:Math.max(0,pos)}); 
+  setTimeout(()=>{ try{ const d=YTP.getDuration(); if(d>0&&pos>d){ YTP.seekTo(pos%d,true); } if(YTP.getPlayerState()!==YT.PlayerState.PLAYING){ np.classList.add("need"); np.textContent="▶ Musik aktivieren"; } }catch(_){} },3500); }
+ applyVol();
+}
+$("#nowPlaying").onclick=()=>{ if(YT_READY&&YTP&&ytWant){ YTP.playVideo(); $("#nowPlaying").classList.remove("need"); $("#nowPlaying").textContent="♫ "+ytWant.t; } };
+$("#mvol").value=localStorage.getItem("gs-mvol")||45;
+$("#mvol").oninput=()=>{ localStorage.setItem("gs-mvol",$("#mvol").value); applyVol(); };
 /* SL-Reload: Raum direkt wieder öffnen */
 if(params.has("sl")&&params.get("raum")){ $("#lobbyMsg").innerHTML='Raum <b>'+esc(params.get("raum").toUpperCase())+'</b> – auf „Raum öffnen“ klicken, um weiterzumachen.'; }
 </script>
