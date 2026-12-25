@@ -72,6 +72,20 @@ h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
 .ping b{position:absolute;top:44px;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;background:#000a;padding:1px 6px;border-radius:3px}
 @keyframes ping{0%{transform:scale(.3);opacity:1}70%{opacity:1}100%{transform:scale(1.6);opacity:0}}
 
+#drawBar{position:absolute;left:14px;top:44px;z-index:4;display:flex;gap:4px;flex-wrap:wrap;max-width:calc(100% - 28px)}
+#drawBar button{background:#0f0d0ad9;border:1px solid var(--line);border-radius:5px;padding:3px 8px;font-size:13px;color:var(--ink)}
+#drawBar button:hover{border-color:var(--gold)}
+#drawBar button.on{background:var(--gold);color:#16130f;border-color:var(--gold)}
+#ann{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#toks{position:absolute;inset:0;pointer-events:none}
+.tok{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid #f3ead2;box-shadow:0 3px 8px #000b;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;text-shadow:0 1px 2px #000;pointer-events:auto;cursor:grab;background-size:cover;background-position:center 20%;user-select:none;touch-action:none}
+.tok.mine{border-color:var(--gold2)}
+.tok.lock{cursor:default}
+.tok.drag{cursor:grabbing;transform:scale(1.15);z-index:5}
+.tok small{position:absolute;top:34px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:400;white-space:nowrap;background:#000b;padding:0 5px;border-radius:3px}
+#stageInner.t-pen,#stageInner.t-x,#stageInner.t-tok{cursor:crosshair}
+#stageInner.t-erase{cursor:not-allowed}
+#stageInner.t-pen #stageImg,#stageInner.t-x #stageImg,#stageInner.t-erase #stageImg,#stageInner.t-tok #stageImg{cursor:inherit}
 /* Mappe */
 #mappe{height:150px;border-top:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column}
 #mappe .hd{display:flex;align-items:center;gap:10px;padding:6px 14px 0}
@@ -160,6 +174,8 @@ h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
 .ed-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .ed-grid label,.ed-row label{font-family:var(--caps);font-size:10.5px;letter-spacing:1.5px;color:var(--dim);display:block;margin-bottom:2px}
 .ed-grid input{width:100%}
+#slBody .tabs{flex-wrap:wrap}
+#slBody .tabs .btn{flex:1 1 30%}
 /* SL */
 .tabs{display:flex;gap:4px;margin:2px 0 10px}
 .tabs .btn{flex:1;font-family:var(--caps);font-size:11px;letter-spacing:1.5px;padding:6px 2px}
@@ -254,7 +270,8 @@ h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
    <div id="stageEmpty"><div class="k">❦</div><div>Noch liegt nichts auf dem Tisch.</div><div class="muted" style="margin-top:6px;font-size:14px" id="stageHint">Die Spielleitung legt hier Karten, Handouts und Bilder für alle aus.</div></div>
    <div id="stageCap" class="hide"></div>
    <div id="stageTools" class="hide"><button class="btn small" id="stageBig">Vergrößern</button><button class="btn small slonly" id="stageClear">Vom Tisch nehmen</button></div>
-   <div id="stageWrap" class="hide"><div id="stageInner"><img id="stageImg" alt=""></div></div>
+   <div id="drawBar" class="hide"><button data-tool="ping" class="on" title="Zeigen: kurz auf eine Stelle deuten">👆 Zeigen</button><button data-tool="tok" title="Eigene Figur hinsetzen – Figuren lassen sich jederzeit ziehen">● Figur</button><button data-tool="pen" title="Frei zeichnen">✎ Stift</button><button data-tool="x" title="Kreuz setzen">✕ Markieren</button><button data-tool="erase" title="Eigene Striche anklicken zum Löschen">⌫ Radieren</button><button id="clrMine" title="Alle eigenen Zeichnungen auf dieser Karte löschen">Meine löschen</button><select id="nscTok" class="slonly hide" style="padding:2px 6px;font-size:13px;background:#0f0d0ad9"><option value="">NSC-Figur setzen …</option></select><button id="clrAll" class="slonly hide" title="Alle Zeichnungen auf dieser Karte löschen">Alle löschen</button></div>
+   <div id="stageWrap" class="hide"><div id="stageInner"><img id="stageImg" alt="" draggable="false"><svg id="ann" xmlns="http://www.w3.org/2000/svg"></svg><div id="toks"></div></div></div>
   </div>
   <div id="mappe">
    <div class="hd"><h3 style="margin:0" id="mappeTitle">Deine Mappe</h3><span class="muted" style="font-size:13px" id="mappeHint">Alles, was du bekommen hast. Anklicken zum Ansehen.</span></div>
@@ -271,6 +288,7 @@ h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
     <button class="btn small" id="bonusB" title="Bonuswürfel (klicken für mehr)">Bonus 0</button>
     <button class="btn small" id="malusB" title="Strafwürfel (klicken für mehr)">Straf 0</button>
    </div>
+   <div class="r" id="diffRow"><span class="muted" style="font-size:13px">Schwierigkeit</span><button class="btn small on" data-diff="reg">Regulär</button><button class="btn small" data-diff="sch">Schwierig ½</button><button class="btn small" data-diff="ext">Extrem ⅕</button></div>
    <div class="r" id="quick"></div>
    <div class="r"><input id="formula" placeholder="Schaden, z. B. 1W10+1W4+2"><button class="btn" id="rollF">Würfeln</button></div>
    <div class="r slonly hide"><label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="hidden"> verdeckt würfeln (nur ich sehe es)</label></div>
@@ -387,10 +405,15 @@ const PREFIX="gelbersalon-1925-";
 
 /* ---------- Material-Katalog ---------- */
 const CAT=[];
-Object.entries(H).forEach(([k,h])=>CAT.push({id:"h:"+k,t:h.t,img:h.img,cat:"Handouts",secret:!!h.secret}));
+const SPLIT=new Set(["AUF","AUFX1","AUFX2","H2B","UHR1","UHR2","G1","G2"]); // Sammelseiten → einzeln unten
+Object.entries(H).forEach(([k,h])=>{ if(!SPLIT.has(k)) CAT.push({id:"h:"+k,t:h.t,img:h.img,cat:"Handouts",secret:!!h.secret}); });
+[["vertraute","Die Vertraute"],["traeumer","Der Träumer"],["sonderauftrag","Der Sonderauftrag"],["bekanntschaft","Die alte Bekanntschaft"],["spitzel","Der Spitzel"]].forEach(([f,t])=>CAT.push({id:"a:"+f,t:"Aufhänger · "+t,img:"auf_"+f,cat:"Handouts",secret:true}));
+for(let n=31;n<=36;n++) CAT.push({id:"e:"+n,t:"Einladung Nr. "+n+" (Lambert)",img:"einl_"+n,cat:"Handouts"});
+[["2000","Empfang"],["2045",""],["2100","Diner"],["2145",""],["2230","Rede des Gastgebers"],["2300","Der Vorhang"],["2330","Zweiter Akt"],["2400",""]].forEach(([u,t])=>CAT.push({id:"u:"+u,t:"Uhr "+u.slice(0,2)+":"+u.slice(2)+(t?" · "+t:""),img:"uhr_"+u,cat:"Uhr"}));
 CAT.push({id:"b:villa",t:"Villa Vautrin · Auffahrt",img:"villa_auffahrt",cat:"Bilder"});
 [["Karte1_Paris_Spieler","Karte 1 · Paris und Umgebung"],["Karte2_Villa_Spieler","Karte 2 · Villa, Erdgeschoss (Colettes Skizze)"],["Karte2b_Obergeschoss_Spieler","Karte 2b · Villa, Obergeschoss"],["Karte3a_Theater_Spieler","Karte 3a · Privattheater"],["Karte3b_Keller_Spieler","Karte 3b · Keller"],["Karte4a_Ashcombe_Spieler","Karte 4a · Ashcombes Wohnung"],["Karte4b_Pembroke_Spieler","Karte 4b · Pembrokes Räume"],["Karte4c_Lutetia_Spieler","Karte 4c · Hôtel Lutetia"]].forEach(([f,t])=>CAT.push({id:"k:"+f,t,img:f,cat:"Karten"}));
-Object.entries(NSC).forEach(([k,n])=>CAT.push({id:"n:"+k,t:n.n,img:"nsc_"+k,cat:"Gesichter",sub:n.s}));
+const FACES=["pembroke","fevrier","colette","louis","vautrin","adler","oberle","riedel","duclos","leib","blasse"];
+FACES.forEach(k=>CAT.push({id:"n:"+k,t:NSC[k].n.replace(/ \(.*\)$/,""),img:"face_"+k,cat:"Gesichter",sub:NSC[k].s}));
 SHEETS.forEach(t=>t.pages.forEach((pg,i)=>CAT.push({id:"s:"+pg,t:"Charakterbogen · "+t.name+" ("+(i+1)+"/2)",img:pg,cat:"Bögen"})));
 const CATBY=Object.fromEntries(CAT.map(c=>[c.id,c]));
 const SORD=["pro","s1","s2","s3","zw","s4","s5","s6","s7","s8","s9","s10","s11","s12","s13"];
@@ -462,6 +485,7 @@ function hostRecv(c,m){
  if(!c.name) return;
  const p=S.players[c.name];
  if(m.t==="sheet"){ p.sheet=cleanSheet(m.sheet); changed(); }
+ else if(m.t==="ann"){ annApply(c.name,m.o); }
  else if(m.t==="roll"){ const r=checkRoll(m.r,c.name); if(r) addRoll(r); }
  else if(m.t==="ping"){ broadcast({t:"ping",x:+m.x,y:+m.y,who:c.name}); showPing(+m.x,+m.y,c.name); }
 }
@@ -469,13 +493,14 @@ function cleanSheet(s){ if(!s||typeof s!=="object")return null; const n=v=>Math.
  return {tp:n(s.tp),tpmax:n(s.tpmax),sta:n(s.sta),stamax:n(s.stamax),mp:n(s.mp),mpmax:n(s.mpmax),gl:n(s.gl),glmax:n(s.glmax),occ:String(s.occ||"").slice(0,60),
   attr:Object.fromEntries(ATTR.filter(a=>s.attr&&s.attr[a]!=null).map(a=>[a,n(s.attr[a])])),bio:String(s.bio||"").slice(0,4000),
   skills:(Array.isArray(s.skills)?s.skills:[]).slice(0,80).map(x=>x.length>2&&x[2]!=null?[String(x[0]||"").slice(0,40),n(x[1]),n(x[2])]:[String(x[0]||"").slice(0,40),n(x[1])])}; }
-function checkRoll(r,who){ if(!r||typeof r!=="object")return null; r.who=who; r.id=String(r.id||rid()).slice(0,12); r.hidden=false; r.label=String(r.label||"").slice(0,60); return r; }
+function checkRoll(r,who){ if(!r||typeof r!=="object")return null; r.who=who; r.id=String(r.id||rid()).slice(0,12); r.hidden=false; r.label=String(r.label||"").slice(0,60); if(!["reg","sch","ext"].includes(r.diff)) delete r.diff; return r; }
 
 function viewFor(name){ // gefilterte Sicht für einen Spieler
  const v={players:{},stage:S.stage,banner:S.banner,slName:"Spielleitung"};
  for(const [k,p] of Object.entries(S.players)) v.players[k]={name:p.name,char:p.char,col:p.col,online:p.online,sheet:p.sheet?{tp:p.sheet.tp,tpmax:p.sheet.tpmax,sta:p.sheet.sta,stamax:p.sheet.stamax,mp:p.sheet.mp,mpmax:p.sheet.mpmax,gl:p.sheet.gl,glmax:p.sheet.glmax}:null};
  v.shared=S.shared.filter(x=>x.to==="*"||x.to.includes(name)).map(x=>({id:x.id,ts:x.ts,all:x.to==="*"}));
  v.log=S.log.filter(r=>!r.hidden).slice(-80);
+ v.ann=S.stage&&S.ann&&S.ann[S.stage.id]?{[S.stage.id]:S.ann[S.stage.id]}:{};
  v.mySheet=S.players[name]&&S.players[name].sheet;
  return v;
 }
@@ -560,13 +585,87 @@ function renderTop(){
 }
 function renderStage(){
  const st=S.stage, it=st&&CATBY[st.id];
- $("#stageEmpty").classList.toggle("hide",!!it); $("#stageWrap").classList.toggle("hide",!it); $("#stageCap").classList.toggle("hide",!it); $("#stageTools").classList.toggle("hide",!it);
+ $("#stageEmpty").classList.toggle("hide",!!it); if(!it) $("#drawBar").classList.add("hide"); $("#stageWrap").classList.toggle("hide",!it); $("#stageCap").classList.toggle("hide",!it); $("#stageTools").classList.toggle("hide",!it);
  if(!it) return;
  const src=IMG(it.img); if($("#stageImg").getAttribute("src")!==src) $("#stageImg").src=src;
  $("#stageCap").textContent=it.t;
+ $("#drawBar").classList.remove("hide");
+ renderAnn();
 }
-$("#stageImg").addEventListener("click",e=>{ const r=e.target.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
- if(ME.role==="sl"){ broadcast({t:"ping",x,y,who:"Spielleitung"}); showPing(x,y,"Spielleitung"); } else if(NET.host) NET.host.send({t:"ping",x,y}); });
+/* ---------- Zeichnen und Figuren ---------- */
+let tool="ping", drawing=null, dragTok=null;
+const myKey=()=>ME.role==="sl"?"Spielleitung":ME.name;
+function annOf(){ return (S.ann&&S.stage&&S.ann[S.stage.id])||{tokens:{},strokes:[]}; }
+function relXY(e){ const r=$("#stageImg").getBoundingClientRect(); return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]; }
+function aspect(){ const im=$("#stageImg"); return im.naturalWidth?im.naturalHeight/im.naturalWidth:0.7; }
+document.querySelectorAll("#drawBar [data-tool]").forEach(b=>b.onclick=()=>{ tool=b.dataset.tool; document.querySelectorAll("#drawBar [data-tool]").forEach(x=>x.classList.toggle("on",x===b)); $("#stageInner").className="t-"+tool; });
+Object.entries(NSC).forEach(([k,n])=>{ const o=document.createElement("option"); o.value=k; o.textContent=n.n.replace(/ \(.*\)$/,"").replace(/[„“]/g,""); $("#nscTok").appendChild(o); });
+$("#nscTok").onchange=e=>{ const k=e.target.value; e.target.value=""; if(!k) return; annSend({op:"tok",key:"n:"+k,x:0.5,y:0.5}); toast("Figur steht in der Mitte – ziehen zum Bewegen, Doppelklick entfernt"); };
+$("#clrMine").onclick=()=>annSend({op:"clear",mine:true});
+$("#clrAll").onclick=()=>{ if(confirm("Alle Zeichnungen und Markierungen auf dieser Karte löschen? Figuren bleiben stehen.")) annSend({op:"clear",mine:false}); };
+function annSend(o){ if(!S.stage) return; o.id=S.stage.id; if(ME.role==="sl") annApply("Spielleitung",o); else if(NET.host){ annApply(ME.name,o,true); NET.host.send({t:"ann",o}); } }
+// gemeinsame Logik; local=true heißt nur Vorschau beim Spieler
+function annApply(who,o,local){
+ if(!o||typeof o!=="object"||!CATBY[o.id]) return;
+ const isSL=who==="Spielleitung";
+ S.ann=S.ann||{}; const A=S.ann[o.id]||(S.ann[o.id]={tokens:{},strokes:[]});
+ const f=v=>Math.max(0,Math.min(1,Math.round((+v||0)*1000)/1000));
+ if(o.op==="tok"){ const key=String(o.key||""); if(!isSL&&key!==who) return; if(!isSL&&key.startsWith("n:")) return; A.tokens[key]={x:f(o.x),y:f(o.y)}; }
+ else if(o.op==="untok"){ const key=String(o.key||""); if(!isSL&&key!==who) return; delete A.tokens[key]; }
+ else if(o.op==="stroke"){ const st=o.s||{}; const pts=(Array.isArray(st.pts)?st.pts:[]).slice(0,600).map(p=>[f(p[0]),f(p[1])]); if(!pts.length) return; if(A.strokes.length>400) A.strokes.shift(); A.strokes.push({sid:String(st.sid||rid()).slice(0,12),who,kind:st.kind==="x"?"x":"pen",pts}); }
+ else if(o.op==="erase"){ A.strokes=A.strokes.filter(x=>!(x.sid===o.sid&&(isSL||x.who===who))); }
+ else if(o.op==="clear"){ A.strokes=(o.mine||!isSL)?A.strokes.filter(x=>x.who!==who):[]; }
+ else return;
+ if(local) renderAnn(); else changed();
+}
+function renderAnn(){
+ const svg=$("#ann"); if(!svg) return; const A=annOf(); const W=1000, H=Math.round(1000*aspect());
+ svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.setAttribute("preserveAspectRatio","none");
+ let h="";
+ const all=A.strokes.concat(drawing?[drawing]:[]);
+ all.forEach(st=>{ const c=colorOf(st.who); if(st.kind==="x"){ const [x,y]=st.pts[0]; const X=x*W,Y=y*H,r=14; h+=`<g stroke="#000a" stroke-width="9" stroke-linecap="round"><line x1="${X-r}" y1="${Y-r}" x2="${X+r}" y2="${Y+r}"/><line x1="${X-r}" y1="${Y+r}" x2="${X+r}" y2="${Y-r}"/></g><g stroke="${c}" stroke-width="5" stroke-linecap="round"><line x1="${X-r}" y1="${Y-r}" x2="${X+r}" y2="${Y+r}"/><line x1="${X-r}" y1="${Y+r}" x2="${X+r}" y2="${Y-r}"/></g>`; }
+  else { const pts=st.pts.map(p=>(p[0]*W).toFixed(1)+","+(p[1]*H).toFixed(1)).join(" "); h+=`<polyline points="${pts}" fill="none" stroke="#0008" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`; } });
+ svg.innerHTML=h;
+ const T=$("#toks"); const keep=dragTok&&dragTok.key; 
+ [...T.children].forEach(el=>{ if(el.dataset.k!==keep) el.remove(); });
+ Object.entries(A.tokens).forEach(([key,pos])=>{ if(key===keep) return; T.appendChild(tokEl(key,pos)); });
+}
+function tokInfo(key){
+ if(key.startsWith("n:")){ const k=key.slice(2); const label=NSC[k]?NSC[k].n.replace(/ \(.*\)$/,"").replace(/[„“]/g,""):k; return {label,img:FACES.includes(k)?IMG("face_"+k):null,col:"#5a4a35",ini:label.replace(/^(Dr\.|Prof\.|Minister|Fürst|Madame|M\.)\s*/,"").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase()}; }
+ if(key==="Spielleitung") return {label:"Spielleitung",col:"#e5c66a",ini:"SL"};
+ const p=S.players[key]; const nm=(p&&p.char)||key; return {label:nm,col:colorOf(key),ini:nm.replace(/^(Dr\.|Prof\.)\s*/,"").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase()};
+}
+function tokEl(key,pos){
+ const inf=tokInfo(key); const d=document.createElement("div"); d.className="tok"; d.dataset.k=key;
+ const can=ME.role==="sl"||key===ME.name; if(key===myKey()) d.classList.add("mine"); if(!can) d.classList.add("lock");
+ d.style.left=pos.x*100+"%"; d.style.top=pos.y*100+"%";
+ if(inf.img){ d.style.backgroundImage=`url(${inf.img})`; d.style.backgroundColor="#222"; } else { d.style.background=inf.col; d.textContent=inf.ini; }
+ const lab=document.createElement("small"); lab.textContent=inf.label; d.appendChild(lab); d.title=inf.label+(can?" – ziehen zum Bewegen, Doppelklick entfernt":"");
+ if(can){
+  d.addEventListener("pointerdown",e=>{ e.preventDefault(); e.stopPropagation(); d.setPointerCapture(e.pointerId); dragTok={key,el:d,last:0}; d.classList.add("drag"); });
+  d.addEventListener("pointermove",e=>{ if(!dragTok||dragTok.el!==d) return; const [x,y]=relXY(e); d.style.left=x*100+"%"; d.style.top=y*100+"%"; const now=Date.now(); if(now-dragTok.last>140){ dragTok.last=now; annSend({op:"tok",key,x,y}); } });
+  d.addEventListener("pointerup",e=>{ if(!dragTok||dragTok.el!==d) return; const [x,y]=relXY(e); d.classList.remove("drag"); dragTok=null; annSend({op:"tok",key,x,y}); });
+  d.addEventListener("dblclick",e=>{ e.stopPropagation(); annSend({op:"untok",key}); });
+ }
+ return d;
+}
+const SI=$("#stageInner");
+SI.addEventListener("pointerdown",e=>{
+ if(e.target.closest(".tok")||!S.stage) return; const [x,y]=relXY(e);
+ if(tool==="pen"){ e.preventDefault(); SI.setPointerCapture(e.pointerId); drawing={sid:rid(),who:myKey(),kind:"pen",pts:[[x,y]]}; renderAnn(); }
+});
+SI.addEventListener("pointermove",e=>{ if(!drawing) return; const [x,y]=relXY(e); const l=drawing.pts[drawing.pts.length-1]; if(Math.hypot(x-l[0],(y-l[1])*aspect())>0.004){ drawing.pts.push([x,y]); renderAnn(); } });
+SI.addEventListener("pointerup",e=>{ if(!drawing) return; const st=drawing; drawing=null; if(st.pts.length===1) st.pts.push([st.pts[0][0]+0.002,st.pts[0][1]]); annSend({op:"stroke",s:st}); });
+SI.addEventListener("click",e=>{
+ if(e.target.closest(".tok")||!S.stage) return; const [x,y]=relXY(e);
+ if(tool==="ping"){ if(ME.role==="sl"){ broadcast({t:"ping",x,y,who:"Spielleitung"}); showPing(x,y,"Spielleitung"); } else if(NET.host) NET.host.send({t:"ping",x,y}); }
+ else if(tool==="tok"){ annSend({op:"tok",key:myKey(),x,y}); }
+ else if(tool==="x"){ annSend({op:"stroke",s:{sid:rid(),kind:"x",pts:[[x,y]]}}); }
+ else if(tool==="erase"){ const A=annOf(); const asp=aspect(); let best=null,bd=0.025;
+  A.strokes.forEach(st=>{ if(ME.role!=="sl"&&st.who!==ME.name) return; st.pts.forEach(p=>{ const d=Math.hypot(p[0]-x,(p[1]-y)*asp); if(d<bd){bd=d;best=st;} }); });
+  if(best) annSend({op:"erase",sid:best.sid}); else toast(ME.role==="sl"?"Kein Strich in der Nähe":"Kein eigener Strich in der Nähe"); }
+});
+$("#stageImg").addEventListener("load",renderAnn);
 function showPing(x,y,who){ const inner=$("#stageInner"); if($("#stageWrap").classList.contains("hide")) return; const p=document.createElement("div"); p.className="ping"; p.style.left=(x*100)+"%"; p.style.top=(y*100)+"%"; const c=colorOf(who); p.style.borderColor=c; p.innerHTML='<b style="color:'+c+'">'+esc(who)+'</b>'; inner.appendChild(p); setTimeout(()=>p.remove(),1700); beep(); }
 $("#stageBig").onclick=()=>{ const it=S.stage&&CATBY[S.stage.id]; if(it) openLB(it); };
 $("#stageClear").onclick=()=>{ S.stage=null; changed(); };
@@ -675,7 +774,7 @@ function renderSL(){
    T.appendChild(d); });
  }
  else if(slTab==="material"){
-  const cats=["Handouts","Karten","Bilder","Gesichter","Bögen"];
+  const cats=["Handouts","Karten","Gesichter","Uhr","Bilder","Bögen"];
   B.innerHTML=`<div class="tabs">${cats.map(c=>`<button class="btn small ${libCat===c?"on":""}" data-c="${c}">${c}</button>`).join("")}</div><input id="libFilter" placeholder="Suchen …" value="${esc(libFilter)}"><div class="lib" id="lib"></div>
   <div class="muted" style="font-size:13px;margin-top:10px">Anklicken → auf den Tisch legen oder einzelnen Spielern in die Mappe geben. <span style="color:var(--red)">Verdeckt</span> = nur für bestimmte Spieler gedacht.</div>`;
   B.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{libCat=b.dataset.c; renderSL();});
@@ -765,6 +864,7 @@ function shareDlg(c){
  <div class="bb"><img src="${IMG(c.img)}" alt=""><div class="opts">
   <button class="btn gold" id="dStage">Auf den Tisch legen (alle sehen es groß)</button>
   <button class="btn" id="dAll">Allen in die Mappe geben</button>
+  ${c.id.startsWith("n:")?'<button class="btn" id="dTok">Als Figur auf die Karte stellen</button>':""}
   <h3>Nur an bestimmte Spieler</h3>
   ${players.length?players.map(p=>`<label class="chk"><input type="checkbox" value="${esc(p.name)}" ${got&&got.to!=="*"&&got.to.includes(p.name)?"checked":""}><i style="background:${COLORS[p.col%COLORS.length]}"></i>${esc(p.char||p.name)} <span class="muted">· ${esc(p.name)}</span></label>`).join(""):'<div class="muted">Noch keine Spieler im Raum.</div>'}
   ${players.length?'<button class="btn" id="dSome">Den Ausgewählten geben</button>':""}
@@ -775,6 +875,7 @@ function shareDlg(c){
  $("#dX").onclick=close; D.onclick=e=>{ if(e.target===D) close(); };
  const give=to=>{ S.shared=S.shared.filter(x=>x.id!==c.id); S.shared.push({id:c.id,to,ts:Date.now()}); };
  $("#dStage").onclick=()=>{ S.stage={id:c.id,ts:Date.now()}; if(!got||got.to!=="*") give("*"); changed(); close(); toast("Liegt auf dem Tisch: "+c.t); };
+ if($("#dTok")) $("#dTok").onclick=()=>{ if(!S.stage){ toast("Erst eine Karte auf den Tisch legen"); return; } annSend({op:"tok",key:c.id,x:0.5,y:0.5}); close(); toast(c.t+" steht in der Mitte der Karte – ziehen zum Bewegen"); };
  $("#dAll").onclick=()=>{ give("*"); changed(); close(); toast("Alle haben: "+c.t); };
  if($("#dSome")) $("#dSome").onclick=()=>{ const sel=[...D.querySelectorAll(".chk input:checked")].map(i=>i.value); if(!sel.length){toast("Niemand ausgewählt");return;} give(sel); changed(); close(); toast(c.t+" → "+sel.join(", ")); };
  if($("#dTake")) $("#dTake").onclick=()=>{ S.shared=S.shared.filter(x=>x.id!==c.id); if(S.stage&&S.stage.id===c.id) S.stage=null; changed(); close(); };
@@ -794,6 +895,18 @@ addEventListener("keydown",e=>{ if(e.key==="Escape"){ $("#lb").classList.add("hi
 
 /* ---------- Würfel ---------- */
 const rnd=n=>{ const a=new Uint32Array(1); crypto.getRandomValues(a); return 1+(a[0]%n); };
+let diff="reg"; const RANK={pat:0,fail:1,reg:2,sch:3,ext:4}; const DNAME={reg:"Regulär",sch:"Schwierig",ext:"Extrem"};
+function updDiff(){ document.querySelectorAll("[data-diff]").forEach(b=>b.classList.toggle("on",b.dataset.diff===diff)); }
+document.querySelectorAll("[data-diff]").forEach(b=>b.onclick=()=>{ diff=b.dataset.diff; updDiff(); });
+function need(r){ return r.diff==="sch"?Math.floor(r.target/2):r.diff==="ext"?Math.floor(r.target/5):r.target; }
+function verdict(r){ // {ok, text, cls}
+ if(!r.target) return null;
+ if(!r.diff||r.diff==="reg") return {ok:RANK[r.lvl]>=2,text:LVL[r.lvl],cls:r.lvl};
+ const ok=RANK[r.lvl]>=RANK[r.diff];
+ if(r.lvl==="pat") return {ok:false,text:"Patzer",cls:"pat"};
+ if(ok) return {ok:true,text:DNAME[r.diff]+" geschafft"+(r.lvl==="ext"&&r.diff==="sch"?" (sogar extrem)":""),cls:r.lvl};
+ return {ok:false,text:DNAME[r.diff]+" misslungen",cls:"fail"};
+}
 function pctRoll(target,b,m){
  const units=rnd(10)-1; const net=b-m; const nT=1+Math.abs(net);
  const tens=[]; for(let i=0;i<nT;i++) tens.push(rnd(10)-1);
@@ -820,7 +933,7 @@ function emitRoll(r,label){
  else { r.who=ME.name; if(!NET.host){toast("Keine Verbindung zum Tisch");return;} NET.host.send({t:"roll",r}); animateRoll(r); pendingLocal.add(r.id); }
 }
 const pendingLocal=new Set();
-function doPct(val,label){ const v=parseInt(val)||0; emitRoll(pctRoll(v>0?Math.min(v,99):0,bonus,malus),label); bonus=0;malus=0; updBM(); }
+function doPct(val,label){ const v=parseInt(val)||0; const r=pctRoll(v>0?Math.min(v,99):0,bonus,malus); if(r.target) r.diff=diff; emitRoll(r,label); bonus=0;malus=0; updBM(); diff="reg"; updDiff(); }
 $("#rollPct").onclick=()=>doPct($("#pval").value,$("#pval").value?"Probe":"");
 $("#pval").onkeydown=e=>{ if(e.key==="Enter") $("#rollPct").click(); };
 function updBM(){ $("#bonusB").textContent="Bonus "+bonus; $("#malusB").textContent="Straf "+malus; $("#bonusB").classList.toggle("on",bonus>0); $("#malusB").classList.toggle("on",malus>0); }
@@ -837,7 +950,7 @@ function animateRoll(r){
  if(lastAnim===r.id) return; lastAnim=r.id; const dur=1250+((r.tens?r.tens.length+1:(r.dice||[]).length))*70; animEnd[r.id]=Date.now()+dur; setTimeout(renderLog,dur+30);
  const T=$("#tray"); T.querySelectorAll(".die").forEach(d=>d.remove());
  const W=T.clientWidth, Hh=T.clientHeight-40; const col=colorOf(r.who);
- $("#trayWho").innerHTML='<span style="color:'+col+'">●</span> '+esc(r.who)+(r.label?' · '+esc(r.label):"")+(r.kind==="pct"&&r.target?' · auf '+r.target+' %':"")+(r.hidden?' · verdeckt':"");
+ $("#trayWho").innerHTML='<span style="color:'+col+'">●</span> '+esc(r.who)+(r.label?' · '+esc(r.label):"")+(r.kind==="pct"&&r.target?' · auf '+r.target+' %'+(r.diff&&r.diff!=="reg"?' · '+DNAME[r.diff]+' (≤ '+need(r)+')':""):"")+(r.hidden?' · verdeckt':"");
  $("#trayRes").innerHTML="";
  const specs=[];
  if(r.kind==="pct"){ r.tens.forEach((t,i)=>specs.push({s:10,face:t*10===0?"00":String(t*10),drop:r.tens.length>1&&i!==r.pick,rand:()=>String(Math.floor(Math.random()*10)*10).padStart(2,"0")})); specs.push({s:10,face:String(r.units),rand:()=>String(Math.floor(Math.random()*10))}); }
@@ -854,7 +967,7 @@ function animateRoll(r){
   setTimeout(()=>{ clearInterval(iv); b.textContent=sp.face; d.style.transform=`translate(${ex}px,${ey}px)`; d.getAnimations().forEach(a=>a.cancel()); d.animate([{transform:`translate(${ex}px,${ey}px) scale(1.25)`},{transform:`translate(${ex}px,${ey}px) scale(1)`}],{duration:220,fill:"forwards"}); if(sp.drop) d.classList.add("drop"); },1000+i*70);
   return d; });
  rattle(n);
- setTimeout(()=>{ let html; if(r.kind==="pct"){ html=`<b style="font-size:24px">${r.result}</b>`; if(r.lvl){ html+=`<span class="lvl lv-${r.lvl}">${LVL[r.lvl]}</span>`; if(r.lvl==="ext"||r.lvl==="pat") els.forEach(e=>e.classList.add("glow")); } if(r.b>r.m) html+=` <span class="muted" style="font-size:13px">(Bonus)</span>`; if(r.m>r.b) html+=` <span class="muted" style="font-size:13px">(Straf)</span>`; }
+ setTimeout(()=>{ let html; if(r.kind==="pct"){ html=`<b style="font-size:24px">${r.result}</b>`; if(r.lvl){ const vd=verdict(r); html+=`<span class="lvl lv-${vd.cls}">${vd.text}</span>`; if(r.lvl==="ext"||r.lvl==="pat") els.forEach(e=>e.classList.add("glow")); } if(r.b>r.m) html+=` <span class="muted" style="font-size:13px">(Bonus)</span>`; if(r.m>r.b) html+=` <span class="muted" style="font-size:13px">(Straf)</span>`; }
   else html=`<b style="font-size:24px">${r.result}</b> <span class="muted" style="font-size:14px">${esc(r.f)}${r.dice.length>1||r.mod?" · "+r.dice.map(d=>(d.sign<0?"−":"")+d.v).join(" + ")+(r.mod?(r.mod>0?" + ":" − ")+Math.abs(r.mod):""):""}</span>`;
   $("#trayRes").innerHTML=html; clack(); },1150+n*70);
 }
@@ -863,7 +976,7 @@ function renderLog(){
  const L=$("#log"); const list=(S.log||[]).slice(-80).reverse().filter(r=>!(animEnd[r.id]>Date.now()));
  L.innerHTML=list.length?"":'<div class="muted" style="padding:10px 0;font-size:14px">Noch keine Würfe.</div>';
  list.forEach(r=>{ const d=document.createElement("div"); d.className="le"+(r.hidden?" hid":""); const c=colorOf(r.who);
-  let body; if(r.kind==="pct"){ body=`<span class="big">${r.result}</span>`+(r.target?`<span class="lv-${r.lvl}">${LVL[r.lvl]}</span> <span class="d">auf ${r.target} %${r.b>r.m?" · Bonus":""}${r.m>r.b?" · Straf":""}${r.tens.length>1?" · Zehner "+r.tens.map(t=>t*10||"00").join("/"):""}</span>`:`<span class="d">W100</span>`); }
+  let body; if(r.kind==="pct"){ const vd=verdict(r); body=`<span class="big">${r.result}</span>`+(r.target?`<span class="lv-${vd.cls}">${vd.text}</span> <span class="d">auf ${r.target} %${r.diff&&r.diff!=="reg"?" · "+DNAME[r.diff]+" ≤ "+need(r):""}${r.b>r.m?" · Bonus":""}${r.m>r.b?" · Straf":""}${r.tens.length>1?" · Zehner "+r.tens.map(t=>t*10||"00").join("/"):""}</span>`:`<span class="d">W100</span>`); }
   else body=`<span class="big">${r.result}</span><span class="d">${esc(r.f)} (${r.dice.map(x=>x.v).join(", ")}${r.mod?(r.mod>0?" +":" ")+r.mod:""})</span>`;
   d.innerHTML=`<span class="t">${esc(r.t||"")}</span><span class="n" style="color:${c}">${esc(r.who)}</span>${r.label?` · ${esc(r.label)}`:""}${r.hidden?" · verdeckt":""}<br>${body}`; L.appendChild(d); });
 }
