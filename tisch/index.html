@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der Gelbe Salon · Spieltisch</title>
+<style>
+@font-face{font-family:"EB Garamond";src:url(../fonts/eb-garamond-latin-400-normal.ttf)}
+@font-face{font-family:"EB Garamond";font-weight:600 700;src:url(../fonts/eb-garamond-latin-700-normal.ttf)}
+@font-face{font-family:"EB Garamond";font-style:italic;src:url(../fonts/eb-garamond-latin-400-italic.ttf)}
+@font-face{font-family:"Cinzel";src:url(../fonts/cinzel-latin-400-normal.ttf)}
+@font-face{font-family:"Cinzel";font-weight:700;src:url(../fonts/cinzel-latin-700-normal.ttf)}
+:root{--bg:#16130f;--panel:#1f1b16;--panel2:#29231c;--line:#3b3226;--ink:#ece3cf;--dim:#a89a80;--gold:#c9a13b;--gold2:#e5c66a;--red:#b44a3a;--green:#6f9a5a;
+--serif:"EB Garamond",Georgia,serif;--caps:"Cinzel",Georgia,serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:16px}
+button{font-family:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:15px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input:focus,select:focus{outline:1px solid var(--gold)}
+h2,h3{font-family:var(--caps);font-weight:400;letter-spacing:2px;color:var(--gold);margin:0}
+h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
+.muted{color:var(--dim)}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 11px;font-size:14.5px}
+.btn:hover{border-color:var(--gold);color:var(--gold2)}
+.btn.gold{background:var(--gold);color:#16130f;border-color:var(--gold)}
+.btn.gold:hover{background:var(--gold2);color:#16130f}
+.btn.small{padding:3px 8px;font-size:13px}
+.btn.on{background:var(--gold);color:#16130f;border-color:var(--gold)}
+.hide{display:none!important}
+
+/* Eingang */
+#lobby{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#2a2217 0%,#0d0b08 75%);z-index:50}
+#lobby .card{width:min(520px,94vw);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:28px 30px 24px;box-shadow:0 20px 60px #000a}
+#lobby h1{font-family:var(--caps);font-weight:400;color:var(--gold);letter-spacing:4px;font-size:26px;text-align:center;margin:0 0 4px}
+#lobby .sub{text-align:center;color:var(--dim);font-style:italic;margin-bottom:22px}
+#lobby label{display:block;font-family:var(--caps);font-size:11px;letter-spacing:2px;color:var(--dim);margin:12px 0 4px}
+#lobby input{width:100%;font-size:17px;padding:9px 11px}
+#lobby .row{display:flex;gap:10px;margin-top:18px}
+#lobby .row .btn{flex:1;padding:10px;font-size:16px}
+#lobby .or{text-align:center;color:var(--dim);font-family:var(--caps);font-size:11px;letter-spacing:3px;margin:22px 0 0;border-top:1px solid var(--line);padding-top:16px}
+#lobbyMsg{min-height:22px;margin-top:12px;color:var(--gold2);text-align:center}
+#code{text-transform:uppercase;letter-spacing:6px;font-family:var(--caps)}
+
+/* Raum */
+#app{display:grid;grid-template-columns:300px 1fr 370px;grid-template-rows:50px 1fr;height:100vh}
+#top{grid-column:1/4;display:flex;align-items:center;gap:12px;padding:0 14px;background:#0f0d0a;border-bottom:1px solid var(--line)}
+#top .title{font-family:var(--caps);color:var(--gold);letter-spacing:2px;font-size:16px;white-space:nowrap}
+#banner{flex:1;text-align:center;font-style:italic;color:var(--gold2);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#people{display:flex;gap:6px;align-items:center}
+.pp{display:flex;align-items:center;gap:5px;font-size:13.5px;background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:2px 9px 2px 6px}
+.pp i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.pp.off{opacity:.45}
+#roomcode{font-family:var(--caps);letter-spacing:3px;font-size:13px;color:var(--dim);cursor:pointer;white-space:nowrap}
+#roomcode b{color:var(--gold2)}
+#net{width:10px;height:10px;border-radius:50%;background:#777;display:inline-block;margin-right:4px}
+#net.ok{background:var(--green)} #net.bad{background:var(--red)}
+
+#left{border-right:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:10px 14px 40px}
+#center{display:flex;flex-direction:column;min-width:0;min-height:0}
+#right{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+
+/* Tisch */
+#stage{flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#2b2318 0%,#120f0b 80%);min-height:0}
+#stageEmpty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--dim);text-align:center;padding:30px}
+#stageEmpty .k{font-family:var(--caps);letter-spacing:6px;color:#5d4f3a;font-size:40px;margin-bottom:12px}
+#stageWrap{position:absolute;inset:14px;display:flex;align-items:center;justify-content:center}
+#stageInner{position:relative;max-width:100%;max-height:100%}
+#stageImg{display:block;max-width:100%;max-height:calc(100vh - 50px - 170px);box-shadow:0 10px 40px #000c;border-radius:3px;cursor:crosshair;user-select:none}
+#stageCap{position:absolute;left:14px;top:10px;font-family:var(--caps);letter-spacing:2px;font-size:12px;color:var(--gold2);background:#0f0d0acc;padding:4px 10px;border-radius:4px;z-index:3}
+#stageTools{position:absolute;right:14px;top:10px;display:flex;gap:6px;z-index:3}
+.ping{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid;pointer-events:none;animation:ping 1.6s ease-out forwards}
+.ping b{position:absolute;top:44px;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;background:#000a;padding:1px 6px;border-radius:3px}
+@keyframes ping{0%{transform:scale(.3);opacity:1}70%{opacity:1}100%{transform:scale(1.6);opacity:0}}
+
+/* Mappe */
+#mappe{height:150px;border-top:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column}
+#mappe .hd{display:flex;align-items:center;gap:10px;padding:6px 14px 0}
+#mappeList{flex:1;display:flex;gap:10px;overflow-x:auto;padding:8px 14px 10px;align-items:stretch}
+.th{flex:0 0 auto;width:96px;background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:4px;cursor:pointer;position:relative;display:flex;flex-direction:column}
+.th:hover{border-color:var(--gold)}
+.th img{width:100%;height:68px;object-fit:cover;object-position:top;border-radius:3px;background:#000}
+.th span{font-size:11.5px;line-height:1.15;margin-top:3px;max-height:28px;overflow:hidden}
+.th .new{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#16130f;font-size:10px;font-family:var(--caps);padding:1px 5px;border-radius:8px}
+.th .who{position:absolute;top:6px;left:6px;font-size:10px;background:#000b;padding:0 4px;border-radius:3px}
+
+/* Würfel */
+#tray{height:200px;position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+ background:radial-gradient(ellipse at 50% 40%,#3a2c1c 0%,#21180f 70%,#150f09 100%)}
+#tray::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 40px #000c;pointer-events:none}
+#trayRes{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:17px;z-index:5;text-shadow:0 1px 4px #000}
+#trayRes .lvl{font-family:var(--caps);letter-spacing:2px;font-size:14px;margin-left:6px}
+#trayWho{position:absolute;left:10px;top:8px;font-size:13px;z-index:5;color:var(--dim)}
+.die{position:absolute;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:21px;color:#1b140c;will-change:transform}
+.die .face{position:absolute;inset:0;background:var(--dc,#efe4c8)}
+.die .face::after{content:"";position:absolute;inset:0;background:linear-gradient(140deg,#fff9 0%,#fff0 45%,#0003 100%)}
+.die b{position:relative;z-index:2;font-family:var(--serif)}
+.die.d4 .face{clip-path:polygon(50% 4%,97% 92%,3% 92%)} .die.d4 b{margin-top:14px;font-size:18px}
+.die.d6 .face{border-radius:9px}
+.die.d8 .face{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.die.d10 .face{clip-path:polygon(50% 0,96% 38%,82% 86%,50% 100%,18% 86%,4% 38%)}
+.die.d12 .face{clip-path:polygon(50% 0,98% 36%,80% 96%,20% 96%,2% 36%)}
+.die.d20 .face{clip-path:polygon(50% 0,94% 25%,94% 75%,50% 100%,6% 75%,6% 25%)}
+.die.d3 .face{border-radius:50%}
+.die.drop{opacity:.35}
+.die.glow{filter:drop-shadow(0 0 10px var(--gold2))}
+.lv-ext{color:#f1d272}.lv-sch{color:#d8c27a}.lv-reg{color:#b9cf9a}.lv-fail{color:#c9b9a0}.lv-pat{color:#e07a64}
+
+#dice{padding:10px 12px;border-bottom:1px solid var(--line)}
+#dice .r{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px;align-items:center}
+#dice .dbtn{min-width:44px;padding:5px 7px}
+#pval{width:64px;text-align:center;font-size:17px}
+#formula{flex:1;min-width:100px}
+#log{flex:1;overflow-y:auto;padding:6px 12px 20px;font-size:14.5px}
+.le{padding:6px 0;border-bottom:1px solid #2c261e;line-height:1.3}
+.le .n{font-weight:700}
+.le .d{color:var(--dim);font-size:13px}
+.le .big{font-size:18px;font-weight:700;margin:0 4px}
+.le.hid{opacity:.75;font-style:italic}
+.le .t{float:right;color:#6b5f4c;font-size:12px}
+
+/* Bogen */
+.sheet .name{font-size:20px;color:var(--gold2);margin:2px 0 0}
+.sheet .occ{color:var(--dim);font-style:italic;font-size:14px;margin-bottom:6px}
+.stat{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:6px;margin:5px 0}
+.stat .lab{font-family:var(--caps);font-size:12px;letter-spacing:2px;color:var(--dim)}
+.bar{position:relative;height:26px;background:#120f0b;border:1px solid var(--line);border-radius:5px;overflow:hidden;display:flex;align-items:center}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#6e2a20,#a8473a)}
+.bar.sta .fill{background:linear-gradient(90deg,#2f3d5f,#4c6aa3)}
+.bar.mp .fill{background:linear-gradient(90deg,#3f2f5c,#7357a5)}
+.bar.gl .fill{background:linear-gradient(90deg,#5a4a1e,#a88a35)}
+.bar .v{position:relative;z-index:2;flex:1;text-align:center;font-weight:700;font-size:15px;text-shadow:0 1px 2px #000}
+.bar button{position:relative;z-index:2;background:#0006;border:0;width:28px;height:100%;font-size:17px}
+.bar button:hover{background:#0009;color:var(--gold2)}
+.skills{margin-top:4px}
+.sk{display:grid;grid-template-columns:1fr 46px 26px;gap:4px;margin-bottom:3px;align-items:center}
+.sk .sn{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:4px 8px;text-align:left;font-size:14.5px;display:flex;justify-content:space-between}
+.sk .sn:hover{border-color:var(--gold);color:var(--gold2)}
+.sk .sn small{color:var(--dim)}
+.sk input{padding:3px 4px;text-align:center;font-size:14px}
+.sk .x{background:none;border:0;color:#6b5f4c;font-size:16px}
+.sk .x:hover{color:var(--red)}
+.mod{display:flex;gap:5px;margin:8px 0}
+.mod .btn{flex:1;font-size:13px;padding:4px}
+.edit-only{display:none}
+.editing .edit-only{display:inherit}
+.editing .sk{grid-template-columns:1fr 46px 26px}
+.notes{width:100%;min-height:80px;resize:vertical;font-size:14.5px}
+
+/* SL */
+.tabs{display:flex;gap:4px;margin:2px 0 10px}
+.tabs .btn{flex:1;font-family:var(--caps);font-size:11px;letter-spacing:1.5px;padding:6px 2px}
+.pcard{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--pc,#888);border-radius:6px;padding:8px 10px;margin-bottom:8px}
+.pcard .h{display:flex;justify-content:space-between;align-items:baseline}
+.pcard .h b{font-size:16px}
+.pcard .mini{display:flex;gap:10px;font-size:13.5px;margin-top:3px;flex-wrap:wrap}
+.pcard .mini span{white-space:nowrap}
+.pcard .sks{font-size:12.5px;color:var(--dim);margin-top:4px;line-height:1.35}
+.pcard.off{opacity:.55}
+.lib{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.li{background:var(--panel2);border:1px solid var(--line);border-radius:6px;overflow:hidden;cursor:pointer;position:relative}
+.li:hover{border-color:var(--gold)}
+.li img{width:100%;height:78px;object-fit:cover;object-position:top;display:block;background:#000}
+.li span{display:block;font-size:12px;line-height:1.15;padding:4px 5px 5px}
+.li .sec{position:absolute;top:4px;right:4px;background:var(--red);color:#fff;font-size:9.5px;font-family:var(--caps);letter-spacing:1px;padding:1px 5px;border-radius:3px}
+.li .got{position:absolute;top:4px;left:4px;background:#000b;color:var(--gold2);font-size:10px;padding:1px 5px;border-radius:3px}
+#libFilter{width:100%;margin-bottom:8px}
+.vl{display:flex;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid #2c261e;font-size:14px}
+.vl button{flex:0 0 auto}
+.vl span{flex:1;line-height:1.2}
+
+/* Dialog */
+#dlg{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:40}
+#dlg .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;width:min(820px,95vw);max-height:92vh;display:flex;flex-direction:column}
+#dlg .bh{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+#dlg .bb{display:flex;gap:16px;padding:14px 16px;overflow:auto}
+#dlg .bb img{max-width:52%;max-height:64vh;object-fit:contain;background:#000;border-radius:4px}
+#dlg .opts{flex:1;display:flex;flex-direction:column;gap:8px}
+#dlg .chk{display:flex;align-items:center;gap:8px;font-size:15.5px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+#dlg .chk i{width:10px;height:10px;border-radius:50%}
+
+/* Lightbox */
+#lb{position:fixed;inset:0;background:#000e;z-index:45;overflow:hidden;cursor:grab}
+#lb img{position:absolute;left:50%;top:50%;transform-origin:0 0;user-select:none;-webkit-user-drag:none}
+#lb .cap{position:absolute;left:16px;top:12px;font-family:var(--caps);letter-spacing:2px;color:var(--gold2);z-index:2}
+#lb .cl{position:absolute;right:14px;top:10px;z-index:2}
+#lb .hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:var(--dim);font-size:13px}
+
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--gold);color:#16130f;padding:8px 16px;border-radius:7px;font-size:15.5px;z-index:60;box-shadow:0 6px 20px #000a;transition:opacity .3s;opacity:0;pointer-events:none}
+#toast.on{opacity:1}
+#vol{width:80px;accent-color:var(--gold)}
+@media (max-width:1100px){#app{grid-template-columns:260px 1fr 320px}}
+</style>
+</head>
+<body>
+
+<div id="lobby">
+ <div class="card">
+  <h1>Der Gelbe Salon</h1>
+  <div class="sub">Der Spieltisch · Paris, 17. Oktober 1925</div>
+  <div id="joinBox">
+   <label>Dein Name</label><input id="pname" maxlength="24" placeholder="z. B. Lena">
+   <label>Investigator</label><input id="pchar" maxlength="40" placeholder="z. B. Vivienne Marchand">
+   <label>Raum-Code</label><input id="code" maxlength="4" placeholder="ABCD">
+   <div class="row"><button class="btn gold" id="joinBtn">Am Tisch Platz nehmen</button></div>
+   <div class="or">Spielleitung</div>
+   <div class="row"><button class="btn" id="hostBtn">Raum öffnen</button></div>
+  </div>
+  <div id="lobbyMsg"></div>
+ </div>
+</div>
+
+<div id="app" class="hide">
+ <div id="top">
+  <span class="title">Der Gelbe Salon</span>
+  <span id="roomcode" title="Einladungslink kopieren"><span id="net"></span>Raum <b id="rc">----</b></span>
+  <div id="banner"></div>
+  <div id="people"></div>
+  <input type="range" id="vol" min="0" max="1" step="0.05" value="0.9" title="Lautstärke der Stimmen und Würfel">
+  <button class="btn small" id="sndBtn" title="Würfelgeräusch an/aus">🎲 Ton</button>
+ </div>
+ <div id="left"></div>
+ <div id="center">
+  <div id="stage">
+   <div id="stageEmpty"><div class="k">❦</div><div>Noch liegt nichts auf dem Tisch.</div><div class="muted" style="margin-top:6px;font-size:14px" id="stageHint">Die Spielleitung legt hier Karten, Handouts und Bilder für alle aus.</div></div>
+   <div id="stageCap" class="hide"></div>
+   <div id="stageTools" class="hide"><button class="btn small" id="stageBig">Vergrößern</button><button class="btn small slonly" id="stageClear">Vom Tisch nehmen</button></div>
+   <div id="stageWrap" class="hide"><div id="stageInner"><img id="stageImg" alt=""></div></div>
+  </div>
+  <div id="mappe">
+   <div class="hd"><h3 style="margin:0" id="mappeTitle">Deine Mappe</h3><span class="muted" style="font-size:13px" id="mappeHint">Alles, was du bekommen hast. Anklicken zum Ansehen.</span></div>
+   <div id="mappeList"></div>
+  </div>
+ </div>
+ <div id="right">
+  <div id="tray"><div id="trayWho"></div><div id="trayRes"></div></div>
+  <div id="dice">
+   <div class="r">
+    <span class="muted" style="font-size:13px">Probe auf</span>
+    <input id="pval" type="number" min="1" max="99" placeholder="%">
+    <button class="btn gold" id="rollPct">W100</button>
+    <button class="btn small" id="bonusB" title="Bonuswürfel (klicken für mehr)">Bonus 0</button>
+    <button class="btn small" id="malusB" title="Strafwürfel (klicken für mehr)">Straf 0</button>
+   </div>
+   <div class="r" id="quick"></div>
+   <div class="r"><input id="formula" placeholder="Schaden, z. B. 1W10+1W4+2"><button class="btn" id="rollF">Würfeln</button></div>
+   <div class="r slonly hide"><label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="hidden"> verdeckt würfeln (nur ich sehe es)</label></div>
+  </div>
+  <div id="log"></div>
+ </div>
+</div>
+
+<div id="dlg" class="hide"></div>
+<div id="lb" class="hide"><div class="cap"></div><button class="btn cl">Schließen ✕</button><img alt=""><div class="hint">Mausrad zoomt · ziehen verschiebt · Esc schließt</div></div>
+<div id="toast"></div>
+
+<script src="peerjs.min.js"></script>
+<script>
+const H = {
+  LEROI:{t:"Le Roi en Jaune · Erster Akt",p:75},
+  N1:{t:"N1 · Der neunte Spiegel (nur Gezeichneter)",p:76,secret:1},
+  N2:{t:"N2 · Auf der Bühne (nur Gezeichneter)",p:77,secret:1},
+  N3:{t:"N3 · Der Fremde",p:78},
+  H1:{t:"1 · Brief von Prof. Pembroke",p:79},
+  H1B:{t:"1B · Telegramm von Pembroke",p:80},
+  G1:{t:"G1 · Gesichter in London und Paris",p:81},
+  G2:{t:"G2 · Gesichter der Soirée",p:82},
+  H2:{t:"2 · Einladung",p:83},
+  H3:{t:"3 · Programmheft",p:84},
+  H4:{t:"4 · Hélènes Tagebuch (V5)",p:85},
+  H5:{t:"5 · Telegramm an Adler (V6)",p:86},
+  CAS:{t:"Cassildas Lied",p:87},
+  F1:{t:"F1 · Das Foto",img:"p89a"},F2:{t:"F2 · Der Manschettenknopf",img:"p89b"},
+  F3:{t:"F3 · Katalog von 1896",img:"p90a"},F4:{t:"F4 · Vautrins Ring",img:"p90b"},
+  F5:{t:"F5 · Hélènes Porträt",img:"p91a"},F6:{t:"F6 · Gemälde mit zwei Sonnen",img:"p91b"},
+  F7:{t:"F7 · Der Probenplan",img:"p92a"},F8:{t:"F8 · Der Teich",img:"p92b"},
+  F9:{t:"F9 · Die Textbücher",img:"p93a"},F10:{t:"F10 · Das Kulissenlager",img:"p93b"},
+  F11:{t:"F11 · Unter der Bühne",img:"p94a"},F12:{t:"F12 · Der Filmkoffer",img:"p94b"},
+  F13:{t:"F13 · Der Souffleurkasten",img:"p95a"},F14:{t:"F14 · Weiße Halbmasken",img:"p95b"},
+  AUF:{t:"Aufhänger-Karten (verdeckt)",p:96,secret:1},
+  UHR1:{t:"Uhrkarten I",p:98},UHR2:{t:"Uhrkarten II",p:99},
+  H1C:{t:"1C · Févriers Brief an Ashcombe",img:"hg0"},
+  H2B:{t:"2B · Einzelne Einladungen (Lambert)",img:"hg1"},
+  F15:{t:"F15 · Bauakte des Theaters (bei Tag)",img:"hg2"},
+  AUFX1:{t:"Aufhänger erweitert 1/2 (verdeckt)",img:"hg3",secret:1},
+  AUFX2:{t:"Aufhänger erweitert 2/2 (verdeckt)",img:"hg4",secret:1},
+  Z1:{t:"Zeitungsartikel zum Ausklang",p:100},Z2:{t:"Berliner Nachtausgabe",p:101}
+};
+Object.values(H).forEach(h=>{ if(!h.img) h.img="p"+h.p; });
+const NSC={
+ vautrin:{n:"Sébastien Vautrin",s:"Gastgeber, Hohepriester des Stücks"},
+ adler:{n:"Konrad Adler",s:"Filmproduzent aus Berlin",q:'„Ich habe die Probe gefilmt … Hilf mir, hier rauszukommen.“',w:'Nach der Rede, wenn Adler die Gruppe in den Wintergarten bittet (alte Bekanntschaft)'},
+ oberle:{n:"Fritz Oberle",s:"Kameramann"},
+ colette:{n:"„Colette“ (Madeleine Roux)",s:"Anarchistin, Le Chat Noir"},
+ riedel:{n:"Hans Riedel",s:"Attaché der deutschen Botschaft"},
+ duclos:{n:"Madame Duclos",s:"Gast der Soirée",q:'„Seht ihr sie nicht? Seht ihr nicht die beiden Sonnen?“',w:'Wintergarten: Madame Duclos steht im Teich'},
+ leib:{n:"Leibwächter (6)",s:"Vautrins Männer"},
+ pembroke:{n:"Arthur Pembroke",s:"Professor, Oxford"},
+ fevrier:{n:"Gaston Février",s:"Antiquar, Le Chat Noir"},
+ louis:{n:"Petit Louis",s:"Colettes Helfer"},
+ blasse:{n:"Die Blassen (8)",s:"Die Schauspieler · Souffleur"},
+ fremder:{n:"Der Fremde",s:"Das Phantom der Wahrheit"},
+ brun:{n:"Anatole Brun",s:"Surrealistischer Maler (G6)"},
+ castel:{n:"Minister Armand Castel",s:"Öffentliche Arbeiten (G3, G6)"},
+ riviere:{n:"Marthe Rivière",s:"Journalistin, Le Matin (G6)"},
+ orlow:{n:"Fürst Alexei Orlow",s:"Russischer Emigrant (G6)"},
+ ellery:{n:"Ruth Ellery",s:"Amerikanische Schriftstellerin (G6)"}
+};
+const AUDIO={
+ vautrin_begruessung:{who:"vautrin",t:"Vautrin · Begrüßung",scene:"s5",q:'„Sébastien Vautrin. Willkommen in meinem Haus …“',w:'20:00, wenn Vautrin die Gruppe begrüßt'},
+ vautrin_rede:{who:"vautrin",t:"Vautrin · Die Rede",scene:"s8",q:'„Meine Freunde. Diese Stadt feiert seit Monaten das Neue …“',w:'22:30, nach dem Vorlesetext „Ein Glöckchen klingt …“ – Musik vorher leiser'},
+ narr_prolog:{who:"",t:"Flüstern · Hier haben sie dich weggerissen",scene:"pro",q:'„Hier haben sie dich weggerissen. Jetzt erfährst du endlich, wie es weitergeht.“',w:'Wenn der Gezeichnete die Stelle erreicht, an der er damals aufgehört hat (Sog +1) – leise, nur für ihn'},
+ pembroke:{who:"pembroke",t:"Pembroke · Nach dem Prolog",scene:"pro",q:'„Arthur Pembroke. Danke, dass Sie die weite Reise gemacht haben …“',w:'Ende des Prologs, wenn Pembroke die Gruppe empfängt'},
+ pembroke_club:{who:"pembroke",t:"Pembroke · Reform Club",scene:"s1",q:'„Henry Ashcombe war mein ältester Freund …“',w:'Im Lesezimmer nach dem Vorlesetext – nur wenn ihr ohne Prolog startet'},
+ zug_summen:{who:"",t:"Der Mann summt",scene:"s2",q:'(summt eine Melodie)',w:'Während der Zugfahrt leise im Hintergrund, Musik vorher leiser drehen'},
+ zug_mann:{who:"",t:"Mann im Zug · Sie gehen doch auch ins Theater?",scene:"s2",q:'„Sie gehen doch auch ins Theater?“',w:'Wenn jemand den summenden Mann anspricht'},
+ colette_lutetia:{who:"colette",t:"Colette · Der Deutsche im Lutetia",scene:"s3",q:'„Der Deutsche? Wohnt im Lutetia am Boulevard Raspail …“',w:'Wenn die Gruppe nach Adler fragt'},
+ brun_neun:{who:"brun",t:"Anatole Brun · Neun Schauspieler",scene:"zw",q:'„Ich habe neun Schauspieler gezählt. Vautrin sagt, es seien acht.“',w:'La Rotonde: nach gelungenem Charme unter Künstlern'},
+ riedel:{who:"riedel",t:"W6 1–2 · Riedel: Sie essen nicht",scene:"s6",q:'„Ich verstehe nichts vom Theater. Aber diese Schauspieler … Sie essen nicht.“',w:'Tischnachbar-W6 zeigt 1 oder 2'},
+ duclos_diner:{who:"duclos",t:"W6 3 · Duclos: Ist das nicht wunderbar?",scene:"s6",q:'„Vautrin sagt, nach heute Nacht wird niemand mehr Angst haben. Ist das nicht wunderbar?“',w:'Tischnachbar-W6 zeigt 3'},
+ brun_traum:{who:"brun",t:"W6 5 · Brun: Wir waren alle tot",scene:"s6",q:'„Ich habe geträumt, das Stück sei schon aufgeführt worden … Wir waren alle tot.“',w:'Tischnachbar-W6 zeigt 5'},
+ colette_keller:{who:"colette",t:"W6 6 · Colette: Halb zwölf. Keller.",scene:"s6",q:'„Halb zwölf. Keller.“',w:'Tischnachbar-W6 zeigt 6 – Colette schenkt als Kellnerin nach'},
+ leib_tueren:{who:"leib",t:"V1 · Leibwächter: Theatertüren",scene:"s7",q:'„Um halb zwölf werden die Theatertüren geschlossen. Egal, wer draußen ist.“',w:'V1 Eingangshalle: gelungenes Horchen (ab 20:40)'},
+ chauffeur:{who:"",t:"V10 · Chauffeur: Motoren laufen lassen",scene:"s7",q:'„Der Franzose hat gesagt, wir sollen um Mitternacht die Motoren laufen lassen.“',w:'V10 Garage: gelungener Charme bei den Chauffeuren'},
+ diener_masken:{who:"",t:"Diener · Die Masken",scene:"s10",q:'„Monsieur Vautrin bittet darum, dass Sie sie tragen.“',w:'Beim Einlass ins Theater, wenn die Masken verteilt werden'},
+ colette:{who:"colette",t:"Colette · Ihr seid spät dran",scene:"s3",q:'„Ich bin Colette. Ihr seid spät dran. … Um Mitternacht sollten Sie nicht mehr in diesem Theater sitzen.“',w:'Wenn die Gruppe im Laden „Wir suchen die Katze“ sagt und Colette auftaucht'},
+ anselme:{who:"",t:"M. Anselme · Charenton",scene:"zw",q:'„Er hat die Maske nicht abgenommen …“',w:'Charenton: nach gelungener Psychologie (schwierig) oder Medizin'},
+ oberle:{who:"oberle",t:"W6 4 · Oberle: Vor allem das Publikum",scene:"s6",q:'„Ich soll alles filmen. Auch das Publikum. Vor allem das Publikum.“',w:'Tischnachbar-W6 zeigt 4 – erst nach gelungenem Überreden'},
+ adler:{who:"adler",t:"Adler · Hilf mir",scene:"s8"},
+ duclos:{who:"duclos",t:"Duclos · Die beiden Sonnen",scene:"s9"},
+ vautrin_frueh:{who:"vautrin",t:"Vautrin · Das Theater",scene:"s9",q:'„Sie war schon immer etwas früh dran. … Meine Damen und Herren – das Theater.“',w:'Direkt nach Duclos, wenn die Diener sie herausziehen'},
+ hobbs:{who:"",t:"G2 · Mrs. Hobbs: Er hat gelacht",scene:"s1",q:'„Er hat gelacht. Wie ein Kind, das sich freut … Sie war von innen verriegelt.“',w:'Ashcombes Wohnung: wenn die Gruppe die Hauswirtin nach der Nacht fragt'},
+ barlow:{who:"",t:"G2 · Inspector Barlow: Selbstmord, eindeutig",scene:"s1",q:'„Selbstmord, eindeutig. … Nur dieses Lachen … das gefällt mir nicht.“',w:'Scotland Yard: wenn die Gruppe nach Ashcombes Tod fragt'},
+ ainsworth:{who:"",t:"G2 · Dr. Ainsworth: Das Lächeln",scene:"s1",q:'„Schuss in die rechte Schläfe … Aber das Lächeln … das war schon da, als man ihn fand.“',w:'Leichenhalle: nach gelungener Medizin oder Überreden'},
+ pike:{who:"",t:"G2 · Mr. Pike: Er summt",scene:"s1",q:'„Der Professor schläft nicht mehr, Sir. … Und er summt. Immer dieselbe Melodie.“',w:'Oxford: wenn die Gruppe Pembrokes Scout über den Professor ausfragt'},
+ pembroke_gestaendnis:{who:"pembroke",t:"G2 · Pembroke: Ich habe es gelesen",scene:"s1",q:'„Ja. Ich habe es gelesen. … Ich muss wissen, wie es endet.“',w:'Wenn die Gruppe Pembroke mit seinem Wissen über das Stück konfrontiert'},
+ fevrier:{who:"fevrier",t:"G1 · Février: Die Wände haben Ohren",scene:"s3",q:'„Sie kommen von Professor Pembroke. Siebzehn Jahre schreiben wir uns … Kommen Sie nach hinten.“',w:'Le Chat Noir: wenn die Gruppe Pembrokes Namen oder Brief nennt'},
+ colette_lucien:{who:"colette",t:"G3 · Colette: Lucien",scene:"s3",q:'„Lucien war dreiundzwanzig. Zimmermann. … Lucien ist nie in seinem Leben in Belgien gewesen.“',w:'Wenn Colette ihr Motiv preisgibt (Vertrauen gewonnen)'},
+ adler_lutetia:{who:"adler",t:"G4 · Adler im Lutetia: Cognac?",scene:"zw",q:'„Kommen Sie herein, kommen Sie! Cognac? … Alle wollen das.“',w:'Hotel Lutetia: wenn Adler die Gruppe in seine Suite lässt'},
+ oberle_414:{who:"oberle",t:"G4 · Oberle in 414: Einmal reicht",scene:"zw",q:'„Herr Adler zeigt den Film niemandem. Ich habe ihn einmal gesehen. Einmal reicht.“',w:'Zimmer 414: Oberle betrunken, nach Charme oder Überreden'},
+ vautrin_tag:{who:"vautrin",t:"G5 · Vautrin bei Tag: Sie kommen zu früh",scene:"zw",q:'„Sie kommen zu früh. Aber Sie kommen.“',w:'Einbruch bei Tag: wenn Vautrin die Gruppe in der Villa ertappt'},
+ castel:{who:"castel",t:"G6 · Castel: Anarchisten!",scene:"s6",q:'„Anarchisten! Drohbriefe! Jede Woche einer. Lächerlich. …“',w:'Diner: wenn jemand Castel auf Drohungen oder die Bauarbeiter anspricht'},
+ riviere:{who:"riviere",t:"G6 · Rivière: Unterschrieben von einem Minister",scene:"s6",q:'„Drei Bauarbeiter verschwinden in einer Woche … Finden Sie das nicht auch interessant?“',w:'Diner: wenn die Gruppe mit Marthe Rivière über Castel redet'},
+ orlow:{who:"orlow",t:"G6 · Orlow: Da war niemand",scene:"s6",q:'„Ich habe ihn nachts im Garten gesehen. Er sprach mit jemandem. … Da war niemand.“',w:'Diner: Orlow über Vautrin, nach Vertrauen oder Wodka'},
+ ellery:{who:"ellery",t:"G6 · Ellery: Ausgezeichnete Werbung",scene:"s6",q:'„Bei Chambers liest niemand den zweiten Akt und bleibt, wer er war. …“',w:'Diner: wenn das Gespräch auf das Stück oder Chambers kommt'},
+ helene_brief:{who:"",t:"G7 · Hélènes Brief",scene:"s7",q:'„Wenn du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“',w:'O3 Hélènes Zimmer: wenn der Brief gefunden und vorgelesen wird – dieselbe Stimme wie Cassilda'},
+ cassilda:{who:"blasse",t:"Cassilda · Wir sind Carcosa",scene:"s10",q:'„Wir sind Carcosa. Wir waren immer Carcosa.“',w:'Wenn sich der Vorhang hebt – nach der Stille, vor der Aufführungsmusik'}
+};
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const IMG=k=>"../img/"+k+".jpg";
+const COLORS=["#5f9bd6","#c4635a","#7cb36a","#b07ad0","#d68b45","#5bbfb0","#d877a8","#9fb4c8"];
+const params=new URLSearchParams(location.search);
+const LOCAL=params.has("local");
+const PREFIX="gelbersalon-1925-";
+
+/* ---------- Material-Katalog ---------- */
+const CAT=[];
+Object.entries(H).forEach(([k,h])=>CAT.push({id:"h:"+k,t:h.t,img:h.img,cat:"Handouts",secret:!!h.secret}));
+CAT.push({id:"b:villa",t:"Villa Vautrin · Auffahrt",img:"villa_auffahrt",cat:"Bilder"});
+[["Karte1_Paris_Spieler","Karte 1 · Paris und Umgebung"],["Karte2_Villa_Spieler","Karte 2 · Villa, Erdgeschoss (Colettes Skizze)"],["Karte2b_Obergeschoss_Spieler","Karte 2b · Villa, Obergeschoss"],["Karte3a_Theater_Spieler","Karte 3a · Privattheater"],["Karte3b_Keller_Spieler","Karte 3b · Keller"],["Karte4a_Ashcombe_Spieler","Karte 4a · Ashcombes Wohnung"],["Karte4b_Pembroke_Spieler","Karte 4b · Pembrokes Räume"],["Karte4c_Lutetia_Spieler","Karte 4c · Hôtel Lutetia"]].forEach(([f,t])=>CAT.push({id:"k:"+f,t,img:f,cat:"Karten"}));
+Object.entries(NSC).forEach(([k,n])=>CAT.push({id:"n:"+k,t:n.n,img:"nsc_"+k,cat:"Gesichter",sub:n.s}));
+const CATBY=Object.fromEntries(CAT.map(c=>[c.id,c]));
+const SORD=["pro","s1","s2","s3","zw","s4","s5","s6","s7","s8","s9","s10","s11","s12","s13"];
+const VOICES=Object.entries(AUDIO).map(([k,a])=>({k,t:a.t,q:a.q||"",w:a.w||"",scene:a.scene})).sort((a,b)=>SORD.indexOf(a.scene)-SORD.indexOf(b.scene));
+const SCN={pro:"Prolog",s1:"1 London",s2:"2 Anreise",s3:"3 Le Chat Noir",zw:"Zwischenspiel",s4:"4 Auffahrt",s5:"5 Empfang",s6:"6 Diner",s7:"7 Villa",s8:"8 Rede",s9:"9 Wintergarten",s10:"10 Erster Akt",s11:"11 Zweiter Akt",s12:"12",s13:"13"};
+
+/* ---------- Zustand ---------- */
+let ME={role:null,name:"",char:"",code:""};
+let S={players:{},stage:null,shared:[],log:[],banner:""};   // beim SL: volle Wahrheit; beim Spieler: gefilterte Sicht
+let sheet=JSON.parse(localStorage.getItem("gs-sheet")||"null")||{tp:10,tpmax:10,sta:50,stamax:99,mp:10,mpmax:10,gl:50,glmax:99,skills:[["Verborgenes erkennen",25],["Horchen",20],["Psychologie",10],["Bibliotheksnutzung",20],["Überzeugen",10],["Ausweichen",20]],notes:"",occ:""};
+let seen=new Set(JSON.parse(localStorage.getItem("gs-seen")||"[]"));
+let bonus=0,malus=0,sound=true,slTab="spieler";
+
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600);}
+function rid(){return Math.random().toString(36).slice(2,10);}
+function nowT(){const d=new Date();return d.toTimeString().slice(0,5);}
+function colorOf(name){ if(name===S.slName||name==="Spielleitung") return "#e5c66a"; const p=S.players[name]; return p?COLORS[p.col%COLORS.length]:"#aaa"; }
+
+/* ---------- Netz ---------- */
+const NET={peer:null,conns:new Map(),host:null,ok:false};
+function setNet(ok){NET.ok=ok;$("#net").className=ok?"ok":"bad";}
+let BC=null;  // lokaler Test
+function startHost(code){
+ ME.role="sl"; ME.code=code; ME.name="Spielleitung";
+ const saved=JSON.parse(localStorage.getItem("gs-host-"+code)||"null");
+ if(saved) S=saved; S.slName="Spielleitung";
+ Object.values(S.players).forEach(p=>p.online=false);
+ if(LOCAL){ BC=new BroadcastChannel("gs-"+code); BC.onmessage=e=>{const m=e.data; if(m.to!=="host")return; let c=NET.conns.get(m.from); if(!c){c={id:m.from,send:d=>BC.postMessage({to:m.from,d}),name:null};NET.conns.set(m.from,c);} if(m.d==="__close"){onClose(c);return;} hostRecv(c,m.d);}; setNet(true); BC.postMessage({to:"*",d:{t:"hostup"}}); enterRoom(); return; }
+ const open=()=>{
+  const peer=new Peer(PREFIX+code.toLowerCase(),{debug:1}); NET.peer=peer;
+  peer.on("open",()=>{setNet(true); enterRoom();});
+  peer.on("error",e=>{ if(e.type==="unavailable-id"){ $("#lobbyMsg").textContent="Raum "+code+" ist noch belegt – neuer Versuch in 5 s …"; peer.destroy(); setTimeout(open,5000); } else if(e.type==="network"||e.type==="server-error"||e.type==="socket-error"){ setNet(false); } else console.warn(e); });
+  peer.on("disconnected",()=>{setNet(false); setTimeout(()=>{try{peer.reconnect()}catch(_){}} ,2000);});
+  peer.on("connection",conn=>{ const c={id:conn.peer,send:d=>{try{conn.send(d)}catch(_){}} ,name:null,conn}; conn.on("open",()=>NET.conns.set(conn.peer,c)); conn.on("data",d=>hostRecv(c,d)); conn.on("close",()=>onClose(c)); conn.on("error",()=>onClose(c)); });
+ };
+ open();
+}
+function onClose(c){ NET.conns.delete(c.id); if(c.name&&S.players[c.name]){ const still=[...NET.conns.values()].some(x=>x.name===c.name); if(!still){S.players[c.name].online=false; changed();} } }
+function startClient(code){
+ ME.role="pl"; ME.code=code;
+ if(LOCAL){ const myid=rid(); BC=new BroadcastChannel("gs-"+code); BC.onmessage=e=>{const m=e.data; if(m.to!==myid&&m.to!=="*")return; clientRecv(m.d);}; NET.host={send:d=>BC.postMessage({to:"host",from:myid,d})}; window.addEventListener("beforeunload",()=>NET.host.send("__close")); hello(); setTimeout(()=>{ if(!NET.ok){ $("#lobbyMsg").textContent="Kein Raum "+code+" gefunden."; } },1500); return; }
+ const peer=new Peer({debug:1}); NET.peer=peer; let tries=0;
+ const connect=()=>{ const conn=peer.connect(PREFIX+code.toLowerCase(),{reliable:true}); let opened=false, dead=false;
+  conn.on("open",()=>{opened=true; tries=0; NET.host={send:d=>{try{conn.send(d)}catch(_){}}}; hello();});
+  conn.on("data",clientRecv);
+  conn.on("close",()=>{ if(dead) return; dead=true; setNet(false); NET.host=null; setTimeout(connect,2500);});
+  conn.on("error",()=>{});
+  setTimeout(()=>{ if(!opened&&!dead){ dead=true; tries++; try{conn.close()}catch(_){} if(tries>=2&&$("#app").classList.contains("hide")) $("#lobbyMsg").textContent="Raum "+code+" nicht erreichbar. Ist die Spielleitung schon da? Neuer Versuch …"; connect(); } },6000);
+ };
+ peer.on("open",connect);
+ peer.on("error",e=>{ if(e.type==="peer-unavailable"){ /* Host noch nicht da – Zeitgeber versucht neu */ } else if(e.type==="network"||e.type==="server-error") setNet(false); });
+ peer.on("disconnected",()=>{setTimeout(()=>{try{peer.reconnect()}catch(_){}} ,2000);});
+}
+function hello(){ NET.host.send({t:"hello",name:ME.name,char:ME.char,sheet}); }
+
+/* Host empfängt */
+function hostRecv(c,m){
+ if(!m||typeof m!=="object") return;
+ if(m.t==="hello"){
+  let name=String(m.name||"Gast").slice(0,24).trim()||"Gast";
+  if(name==="Spielleitung") name="Spieler";
+  c.name=name;
+  const p=S.players[name]||(S.players[name]={name,col:Object.keys(S.players).length});
+  p.char=String(m.char||p.char||"").slice(0,40); p.online=true; p.sheet=cleanSheet(m.sheet)||p.sheet;
+  toast(name+" sitzt am Tisch"); changed(); return;
+ }
+ if(!c.name) return;
+ const p=S.players[c.name];
+ if(m.t==="sheet"){ p.sheet=cleanSheet(m.sheet); changed(); }
+ else if(m.t==="roll"){ const r=checkRoll(m.r,c.name); if(r) addRoll(r); }
+ else if(m.t==="ping"){ broadcast({t:"ping",x:+m.x,y:+m.y,who:c.name}); showPing(+m.x,+m.y,c.name); }
+}
+function cleanSheet(s){ if(!s||typeof s!=="object")return null; const n=v=>Math.max(-9,Math.min(999,parseInt(v)||0));
+ return {tp:n(s.tp),tpmax:n(s.tpmax),sta:n(s.sta),stamax:n(s.stamax),mp:n(s.mp),mpmax:n(s.mpmax),gl:n(s.gl),glmax:n(s.glmax),occ:String(s.occ||"").slice(0,60),
+  skills:(Array.isArray(s.skills)?s.skills:[]).slice(0,60).map(x=>[String(x[0]||"").slice(0,40),n(x[1])])}; }
+function checkRoll(r,who){ if(!r||typeof r!=="object")return null; r.who=who; r.id=String(r.id||rid()).slice(0,12); r.hidden=false; r.label=String(r.label||"").slice(0,60); return r; }
+
+function viewFor(name){ // gefilterte Sicht für einen Spieler
+ const v={players:{},stage:S.stage,banner:S.banner,slName:"Spielleitung"};
+ for(const [k,p] of Object.entries(S.players)) v.players[k]={name:p.name,char:p.char,col:p.col,online:p.online,sheet:p.sheet?{tp:p.sheet.tp,tpmax:p.sheet.tpmax,sta:p.sheet.sta,stamax:p.sheet.stamax,mp:p.sheet.mp,mpmax:p.sheet.mpmax,gl:p.sheet.gl,glmax:p.sheet.glmax}:null};
+ v.shared=S.shared.filter(x=>x.to==="*"||x.to.includes(name)).map(x=>({id:x.id,ts:x.ts,all:x.to==="*"}));
+ v.log=S.log.filter(r=>!r.hidden).slice(-80);
+ v.mySheet=S.players[name]&&S.players[name].sheet;
+ return v;
+}
+let saveT=null;
+function changed(){
+ for(const c of NET.conns.values()) if(c.name) c.send({t:"state",s:viewFor(c.name)});
+ clearTimeout(saveT); saveT=setTimeout(()=>localStorage.setItem("gs-host-"+ME.code,JSON.stringify(S)),300);
+ render();
+}
+function broadcast(m,exceptName){ for(const c of NET.conns.values()) if(c.name&&c.name!==exceptName) c.send(m); }
+function addRoll(r){
+ S.log.push(r); if(S.log.length>200) S.log.splice(0,S.log.length-200);
+ if(!r.hidden) broadcast({t:"roll",r});
+ animateRoll(r); changed();
+}
+
+/* Spieler empfängt */
+let firstState=true;
+function clientRecv(m){
+ if(!m||typeof m!=="object") return;
+ if(m.t==="state"){
+  if(firstState){ firstState=false; setNet(true); enterRoom(); }
+  setNet(true);
+  const before=new Set((S.shared||[]).map(x=>x.id)); const oldStage=S.stage&&S.stage.id;
+  S=m.s;
+  if(!before.size&&!seenInit){ seenInit=true; }
+  else S.shared.forEach(x=>{ if(!before.has(x.id)) toast("Neu in deiner Mappe: "+(CATBY[x.id]?CATBY[x.id].t:"Handout")); });
+  if(S.stage&&S.stage.id!==oldStage&&!firstRender) toast("Auf dem Tisch: "+(CATBY[S.stage.id]?CATBY[S.stage.id].t:""));
+  render(); firstRender=false;
+ }
+ else if(m.t==="roll") animateRoll(m.r);
+ else if(m.t==="ping") showPing(m.x,m.y,m.who);
+ else if(m.t==="voice") playVoice(m.k,true);
+ else if(m.t==="stopvoice") stopVoice();
+ else if(m.t==="hostup"&&NET.host) hello();
+ else if(m.t==="setsheet"){ Object.assign(sheet,m.patch); saveSheet(false); renderLeft(); }
+}
+let seenInit=false, firstRender=true;
+
+/* ---------- Eingang ---------- */
+function enterRoom(){
+ $("#lobby").classList.add("hide"); $("#app").classList.remove("hide");
+ $("#rc").textContent=ME.code;
+ document.querySelectorAll(".slonly").forEach(e=>e.classList.toggle("hide",ME.role!=="sl"));
+ if(ME.role==="sl"){ $("#mappeTitle").textContent="Zuletzt geteilt"; $("#mappeHint").textContent="Was du ausgegeben hast. Anklicken zum Ansehen."; $("#stageHint").textContent="Links unter „Material“ etwas anklicken und „Auf den Tisch“ wählen."; }
+ history.replaceState(null,"","?raum="+ME.code+(ME.role==="sl"?"&sl":"")+(LOCAL?"&local":""));
+ render();
+}
+function newCode(){ const A="ABCDEFGHJKLMNPQRSTUVWXYZ"; let s=""; for(let i=0;i<4;i++) s+=A[Math.floor(Math.random()*A.length)]; return s; }
+const last=JSON.parse(localStorage.getItem("gs-me")||"{}");
+$("#pname").value=last.name||""; $("#pchar").value=last.char||"";
+$("#code").value=(params.get("raum")||last.code||"").toUpperCase();
+$("#joinBtn").onclick=()=>{
+ const name=$("#pname").value.trim(), code=$("#code").value.trim().toUpperCase();
+ if(!name){$("#lobbyMsg").textContent="Bitte gib deinen Namen ein.";return;}
+ if(!/^[A-Z]{4}$/.test(code)){$("#lobbyMsg").textContent="Der Raum-Code hat vier Buchstaben.";return;}
+ ME.name=name; ME.char=$("#pchar").value.trim();
+ localStorage.setItem("gs-me",JSON.stringify({name,char:ME.char,code}));
+ $("#lobbyMsg").textContent="Verbinde mit Raum "+code+" …"; unlockAudio(); startClient(code);
+};
+$("#hostBtn").onclick=()=>{
+ let code=(params.has("sl")&&params.get("raum"))||localStorage.getItem("gs-hostcode")||newCode();
+ code=code.toUpperCase(); localStorage.setItem("gs-hostcode",code);
+ $("#lobbyMsg").textContent="Öffne Raum "+code+" …"; unlockAudio(); startHost(code);
+};
+if(!params.has("sl")&&params.get("raum")&&last.name&&last.code===params.get("raum").toUpperCase()) setTimeout(()=>$("#joinBtn").click(),100);
+if(params.has("sl")) { $("#hostBtn").classList.add("gold"); $("#joinBtn").classList.remove("gold"); }
+$("#code").addEventListener("keydown",e=>{if(e.key==="Enter")$("#joinBtn").click();});
+$("#roomcode").onclick=()=>{ const url=location.origin+location.pathname+"?raum="+ME.code+(LOCAL?"&local":""); navigator.clipboard&&navigator.clipboard.writeText(url).then(()=>toast("Einladungslink kopiert: "+url),()=>toast(url)); };
+
+/* ---------- Rendering ---------- */
+function render(){ renderTop(); renderStage(); renderMappe(); renderLeft(); renderLog(); }
+function renderTop(){
+ $("#banner").textContent=S.banner||"";
+ const P=$("#people"); P.innerHTML="";
+ const sl=document.createElement("span"); sl.className="pp"; sl.innerHTML='<i style="background:#e5c66a"></i>Spielleitung'; P.appendChild(sl);
+ Object.values(S.players).forEach(p=>{ const e=document.createElement("span"); e.className="pp"+(p.online?"":" off"); e.title=p.char||""; e.innerHTML='<i style="background:'+COLORS[p.col%COLORS.length]+'"></i>'+esc(p.name)+(p.name===ME.name?" (du)":""); P.appendChild(e); });
+}
+function renderStage(){
+ const st=S.stage, it=st&&CATBY[st.id];
+ $("#stageEmpty").classList.toggle("hide",!!it); $("#stageWrap").classList.toggle("hide",!it); $("#stageCap").classList.toggle("hide",!it); $("#stageTools").classList.toggle("hide",!it);
+ if(!it) return;
+ const src=IMG(it.img); if($("#stageImg").getAttribute("src")!==src) $("#stageImg").src=src;
+ $("#stageCap").textContent=it.t;
+}
+$("#stageImg").addEventListener("click",e=>{ const r=e.target.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+ if(ME.role==="sl"){ broadcast({t:"ping",x,y,who:"Spielleitung"}); showPing(x,y,"Spielleitung"); } else if(NET.host) NET.host.send({t:"ping",x,y}); });
+function showPing(x,y,who){ const inner=$("#stageInner"); if($("#stageWrap").classList.contains("hide")) return; const p=document.createElement("div"); p.className="ping"; p.style.left=(x*100)+"%"; p.style.top=(y*100)+"%"; const c=colorOf(who); p.style.borderColor=c; p.innerHTML='<b style="color:'+c+'">'+esc(who)+'</b>'; inner.appendChild(p); setTimeout(()=>p.remove(),1700); beep(); }
+$("#stageBig").onclick=()=>{ const it=S.stage&&CATBY[S.stage.id]; if(it) openLB(it); };
+$("#stageClear").onclick=()=>{ S.stage=null; changed(); };
+
+function renderMappe(){
+ const L=$("#mappeList"); L.innerHTML="";
+ const list=(S.shared||[]).slice().sort((a,b)=>b.ts-a.ts);
+ if(!list.length){ L.innerHTML='<span class="muted" style="align-self:center;font-size:14px">'+(ME.role==="sl"?"Noch nichts geteilt.":"Noch leer. Handouts, die du bekommst, bleiben hier liegen.")+'</span>'; return; }
+ list.forEach(x=>{ const it=CATBY[x.id]; if(!it) return; const d=document.createElement("div"); d.className="th";
+  let extra=""; if(ME.role==="pl"&&!seen.has(x.id)) extra='<span class="new">neu</span>';
+  if(ME.role==="sl") extra='<span class="who">'+(x.to==="*"?"alle":esc(x.to.join(", ")))+'</span>';
+  else if(!x.all) extra+='<span class="who">nur du</span>';
+  d.innerHTML='<img src="'+IMG(it.img)+'" loading="lazy" alt="">'+'<span>'+esc(it.t)+'</span>'+extra;
+  d.onclick=()=>{ seen.add(x.id); localStorage.setItem("gs-seen",JSON.stringify([...seen])); openLB(it); renderMappe(); };
+  L.appendChild(d); });
+}
+
+/* Linke Spalte */
+function renderLeft(){ if(ME.role==="sl") renderSL(); else renderSheet(); }
+let editMode=false;
+function bar(cls,lab,key,maxkey){ const v=sheet[key], m=sheet[maxkey]||1; const pct=Math.max(0,Math.min(100,v/m*100));
+ return `<div class="stat"><span class="lab">${lab}</span><div class="bar ${cls}"><div class="fill" style="width:${pct}%"></div><button data-k="${key}" data-d="-1">−</button><span class="v">${v} <small style="opacity:.7">/ ${editMode?`<input data-m="${maxkey}" value="${m}" style="width:46px;padding:0 3px;font-size:13px">`:m}</small></span><button data-k="${key}" data-d="1">+</button></div></div>`; }
+function renderSheet(){
+ const L=$("#left"); if(L.contains(document.activeElement)&&["INPUT","TEXTAREA"].includes(document.activeElement.tagName)&&!editRerender){ renderOthers(); return; }
+ editRerender=false;
+ L.className="sheet"+(editMode?" editing":"");
+ L.innerHTML=`<div class="name">${esc(ME.char||ME.name)}</div><div class="occ">${editMode?`<input id="occ" value="${esc(sheet.occ)}" placeholder="Beruf" style="width:100%">`:esc(sheet.occ||ME.name)}</div>
+ ${bar("","TP","tp","tpmax")}${bar("sta","STA","sta","stamax")}${bar("mp","MP","mp","mpmax")}${bar("gl","Glück","gl","glmax")}
+ <h3 style="display:flex;justify-content:space-between;align-items:center">Fertigkeiten <button class="btn small" id="editB">${editMode?"Fertig":"Bearbeiten"}</button></h3>
+ <div class="muted" style="font-size:13px;margin:-4px 0 6px">${editMode?"Werte eintragen, Zeilen hinzufügen oder löschen.":"Anklicken würfelt eine Probe. Bonus/Straf rechts einstellen."}</div>
+ <div class="skills">${sheet.skills.map((s,i)=>editMode?`<div class="sk"><input data-sn="${i}" value="${esc(s[0])}" style="text-align:left"><input data-sv="${i}" type="number" value="${s[1]}"><button class="x" data-del="${i}" title="Löschen">✕</button></div>`
+  :`<div class="sk" style="grid-template-columns:1fr"><button class="sn" data-roll="${i}"><span>${esc(s[0])}</span><small>${s[1]} % · ${Math.floor(s[1]/2)} · ${Math.floor(s[1]/5)}</small></button></div>`).join("")}</div>
+ ${editMode?`<button class="btn small" id="addSk" style="margin-top:4px">+ Fertigkeit</button>`:""}
+ <div class="mod"><button class="btn" data-ch="gl">Glück-Probe</button><button class="btn" data-ch="sta">STA-Probe</button></div>
+ <h3>Notizen</h3><textarea class="notes" id="notes" placeholder="Nur für dich – Namen, Hinweise, Verdacht …">${esc(sheet.notes)}</textarea>
+ <h3>Die anderen</h3><div id="others"></div>`;
+ L.querySelectorAll(".bar button").forEach(b=>b.onclick=()=>{ sheet[b.dataset.k]=Math.max(0,sheet[b.dataset.k]+(+b.dataset.d)); saveSheet(); renderSheet(); });
+ L.querySelectorAll("[data-m]").forEach(i=>i.onchange=()=>{ sheet[i.dataset.m]=Math.max(1,parseInt(i.value)||1); saveSheet(); editRerender=true; renderSheet(); });
+ $("#editB").onclick=()=>{ editMode=!editMode; editRerender=true; renderSheet(); };
+ if(editMode){ $("#occ").oninput=e=>{sheet.occ=e.target.value; saveSheet();};
+  L.querySelectorAll("[data-sn]").forEach(i=>i.oninput=()=>{ sheet.skills[+i.dataset.sn][0]=i.value; saveSheet(); });
+  L.querySelectorAll("[data-sv]").forEach(i=>i.oninput=()=>{ sheet.skills[+i.dataset.sv][1]=Math.max(0,Math.min(99,parseInt(i.value)||0)); saveSheet(); });
+  L.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ sheet.skills.splice(+b.dataset.del,1); saveSheet(); editRerender=true; renderSheet(); });
+  $("#addSk").onclick=()=>{ sheet.skills.push(["Neue Fertigkeit",20]); saveSheet(); editRerender=true; renderSheet(); const ins=L.querySelectorAll("[data-sn]"); ins[ins.length-1].select(); };
+ }
+ L.querySelectorAll("[data-roll]").forEach(b=>b.onclick=()=>{ const s=sheet.skills[+b.dataset.roll]; doPct(s[1],s[0]); });
+ L.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{ const k=b.dataset.ch; doPct(sheet[k], k==="gl"?"Glück":"Stabilität"); });
+ $("#notes").oninput=e=>{ sheet.notes=e.target.value; localStorage.setItem("gs-sheet",JSON.stringify(sheet)); };
+ renderOthers();
+}
+let editRerender=false;
+function renderOthers(){ const O=$("#others"); if(!O) return; O.innerHTML="";
+ const list=Object.values(S.players).filter(p=>p.name!==ME.name);
+ if(!list.length){O.innerHTML='<div class="muted" style="font-size:14px">Noch niemand sonst am Tisch.</div>';return;}
+ list.forEach(p=>{ const s=p.sheet||{}; const d=document.createElement("div"); d.className="pcard"+(p.online?"":" off"); d.style.setProperty("--pc",COLORS[p.col%COLORS.length]);
+  d.innerHTML=`<div class="h"><b>${esc(p.char||p.name)}</b><span class="muted" style="font-size:13px">${esc(p.name)}</span></div><div class="mini"><span>TP ${s.tp??"–"}/${s.tpmax??"–"}</span><span>STA ${s.sta??"–"}</span><span>MP ${s.mp??"–"}</span></div>`; O.appendChild(d); });
+}
+function saveSheet(send=true){ localStorage.setItem("gs-sheet",JSON.stringify(sheet)); if(send&&NET.host){ clearTimeout(saveSheet._t); saveSheet._t=setTimeout(()=>NET.host.send({t:"sheet",sheet}),250);} }
+
+/* SL-Spalte */
+let libFilter="", libCat="Handouts";
+function renderSL(){
+ const L=$("#left"); const ae=document.activeElement;
+ if(L.contains(ae)&&["INPUT","TEXTAREA"].includes(ae.tagName)){ if(slTab==="material") fillLib(); return; }
+ L.className="";
+ L.innerHTML=`<div class="tabs">${[["spieler","Spieler"],["material","Material"],["stimmen","Stimmen"]].map(([k,t])=>`<button class="btn ${slTab===k?"on":""}" data-tab="${k}">${t}</button>`).join("")}</div><div id="slBody"></div>`;
+ L.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{slTab=b.dataset.tab; renderSL();});
+ const B=$("#slBody");
+ if(slTab==="spieler"){
+  B.innerHTML=`<h3 style="margin-top:4px">Ort und Zeit (Kopfzeile)</h3><div style="display:flex;gap:6px"><input id="bannerIn" style="flex:1" placeholder="z. B. Saint-Cloud · Samstag, 20:00" value="${esc(S.banner)}"><button class="btn" id="bannerB">Setzen</button></div>
+  <h3>Am Tisch</h3><div id="plist"></div>
+  <div class="muted" style="font-size:13.5px;margin-top:10px;line-height:1.35">Einladungslink: oben auf den Raum-Code klicken.<br>Werte ändern: Zahl anklicken und neuen Wert eintippen – er landet direkt im Bogen des Spielers.</div>`;
+  $("#bannerB").onclick=()=>{ S.banner=$("#bannerIn").value.slice(0,80); changed(); };
+  $("#bannerIn").onkeydown=e=>{ if(e.key==="Enter") $("#bannerB").click(); };
+  const PL=$("#plist"); const list=Object.values(S.players);
+  if(!list.length) PL.innerHTML='<div class="muted">Noch niemand da. Schick den Spielern den Link oder den Code <b style="color:var(--gold2);letter-spacing:2px">'+ME.code+'</b>.</div>';
+  list.forEach(p=>{ const s=p.sheet||{}; const d=document.createElement("div"); d.className="pcard"+(p.online?"":" off"); d.style.setProperty("--pc",COLORS[p.col%COLORS.length]);
+   const f=(k,lab)=>`<span>${lab} <b class="ed" data-p="${esc(p.name)}" data-k="${k}" style="cursor:pointer;border-bottom:1px dotted var(--dim)">${s[k]??"–"}</b>${k==="sta"||k==="gl"?"":"/"+(s[k+"max"]??"–")}</span>`;
+   d.innerHTML=`<div class="h"><b>${esc(p.char||"–")}</b><span class="muted" style="font-size:13px">${esc(p.name)}${p.online?"":" · weg"}</span></div><div class="mini">${f("tp","TP")}${f("sta","STA")}${f("mp","MP")}${f("gl","Glück")}</div>
+   <div class="sks">${(s.skills||[]).map(x=>esc(x[0])+" "+x[1]).join(" · ")}</div>`;
+   PL.appendChild(d); });
+  PL.querySelectorAll(".ed").forEach(e=>e.onclick=()=>{ const name=e.dataset.p,k=e.dataset.k; const p=S.players[name]; const v=prompt((p.char||name)+" · "+k.toUpperCase()+" neu:",p.sheet?p.sheet[k]:""); if(v===null) return; const n=parseInt(v); if(isNaN(n)) return; p.sheet[k]=n; sendTo(name,{t:"setsheet",patch:{[k]:n}}); changed(); });
+ }
+ else if(slTab==="material"){
+  const cats=["Handouts","Karten","Bilder","Gesichter"];
+  B.innerHTML=`<div class="tabs">${cats.map(c=>`<button class="btn small ${libCat===c?"on":""}" data-c="${c}">${c}</button>`).join("")}</div><input id="libFilter" placeholder="Suchen …" value="${esc(libFilter)}"><div class="lib" id="lib"></div>
+  <div class="muted" style="font-size:13px;margin-top:10px">Anklicken → auf den Tisch legen oder einzelnen Spielern in die Mappe geben. <span style="color:var(--red)">Verdeckt</span> = nur für bestimmte Spieler gedacht.</div>`;
+  B.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{libCat=b.dataset.c; renderSL();});
+  const inp=$("#libFilter"); inp.oninput=()=>{ libFilter=inp.value; fillLib(); }; 
+  fillLib();
+ }
+ else if(slTab==="stimmen"){
+  B.innerHTML=`<div class="muted" style="font-size:13.5px;margin-bottom:8px">„Für alle“ spielt die Stimme bei jedem Spieler im Browser ab. „Nur ich“ zum Vorhören.</div><input id="vFilter" placeholder="Figur oder Szene suchen …" style="width:100%;margin-bottom:6px"><button class="btn small" id="vStop" style="margin-bottom:6px">■ Alle Stimmen stoppen</button><div id="vlist"></div>`;
+  const fill=()=>{ const q=$("#vFilter").value.toLowerCase(); const V=$("#vlist"); V.innerHTML="";
+   VOICES.filter(v=>!q||(v.t+" "+v.q+" "+(SCN[v.scene]||"")).toLowerCase().includes(q)).forEach(v=>{ const d=document.createElement("div"); d.className="vl";
+    d.innerHTML=`<button class="btn small gold" title="Für alle abspielen">▶ alle</button><button class="btn small" title="Nur selbst vorhören">♪</button><span><b>${esc(v.t)}</b><br><small class="muted">${esc(SCN[v.scene]||"")} · ${esc(v.w)}</small></span>`;
+    const [a,b]=d.querySelectorAll("button"); a.onclick=()=>{ broadcast({t:"voice",k:v.k}); playVoice(v.k,true); toast("Für alle: "+v.t); }; b.onclick=()=>playVoice(v.k,false);
+    V.appendChild(d); }); };
+  $("#vFilter").oninput=fill; $("#vStop").onclick=()=>{ broadcast({t:"stopvoice"}); stopVoice(); }; fill();
+ }
+}
+function fillLib(){ const G=$("#lib"); if(!G) return; G.innerHTML=""; const q=libFilter.toLowerCase();
+ CAT.filter(c=>c.cat===libCat&&(!q||c.t.toLowerCase().includes(q))).forEach(c=>{ const d=document.createElement("div"); d.className="li";
+  const got=S.shared.find(x=>x.id===c.id);
+  d.innerHTML=`<img src="${IMG(c.img)}" loading="lazy" alt=""><span>${esc(c.t)}</span>${c.secret?'<span class="sec">verdeckt</span>':""}${got?`<span class="got">✓ ${got.to==="*"?"alle":esc(got.to.join(", "))}</span>`:""}`;
+  d.onclick=()=>shareDlg(c); G.appendChild(d); }); }
+function sendTo(name,m){ for(const c of NET.conns.values()) if(c.name===name) c.send(m); }
+
+function shareDlg(c){
+ const D=$("#dlg"); D.classList.remove("hide");
+ const got=S.shared.find(x=>x.id===c.id);
+ const players=Object.values(S.players);
+ D.innerHTML=`<div class="box"><div class="bh"><h2 style="font-size:16px;flex:1">${esc(c.t)}</h2><button class="btn" id="dX">✕</button></div>
+ <div class="bb"><img src="${IMG(c.img)}" alt=""><div class="opts">
+  <button class="btn gold" id="dStage">Auf den Tisch legen (alle sehen es groß)</button>
+  <button class="btn" id="dAll">Allen in die Mappe geben</button>
+  <h3>Nur an bestimmte Spieler</h3>
+  ${players.length?players.map(p=>`<label class="chk"><input type="checkbox" value="${esc(p.name)}" ${got&&got.to!=="*"&&got.to.includes(p.name)?"checked":""}><i style="background:${COLORS[p.col%COLORS.length]}"></i>${esc(p.char||p.name)} <span class="muted">· ${esc(p.name)}</span></label>`).join(""):'<div class="muted">Noch keine Spieler im Raum.</div>'}
+  ${players.length?'<button class="btn" id="dSome">Den Ausgewählten geben</button>':""}
+  ${got?'<button class="btn" id="dTake" style="margin-top:10px">Aus allen Mappen zurücknehmen</button>':""}
+  <button class="btn" id="dLook">Nur selbst groß ansehen</button>
+ </div></div></div>`;
+ const close=()=>D.classList.add("hide");
+ $("#dX").onclick=close; D.onclick=e=>{ if(e.target===D) close(); };
+ const give=to=>{ S.shared=S.shared.filter(x=>x.id!==c.id); S.shared.push({id:c.id,to,ts:Date.now()}); };
+ $("#dStage").onclick=()=>{ S.stage={id:c.id,ts:Date.now()}; if(!got||got.to!=="*") give("*"); changed(); close(); toast("Liegt auf dem Tisch: "+c.t); };
+ $("#dAll").onclick=()=>{ give("*"); changed(); close(); toast("Alle haben: "+c.t); };
+ if($("#dSome")) $("#dSome").onclick=()=>{ const sel=[...D.querySelectorAll(".chk input:checked")].map(i=>i.value); if(!sel.length){toast("Niemand ausgewählt");return;} give(sel); changed(); close(); toast(c.t+" → "+sel.join(", ")); };
+ if($("#dTake")) $("#dTake").onclick=()=>{ S.shared=S.shared.filter(x=>x.id!==c.id); if(S.stage&&S.stage.id===c.id) S.stage=null; changed(); close(); };
+ $("#dLook").onclick=()=>{ close(); openLB(c); };
+}
+
+/* ---------- Lightbox ---------- */
+const LB={s:1,x:0,y:0,drag:null};
+function openLB(it){ const B=$("#lb"); B.classList.remove("hide"); B.querySelector(".cap").textContent=it.t; const im=B.querySelector("img"); im.onload=()=>{ const sc=Math.min(innerWidth*0.94/im.naturalWidth,innerHeight*0.9/im.naturalHeight,1.6); LB.s=sc; LB.x=-im.naturalWidth*sc/2; LB.y=-im.naturalHeight*sc/2; lbApply(); }; im.src=IMG(it.img); }
+function lbApply(){ $("#lb img").style.transform=`translate(${LB.x}px,${LB.y}px) scale(${LB.s})`; }
+$("#lb .cl").onclick=()=>$("#lb").classList.add("hide");
+$("#lb").addEventListener("wheel",e=>{ e.preventDefault(); const f=e.deltaY<0?1.15:1/1.15; const cx=e.clientX-innerWidth/2, cy=e.clientY-innerHeight/2; LB.x=cx-(cx-LB.x)*f; LB.y=cy-(cy-LB.y)*f; LB.s*=f; lbApply(); },{passive:false});
+$("#lb").addEventListener("mousedown",e=>{ if(e.target.tagName==="BUTTON")return; LB.drag=[e.clientX-LB.x,e.clientY-LB.y]; });
+addEventListener("mousemove",e=>{ if(LB.drag){ LB.x=e.clientX-LB.drag[0]; LB.y=e.clientY-LB.drag[1]; lbApply(); } });
+addEventListener("mouseup",()=>LB.drag=null);
+addEventListener("keydown",e=>{ if(e.key==="Escape"){ $("#lb").classList.add("hide"); $("#dlg").classList.add("hide"); } });
+
+/* ---------- Würfel ---------- */
+const rnd=n=>{ const a=new Uint32Array(1); crypto.getRandomValues(a); return 1+(a[0]%n); };
+function pctRoll(target,b,m){
+ const units=rnd(10)-1; const net=b-m; const nT=1+Math.abs(net);
+ const tens=[]; for(let i=0;i<nT;i++) tens.push(rnd(10)-1);
+ const val=t=>{ const v=t*10+units; return v===0?100:v; };
+ const vals=tens.map(val); let pick;
+ if(net>0) pick=vals.indexOf(Math.min(...vals)); else if(net<0) pick=vals.indexOf(Math.max(...vals)); else pick=0;
+ const result=vals[pick];
+ let lvl=null;
+ if(target){ if(result===1) lvl="ext"; else if(result===100||(target<50&&result>=96)) lvl="pat"; else if(result<=Math.floor(target/5)) lvl="ext"; else if(result<=Math.floor(target/2)) lvl="sch"; else if(result<=target) lvl="reg"; else lvl="fail"; }
+ return {kind:"pct",target,b,m,tens,units,pick,result,lvl};
+}
+const LVL={ext:"Extremer Erfolg",sch:"Schwieriger Erfolg",reg:"Erfolg",fail:"Fehlschlag",pat:"Patzer"};
+function parseF(f){ f=f.replace(/\s+/g,"").toUpperCase().replace(/D/g,"W"); if(!f) return null; const parts=f.match(/[+-]?[^+-]+/g); if(!parts) return null; const out=[]; let mod=0;
+ for(const p of parts){ const sign=p[0]==="-"?-1:1; const q=p.replace(/^[+-]/,""); let m;
+  if((m=q.match(/^(\d*)W(\d+)$/))){ const n=parseInt(m[1]||"1"), s=parseInt(m[2]); if(n<1||n>20||s<2||s>100) return null; out.push({n,s,sign}); }
+  else if(/^\d+$/.test(q)) mod+=sign*parseInt(q); else return null; }
+ return {dice:out,mod}; }
+function poolRoll(f){ const P=parseF(f); if(!P) return null; const dice=[]; let total=P.mod;
+ P.dice.forEach(d=>{ for(let i=0;i<d.n;i++){ const v=rnd(d.s); dice.push({s:d.s,v,sign:d.sign}); total+=d.sign*v; } });
+ return {kind:"pool",f:f.replace(/\s+/g,"").toUpperCase().replace(/D/g,"W"),dice,mod:P.mod,result:total}; }
+function emitRoll(r,label){
+ r.id=rid(); r.label=label||""; r.t=nowT();
+ if(ME.role==="sl"){ r.who="Spielleitung"; r.hidden=$("#hidden").checked; addRoll(r); }
+ else { r.who=ME.name; if(!NET.host){toast("Keine Verbindung zum Tisch");return;} NET.host.send({t:"roll",r}); animateRoll(r); pendingLocal.add(r.id); }
+}
+const pendingLocal=new Set();
+function doPct(val,label){ const v=parseInt(val)||0; emitRoll(pctRoll(v>0?Math.min(v,99):0,bonus,malus),label); bonus=0;malus=0; updBM(); }
+$("#rollPct").onclick=()=>doPct($("#pval").value,$("#pval").value?"Probe":"");
+$("#pval").onkeydown=e=>{ if(e.key==="Enter") $("#rollPct").click(); };
+function updBM(){ $("#bonusB").textContent="Bonus "+bonus; $("#malusB").textContent="Straf "+malus; $("#bonusB").classList.toggle("on",bonus>0); $("#malusB").classList.toggle("on",malus>0); }
+$("#bonusB").onclick=()=>{ bonus=(bonus+1)%3; updBM(); }; $("#malusB").onclick=()=>{ malus=(malus+1)%3; updBM(); };
+$("#bonusB").oncontextmenu=e=>{e.preventDefault();bonus=0;updBM();}; $("#malusB").oncontextmenu=e=>{e.preventDefault();malus=0;updBM();};
+["1W3","1W4","1W6","1W8","1W10","1W12","1W20","2W6"].forEach(f=>{ const b=document.createElement("button"); b.className="btn dbtn"; b.textContent=f.replace("1W","W"); b.onclick=()=>{ const r=poolRoll(f); emitRoll(r,""); }; $("#quick").appendChild(b); });
+$("#rollF").onclick=()=>{ const r=poolRoll($("#formula").value); if(!r){toast("Formel nicht verstanden – Beispiel: 1W10+1W4+2");return;} emitRoll(r,"Schaden"); };
+$("#formula").onkeydown=e=>{ if(e.key==="Enter") $("#rollF").click(); };
+
+/* Animation */
+let lastAnim=null; const animEnd={};
+function animateRoll(r){
+ if(r.who===ME.name&&ME.role==="pl"&&!pendingLocal.has(r.id)&&lastAnim===r.id) return;
+ if(lastAnim===r.id) return; lastAnim=r.id; const dur=1250+((r.tens?r.tens.length+1:(r.dice||[]).length))*70; animEnd[r.id]=Date.now()+dur; setTimeout(renderLog,dur+30);
+ const T=$("#tray"); T.querySelectorAll(".die").forEach(d=>d.remove());
+ const W=T.clientWidth, Hh=T.clientHeight-40; const col=colorOf(r.who);
+ $("#trayWho").innerHTML='<span style="color:'+col+'">●</span> '+esc(r.who)+(r.label?' · '+esc(r.label):"")+(r.kind==="pct"&&r.target?' · auf '+r.target+' %':"")+(r.hidden?' · verdeckt':"");
+ $("#trayRes").innerHTML="";
+ const specs=[];
+ if(r.kind==="pct"){ r.tens.forEach((t,i)=>specs.push({s:10,face:t*10===0?"00":String(t*10),drop:r.tens.length>1&&i!==r.pick,rand:()=>String(Math.floor(Math.random()*10)*10).padStart(2,"0")})); specs.push({s:10,face:String(r.units),rand:()=>String(Math.floor(Math.random()*10))}); }
+ else r.dice.forEach(d=>specs.push({s:d.s,face:String(d.v),rand:()=>String(1+Math.floor(Math.random()*d.s))}));
+ const n=specs.length, gap=Math.min(70,(W-40)/Math.max(n,1));
+ const startX=W/2-(n-1)*gap/2-28;
+ const els=specs.map((sp,i)=>{ const d=document.createElement("div"); const cls=sp.s===100?"d10":"d"+([3,4,6,8,10,12,20].includes(sp.s)?sp.s:"10"); d.className="die "+cls; d.style.setProperty("--dc",tint(col));
+  d.innerHTML='<div class="face"></div><b>'+sp.rand()+'</b>'; T.appendChild(d);
+  const ex=startX+i*gap+(Math.random()*14-7), ey=Hh/2-28+(Math.random()*24-12);
+  const sx=-80-Math.random()*60, sy=Math.random()*Hh; const r1=(Math.random()<.5?-1:1)*(540+Math.random()*540);
+  const midx=ex+30+Math.random()*50, midy=ey-30+Math.random()*60;
+  d.animate([{transform:`translate(${sx}px,${sy}px) rotate(0deg) scale(.8)`},{transform:`translate(${midx}px,${midy}px) rotate(${r1*0.75}deg) scale(1.08)`,offset:.6},{transform:`translate(${ex-8}px,${ey+4}px) rotate(${r1*0.95}deg) scale(1)`,offset:.85},{transform:`translate(${ex}px,${ey}px) rotate(${r1}deg) scale(1)`}],{duration:1050+i*70,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"});
+  const b=d.querySelector("b"); const iv=setInterval(()=>b.textContent=sp.rand(),55);
+  setTimeout(()=>{ clearInterval(iv); b.textContent=sp.face; d.style.transform=`translate(${ex}px,${ey}px)`; d.getAnimations().forEach(a=>a.cancel()); d.animate([{transform:`translate(${ex}px,${ey}px) scale(1.25)`},{transform:`translate(${ex}px,${ey}px) scale(1)`}],{duration:220,fill:"forwards"}); if(sp.drop) d.classList.add("drop"); },1000+i*70);
+  return d; });
+ rattle(n);
+ setTimeout(()=>{ let html; if(r.kind==="pct"){ html=`<b style="font-size:24px">${r.result}</b>`; if(r.lvl){ html+=`<span class="lvl lv-${r.lvl}">${LVL[r.lvl]}</span>`; if(r.lvl==="ext"||r.lvl==="pat") els.forEach(e=>e.classList.add("glow")); } if(r.b>r.m) html+=` <span class="muted" style="font-size:13px">(Bonus)</span>`; if(r.m>r.b) html+=` <span class="muted" style="font-size:13px">(Straf)</span>`; }
+  else html=`<b style="font-size:24px">${r.result}</b> <span class="muted" style="font-size:14px">${esc(r.f)}${r.dice.length>1||r.mod?" · "+r.dice.map(d=>(d.sign<0?"−":"")+d.v).join(" + ")+(r.mod?(r.mod>0?" + ":" − ")+Math.abs(r.mod):""):""}</span>`;
+  $("#trayRes").innerHTML=html; clack(); },1150+n*70);
+}
+function tint(c){ return `color-mix(in srgb, ${c} 38%, #f3ead2)`; }
+function renderLog(){
+ const L=$("#log"); const list=(S.log||[]).slice(-80).reverse().filter(r=>!(animEnd[r.id]>Date.now()));
+ L.innerHTML=list.length?"":'<div class="muted" style="padding:10px 0;font-size:14px">Noch keine Würfe.</div>';
+ list.forEach(r=>{ const d=document.createElement("div"); d.className="le"+(r.hidden?" hid":""); const c=colorOf(r.who);
+  let body; if(r.kind==="pct"){ body=`<span class="big">${r.result}</span>`+(r.target?`<span class="lv-${r.lvl}">${LVL[r.lvl]}</span> <span class="d">auf ${r.target} %${r.b>r.m?" · Bonus":""}${r.m>r.b?" · Straf":""}${r.tens.length>1?" · Zehner "+r.tens.map(t=>t*10||"00").join("/"):""}</span>`:`<span class="d">W100</span>`); }
+  else body=`<span class="big">${r.result}</span><span class="d">${esc(r.f)} (${r.dice.map(x=>x.v).join(", ")}${r.mod?(r.mod>0?" +":" ")+r.mod:""})</span>`;
+  d.innerHTML=`<span class="t">${esc(r.t||"")}</span><span class="n" style="color:${c}">${esc(r.who)}</span>${r.label?` · ${esc(r.label)}`:""}${r.hidden?" · verdeckt":""}<br>${body}`; L.appendChild(d); });
+}
+
+/* ---------- Ton ---------- */
+let AC=null; function unlockAudio(){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume(); }catch(_){} }
+function vol(){ return parseFloat($("#vol").value); }
+function noise(t0,dur,g,freq){ if(!AC||!sound) return; const len=Math.floor(AC.sampleRate*dur); const buf=AC.createBuffer(1,len,AC.sampleRate); const d=buf.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+ const s=AC.createBufferSource(); s.buffer=buf; const f=AC.createBiquadFilter(); f.type="bandpass"; f.frequency.value=freq; f.Q.value=1.2; const gn=AC.createGain(); gn.gain.value=g*vol(); s.connect(f); f.connect(gn); gn.connect(AC.destination); s.start(AC.currentTime+t0); }
+function rattle(n){ for(let i=0;i<9+n*2;i++){ const t=Math.pow(i/(9+n*2),1.6)*0.95; noise(t,0.035,0.5*(1-t*0.6),1800+Math.random()*1800); } }
+function clack(){ noise(0,0.06,0.7,1200); }
+function beep(){ if(!AC||!sound) return; const o=AC.createOscillator(),g=AC.createGain(); o.frequency.value=880; g.gain.setValueAtTime(0.12*vol(),AC.currentTime); g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+0.35); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+0.4); }
+$("#sndBtn").onclick=()=>{ sound=!sound; $("#sndBtn").classList.toggle("on",!sound); $("#sndBtn").textContent=sound?"🎲 Ton":"🎲 stumm"; };
+let VA=null;
+function playVoice(k,fromSL){ stopVoice(); VA=new Audio("../audio/"+k+".mp3"); VA.volume=vol(); VA.play().catch(()=>toast("Stimme blockiert – einmal irgendwo klicken, dann klappt es")); }
+function stopVoice(){ if(VA){ VA.pause(); VA=null; } }
+$("#vol").oninput=()=>{ if(VA) VA.volume=vol(); };
+
+/* SL-Reload: Raum direkt wieder öffnen */
+if(params.has("sl")&&params.get("raum")){ $("#lobbyMsg").innerHTML='Raum <b>'+esc(params.get("raum").toUpperCase())+'</b> – auf „Raum öffnen“ klicken, um weiterzumachen.'; }
+</script>
+</body>
+</html>
