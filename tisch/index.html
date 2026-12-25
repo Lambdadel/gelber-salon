@@ -178,6 +178,22 @@ h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
 .li .sec{position:absolute;top:4px;right:4px;background:var(--red);color:#fff;font-size:9.5px;font-family:var(--caps);letter-spacing:1px;padding:1px 5px;border-radius:3px}
 .li .got{position:absolute;top:4px;left:4px;background:#000b;color:var(--gold2);font-size:10px;padding:1px 5px;border-radius:3px}
 #libFilter{width:100%;margin-bottom:8px}
+.vg{border:1px solid var(--line);border-radius:6px;margin-bottom:6px;background:var(--panel2)}
+.vg summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:7px 10px;font-family:var(--caps);font-size:12px;letter-spacing:1.5px;color:var(--gold)}
+.vg summary::-webkit-details-marker{display:none}
+.vg summary::before{content:"▸";margin-right:8px;color:var(--dim);transition:transform .15s}
+.vg[open] summary::before{transform:rotate(90deg)}
+.vg summary span{flex:1}
+.vg summary small{color:var(--dim);font-family:var(--serif);font-size:12px;letter-spacing:0;background:#0004;border-radius:9px;padding:0 7px}
+.vr{display:flex;gap:5px;align-items:flex-start;padding:5px 8px;border-top:1px solid #2c261e}
+.vr.playing{background:#c9a13b22}
+.vb{flex:0 0 auto;width:28px;height:26px;border-radius:5px;border:1px solid var(--line);background:var(--panel);font-size:12px;padding:0}
+.vb.all{background:var(--gold);color:#16130f;border-color:var(--gold)}
+.vb:hover{filter:brightness(1.15)}
+.vt{flex:1;min-width:0;cursor:pointer;font-size:13.5px;line-height:1.25;padding-top:3px}
+.vt span{color:var(--dim)}
+.vt .vw{display:none;font-size:12.5px;margin-top:3px;color:#bfb399}
+.vr.open .vw{display:block}
 .vl{display:flex;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid #2c261e;font-size:14px}
 .vl button{flex:0 0 auto}
 .vl span{flex:1;line-height:1.2}
@@ -667,15 +683,38 @@ function renderSL(){
   fillLib();
  }
  else if(slTab==="stimmen"){
-  B.innerHTML=`<div class="muted" style="font-size:13.5px;margin-bottom:8px">„Für alle“ spielt die Stimme bei jedem Spieler im Browser ab. „Nur ich“ zum Vorhören.</div><input id="vFilter" placeholder="Figur oder Szene suchen …" style="width:100%;margin-bottom:6px"><button class="btn small" id="vStop" style="margin-bottom:6px">■ Alle Stimmen stoppen</button><div id="vlist"></div>`;
-  const fill=()=>{ const q=$("#vFilter").value.toLowerCase(); const V=$("#vlist"); V.innerHTML="";
-   VOICES.filter(v=>!q||(v.t+" "+v.q+" "+(SCN[v.scene]||"")).toLowerCase().includes(q)).forEach(v=>{ const d=document.createElement("div"); d.className="vl";
-    d.innerHTML=`<button class="btn small gold" title="Für alle abspielen">▶ alle</button><button class="btn small" title="Nur selbst vorhören">♪</button><span><b>${esc(v.t)}</b><br><small class="muted">${esc(SCN[v.scene]||"")} · ${esc(v.w)}</small></span>`;
-    const [a,b]=d.querySelectorAll("button"); a.onclick=()=>{ broadcast({t:"voice",k:v.k}); playVoice(v.k,true); toast("Für alle: "+v.t); }; b.onclick=()=>playVoice(v.k,false);
-    V.appendChild(d); }); };
-  $("#vFilter").oninput=fill; $("#vStop").onclick=()=>{ broadcast({t:"stopvoice"}); stopVoice(); }; fill();
+  B.innerHTML=`<div style="display:flex;gap:6px;margin-bottom:6px"><button class="btn small ${vGroup==="szene"?"on":""}" data-g="szene" style="flex:1">Nach Szene</button><button class="btn small ${vGroup==="figur"?"on":""}" data-g="figur" style="flex:1">Nach Figur</button></div>
+   <div style="display:flex;gap:6px;margin-bottom:8px"><input id="vFilter" placeholder="Suchen …" style="flex:1;min-width:0" value="${esc(vQuery)}"><button class="btn small" id="vStop" title="Alle Stimmen stoppen">■ Stopp</button></div>
+   <div class="muted" style="font-size:12.5px;margin-bottom:6px">▶ spielt bei allen ab · ♪ nur bei dir · Zeile anklicken zeigt, wann</div><div id="vlist"></div>`;
+  B.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ vGroup=b.dataset.g; renderSL(); });
+  $("#vStop").onclick=()=>{ broadcast({t:"stopvoice"}); stopVoice(); };
+  const inp=$("#vFilter"); inp.oninput=()=>{ vQuery=inp.value; fillVoices(); };
+  fillVoices();
  }
 }
+let vGroup="szene", vQuery="", vOpen=JSON.parse(localStorage.getItem("gs-vopen")||'["s1"]');
+function vWho(v){ const a=AUDIO[v.k]; if(a.who&&NSC[a.who]) return NSC[a.who].n.replace(/ \(.*\)$/,"").replace(/[„“]/g,""); const t=v.t.replace(/^(W6 [0-9–]+|G[0-9]+|V[0-9]+) · /,""); return t.split(/: | · /)[0]; }
+function vShort(v){ const t=v.t.replace(/^(W6 [0-9–]+|G[0-9]+|V[0-9]+) · /,""); const parts=t.split(/: | · /); return parts.length>1?parts.slice(1).join(" · "):(v.q||""); }
+function fillVoices(){
+ const V=$("#vlist"); if(!V) return; V.innerHTML=""; const q=vQuery.toLowerCase();
+ const list=VOICES.filter(v=>!q||(v.t+" "+v.q+" "+v.w+" "+vWho(v)+" "+(SCN[v.scene]||"")).toLowerCase().includes(q));
+ const groups=new Map();
+ list.forEach(v=>{ const g=vGroup==="szene"?v.scene:vWho(v); if(!groups.has(g)) groups.set(g,[]); groups.get(g).push(v); });
+ let keys=[...groups.keys()]; if(vGroup==="figur") keys.sort((a,b)=>a.localeCompare(b,"de"));
+ if(!keys.length){ V.innerHTML='<div class="muted">Nichts gefunden.</div>'; return; }
+ keys.forEach(g=>{ const d=document.createElement("details"); d.className="vg"; const gid=vGroup+":"+g; d.open=!!q||vOpen.includes(gid);
+  const title=vGroup==="szene"?(SCN[g]||g):g;
+  d.innerHTML=`<summary><span>${esc(title)}</span><small>${groups.get(g).length}</small></summary>`;
+  d.ontoggle=()=>{ if(q) return; vOpen=vOpen.filter(x=>x!==gid); if(d.open) vOpen.push(gid); localStorage.setItem("gs-vopen",JSON.stringify(vOpen)); };
+  groups.get(g).forEach(v=>{ const r=document.createElement("div"); r.className="vr";
+   r.innerHTML=`<button class="vb all" title="Für alle abspielen">▶</button><button class="vb me" title="Nur selbst vorhören">♪</button><div class="vt"><b>${esc(vGroup==="szene"?vWho(v):(SCN[v.scene]||""))}</b> <span>${esc(vShort(v))}</span><div class="vw">${esc(v.w)}${v.q?`<br><i>${esc(v.q)}</i>`:""}</div></div>`;
+   r.querySelector(".all").onclick=e=>{ e.stopPropagation(); broadcast({t:"voice",k:v.k}); playVoice(v.k,true); markPlaying(r); toast("Für alle: "+vWho(v)); };
+   r.querySelector(".me").onclick=e=>{ e.stopPropagation(); playVoice(v.k,false); markPlaying(r); };
+   r.querySelector(".vt").onclick=()=>r.classList.toggle("open");
+   d.appendChild(r); });
+  V.appendChild(d); });
+}
+function markPlaying(r){ document.querySelectorAll(".vr.playing").forEach(x=>x.classList.remove("playing")); r.classList.add("playing"); if(VA) VA.onended=()=>r.classList.remove("playing"); }
 function fillLib(){ const G=$("#lib"); if(!G) return; G.innerHTML=""; const q=libFilter.toLowerCase();
  CAT.filter(c=>c.cat===libCat&&(!q||c.t.toLowerCase().includes(q))).forEach(c=>{ const d=document.createElement("div"); d.className="li";
   const got=S.shared.find(x=>x.id===c.id);
