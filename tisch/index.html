@@ -39,6 +39,9 @@ h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
 #lobby .row .btn{flex:1;padding:10px;font-size:16px}
 #lobby .or{text-align:center;color:var(--dim);font-family:var(--caps);font-size:11px;letter-spacing:3px;margin:22px 0 0;border-top:1px solid var(--line);padding-top:16px}
 #lobbyMsg{min-height:22px;margin-top:12px;color:var(--gold2);text-align:center}
+#colPick{display:flex;gap:8px;flex-wrap:wrap}
+#colPick button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;padding:0;box-shadow:0 2px 6px #0008}
+#colPick button.on{border-color:#f3ead2;transform:scale(1.12)}
 #code{text-transform:uppercase;letter-spacing:6px;font-family:var(--caps)}
 
 /* Raum */
@@ -63,10 +66,19 @@ h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
 #stage{flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#2b2318 0%,#120f0b 80%);min-height:0}
 #stageEmpty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--dim);text-align:center;padding:30px}
 #stageEmpty .k{font-family:var(--caps);letter-spacing:6px;color:#5d4f3a;font-size:40px;margin-bottom:12px}
-#stageWrap{position:absolute;inset:14px;display:flex;align-items:center;justify-content:center}
+#stageWrap{position:absolute;inset:78px 14px 14px;display:flex;align-items:center;justify-content:center}
 #stageInner{position:relative;max-width:100%;max-height:100%}
-#stageImg{display:block;max-width:100%;max-height:calc(100vh - 50px - 170px);box-shadow:0 10px 40px #000c;border-radius:3px;cursor:crosshair;user-select:none}
+#stageImg{display:block;max-width:100%;max-height:calc(100vh - 50px - 150px - 92px);box-shadow:0 10px 40px #000c;border-radius:3px;cursor:crosshair;user-select:none}
 #stageCap{position:absolute;left:14px;top:10px;font-family:var(--caps);letter-spacing:2px;font-size:12px;color:var(--gold2);background:#0f0d0acc;padding:4px 10px;border-radius:4px;z-index:3}
+#stageCap{display:none!important}
+#stageTabs{position:absolute;left:14px;top:10px;right:220px;display:flex;gap:4px;overflow-x:auto;z-index:4}
+#stageTabs::-webkit-scrollbar{height:0}
+.stab{flex:0 0 auto;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#0f0d0ad9;border:1px solid var(--line);border-radius:5px 5px 0 0;padding:4px 10px;font-family:var(--caps);font-size:11px;letter-spacing:1.2px;color:var(--dim)}
+.stab:hover{color:var(--gold2);border-color:var(--gold)}
+.stab.on{background:var(--gold);color:#16130f;border-color:var(--gold)}
+.stab i{font-style:normal;color:var(--red);margin-right:5px}
+.stab.on i{color:#7a1d10}
+.stab.back{border-style:dashed;color:var(--gold2)}
 #stageTools{position:absolute;right:14px;top:10px;display:flex;gap:6px;z-index:3}
 .ping{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid;pointer-events:none;animation:ping 1.6s ease-out forwards}
 .ping b{position:absolute;top:44px;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;background:#000a;padding:1px 6px;border-radius:3px}
@@ -82,6 +94,9 @@ h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
 .tok.mine{border-color:var(--gold2)}
 .tok.lock{cursor:default}
 .tok.drag{cursor:grabbing;transform:scale(1.15);z-index:5}
+.tok .rm{position:absolute;top:-7px;right:-7px;width:17px;height:17px;border-radius:50%;background:#7a1d10;color:#fff;font-size:11px;line-height:17px;text-align:center;font-weight:700;display:none;cursor:pointer;border:1px solid #f3ead2;text-shadow:none}
+.tok:hover .rm{display:block}
+.t-erase .tok:not(.lock){cursor:not-allowed;outline:2px dashed #e07a64;outline-offset:2px}
 .tok small{position:absolute;top:34px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:400;white-space:nowrap;background:#000b;padding:0 5px;border-radius:3px}
 #stageInner.t-pen,#stageInner.t-x,#stageInner.t-tok{cursor:crosshair}
 #stageInner.t-erase{cursor:not-allowed}
@@ -246,6 +261,7 @@ h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
   <div id="joinBox">
    <label>Dein Name</label><input id="pname" maxlength="24" placeholder="z. B. Lena">
    <label>Investigator</label><input id="pchar" maxlength="40" placeholder="z. B. Vivienne Marchand">
+   <label>Deine Farbe</label><div id="colPick"></div>
    <label>Raum-Code</label><input id="code" maxlength="4" placeholder="ABCD">
    <div class="row"><button class="btn gold" id="joinBtn">Am Tisch Platz nehmen</button></div>
    <div class="or">Spielleitung</div>
@@ -268,9 +284,9 @@ h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
  <div id="center">
   <div id="stage">
    <div id="stageEmpty"><div class="k">❦</div><div>Noch liegt nichts auf dem Tisch.</div><div class="muted" style="margin-top:6px;font-size:14px" id="stageHint">Die Spielleitung legt hier Karten, Handouts und Bilder für alle aus.</div></div>
-   <div id="stageCap" class="hide"></div>
+   <div id="stageCap" class="hide"></div><div id="stageTabs" class="hide"></div>
    <div id="stageTools" class="hide"><button class="btn small" id="stageBig">Vergrößern</button><button class="btn small slonly" id="stageClear">Vom Tisch nehmen</button></div>
-   <div id="drawBar" class="hide"><button data-tool="ping" class="on" title="Zeigen: kurz auf eine Stelle deuten">👆 Zeigen</button><button data-tool="tok" title="Eigene Figur hinsetzen – Figuren lassen sich jederzeit ziehen">● Figur</button><button data-tool="pen" title="Frei zeichnen">✎ Stift</button><button data-tool="x" title="Kreuz setzen">✕ Markieren</button><button data-tool="erase" title="Eigene Striche anklicken zum Löschen">⌫ Radieren</button><button id="clrMine" title="Alle eigenen Zeichnungen auf dieser Karte löschen">Meine löschen</button><select id="nscTok" class="slonly hide" style="padding:2px 6px;font-size:13px;background:#0f0d0ad9"><option value="">NSC-Figur setzen …</option></select><button id="clrAll" class="slonly hide" title="Alle Zeichnungen auf dieser Karte löschen">Alle löschen</button></div>
+   <div id="drawBar" class="hide"><button data-tool="ping" class="on" title="Zeigen: kurz auf eine Stelle deuten">👆 Zeigen</button><button data-tool="tok" title="Eigene Figur hinsetzen – Figuren lassen sich jederzeit ziehen">● Figur</button><button data-tool="pen" title="Frei zeichnen">✎ Stift</button><button data-tool="x" title="Kreuz setzen">✕ Markieren</button><button data-tool="erase" title="Eigene Striche oder Figuren anklicken zum Löschen">⌫ Radieren</button><button id="clrMine" title="Alle eigenen Zeichnungen auf dieser Karte löschen">Meine löschen</button><select id="nscTok" class="slonly hide" style="padding:2px 6px;font-size:13px;background:#0f0d0ad9"><option value="">NSC-Figur setzen …</option></select><button id="clrAll" class="slonly hide" title="Alle Zeichnungen auf dieser Karte löschen">Alle Striche löschen</button><button id="clrTok" class="slonly hide" title="Alle Figuren von dieser Karte nehmen">Alle Figuren weg</button></div>
    <div id="stageWrap" class="hide"><div id="stageInner"><img id="stageImg" alt="" draggable="false"><svg id="ann" xmlns="http://www.w3.org/2000/svg"></svg><div id="toks"></div></div></div>
   </div>
   <div id="mappe">
@@ -398,6 +414,7 @@ const SHEETS=[{"id": "hale", "name": "Dr. Thomas Hale", "occ": "Literaturwissens
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const IMG=k=>"../img/"+k+".jpg";
+const PICK=["#5f9bd6","#c4635a","#7cb36a","#b07ad0","#d68b45","#5bbfb0","#d877a8","#9fb4c8","#8a6a4a","#e0e0e0"];
 const COLORS=["#5f9bd6","#c4635a","#7cb36a","#b07ad0","#d68b45","#5bbfb0","#d877a8","#9fb4c8"];
 const params=new URLSearchParams(location.search);
 const LOCAL=params.has("local");
@@ -422,7 +439,9 @@ const SCN={pro:"Prolog",s1:"1 London",s2:"2 Anreise",s3:"3 Le Chat Noir",zw:"Zwi
 
 /* ---------- Zustand ---------- */
 let ME={role:null,name:"",char:"",code:""};
-let S={players:{},stage:null,shared:[],log:[],banner:""};   // beim SL: volle Wahrheit; beim Spieler: gefilterte Sicht
+let S={players:{},stage:null,table:[],shared:[],log:[],banner:""};
+let viewId=null; // was dieser Bildschirm gerade ansieht (null = der Spielleitung folgen)
+function curId(){ const t=S.table||[]; if(viewId&&t.includes(viewId)) return viewId; if(S.stage&&t.includes(S.stage.id)) return S.stage.id; return t[t.length-1]||null; }   // beim SL: volle Wahrheit; beim Spieler: gefilterte Sicht
 let sheet=JSON.parse(localStorage.getItem("gs-sheet")||"null")||{attr:{},bio:"",tp:10,tpmax:10,sta:50,stamax:99,mp:10,mpmax:10,gl:50,glmax:99,skills:[["Verborgenes erkennen",25],["Horchen",20],["Psychologie",10],["Bibliotheksnutzung",20],["Überzeugen",10],["Ausweichen",20]],notes:"",occ:""};
 let seen=new Set(JSON.parse(localStorage.getItem("gs-seen")||"[]"));
 let bonus=0,malus=0,sound=true,slTab="spieler",showAll=false;
@@ -432,7 +451,8 @@ if(!sheet.attr) sheet.attr={};
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600);}
 function rid(){return Math.random().toString(36).slice(2,10);}
 function nowT(){const d=new Date();return d.toTimeString().slice(0,5);}
-function colorOf(name){ if(name===S.slName||name==="Spielleitung") return "#e5c66a"; const p=S.players[name]; return p?COLORS[p.col%COLORS.length]:"#aaa"; }
+function colorOf(name){ if(name===S.slName||name==="Spielleitung") return "#e5c66a"; const p=S.players[name]; return p?pcol(p):"#aaa"; }
+function pcol(p){ return p&&/^#[0-9a-f]{6}$/i.test(p.color||"")?p.color:COLORS[((p&&p.col)||0)%COLORS.length]; }
 
 /* ---------- Netz ---------- */
 const NET={peer:null,conns:new Map(),host:null,ok:false};
@@ -441,7 +461,7 @@ let BC=null;  // lokaler Test
 function startHost(code){
  ME.role="sl"; ME.code=code; ME.name="Spielleitung";
  const saved=JSON.parse(localStorage.getItem("gs-host-"+code)||"null");
- if(saved) S=saved; S.slName="Spielleitung";
+ if(saved) S=saved; S.slName="Spielleitung"; S.table=S.table||[]; if(S.stage&&!S.table.includes(S.stage.id)) S.table.push(S.stage.id);
  Object.values(S.players).forEach(p=>p.online=false);
  if(LOCAL){ BC=new BroadcastChannel("gs-"+code); BC.onmessage=e=>{const m=e.data; if(m.to!=="host")return; let c=NET.conns.get(m.from); if(!c){c={id:m.from,send:d=>BC.postMessage({to:m.from,d}),name:null};NET.conns.set(m.from,c);} if(m.d==="__close"){onClose(c);return;} hostRecv(c,m.d);}; setNet(true); BC.postMessage({to:"*",d:{t:"hostup"}}); enterRoom(); return; }
  const open=()=>{
@@ -461,15 +481,15 @@ function startClient(code){
  const connect=()=>{ const conn=peer.connect(PREFIX+code.toLowerCase(),{reliable:true}); let opened=false, dead=false;
   conn.on("open",()=>{opened=true; tries=0; NET.host={send:d=>{try{conn.send(d)}catch(_){}}}; hello();});
   conn.on("data",clientRecv);
-  conn.on("close",()=>{ if(dead) return; dead=true; setNet(false); NET.host=null; if(!$("#app").classList.contains("hide")) toast("Verbindung zum Tisch weg – verbinde neu …"); setTimeout(connect,2500);});
+  conn.on("close",()=>{ if(dead||KICKED) return; dead=true; setNet(false); NET.host=null; if(!$("#app").classList.contains("hide")) toast("Verbindung zum Tisch weg – verbinde neu …"); setTimeout(connect,2500);});
   conn.on("error",()=>{});
-  setTimeout(()=>{ if(!opened&&!dead){ dead=true; tries++; try{conn.close()}catch(_){} if(tries>=2&&$("#app").classList.contains("hide")) $("#lobbyMsg").textContent="Raum "+code+" nicht erreichbar. Ist die Spielleitung schon da? Neuer Versuch …"; connect(); } },6000);
+  setTimeout(()=>{ if(!opened&&!dead&&!KICKED){ dead=true; tries++; try{conn.close()}catch(_){} if(tries>=2&&$("#app").classList.contains("hide")) $("#lobbyMsg").textContent="Raum "+code+" nicht erreichbar. Ist die Spielleitung schon da? Neuer Versuch …"; connect(); } },6000);
  };
  peer.on("open",connect);
  peer.on("error",e=>{ if(e.type==="peer-unavailable"){ /* Host noch nicht da – Zeitgeber versucht neu */ } else if(e.type==="network"||e.type==="server-error") setNet(false); });
  peer.on("disconnected",()=>{setTimeout(()=>{try{peer.reconnect()}catch(_){}} ,2000);});
 }
-function hello(){ NET.host.send({t:"hello",name:ME.name,char:ME.char,sheet}); }
+function hello(){ NET.host.send({t:"hello",name:ME.name,char:ME.char,sheet,color:myColor}); }
 
 /* Host empfängt */
 function hostRecv(c,m){
@@ -479,7 +499,7 @@ function hostRecv(c,m){
   if(name==="Spielleitung") name="Spieler";
   c.name=name;
   const p=S.players[name]||(S.players[name]={name,col:Object.keys(S.players).length});
-  p.char=String(m.char||p.char||"").slice(0,40); p.online=true; p.sheet=cleanSheet(m.sheet)||p.sheet;
+  p.char=String(m.char||p.char||"").slice(0,40); p.online=true; if(/^#[0-9a-f]{6}$/i.test(m.color||"")) p.color=m.color; p.sheet=cleanSheet(m.sheet)||p.sheet;
   toast(name+" sitzt am Tisch"); changed(); return;
  }
  if(!c.name) return;
@@ -487,7 +507,7 @@ function hostRecv(c,m){
  if(m.t==="sheet"){ p.sheet=cleanSheet(m.sheet); changed(); }
  else if(m.t==="ann"){ annApply(c.name,m.o); }
  else if(m.t==="roll"){ const r=checkRoll(m.r,c.name); if(r) addRoll(r); }
- else if(m.t==="ping"){ broadcast({t:"ping",x:+m.x,y:+m.y,who:c.name}); showPing(+m.x,+m.y,c.name); }
+ else if(m.t==="ping"){ broadcast({t:"ping",x:+m.x,y:+m.y,who:c.name,id:m.id}); showPing(+m.x,+m.y,c.name,m.id); }
 }
 function cleanSheet(s){ if(!s||typeof s!=="object")return null; const n=v=>Math.max(-9,Math.min(999,parseInt(v)||0));
  return {tp:n(s.tp),tpmax:n(s.tpmax),sta:n(s.sta),stamax:n(s.stamax),mp:n(s.mp),mpmax:n(s.mpmax),gl:n(s.gl),glmax:n(s.glmax),occ:String(s.occ||"").slice(0,60),
@@ -496,11 +516,11 @@ function cleanSheet(s){ if(!s||typeof s!=="object")return null; const n=v=>Math.
 function checkRoll(r,who){ if(!r||typeof r!=="object")return null; r.who=who; r.id=String(r.id||rid()).slice(0,12); r.hidden=false; r.label=String(r.label||"").slice(0,60); if(!["reg","sch","ext"].includes(r.diff)) delete r.diff; return r; }
 
 function viewFor(name){ // gefilterte Sicht für einen Spieler
- const v={players:{},stage:S.stage,banner:S.banner,slName:"Spielleitung"};
- for(const [k,p] of Object.entries(S.players)) v.players[k]={name:p.name,char:p.char,col:p.col,online:p.online,sheet:p.sheet?{tp:p.sheet.tp,tpmax:p.sheet.tpmax,sta:p.sheet.sta,stamax:p.sheet.stamax,mp:p.sheet.mp,mpmax:p.sheet.mpmax,gl:p.sheet.gl,glmax:p.sheet.glmax}:null};
+ const v={players:{},stage:S.stage,table:S.table||[],banner:S.banner,slName:"Spielleitung"};
+ for(const [k,p] of Object.entries(S.players)) v.players[k]={name:p.name,char:p.char,col:p.col,color:p.color,online:p.online,sheet:p.sheet?{tp:p.sheet.tp,tpmax:p.sheet.tpmax,sta:p.sheet.sta,stamax:p.sheet.stamax,mp:p.sheet.mp,mpmax:p.sheet.mpmax,gl:p.sheet.gl,glmax:p.sheet.glmax}:null};
  v.shared=S.shared.filter(x=>x.to==="*"||x.to.includes(name)).map(x=>({id:x.id,ts:x.ts,all:x.to==="*"}));
  v.log=S.log.filter(r=>!r.hidden).slice(-80);
- v.ann=S.stage&&S.ann&&S.ann[S.stage.id]?{[S.stage.id]:S.ann[S.stage.id]}:{};
+ v.ann={}; (S.table||[]).forEach(id=>{ if(S.ann&&S.ann[id]) v.ann[id]=S.ann[id]; });
  v.mySheet=S.players[name]&&S.players[name].sheet;
  return v;
 }
@@ -524,22 +544,25 @@ function clientRecv(m){
  if(m.t==="state"){
   if(firstState){ firstState=false; setNet(true); enterRoom(); }
   setNet(true);
-  const before=new Set((S.shared||[]).map(x=>x.id)); const oldStage=S.stage&&S.stage.id;
+  const before=new Set((S.shared||[]).map(x=>x.id)); const oldStage=S.stage&&S.stage.id; const oldTable=new Set(S.table||[]);
   S=m.s;
   if(!before.size&&!seenInit){ seenInit=true; }
   else S.shared.forEach(x=>{ if(!before.has(x.id)) toast("Neu in deiner Mappe: "+(CATBY[x.id]?CATBY[x.id].t:"Handout")); });
-  if(S.stage&&S.stage.id!==oldStage&&!firstRender) toast("Auf dem Tisch: "+(CATBY[S.stage.id]?CATBY[S.stage.id].t:""));
+  S.table=S.table||[];
+  if(S.stage&&S.stage.id!==oldStage){ viewId=null; if(!firstRender) toast("Die Spielleitung zeigt: "+(CATBY[S.stage.id]?CATBY[S.stage.id].t:"")); }
+  else if(!firstRender) S.table.forEach(id=>{ if(!oldTable.has(id)) toast("Neu auf dem Tisch: "+(CATBY[id]?CATBY[id].t:"")); });
   render(); firstRender=false;
  }
  else if(m.t==="roll") animateRoll(m.r);
- else if(m.t==="ping") showPing(m.x,m.y,m.who);
+ else if(m.t==="ping") showPing(m.x,m.y,m.who,m.id);
  else if(m.t==="voice") playVoice(m.k,true);
  else if(m.t==="stopvoice") stopVoice();
  else if(m.t==="hostup"&&NET.host) hello();
+ else if(m.t==="kicked"){ KICKED=true; NET.host=null; try{ NET.peer&&NET.peer.destroy(); }catch(_){} if(BC) BC.close(); const me=JSON.parse(localStorage.getItem("gs-me")||"{}"); delete me.code; localStorage.setItem("gs-me",JSON.stringify(me)); $("#app").classList.add("hide"); $("#lobby").classList.remove("hide"); $("#joinBox").classList.remove("hide"); $("#lobbyMsg").textContent="Die Spielleitung hat dich vom Tisch genommen."; history.replaceState(null,"",location.pathname+(LOCAL?"?local":"")); }
  else if(m.t==="assign"){ sheet=m.sheet; if(!sheet.attr) sheet.attr={}; ME.char=m.char||ME.char; const me=JSON.parse(localStorage.getItem("gs-me")||"{}"); me.char=ME.char; localStorage.setItem("gs-me",JSON.stringify(me)); localStorage.setItem("gs-sheet",JSON.stringify(sheet)); editMode=false; editRerender=true; renderSheet(); toast("Dein Charakterbogen: "+ME.char); }
  else if(m.t==="setsheet"){ Object.assign(sheet,m.patch); saveSheet(false); renderLeft(); }
 }
-let seenInit=false, firstRender=true;
+let seenInit=false, firstRender=true, KICKED=false;
 
 /* ---------- Eingang ---------- */
 function enterRoom(){
@@ -552,6 +575,10 @@ function enterRoom(){
 }
 function newCode(){ const A="ABCDEFGHJKLMNPQRSTUVWXYZ"; let s=""; for(let i=0;i<4;i++) s+=A[Math.floor(Math.random()*A.length)]; return s; }
 const last=JSON.parse(localStorage.getItem("gs-me")||"{}");
+let myColor=last.color||PICK[Math.floor(Math.random()*PICK.length)];
+PICK.forEach(c=>{ const b=document.createElement("button"); b.style.background=c; b.title="Farbe wählen"; b.onclick=e=>{ e.preventDefault(); myColor=c; markCol(); }; $("#colPick").appendChild(b); });
+function markCol(){ [...$("#colPick").children].forEach((b,i)=>b.classList.toggle("on",PICK[i]===myColor)); }
+markCol();
 $("#pname").value=last.name||""; $("#pchar").value=last.char||"";
 $("#code").value=(params.get("raum")||last.code||"").toUpperCase();
 $("#joinBtn").onclick=()=>{
@@ -559,7 +586,7 @@ $("#joinBtn").onclick=()=>{
  if(!name){$("#lobbyMsg").textContent="Bitte gib deinen Namen ein.";return;}
  if(!/^[A-Z]{4}$/.test(code)){$("#lobbyMsg").textContent="Der Raum-Code hat vier Buchstaben.";return;}
  ME.name=name; ME.char=$("#pchar").value.trim();
- localStorage.setItem("gs-me",JSON.stringify({name,char:ME.char,code}));
+ localStorage.setItem("gs-me",JSON.stringify({name,char:ME.char,code,color:myColor}));
  $("#lobbyMsg").textContent="Verbinde mit Raum "+code+" …"; unlockAudio(); startClient(code);
 };
 $("#hostBtn").onclick=()=>{
@@ -581,10 +608,10 @@ function renderTop(){
  $("#banner").textContent=S.banner||"";
  const P=$("#people"); P.innerHTML="";
  const sl=document.createElement("span"); sl.className="pp"; sl.innerHTML='<i style="background:#e5c66a"></i>Spielleitung'; P.appendChild(sl);
- Object.values(S.players).forEach(p=>{ const e=document.createElement("span"); e.className="pp"+(p.online?"":" off"); e.title=p.char||""; e.innerHTML='<i style="background:'+COLORS[p.col%COLORS.length]+'"></i>'+esc(p.name)+(p.name===ME.name?" (du)":""); P.appendChild(e); });
+ Object.values(S.players).forEach(p=>{ const e=document.createElement("span"); e.className="pp"+(p.online?"":" off"); e.title=p.char||""; e.innerHTML='<i style="background:'+pcol(p)+'"></i>'+esc(p.name)+(p.name===ME.name?" (du)":""); P.appendChild(e); });
 }
 function renderStage(){
- const st=S.stage, it=st&&CATBY[st.id];
+ const cid=curId(), it=cid&&CATBY[cid]; renderTabs();
  $("#stageEmpty").classList.toggle("hide",!!it); if(!it) $("#drawBar").classList.add("hide"); $("#stageWrap").classList.toggle("hide",!it); $("#stageCap").classList.toggle("hide",!it); $("#stageTools").classList.toggle("hide",!it);
  if(!it) return;
  const src=IMG(it.img); if($("#stageImg").getAttribute("src")!==src) $("#stageImg").src=src;
@@ -595,15 +622,16 @@ function renderStage(){
 /* ---------- Zeichnen und Figuren ---------- */
 let tool="ping", drawing=null, dragTok=null;
 const myKey=()=>ME.role==="sl"?"Spielleitung":ME.name;
-function annOf(){ return (S.ann&&S.stage&&S.ann[S.stage.id])||{tokens:{},strokes:[]}; }
+function annOf(){ const id=curId(); return (S.ann&&id&&S.ann[id])||{tokens:{},strokes:[]}; }
 function relXY(e){ const r=$("#stageImg").getBoundingClientRect(); return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]; }
 function aspect(){ const im=$("#stageImg"); return im.naturalWidth?im.naturalHeight/im.naturalWidth:0.7; }
 document.querySelectorAll("#drawBar [data-tool]").forEach(b=>b.onclick=()=>{ tool=b.dataset.tool; document.querySelectorAll("#drawBar [data-tool]").forEach(x=>x.classList.toggle("on",x===b)); $("#stageInner").className="t-"+tool; });
 Object.entries(NSC).forEach(([k,n])=>{ const o=document.createElement("option"); o.value=k; o.textContent=n.n.replace(/ \(.*\)$/,"").replace(/[„“]/g,""); $("#nscTok").appendChild(o); });
 $("#nscTok").onchange=e=>{ const k=e.target.value; e.target.value=""; if(!k) return; annSend({op:"tok",key:"n:"+k,x:0.5,y:0.5}); toast("Figur steht in der Mitte – ziehen zum Bewegen, Doppelklick entfernt"); };
+$("#clrTok").onclick=()=>{ if(confirm("Alle Figuren von dieser Karte nehmen?")) annSend({op:"cleartok"}); };
 $("#clrMine").onclick=()=>annSend({op:"clear",mine:true});
 $("#clrAll").onclick=()=>{ if(confirm("Alle Zeichnungen und Markierungen auf dieser Karte löschen? Figuren bleiben stehen.")) annSend({op:"clear",mine:false}); };
-function annSend(o){ if(!S.stage) return; o.id=S.stage.id; if(ME.role==="sl") annApply("Spielleitung",o); else if(NET.host){ annApply(ME.name,o,true); NET.host.send({t:"ann",o}); } }
+function annSend(o){ const id=curId(); if(!id) return; o.id=id; if(ME.role==="sl") annApply("Spielleitung",o); else if(NET.host){ annApply(ME.name,o,true); NET.host.send({t:"ann",o}); } }
 // gemeinsame Logik; local=true heißt nur Vorschau beim Spieler
 function annApply(who,o,local){
  if(!o||typeof o!=="object"||!CATBY[o.id]) return;
@@ -614,6 +642,7 @@ function annApply(who,o,local){
  else if(o.op==="untok"){ const key=String(o.key||""); if(!isSL&&key!==who) return; delete A.tokens[key]; }
  else if(o.op==="stroke"){ const st=o.s||{}; const pts=(Array.isArray(st.pts)?st.pts:[]).slice(0,600).map(p=>[f(p[0]),f(p[1])]); if(!pts.length) return; if(A.strokes.length>400) A.strokes.shift(); A.strokes.push({sid:String(st.sid||rid()).slice(0,12),who,kind:st.kind==="x"?"x":"pen",pts}); }
  else if(o.op==="erase"){ A.strokes=A.strokes.filter(x=>!(x.sid===o.sid&&(isSL||x.who===who))); }
+ else if(o.op==="cleartok"){ if(!isSL) return; A.tokens={}; }
  else if(o.op==="clear"){ A.strokes=(o.mine||!isSL)?A.strokes.filter(x=>x.who!==who):[]; }
  else return;
  if(local) renderAnn(); else changed();
@@ -640,9 +669,11 @@ function tokEl(key,pos){
  const can=ME.role==="sl"||key===ME.name; if(key===myKey()) d.classList.add("mine"); if(!can) d.classList.add("lock");
  d.style.left=pos.x*100+"%"; d.style.top=pos.y*100+"%";
  if(inf.img){ d.style.backgroundImage=`url(${inf.img})`; d.style.backgroundColor="#222"; } else { d.style.background=inf.col; d.textContent=inf.ini; }
- const lab=document.createElement("small"); lab.textContent=inf.label; d.appendChild(lab); d.title=inf.label+(can?" – ziehen zum Bewegen, Doppelklick entfernt":"");
+ const lab=document.createElement("small"); lab.textContent=inf.label; d.appendChild(lab); d.title=inf.label+(can?" – ziehen zum Bewegen, ✕ oder Radierer entfernt":"");
  if(can){
-  d.addEventListener("pointerdown",e=>{ e.preventDefault(); e.stopPropagation(); d.setPointerCapture(e.pointerId); dragTok={key,el:d,last:0}; d.classList.add("drag"); });
+  const rm=document.createElement("span"); rm.className="rm"; rm.textContent="✕"; rm.title="Figur entfernen"; d.appendChild(rm);
+  rm.addEventListener("pointerdown",e=>{ e.preventDefault(); e.stopPropagation(); annSend({op:"untok",key}); });
+  d.addEventListener("pointerdown",e=>{ e.preventDefault(); e.stopPropagation(); if(tool==="erase"){ annSend({op:"untok",key}); return; } d.setPointerCapture(e.pointerId); dragTok={key,el:d,last:0}; d.classList.add("drag"); });
   d.addEventListener("pointermove",e=>{ if(!dragTok||dragTok.el!==d) return; const [x,y]=relXY(e); d.style.left=x*100+"%"; d.style.top=y*100+"%"; const now=Date.now(); if(now-dragTok.last>140){ dragTok.last=now; annSend({op:"tok",key,x,y}); } });
   d.addEventListener("pointerup",e=>{ if(!dragTok||dragTok.el!==d) return; const [x,y]=relXY(e); d.classList.remove("drag"); dragTok=null; annSend({op:"tok",key,x,y}); });
   d.addEventListener("dblclick",e=>{ e.stopPropagation(); annSend({op:"untok",key}); });
@@ -651,14 +682,14 @@ function tokEl(key,pos){
 }
 const SI=$("#stageInner");
 SI.addEventListener("pointerdown",e=>{
- if(e.target.closest(".tok")||!S.stage) return; const [x,y]=relXY(e);
+ if(e.target.closest(".tok")||!curId()) return; const [x,y]=relXY(e);
  if(tool==="pen"){ e.preventDefault(); SI.setPointerCapture(e.pointerId); drawing={sid:rid(),who:myKey(),kind:"pen",pts:[[x,y]]}; renderAnn(); }
 });
 SI.addEventListener("pointermove",e=>{ if(!drawing) return; const [x,y]=relXY(e); const l=drawing.pts[drawing.pts.length-1]; if(Math.hypot(x-l[0],(y-l[1])*aspect())>0.004){ drawing.pts.push([x,y]); renderAnn(); } });
 SI.addEventListener("pointerup",e=>{ if(!drawing) return; const st=drawing; drawing=null; if(st.pts.length===1) st.pts.push([st.pts[0][0]+0.002,st.pts[0][1]]); annSend({op:"stroke",s:st}); });
 SI.addEventListener("click",e=>{
- if(e.target.closest(".tok")||!S.stage) return; const [x,y]=relXY(e);
- if(tool==="ping"){ if(ME.role==="sl"){ broadcast({t:"ping",x,y,who:"Spielleitung"}); showPing(x,y,"Spielleitung"); } else if(NET.host) NET.host.send({t:"ping",x,y}); }
+ if(e.target.closest(".tok")||!curId()) return; const [x,y]=relXY(e);
+ if(tool==="ping"){ const id=curId(); if(ME.role==="sl"){ broadcast({t:"ping",x,y,who:"Spielleitung",id}); showPing(x,y,"Spielleitung",id); } else if(NET.host) NET.host.send({t:"ping",x,y,id}); }
  else if(tool==="tok"){ annSend({op:"tok",key:myKey(),x,y}); }
  else if(tool==="x"){ annSend({op:"stroke",s:{sid:rid(),kind:"x",pts:[[x,y]]}}); }
  else if(tool==="erase"){ const A=annOf(); const asp=aspect(); let best=null,bd=0.025;
@@ -666,9 +697,19 @@ SI.addEventListener("click",e=>{
   if(best) annSend({op:"erase",sid:best.sid}); else toast(ME.role==="sl"?"Kein Strich in der Nähe":"Kein eigener Strich in der Nähe"); }
 });
 $("#stageImg").addEventListener("load",renderAnn);
-function showPing(x,y,who){ const inner=$("#stageInner"); if($("#stageWrap").classList.contains("hide")) return; const p=document.createElement("div"); p.className="ping"; p.style.left=(x*100)+"%"; p.style.top=(y*100)+"%"; const c=colorOf(who); p.style.borderColor=c; p.innerHTML='<b style="color:'+c+'">'+esc(who)+'</b>'; inner.appendChild(p); setTimeout(()=>p.remove(),1700); beep(); }
-$("#stageBig").onclick=()=>{ const it=S.stage&&CATBY[S.stage.id]; if(it) openLB(it); };
-$("#stageClear").onclick=()=>{ S.stage=null; changed(); };
+function showPing(x,y,who,id){ const inner=$("#stageInner"); if($("#stageWrap").classList.contains("hide")) return; if(id&&id!==curId()){ const it=CATBY[id]; toast(who+" zeigt auf „"+(it?it.t:"")+"“"); return; } const p=document.createElement("div"); p.className="ping"; p.style.left=(x*100)+"%"; p.style.top=(y*100)+"%"; const c=colorOf(who); p.style.borderColor=c; p.innerHTML='<b style="color:'+c+'">'+esc(who)+'</b>'; inner.appendChild(p); setTimeout(()=>p.remove(),1700); beep(); }
+$("#stageBig").onclick=()=>{ const it=CATBY[curId()]; if(it) openLB(it); };
+$("#stageClear").onclick=()=>{ const id=curId(); S.table=(S.table||[]).filter(x=>x!==id); if(S.stage&&S.stage.id===id){ const l=S.table[S.table.length-1]; S.stage=l?{id:l,ts:Date.now()}:null; } viewId=null; changed(); };
+function renderTabs(){
+ const T=$("#stageTabs"); const tbl=S.table||[]; T.classList.toggle("hide",!tbl.length); T.innerHTML="";
+ const cid=curId(), fid=S.stage&&S.stage.id;
+ tbl.forEach(id=>{ const it=CATBY[id]; if(!it) return; const b=document.createElement("button"); b.className="stab"+(id===cid?" on":"");
+  b.innerHTML=(id===fid&&tbl.length>1?'<i title="Das zeigt die Spielleitung gerade">●</i>':"")+esc(it.t.replace(/^Karte (\w+) · /,"K$1 · "));
+  b.title=it.t+(ME.role==="sl"?" – anklicken zeigt es allen":" – anklicken zum Ansehen (nur bei dir)");
+  b.onclick=()=>{ if(ME.role==="sl"){ S.stage={id,ts:Date.now()}; viewId=null; changed(); } else { viewId=(id===fid)?null:id; renderStage(); } };
+  T.appendChild(b); });
+ if(ME.role!=="sl"&&viewId&&fid&&viewId!==fid){ const b=document.createElement("button"); b.className="stab back"; b.textContent="↩ zur Spielleitung"; b.onclick=()=>{ viewId=null; renderStage(); }; T.appendChild(b); }
+}
 
 function renderMappe(){
  const L=$("#mappeList"); L.innerHTML="";
@@ -725,7 +766,7 @@ let editRerender=false;
 function renderOthers(){ const O=$("#others"); if(!O) return; O.innerHTML="";
  const list=Object.values(S.players).filter(p=>p.name!==ME.name);
  if(!list.length){O.innerHTML='<div class="muted" style="font-size:14px">Noch niemand sonst am Tisch.</div>';return;}
- list.forEach(p=>{ const s=p.sheet||{}; const d=document.createElement("div"); d.className="pcard"+(p.online?"":" off"); d.style.setProperty("--pc",COLORS[p.col%COLORS.length]);
+ list.forEach(p=>{ const s=p.sheet||{}; const d=document.createElement("div"); d.className="pcard"+(p.online?"":" off"); d.style.setProperty("--pc",pcol(p));
   d.innerHTML=`<div class="h"><b>${esc(p.char||p.name)}</b><span class="muted" style="font-size:13px">${esc(p.name)}</span></div><div class="mini"><span>TP ${s.tp??"–"}/${s.tpmax??"–"}</span><span>STA ${s.sta??"–"}</span><span>MP ${s.mp??"–"}</span></div>`; O.appendChild(d); });
 }
 function saveSheet(send=true){ localStorage.setItem("gs-sheet",JSON.stringify(sheet)); if(send&&NET.host){ clearTimeout(saveSheet._t); saveSheet._t=setTimeout(()=>NET.host.send({t:"sheet",sheet}),250);} }
@@ -747,13 +788,14 @@ function renderSL(){
   $("#bannerIn").onkeydown=e=>{ if(e.key==="Enter") $("#bannerB").click(); };
   const PL=$("#plist"); const list=Object.values(S.players);
   if(!list.length) PL.innerHTML='<div class="muted">Noch niemand da. Schick den Spielern den Link oder den Code <b style="color:var(--gold2);letter-spacing:2px">'+ME.code+'</b>.</div>';
-  list.forEach(p=>{ const s=p.sheet||{}; const d=document.createElement("div"); d.className="pcard"+(p.online?"":" off"); d.style.setProperty("--pc",COLORS[p.col%COLORS.length]);
+  list.forEach(p=>{ const s=p.sheet||{}; const d=document.createElement("div"); d.className="pcard"+(p.online?"":" off"); d.style.setProperty("--pc",pcol(p));
    const f=(k,lab)=>`<span>${lab} <b class="ed" data-p="${esc(p.name)}" data-k="${k}" style="cursor:pointer;border-bottom:1px dotted var(--dim)">${s[k]??"–"}</b>${k==="sta"||k==="gl"?"":"/"+(s[k+"max"]??"–")}</span>`;
    d.innerHTML=`<div class="h"><b>${esc(p.char||"–")}</b><span class="muted" style="font-size:13px">${esc(p.name)}${p.online?"":" · weg"}</span></div><div class="mini">${f("tp","TP")}${f("sta","STA")}${f("mp","MP")}${f("gl","Glück")}</div>
    <div class="sks">${(s.skills||[]).filter(x=>!(x.length>2&&x[1]<=x[2])).map(x=>esc(x[0])+" "+x[1]).join(" · ")}</div>
-   <div class="r" style="display:flex;gap:6px;margin-top:6px"><select data-as="${esc(p.name)}" style="flex:1;min-width:0;padding:3px 6px;font-size:13.5px"><option value="">Bogen zuweisen …</option>${allTpl().map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("")}</select><button class="btn small" data-sv="${esc(p.name)}" title="Diesen Bogen als Vorlage speichern">Als Vorlage</button></div>`;
+   <div class="r" style="display:flex;gap:6px;margin-top:6px"><select data-as="${esc(p.name)}" style="flex:1;min-width:0;padding:3px 6px;font-size:13.5px"><option value="">Bogen zuweisen …</option>${allTpl().map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("")}</select><button class="btn small" data-sv="${esc(p.name)}" title="Diesen Bogen als Vorlage speichern">Als Vorlage</button><button class="btn small" data-kick="${esc(p.name)}" title="Vom Tisch entfernen" style="color:#e07a64">✕</button></div>`;
    PL.appendChild(d); });
   PL.querySelectorAll("[data-as]").forEach(sel=>sel.onchange=()=>{ const t=allTpl().find(x=>x.id===sel.value); if(t) assign(sel.dataset.as,t); sel.value=""; });
+  PL.querySelectorAll("[data-kick]").forEach(b=>b.onclick=()=>{ const n=b.dataset.kick; if(confirm(n+" vom Tisch entfernen?\n\nSeine Mappe, sein Bogen und seine Figuren werden gelöscht. Mit dem Raum-Code kann er später neu beitreten.")) kick(n); });
   PL.querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>{ const p=S.players[b.dataset.sv]; if(!p||!p.sheet) return; const t=Object.assign(JSON.parse(JSON.stringify(p.sheet)),{id:"c"+rid(),name:p.char||p.name,custom:1}); S.templates=S.templates||[]; S.templates.push(t); changed(); toast("Als Vorlage gespeichert: "+t.name); });
   PL.querySelectorAll(".ed").forEach(e=>e.onclick=()=>{ const name=e.dataset.p,k=e.dataset.k; const p=S.players[name]; const v=prompt((p.char||name)+" · "+k.toUpperCase()+" neu:",p.sheet?p.sheet[k]:""); if(v===null) return; const n=parseInt(v); if(isNaN(n)) return; p.sheet[k]=n; sendTo(name,{t:"setsheet",patch:{[k]:n}}); changed(); });
  }
@@ -819,6 +861,14 @@ function fillLib(){ const G=$("#lib"); if(!G) return; G.innerHTML=""; const q=li
   const got=S.shared.find(x=>x.id===c.id);
   d.innerHTML=`<img src="${IMG(c.img)}" loading="lazy" alt=""><span>${esc(c.t)}</span>${c.secret?'<span class="sec">verdeckt</span>':""}${got?`<span class="got">✓ ${got.to==="*"?"alle":esc(got.to.join(", "))}</span>`:""}`;
   d.onclick=()=>shareDlg(c); G.appendChild(d); }); }
+function kick(name){
+ sendTo(name,{t:"kicked"});
+ for(const [id,c] of [...NET.conns]) if(c.name===name){ c.name=null; NET.conns.delete(id); setTimeout(()=>{ try{ c.conn&&c.conn.close(); }catch(_){} },400); }
+ delete S.players[name];
+ S.shared.forEach(x=>{ if(x.to!=="*") x.to=x.to.filter(n=>n!==name); }); S.shared=S.shared.filter(x=>x.to==="*"||x.to.length);
+ Object.values(S.ann||{}).forEach(A=>{ delete A.tokens[name]; A.strokes=A.strokes.filter(st=>st.who!==name); });
+ changed(); toast(name+" wurde vom Tisch entfernt");
+}
 function allTpl(){ return SHEETS.concat(S.templates||[]); }
 function assign(name,t){
  const p=S.players[name]; if(!p) return;
@@ -866,7 +916,7 @@ function shareDlg(c){
   <button class="btn" id="dAll">Allen in die Mappe geben</button>
   ${c.id.startsWith("n:")?'<button class="btn" id="dTok">Als Figur auf die Karte stellen</button>':""}
   <h3>Nur an bestimmte Spieler</h3>
-  ${players.length?players.map(p=>`<label class="chk"><input type="checkbox" value="${esc(p.name)}" ${got&&got.to!=="*"&&got.to.includes(p.name)?"checked":""}><i style="background:${COLORS[p.col%COLORS.length]}"></i>${esc(p.char||p.name)} <span class="muted">· ${esc(p.name)}</span></label>`).join(""):'<div class="muted">Noch keine Spieler im Raum.</div>'}
+  ${players.length?players.map(p=>`<label class="chk"><input type="checkbox" value="${esc(p.name)}" ${got&&got.to!=="*"&&got.to.includes(p.name)?"checked":""}><i style="background:${pcol(p)}"></i>${esc(p.char||p.name)} <span class="muted">· ${esc(p.name)}</span></label>`).join(""):'<div class="muted">Noch keine Spieler im Raum.</div>'}
   ${players.length?'<button class="btn" id="dSome">Den Ausgewählten geben</button>':""}
   ${got?'<button class="btn" id="dTake" style="margin-top:10px">Aus allen Mappen zurücknehmen</button>':""}
   <button class="btn" id="dLook">Nur selbst groß ansehen</button>
@@ -874,11 +924,11 @@ function shareDlg(c){
  const close=()=>D.classList.add("hide");
  $("#dX").onclick=close; D.onclick=e=>{ if(e.target===D) close(); };
  const give=to=>{ S.shared=S.shared.filter(x=>x.id!==c.id); S.shared.push({id:c.id,to,ts:Date.now()}); };
- $("#dStage").onclick=()=>{ S.stage={id:c.id,ts:Date.now()}; if(!got||got.to!=="*") give("*"); changed(); close(); toast("Liegt auf dem Tisch: "+c.t); };
- if($("#dTok")) $("#dTok").onclick=()=>{ if(!S.stage){ toast("Erst eine Karte auf den Tisch legen"); return; } annSend({op:"tok",key:c.id,x:0.5,y:0.5}); close(); toast(c.t+" steht in der Mitte der Karte – ziehen zum Bewegen"); };
+ $("#dStage").onclick=()=>{ S.table=S.table||[]; if(!S.table.includes(c.id)) S.table.push(c.id); if(S.table.length>12) S.table.shift(); S.stage={id:c.id,ts:Date.now()}; viewId=null; if(!got||got.to!=="*") give("*"); changed(); close(); toast("Liegt auf dem Tisch: "+c.t); };
+ if($("#dTok")) $("#dTok").onclick=()=>{ if(!curId()){ toast("Erst eine Karte auf den Tisch legen"); return; } annSend({op:"tok",key:c.id,x:0.5,y:0.5}); close(); toast(c.t+" steht in der Mitte der Karte – ziehen zum Bewegen"); };
  $("#dAll").onclick=()=>{ give("*"); changed(); close(); toast("Alle haben: "+c.t); };
  if($("#dSome")) $("#dSome").onclick=()=>{ const sel=[...D.querySelectorAll(".chk input:checked")].map(i=>i.value); if(!sel.length){toast("Niemand ausgewählt");return;} give(sel); changed(); close(); toast(c.t+" → "+sel.join(", ")); };
- if($("#dTake")) $("#dTake").onclick=()=>{ S.shared=S.shared.filter(x=>x.id!==c.id); if(S.stage&&S.stage.id===c.id) S.stage=null; changed(); close(); };
+ if($("#dTake")) $("#dTake").onclick=()=>{ S.shared=S.shared.filter(x=>x.id!==c.id); S.table=(S.table||[]).filter(x=>x!==c.id); if(S.stage&&S.stage.id===c.id){ const l=S.table[S.table.length-1]; S.stage=l?{id:l,ts:Date.now()}:null; } changed(); close(); };
  $("#dLook").onclick=()=>{ close(); openLB(c); };
 }
 
