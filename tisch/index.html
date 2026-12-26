@@ -496,11 +496,12 @@ const NET={peer:null,conns:new Map(),host:null,ok:false};
 function setNet(ok){NET.ok=ok;$("#net").className=ok?"ok":"bad";}
 let BC=null;  // lokaler Test
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=rnd(i+1)-1; [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function newDeck(){ return {pile:shuffle(LOOT.map((_,i)=>"l:"+(i+1))),out:[],inv:{},open:false}; }
+const SPECIAL=["l:8"]; // Der König in Gelb: nie im Zufallsstapel
+function newDeck(){ return {pile:shuffle(LOOT.map((_,i)=>"l:"+(i+1)).filter(c=>!SPECIAL.includes(c))),out:[],inv:{},open:false}; }
 function startHost(code){
  ME.role="sl"; ME.code=code; ME.name="Spielleitung";
  const saved=JSON.parse(localStorage.getItem("gs-host-"+code)||"null");
- if(saved) S=saved; S.slName="Spielleitung"; if(!S.deck) S.deck=newDeck(); S.table=S.table||[]; if(S.stage&&!S.table.includes(S.stage.id)) S.table.push(S.stage.id);
+ if(saved) S=saved; S.slName="Spielleitung"; if(!S.deck) S.deck=newDeck(); S.deck.pile=S.deck.pile.filter(c=>!SPECIAL.includes(c)); S.deck.out=S.deck.out.filter(c=>!SPECIAL.includes(c)); S.table=S.table||[]; if(S.stage&&!S.table.includes(S.stage.id)) S.table.push(S.stage.id);
  Object.values(S.players).forEach(p=>p.online=false);
  if(LOCAL){ BC=new BroadcastChannel("gs-"+code); BC.onmessage=e=>{const m=e.data; if(m.to!=="host")return; let c=NET.conns.get(m.from); if(!c){c={id:m.from,send:d=>BC.postMessage({to:m.from,d}),name:null};NET.conns.set(m.from,c);} if(m.d==="__close"){onClose(c);return;} hostRecv(c,m.d);}; setNet(true); BC.postMessage({to:"*",d:{t:"hostup"}}); enterRoom(); return; }
  const open=()=>{
@@ -881,6 +882,7 @@ function renderSL(){
    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><select id="dWho" style="flex:1;min-width:0"><option value="">Karte ziehen für …</option>${players.map(p=>`<option value="${esc(p.name)}">${esc(p.char||p.name)} (${esc(p.name)})</option>`).join("")}</select><button class="btn" id="dDeal">Ziehen</button></div>
    <div style="display:flex;gap:6px;margin-bottom:4px"><button class="btn small" id="dShuf">Mischen</button><button class="btn small" id="dBack">Ablage zurück mischen</button><button class="btn small" id="dReset" style="margin-left:auto">Alles einsammeln</button></div>
    <h3>Wer hat was</h3><div id="dInv"></div>
+   <h3>Nicht im Stapel</h3><div id="dSpec"></div>
    <h3>Bestimmte Karte geben</h3><div class="muted" style="font-size:13px;margin-bottom:6px">Karte im Stapel anklicken und einem Spieler geben – z. B. wenn jemand etwas Bestimmtes findet.</div><div class="lib" id="dPile" style="grid-template-columns:repeat(4,1fr)"></div>`;
   $("#dOpen").onchange=e=>{ D.open=e.target.checked; changed(); toast(D.open?"Spieler dürfen jetzt ziehen":"Stapel geschlossen"); };
   $("#dDeal").onclick=()=>{ const w=$("#dWho").value; if(!w){toast("Erst einen Spieler wählen");return;} if(!lootDraw(w)) toast("Der Stapel ist leer"); };
@@ -890,6 +892,11 @@ function renderSL(){
   const DI=$("#dInv"); const owners=Object.keys(D.inv).filter(k=>D.inv[k].length);
   DI.innerHTML=owners.length?owners.map(o=>`<div data-owner="${esc(o)}" style="margin-bottom:8px"><div style="font-size:13.5px;margin-bottom:3px"><span style="color:${colorOf(o)}">●</span> ${esc(o)}</div>${invHtml(D.inv[o])}</div>`).join(""):'<div class="muted" style="font-size:13.5px">Noch hat niemand etwas.</div>';
   bindInv(DI);
+  const SP=$("#dSpec"); SPECIAL.forEach(c=>{ const it=CATBY[c]; const holder=Object.keys(D.inv).find(k=>D.inv[k].includes(c));
+   const d=document.createElement("div"); d.style.cssText="display:flex;gap:8px;align-items:center;margin-bottom:6px";
+   d.innerHTML=`<img src="${IMG(it.img)}" style="width:46px;height:64px;object-fit:cover;border-radius:4px"><div style="flex:1;font-size:14px"><b>${esc(it.t)}</b><br><small class="muted">${holder?"bei "+esc(holder):"nur gezielt ausgeben"}</small></div>${holder?"":`<select style="max-width:120px"><option value="">Geben an …</option>${players.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join("")}</select>`}`;
+   const sel=d.querySelector("select"); if(sel) sel.onchange=()=>{ const w=sel.value; if(!w) return; (D.inv[w]=D.inv[w]||[]).push(c); broadcast({t:"drawfx",who:w,card:c}); drawFx(w,c); changed(); };
+   SP.appendChild(d); });
   const P=$("#dPile"); D.pile.slice().sort((a,b)=>parseInt(a.slice(2))-parseInt(b.slice(2))).forEach(c=>{ const it=CATBY[c]; const d=document.createElement("div"); d.className="li"; d.innerHTML=`<img src="${IMG(it.img)}" style="height:70px;object-position:center 22%" alt=""><span style="font-size:11px">${esc(it.t)}</span>`;
    d.onclick=()=>{ const w=prompt("An wen geht „"+it.t+"“?\n\n"+players.map((p,i)=>(i+1)+" = "+p.name).join("\n")+"\n\nNummer eingeben:"); const p=players[parseInt(w)-1]; if(!p) return; D.pile=D.pile.filter(x=>x!==c); (D.inv[p.name]=D.inv[p.name]||[]).push(c); broadcast({t:"drawfx",who:p.name,card:c}); drawFx(p.name,c); changed(); };
    P.appendChild(d); });
@@ -960,7 +967,7 @@ function kick(name){
 function lootDraw(who){ const D=S.deck; if(!D||!D.pile.length){ return false; } const card=D.pile.shift(); (D.inv[who]=D.inv[who]||[]).push(card); broadcast({t:"drawfx",who,card}); drawFx(who,card); changed(); return true; }
 function lootMove(who,card,to,isSL){ const D=S.deck; if(!D) return; const owner=isSL?Object.keys(D.inv).find(k=>(D.inv[k]||[]).includes(card)):who; if(!owner||!(D.inv[owner]||[]).includes(card)) return;
  D.inv[owner]=D.inv[owner].filter(x=>x!==card);
- if(to==="__stapel"){ D.pile.push(card); shuffle(D.pile); } else if(to==="__ablage"){ D.out.push(card); } else if(S.players[to]||to==="Spielleitung"){ (D.inv[to]=D.inv[to]||[]).push(card); sendTo(to,{t:"gotcard",from:owner,card}); }
+ if(to==="__stapel"||to==="__ablage"){ if(!SPECIAL.includes(card)){ if(to==="__stapel"){ D.pile.push(card); shuffle(D.pile); } else D.out.push(card); } } else if(S.players[to]||to==="Spielleitung"){ (D.inv[to]=D.inv[to]||[]).push(card); sendTo(to,{t:"gotcard",from:owner,card}); }
  changed(); }
 function allTpl(){ return SHEETS.concat(S.templates||[]); }
 function assign(name,t){
