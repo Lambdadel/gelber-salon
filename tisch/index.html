@@ -193,6 +193,27 @@ h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
 #left>.tabs .btn{flex:1 1 30%;font-size:11px;letter-spacing:1.2px}
 #slBody .tabs{flex-wrap:wrap}
 #slBody .tabs .btn{flex:1 1 30%}
+.inv{display:flex;flex-wrap:wrap;gap:6px}
+.inv .card{width:62px;cursor:pointer;position:relative}
+.inv .card img{width:62px;height:87px;object-fit:cover;border-radius:4px;display:block;box-shadow:0 2px 6px #000a}
+.inv .card:hover img{outline:2px solid var(--gold)}
+.deckbtn{display:flex;align-items:center;gap:10px;width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin-bottom:8px;text-align:left}
+.deckbtn:hover:not(:disabled){border-color:var(--gold);color:var(--gold2)}
+.deckbtn:disabled{opacity:.5;cursor:default}
+.cback{width:34px;height:48px;border-radius:4px;flex:0 0 auto;background:radial-gradient(circle at 50% 50%,#3d5a49 0,#24382d 60%,#18261e 100%);border:2px solid var(--gold);box-shadow:2px 2px 0 #18261e,4px 4px 0 #c9a13b66;position:relative}
+.cback::after{content:"✦";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--gold2);font-size:16px}
+#drawFx{position:fixed;inset:0;z-index:55;pointer-events:none;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#0008;opacity:0;transition:opacity .25s}
+#drawFx.on{opacity:1}
+#drawFx .flip{width:260px;height:364px;perspective:1000px}
+#drawFx .inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.3,1)}
+#drawFx.show .inner{transform:rotateY(180deg)}
+#drawFx .side{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;overflow:hidden;box-shadow:0 20px 60px #000}
+#drawFx .back{background:radial-gradient(circle,#3d5a49 0,#24382d 60%,#18261e 100%);border:4px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold2);font-size:80px}
+#drawFx .front{transform:rotateY(180deg)}
+#drawFx .front img{width:100%;height:100%;object-fit:cover}
+#drawFx .cap{margin-top:16px;font-size:20px;color:var(--gold2);text-shadow:0 2px 6px #000}
+@keyframes dealIn{from{transform:translateY(-60vh) rotate(-25deg) scale(.5)}to{transform:none}}
+#drawFx .flip{animation:dealIn .55s cubic-bezier(.2,.8,.3,1)}
 /* SL */
 .tabs{display:flex;gap:4px;margin:2px 0 10px}
 .tabs .btn{flex:1 1 0;min-width:0;font-family:var(--caps);font-size:10.5px;letter-spacing:.8px;padding:6px 1px;overflow:hidden;text-overflow:ellipsis}
@@ -328,7 +349,7 @@ h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
 
 <div id="dlg" class="hide"></div>
 <div id="lb" class="hide"><div class="cap"></div><button class="btn cl">Schließen ✕</button><img alt=""><div class="hint">Mausrad zoomt · ziehen verschiebt · Esc schließt</div></div>
-<div id="toast"></div><div id="yt"><div id="ytp"></div></div>
+<div id="toast"></div><div id="drawFx"><div class="flip"><div class="inner"><div class="side back">✦</div><div class="side front"><img alt=""></div></div></div><div class="cap"></div></div><div id="yt"><div id="ytp"></div></div>
 
 <script src="peerjs.min.js"></script>
 <script>
@@ -446,6 +467,8 @@ const FACES=["pembroke","fevrier","colette","louis","vautrin","adler","oberle","
 FACES.forEach(k=>CAT.push({id:"n:"+k,t:NSC[k].n.replace(/ \(.*\)$/,""),img:"face_"+k,cat:"Gesichter",sub:NSC[k].s}));
 SHEETS.forEach(t=>t.pages.forEach((pg,i)=>CAT.push({id:"s:"+pg,t:"Charakterbogen · "+t.name+" ("+(i+1)+"/2)",img:pg,cat:"Bögen"})));
 const MUSIC={london:{t:"London · 1920er Hotel",id:"OJdfzfQctTg",cue:"Zum Spielstart",sc:"1 London"},zug:{t:"Dampfzug-Schlafwagen",id:"SfGxvQWeJHs",cue:"Die Gruppe verlässt London",sc:"2 Anreise"},paris:{t:"Paris · Buchhandlung",id:"pkrH4S6c4LA",cue:"Ankunft in Paris",sc:"3 Le Chat Noir · Zwischenspiel"},diner:{t:"Diner · Impressionistisches Klavier",id:"4oy6asWL2nU",cue:"Die Gäste betreten die Villa",sc:"4–6 Auffahrt, Empfang, Diner"},erkundung:{t:"Erkundung · Lovecraft",id:"_sz9mdXnOTQ",cue:"Die Gruppe verlässt das Diner",sc:"7 Villa"},rede1:{t:"Rede I · Streichquartett",id:"lKe8Z2-hFzQ",cue:"Vautrin klopft ans Glas",sc:"8 Rede"},rede2:{t:"Rede II · Die Maske fällt",id:"h0JM1FLbIeM",cue:"Erste unheimliche Sätze",sc:"8 Rede"},auff:{t:"Aufführung · King in Yellow",id:"lCg7JlBDv2k",cue:"Nach der Stille, wenn der Vorhang oben ist",sc:"10–12 Aufführung"},flucht:{t:"Flucht · Horror Chase",id:"Pk0d_JW7Tx0",cue:"Die Gruppe rennt",sc:"Finale"},extra:{t:"Extra · Notfall-Teppich",id:"bza8IUv3MzM",cue:"Die Gruppe tut etwas Unerwartetes",sc:"jederzeit"}};
+const LOOT=["3m Seil","Verbandskasten","Ration","Schachtel Zigaretten","Brennende Wachskerze","Kaputte Taschenlampe","Gefüllte Öllaterne","Der König in Gelb","Rostiges Messer","Fotoapparat","Rattengift","Mörser und Stößel","Teekanne","Pergament","Füllfederhalter","Steinschleuder","Stoffdecke","Trinkflasche","Abgelaufene Theaterkarte","Alte Zeitung","Feuerzeug","Aspirin","Streichhölzer","Schafschere","Schaufel","Holzhammer","Säge","Schürhaken","Regenschirm","Einzelblatt Toilettenpapier","Suppenkelle","Schneidebrett","Bettpfanne"];
+LOOT.forEach((t,i)=>CAT.push({id:"l:"+(i+1),t,img:"loot_"+String(i+1).padStart(2,"0"),cat:"Loot"}));
 const CATBY=Object.fromEntries(CAT.map(c=>[c.id,c]));
 const SORD=["pro","s1","s2","s3","zw","s4","s5","s6","s7","s8","s9","s10","s11","s12","s13"];
 const VOICES=Object.entries(AUDIO).map(([k,a])=>({k,t:a.t,q:a.q||"",w:a.w||"",scene:a.scene})).sort((a,b)=>SORD.indexOf(a.scene)-SORD.indexOf(b.scene));
@@ -453,7 +476,7 @@ const SCN={pro:"Prolog",s1:"1 London",s2:"2 Anreise",s3:"3 Le Chat Noir",zw:"Zwi
 
 /* ---------- Zustand ---------- */
 let ME={role:null,name:"",char:"",code:""};
-let S={players:{},stage:null,table:[],shared:[],log:[],banner:""};
+let S={deck:null,players:{},stage:null,table:[],shared:[],log:[],banner:""};
 let viewId=null; // was dieser Bildschirm gerade ansieht (null = der Spielleitung folgen)
 function curId(){ const t=S.table||[]; if(viewId&&t.includes(viewId)) return viewId; if(S.stage&&t.includes(S.stage.id)) return S.stage.id; return t[t.length-1]||null; }   // beim SL: volle Wahrheit; beim Spieler: gefilterte Sicht
 let sheet=JSON.parse(localStorage.getItem("gs-sheet")||"null")||{attr:{},bio:"",tp:10,tpmax:10,sta:50,stamax:99,mp:10,mpmax:10,gl:50,glmax:99,skills:[["Verborgenes erkennen",25],["Horchen",20],["Psychologie",10],["Bibliotheksnutzung",20],["Überzeugen",10],["Ausweichen",20]],notes:"",occ:""};
@@ -472,10 +495,12 @@ function pcol(p){ return p&&/^#[0-9a-f]{6}$/i.test(p.color||"")?p.color:COLORS[(
 const NET={peer:null,conns:new Map(),host:null,ok:false};
 function setNet(ok){NET.ok=ok;$("#net").className=ok?"ok":"bad";}
 let BC=null;  // lokaler Test
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=rnd(i+1)-1; [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function newDeck(){ return {pile:shuffle(LOOT.map((_,i)=>"l:"+(i+1))),out:[],inv:{},open:false}; }
 function startHost(code){
  ME.role="sl"; ME.code=code; ME.name="Spielleitung";
  const saved=JSON.parse(localStorage.getItem("gs-host-"+code)||"null");
- if(saved) S=saved; S.slName="Spielleitung"; S.table=S.table||[]; if(S.stage&&!S.table.includes(S.stage.id)) S.table.push(S.stage.id);
+ if(saved) S=saved; S.slName="Spielleitung"; if(!S.deck) S.deck=newDeck(); S.table=S.table||[]; if(S.stage&&!S.table.includes(S.stage.id)) S.table.push(S.stage.id);
  Object.values(S.players).forEach(p=>p.online=false);
  if(LOCAL){ BC=new BroadcastChannel("gs-"+code); BC.onmessage=e=>{const m=e.data; if(m.to!=="host")return; let c=NET.conns.get(m.from); if(!c){c={id:m.from,send:d=>BC.postMessage({to:m.from,d}),name:null};NET.conns.set(m.from,c);} if(m.d==="__close"){onClose(c);return;} hostRecv(c,m.d);}; setNet(true); BC.postMessage({to:"*",d:{t:"hostup"}}); enterRoom(); return; }
  const open=()=>{
@@ -520,6 +545,8 @@ function hostRecv(c,m){
  const p=S.players[c.name];
  if(m.t==="sheet"){ p.sheet=cleanSheet(m.sheet); changed(); }
  else if(m.t==="ann"){ annApply(c.name,m.o); }
+ else if(m.t==="draw"){ if(S.deck&&S.deck.open){ if(!lootDraw(c.name)) sendTo(c.name,{t:"toast",x:"Der Stapel ist leer."}); } else sendTo(c.name,{t:"toast",x:"Die Spielleitung hat den Stapel gerade geschlossen."}); }
+ else if(m.t==="lootmove"){ lootMove(c.name,String(m.card),String(m.to),false); }
  else if(m.t==="roll"){ const r=checkRoll(m.r,c.name); if(r) addRoll(r); }
  else if(m.t==="ping"){ broadcast({t:"ping",x:+m.x,y:+m.y,who:c.name,id:m.id}); showPing(+m.x,+m.y,c.name,m.id); }
 }
@@ -534,6 +561,7 @@ function viewFor(name){ // gefilterte Sicht für einen Spieler
  for(const [k,p] of Object.entries(S.players)) v.players[k]={name:p.name,char:p.char,col:p.col,color:p.color,online:p.online,sheet:p.sheet?{tp:p.sheet.tp,tpmax:p.sheet.tpmax,sta:p.sheet.sta,stamax:p.sheet.stamax,mp:p.sheet.mp,mpmax:p.sheet.mpmax,gl:p.sheet.gl,glmax:p.sheet.glmax}:null};
  v.shared=S.shared.filter(x=>x.to==="*"||x.to.includes(name)).map(x=>({id:x.id,ts:x.ts,all:x.to==="*"}));
  v.log=S.log.filter(r=>!r.hidden).slice(-80);
+ v.deck=S.deck?{n:S.deck.pile.length,open:S.deck.open,inv:S.deck.inv}:null;
  v.music=S.music?Object.assign({},S.music,{pos:(Date.now()-S.music.ts)/1000}):null;
  v.ann={}; (S.table||[]).forEach(id=>{ if(S.ann&&S.ann[id]) v.ann[id]=S.ann[id]; });
  v.mySheet=S.players[name]&&S.players[name].sheet;
@@ -573,6 +601,9 @@ function clientRecv(m){
  else if(m.t==="voice") playVoice(m.k,true);
  else if(m.t==="stopvoice") stopVoice();
  else if(m.t==="hostup"&&NET.host) hello();
+ else if(m.t==="drawfx") drawFx(m.who,m.card);
+ else if(m.t==="gotcard"){ const it=CATBY[m.card]; toast(m.from+" gibt dir: "+(it?it.t:"eine Karte")); }
+ else if(m.t==="toast") toast(m.x);
  else if(m.t==="kicked"){ KICKED=true; NET.host=null; try{ NET.peer&&NET.peer.destroy(); }catch(_){} if(BC) BC.close(); const me=JSON.parse(localStorage.getItem("gs-me")||"{}"); delete me.code; localStorage.setItem("gs-me",JSON.stringify(me)); $("#app").classList.add("hide"); $("#lobby").classList.remove("hide"); $("#joinBox").classList.remove("hide"); $("#lobbyMsg").textContent="Die Spielleitung hat dich vom Tisch genommen."; history.replaceState(null,"",location.pathname+(LOCAL?"?local":"")); }
  else if(m.t==="assign"){ sheet=m.sheet; if(!sheet.attr) sheet.attr={}; ME.char=m.char||ME.char; const me=JSON.parse(localStorage.getItem("gs-me")||"{}"); me.char=ME.char; localStorage.setItem("gs-me",JSON.stringify(me)); localStorage.setItem("gs-sheet",JSON.stringify(sheet)); editMode=false; editRerender=true; renderSheet(); toast("Dein Charakterbogen: "+ME.char); }
  else if(m.t==="setsheet"){ Object.assign(sheet,m.patch); saveSheet(false); renderLeft(); }
@@ -745,7 +776,7 @@ let editMode=false;
 function bar(cls,lab,key,maxkey){ const v=sheet[key], m=sheet[maxkey]||1; const pct=Math.max(0,Math.min(100,v/m*100));
  return `<div class="stat"><span class="lab">${lab}</span><div class="bar ${cls}"><div class="fill" style="width:${pct}%"></div><button data-k="${key}" data-d="-1">−</button><span class="v">${v} <small style="opacity:.7">/ ${editMode?`<input data-m="${maxkey}" value="${m}" style="width:46px;padding:0 3px;font-size:13px">`:m}</small></span><button data-k="${key}" data-d="1">+</button></div></div>`; }
 function renderSheet(){
- const L=$("#left"); if(L.contains(document.activeElement)&&["INPUT","TEXTAREA"].includes(document.activeElement.tagName)&&!editRerender){ renderOthers(); return; }
+ const L=$("#left"); if(L.contains(document.activeElement)&&["INPUT","TEXTAREA"].includes(document.activeElement.tagName)&&!editRerender){ renderOthers(); const mi=$("#myInv"); if(mi){ mi.innerHTML=invHtml(myInv()); bindInv(mi,ME.name); } return; }
  editRerender=false;
  L.className="sheet"+(editMode?" editing":"");
  L.innerHTML=`<div class="name">${esc(ME.char||ME.name)}</div><div class="occ">${editMode?`<input id="occ" value="${esc(sheet.occ)}" placeholder="Beruf" style="width:100%">`:esc(sheet.occ||ME.name)}</div>
@@ -756,6 +787,9 @@ function renderSheet(){
  <div class="skills">${sheet.skills.map((s,i)=>(!editMode&&!showAll&&s.length>2&&s[1]<=s[2])?"":editMode?`<div class="sk"><input data-sn="${i}" value="${esc(s[0])}" style="text-align:left"><input data-sv="${i}" type="number" value="${s[1]}"><button class="x" data-del="${i}" title="Löschen">✕</button></div>`
   :`<div class="sk" style="grid-template-columns:1fr"><button class="sn" data-roll="${i}"><span>${esc(s[0])}</span><small>${s[1]} % · ${Math.floor(s[1]/2)} · ${Math.floor(s[1]/5)}</small></button></div>`).join("")}</div>
  ${editMode?`<button class="btn small" id="addSk" style="margin-top:4px">+ Fertigkeit</button>`:(sheet.skills.some(s=>s.length>2&&s[1]<=s[2])?`<button class="btn small" id="allSk" style="margin-top:2px;width:100%">${showAll?"Nur wichtige Fertigkeiten":"Alle "+sheet.skills.length+" Fertigkeiten zeigen"}</button>`:"")}
+ <h3>Inventar</h3>
+ ${S.deck?`<button class="deckbtn" id="drawB" ${S.deck.open&&S.deck.n?"":"disabled"}><span class="cback"></span><span><b>Vom Stapel ziehen</b><br><small class="muted">${S.deck.n?S.deck.n+" Karten":"Stapel leer"}${S.deck.open?"":" · gerade geschlossen"}</small></span></button>`:""}
+ <div id="myInv">${invHtml(myInv())}</div>
  <div class="mod"><button class="btn" data-ch="gl">Glück-Probe</button><button class="btn" data-ch="sta">STA-Probe</button></div>
  ${sheet.bio?`<details style="margin-top:12px"><summary class="muted" style="cursor:pointer;font-family:var(--caps);font-size:11px;letter-spacing:2px">Hintergrund</summary><div class="bio">${esc(sheet.bio)}</div></details>`:""}
  <h3>Notizen</h3><textarea class="notes" id="notes" placeholder="Nur für dich – Namen, Hinweise, Verdacht …">${esc(sheet.notes)}</textarea>
@@ -769,6 +803,8 @@ function renderSheet(){
   L.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ sheet.skills.splice(+b.dataset.del,1); saveSheet(); editRerender=true; renderSheet(); });
   $("#addSk").onclick=()=>{ sheet.skills.push(["Neue Fertigkeit",20]); saveSheet(); editRerender=true; renderSheet(); const ins=L.querySelectorAll("[data-sn]"); ins[ins.length-1].select(); };
  }
+ if($("#drawB")) $("#drawB").onclick=()=>{ if(NET.host) NET.host.send({t:"draw"}); };
+ bindInv($("#myInv"),ME.name);
  if($("#allSk")) $("#allSk").onclick=()=>{ showAll=!showAll; renderSheet(); };
  L.querySelectorAll("[data-ar]").forEach(b=>b.onclick=()=>doPct(sheet.attr[b.dataset.ar],b.dataset.ar+"-Probe"));
  L.querySelectorAll("[data-at]").forEach(i=>i.oninput=()=>{ const v=parseInt(i.value); if(isNaN(v)) delete sheet.attr[i.dataset.at]; else sheet.attr[i.dataset.at]=Math.max(0,Math.min(99,v)); saveSheet(); });
@@ -782,7 +818,7 @@ function renderOthers(){ const O=$("#others"); if(!O) return; O.innerHTML="";
  const list=Object.values(S.players).filter(p=>p.name!==ME.name);
  if(!list.length){O.innerHTML='<div class="muted" style="font-size:14px">Noch niemand sonst am Tisch.</div>';return;}
  list.forEach(p=>{ const s=p.sheet||{}; const d=document.createElement("div"); d.className="pcard"+(p.online?"":" off"); d.style.setProperty("--pc",pcol(p));
-  d.innerHTML=`<div class="h"><b>${esc(p.char||p.name)}</b><span class="muted" style="font-size:13px">${esc(p.name)}</span></div><div class="mini"><span>TP ${s.tp??"–"}/${s.tpmax??"–"}</span><span>STA ${s.sta??"–"}</span><span>MP ${s.mp??"–"}</span></div>`; O.appendChild(d); });
+  d.innerHTML=`<div class="h"><b>${esc(p.char||p.name)}</b><span class="muted" style="font-size:13px">${esc(p.name)}</span></div><div class="mini"><span>TP ${s.tp??"–"}/${s.tpmax??"–"}</span><span>STA ${s.sta??"–"}</span><span>MP ${s.mp??"–"}</span></div>${(S.deck&&S.deck.inv[p.name]||[]).length?`<div class="sks">🎒 ${S.deck.inv[p.name].map(c=>esc(CATBY[c]?CATBY[c].t:"")).join(" · ")}</div>`:""}`; O.appendChild(d); });
 }
 function saveSheet(send=true){ localStorage.setItem("gs-sheet",JSON.stringify(sheet)); if(send&&NET.host){ clearTimeout(saveSheet._t); saveSheet._t=setTimeout(()=>NET.host.send({t:"sheet",sheet}),250);} }
 
@@ -792,7 +828,7 @@ function renderSL(){
  const L=$("#left"); const ae=document.activeElement;
  if(L.contains(ae)&&["INPUT","TEXTAREA"].includes(ae.tagName)){ if(slTab==="material") fillLib(); return; }
  L.className="";
- L.innerHTML=`<div class="tabs">${[["spieler","Spieler"],["boegen","Bögen"],["material","Material"],["stimmen","Stimmen"],["musik","Musik"]].map(([k,t])=>`<button class="btn ${slTab===k?"on":""}" data-tab="${k}">${t}</button>`).join("")}</div><div id="slBody"></div>`;
+ L.innerHTML=`<div class="tabs">${[["spieler","Spieler"],["boegen","Bögen"],["material","Material"],["stimmen","Stimmen"],["musik","Musik"],["loot","Loot"]].map(([k,t])=>`<button class="btn ${slTab===k?"on":""}" data-tab="${k}">${t}</button>`).join("")}</div><div id="slBody"></div>`;
  L.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{slTab=b.dataset.tab; renderSL();});
  const B=$("#slBody");
  if(slTab==="spieler"){
@@ -831,12 +867,32 @@ function renderSL(){
    T.appendChild(d); });
  }
  else if(slTab==="material"){
-  const cats=["Handouts","Karten","Gesichter","Uhr","Bilder","Bögen"];
+  const cats=["Handouts","Karten","Gesichter","Uhr","Bilder","Bögen","Loot"];
   B.innerHTML=`<div class="tabs">${cats.map(c=>`<button class="btn small ${libCat===c?"on":""}" data-c="${c}">${c}</button>`).join("")}</div><input id="libFilter" placeholder="Suchen …" value="${esc(libFilter)}"><div class="lib" id="lib"></div>
   <div class="muted" style="font-size:13px;margin-top:10px">Anklicken → auf den Tisch legen oder einzelnen Spielern in die Mappe geben. <span style="color:var(--red)">Verdeckt</span> = nur für bestimmte Spieler gedacht.</div>`;
   B.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{libCat=b.dataset.c; renderSL();});
   const inp=$("#libFilter"); inp.oninput=()=>{ libFilter=inp.value; fillLib(); }; 
   fillLib();
+ }
+ else if(slTab==="loot"){
+  const D=S.deck; const players=Object.values(S.players);
+  B.innerHTML=`<label class="chk" style="display:flex;gap:8px;align-items:center;background:var(--panel2);border:1px solid ${D.open?"var(--gold)":"var(--line)"};border-radius:6px;padding:8px 10px;cursor:pointer;margin-bottom:8px"><input type="checkbox" id="dOpen" ${D.open?"checked":""}> <span><b>Spieler dürfen ziehen</b><br><small class="muted">Aus: nur du teilst Karten aus</small></span></label>
+   <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span class="cback"></span><span style="flex:1">Stapel: <b>${D.pile.length}</b> Karten · abgelegt: ${D.out.length}</span></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><select id="dWho" style="flex:1;min-width:0"><option value="">Karte ziehen für …</option>${players.map(p=>`<option value="${esc(p.name)}">${esc(p.char||p.name)} (${esc(p.name)})</option>`).join("")}</select><button class="btn" id="dDeal">Ziehen</button></div>
+   <div style="display:flex;gap:6px;margin-bottom:4px"><button class="btn small" id="dShuf">Mischen</button><button class="btn small" id="dBack">Ablage zurück mischen</button><button class="btn small" id="dReset" style="margin-left:auto">Alles einsammeln</button></div>
+   <h3>Wer hat was</h3><div id="dInv"></div>
+   <h3>Bestimmte Karte geben</h3><div class="muted" style="font-size:13px;margin-bottom:6px">Karte im Stapel anklicken und einem Spieler geben – z. B. wenn jemand etwas Bestimmtes findet.</div><div class="lib" id="dPile" style="grid-template-columns:repeat(4,1fr)"></div>`;
+  $("#dOpen").onchange=e=>{ D.open=e.target.checked; changed(); toast(D.open?"Spieler dürfen jetzt ziehen":"Stapel geschlossen"); };
+  $("#dDeal").onclick=()=>{ const w=$("#dWho").value; if(!w){toast("Erst einen Spieler wählen");return;} if(!lootDraw(w)) toast("Der Stapel ist leer"); };
+  $("#dShuf").onclick=()=>{ shuffle(D.pile); changed(); toast("Gemischt"); };
+  $("#dBack").onclick=()=>{ D.pile.push(...D.out); D.out=[]; shuffle(D.pile); changed(); toast("Ablage zurück im Stapel"); };
+  $("#dReset").onclick=()=>{ if(!confirm("Alle Karten von allen Spielern einsammeln und neu mischen?")) return; S.deck=Object.assign(newDeck(),{open:D.open}); changed(); };
+  const DI=$("#dInv"); const owners=Object.keys(D.inv).filter(k=>D.inv[k].length);
+  DI.innerHTML=owners.length?owners.map(o=>`<div data-owner="${esc(o)}" style="margin-bottom:8px"><div style="font-size:13.5px;margin-bottom:3px"><span style="color:${colorOf(o)}">●</span> ${esc(o)}</div>${invHtml(D.inv[o])}</div>`).join(""):'<div class="muted" style="font-size:13.5px">Noch hat niemand etwas.</div>';
+  bindInv(DI);
+  const P=$("#dPile"); D.pile.slice().sort((a,b)=>parseInt(a.slice(2))-parseInt(b.slice(2))).forEach(c=>{ const it=CATBY[c]; const d=document.createElement("div"); d.className="li"; d.innerHTML=`<img src="${IMG(it.img)}" style="height:70px;object-position:center 22%" alt=""><span style="font-size:11px">${esc(it.t)}</span>`;
+   d.onclick=()=>{ const w=prompt("An wen geht „"+it.t+"“?\n\n"+players.map((p,i)=>(i+1)+" = "+p.name).join("\n")+"\n\nNummer eingeben:"); const p=players[parseInt(w)-1]; if(!p) return; D.pile=D.pile.filter(x=>x!==c); (D.inv[p.name]=D.inv[p.name]||[]).push(c); broadcast({t:"drawfx",who:p.name,card:c}); drawFx(p.name,c); changed(); };
+   P.appendChild(d); });
  }
  else if(slTab==="musik"){
   const m=S.music;
@@ -901,6 +957,11 @@ function kick(name){
  Object.values(S.ann||{}).forEach(A=>{ delete A.tokens[name]; A.strokes=A.strokes.filter(st=>st.who!==name); });
  changed(); toast(name+" wurde vom Tisch entfernt");
 }
+function lootDraw(who){ const D=S.deck; if(!D||!D.pile.length){ return false; } const card=D.pile.shift(); (D.inv[who]=D.inv[who]||[]).push(card); broadcast({t:"drawfx",who,card}); drawFx(who,card); changed(); return true; }
+function lootMove(who,card,to,isSL){ const D=S.deck; if(!D) return; const owner=isSL?Object.keys(D.inv).find(k=>(D.inv[k]||[]).includes(card)):who; if(!owner||!(D.inv[owner]||[]).includes(card)) return;
+ D.inv[owner]=D.inv[owner].filter(x=>x!==card);
+ if(to==="__stapel"){ D.pile.push(card); shuffle(D.pile); } else if(to==="__ablage"){ D.out.push(card); } else if(S.players[to]||to==="Spielleitung"){ (D.inv[to]=D.inv[to]||[]).push(card); sendTo(to,{t:"gotcard",from:owner,card}); }
+ changed(); }
 function allTpl(){ return SHEETS.concat(S.templates||[]); }
 function assign(name,t){
  const p=S.players[name]; if(!p) return;
@@ -1078,6 +1139,36 @@ function stopVoice(){ if(VA){ VA.pause(); VA=null; } }
 $("#vol").oninput=()=>{ if(VA) VA.volume=vol(); };
 
 addEventListener("pagehide",()=>{ try{ if(NET.peer) NET.peer.destroy(); }catch(_){} });
+/* ---------- Lootkarten ---------- */
+let fxQ=[],fxBusy=false;
+function drawFx(who,card){ fxQ.push([who,card]); if(!fxBusy) nextFx(); }
+function nextFx(){ const n=fxQ.shift(); if(!n){fxBusy=false;return;} fxBusy=true; const [who,card]=n; const it=CATBY[card]; const F=$("#drawFx");
+ F.querySelector("img").src=it?IMG(it.img):""; F.querySelector(".cap").innerHTML='<span style="color:'+colorOf(who)+'">'+esc(who)+'</span> zieht: <b>'+esc(it?it.t:"?")+'</b>';
+ const fl=F.querySelector(".flip"); fl.style.animation="none"; void fl.offsetWidth; fl.style.animation="";
+ F.classList.remove("show"); F.classList.add("on"); noise(0,0.08,0.6,900);
+ setTimeout(()=>{ F.classList.add("show"); noise(0,0.05,0.5,2400); },650);
+ setTimeout(()=>{ F.classList.remove("on"); setTimeout(()=>{ F.classList.remove("show"); nextFx(); },300); },3000); }
+function myInv(){ return (S.deck&&S.deck.inv&&S.deck.inv[myKey()])||[]; }
+function invHtml(list){ return list.length?`<div class="inv">${list.map(c=>{ const it=CATBY[c]; return it?`<div class="card" data-card="${esc(c)}" title="${esc(it.t)}"><img src="${IMG(it.img)}" alt=""></div>`:""; }).join("")}</div>`:'<div class="muted" style="font-size:13.5px">Noch nichts eingesteckt.</div>'; }
+function cardDlg(card,owner){
+ const it=CATBY[card]; if(!it) return; const D=$("#dlg"); D.classList.remove("hide"); const isSL=ME.role==="sl";
+ const others=Object.values(S.players).filter(p=>p.name!==owner);
+ D.innerHTML=`<div class="box" style="width:min(640px,95vw)"><div class="bh"><h2 style="font-size:16px;flex:1">${esc(it.t)}</h2><button class="btn" id="dX">✕</button></div>
+  <div class="bb"><img src="${IMG(it.img)}" style="max-width:46%;border-radius:8px"><div class="opts">
+   ${isSL?`<div class="muted">Bei: <b style="color:${colorOf(owner)}">${esc(owner)}</b></div>`:""}
+   <h3>Weitergeben an</h3>
+   ${others.map(p=>`<button class="btn" data-to="${esc(p.name)}" style="text-align:left"><span style="color:${pcol(p)}">●</span> ${esc(p.char||p.name)} <span class="muted">· ${esc(p.name)}</span></button>`).join("")}
+   ${!isSL?`<button class="btn" data-to="Spielleitung" style="text-align:left"><span style="color:#e5c66a">●</span> Spielleitung</button>`:""}
+   <h3>Oder</h3>
+   <button class="btn" data-to="__ablage">Ablegen (weg damit)</button>
+   ${isSL?'<button class="btn" data-to="__stapel">Zurück in den Stapel mischen</button>':""}
+   <button class="btn" id="dBig">Groß ansehen</button>
+  </div></div></div>`;
+ const close=()=>D.classList.add("hide"); $("#dX").onclick=close; D.onclick=e=>{ if(e.target===D) close(); };
+ D.querySelectorAll("[data-to]").forEach(b=>b.onclick=()=>{ const to=b.dataset.to; if(isSL) lootMove("Spielleitung",card,to,true); else if(NET.host) NET.host.send({t:"lootmove",card,to}); close(); toast(to==="__ablage"?"Abgelegt: "+it.t:to==="__stapel"?"Zurück im Stapel":it.t+" → "+to); });
+ $("#dBig").onclick=()=>{ close(); openLB(it); };
+}
+function bindInv(root,owner){ root.querySelectorAll("[data-card]").forEach(el=>el.onclick=()=>cardDlg(el.dataset.card,owner||el.closest("[data-owner]").dataset.owner)); }
 /* ---------- Musik (YouTube) ---------- */
 function ytId(u){ u=String(u||"").trim(); const m=u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/)||u.match(/^([\w-]{11})$/); return m?m[1]:null; }
 function startMusic(key,id,t){ S.music={key,id,t,ts:Date.now(),vol:S.music?S.music.vol:100}; changed(); applyMusic(); toast("Musik für alle: "+t); }
