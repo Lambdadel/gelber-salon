@@ -76,7 +76,7 @@ const SONGS={
   {wave:"saw",v:0.035,lp:1100,a:0.3,r:0.4,sus:1,chord:1,pat:P(`D4F4A4 - - - - - - - - - - -  F4A4C5 - - - - - - - - - - -  Bb3D4F4 - - - - - - - - - - -  A3C#4E4 - - - - - - - - - - -
                     D4F4A4 - - - - - - - - - - -  F4A4C5 - - - - - - - - - - -  G3Bb3D4 - - - - - - - - - - -  A3C#4E4 - - - - - - - - - - -
                     F4A4C5 - - - - - - - - - - -  D4F4A4 - - - - - - - - - - -  G3Bb3D4 - - - - - - - - - - -  A3C#4E4 - - - - - - - - - - -
-                    D4F4A4 - - - - - - - - - - -  F4A4C5 - - - - - - - - - - -  Bb3D4F4 - - - - - - A3C#4E4 - - - - -  D4F4A4 - - - - - - - - - - -`)}]},
+                    D4F4A4 - - - - - - - - - - -  F4A4C5 - - - - - - - - - - -  Bb3D4F4 - - - - - A3C#4E4 - - - - -  D4F4A4 - - - - - - - - - - -`)}]},
  // Halle: Spieluhr über dem Schachbrett, eine Uhr tickt
  halle:{bpm:72,steps:16,parts:[
   {wave:"p12",v:0.045,r:0.05,echo:1,pat:P(`E5 - G5 - B5 - G5 - E6 - B5 - G5 - B5 - C5 - E5 - G5 - E5 - C6 - G5 - E5 - G5 - A4 - C5 - E5 - C5 - A5 - E5 - C5 - E5 - B4 - D#5 - F#5 - A5 - B5 - A5 - F#5 - D#5 -`)},
@@ -604,7 +604,7 @@ async function empfang(){ if(ST.flags.salonIntro) return; ST.flags.salonIntro=1;
  await narr("Er gibt dir die Hand. Sein Händedruck ist kühl und trocken, wie Papier.");
  if(await skillOnce("ring","Verborgenes erkennen",SPOT[ST.char])) await ringSeen(); else await say(ME(),"Irgendetwas an seiner Hand … aber er hat sie schon zurückgezogen.");
  await say("vautrin","„Fühlen Sie sich wie zu Hause. Das Diner ist um neun. Ich muss mich noch um meine Schauspieler kümmern.“"); musPlay(ROOMS[ST.room].music);
- actors.vautrin.stairs=1; await walkActor("vautrin",160,106); await walkActor("vautrin",160,54); delete actors.vautrin; ST.flags.vautrinOben=1;
+ if(actors.vautrin){ actors.vautrin.stairs=1; await walkActor("vautrin",160,106); await walkActor("vautrin",160,54); delete actors.vautrin; } ST.flags.vautrinOben=1;
  await narr("Er geht die Treppe hinauf, ohne sich umzusehen, und verschwindet oben im Dunkel. Die beiden Leibwächter rücken wieder zusammen.");
  await tick(5); }
 
@@ -1063,7 +1063,7 @@ async function arbeitTuer(){
  if(k2==="ueb"&&await skillOnce("azUeb","Überreden",UEBERZ[ST.char])){ await say("diener","„Neben der Garderobe, Monsieur. Ich begleite Sie.“ Er wartet, bis ich gehe."); }
  else { attention(1,"Ein Diener meldet dich Vautrin"); await say("diener","„Natürlich.“ Er geht. Zu schnell, und in Richtung Salon."); }
  await tick(2); }
-ROOMS.arbeitszimmer={bg:"arbeitszimmer",music:null,name:"Vautrins Arbeitszimmer",
+ROOMS.arbeitszimmer={bg:"arbeitszimmer",music:"arbeit",musvol:0.55,name:"Vautrins Arbeitszimmer",
  walk:[[2,144],[318,144],[318,110],[250,108],[250,118],[142,118],[142,108],[60,110],[2,114]], scale:[108,0.76,144,1.0],
  actors:{},
  hot:[
@@ -1074,7 +1074,7 @@ ROOMS.arbeitszimmer={bg:"arbeitszimmer",music:null,name:"Vautrins Arbeitszimmer"
   {id:"lampe",n:"Lampe",r:[212,50,234,70]},
   {id:"fenster",n:"Fenster",r:[2,0,50,100],walk:[30,116],face:"left"},
   {id:"tuer",n:"Tür zur Bibliothek",r:[266,10,318,106],walk:[290,114],face:"right",exit:true}],
- enter:async()=>{ musPlay(null);
+ enter:async()=>{
   if(!ST.flags.azIntro){ ST.flags.azIntro=1; await narr("Ein schwerer Schreibtisch, ein verschlossener Sekretär an der Wand, ein Bücherregal. Auf einem Tischchen dreht sich der Teller eines Grammophons – ohne Nadel, ohne Ton."); }
   await k4Raum(); }};
 ACT.arbeitszimmer={
@@ -2080,7 +2080,7 @@ async function leiterSchieben(){ const toR=!ST.flags.leiterR; ST.flags._leiterAn
  delete ST.flags._leiterAnim; ST.flags.leiterR=toR?1:0;
  await say(ME(),toR?"Die Leiter rollt quietschend nach rechts, bis unter das oberste Brett über der Lücke.":"Ich schiebe die Leiter wieder zurück."); }
 async function leiterSteigen(){ if(!ST.flags.leiterR) return say(ME(),"Hier oben gibt es nur Staub und Balzac. Ich schiebe die Leiter besser woandershin."); return obenGreifen(true); }
-async function obenGreifen(viaLeiter){ if(!ST.flags.leiterR) return say(ME(),"Viel zu hoch. Dafür ist die Leiter da – aber sie steht am anderen Ende."); if(ST.flags.theaterz) return say(ME(),"Dort oben ist nichts mehr, was ich brauche.");
+async function obenGreifen(viaLeiter){ if(!ST.flags.leiterR) return say(ME(),"Viel zu hoch. Dafür ist die Leiter da – aber sie steht am anderen Ende."); if(ST.flags.theaterz) return say(ME(),ST.flags.theaterzPortier?"Oben liegt nur noch eine leere Schnur. Den Zettel hat mir schon der Portier gegeben – Février hatte offenbar denselben Gedanken.":"Dort oben ist nichts mehr, was ich brauche.");
  await walkTo(204,110); setFace("me","back"); const m=actors.me; m.act={k:0}; await sleep(700); m.act=null;
  ST.flags.theaterz=1; addItem("theaterzettel");
  await narr("Ich steige drei Sprossen hinauf. Ganz oben liegt, quer über den Büchern, eine zusammengerollte Papierrolle mit einer Schnur.");
@@ -2352,7 +2352,7 @@ async function talkPortier(){ const F=ST.flags;
   const k=await choose(o);
   if(k==="stueck"){ await say("portier","„Sie wissen schon. Das gelbe. Jedes Jahr kommen ein paar und fragen. Studenten, Dichter, Engländer.“ Er mustert mich. „Letzte Woche einer mit einem Telegramm aus London.“"); }
   else if(k==="1895"){ await say("portier","„Ich war Laufbursche, vierzehn Jahre alt. Der erste Akt war wunderschön. In der Pause kam die Polizei. Der Autor ist in der Nacht aus dem Fenster gesprungen. Der Regisseur hat nie wieder ein Wort gesagt.“"); await sanity(1); note("Der Portier: Die Premiere am 13.12.1895 wurde nach dem ersten Akt von der Polizei abgebrochen."); }
-  else if(k==="zettel"){ F.theaterz=1; addItem("theaterzettel"); await say("portier","Er seufzt und zieht aus der Loge eine zerknitterte Rolle. „Hier. Ich habe ihn dreißig Jahre aufgehoben, weil ich ihn nicht wegwerfen konnte. Vielleicht können Sie es.“"); }
+  else if(k==="zettel"){ F.theaterz=1; F.theaterzPortier=1; addItem("theaterzettel"); await say("portier","Er seufzt und zieht aus der Loge eine zerknitterte Rolle. „Hier. Ich habe ihn dreißig Jahre aufgehoben, weil ich ihn nicht wegwerfen konnte. Vielleicht können Sie es.“"); }
   else return; } }
 
 /* ---------- Start des Pariser Kapitels ---------- */
