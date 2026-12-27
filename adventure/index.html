@@ -1733,6 +1733,12 @@ function drawCine(now){
   if(sh.complete&&sh.width){ const SW=150, SH=Math.round(sh.height*150/sh.width), sx=24+t*3.0, sy=114-SH+Math.sin(t*1.5)*5.5, rot=Math.sin(t*1.15)*0.075;
    for(let i=0;i<26;i++){ const k=((t*0.35+i/26)%1); const fx=[0.44,0.58][i%2]; const r=1+k*6; const xx=sx+SW*fx-k*26-(i%3)*2, yy=sy+3-k*18+Math.sin(i+t)*2; g.fillStyle=`rgba(${40+k*30},${40+k*30},${50+k*30},${0.55*(1-k)})`; g.beginPath(); g.arc(px(xx),px(yy),px(r),0,7); g.fill(); }
    g.save(); g.translate(px(sx+SW/2),px(sy+SH)); g.rotate(rot); g.drawImage(sh,px(-SW/2),px(-SH),px(SW),px(SH)); g.restore();
+   // Rumpf liegt im Wasser: vor dem unteren Rumpf das Meer erneut zeichnen (Wellenkamm)
+   { const im0=img("cine_sturm"), sea=(im0.complete&&im0.width)?im0:img("cine_meer"); if(sea.complete&&sea.width){ const HZ=92, wl=sy+SH-8;
+     for(let x=Math.floor(sx-8);x<sx+SW+8;x+=2){ const crest=wl+2.2*Math.sin(t*2.4+x*0.09)+Math.sin(t*1.3+x*0.03)*1.5+(x-(sx+SW/2))*Math.sin(rot)*0.9;
+      for(let y=Math.max(HZ,Math.round(crest));y<Math.min(200,wl+26);y++){ const dep=(y-HZ)/(200-HZ), A=0.6+dep*5.5, B=dep*5.0, dx=A*Math.sin(t*1.6-y*0.21+x*0.012), dy=B*Math.sin(t*2.3-y*0.12+x*0.045);
+       const syy=Math.max(HZ,Math.min(199,Math.round(y+dy))), sxx=Math.max(0,Math.min(318,Math.round(x+dx))); g.drawImage(sea,sxx,syy,2,1,px(x),px(y),px(2)+1,px(1)+1); }
+      if(Math.sin(t*5+x*0.7)>-0.2) px1(x,Math.round(crest),2,1,`rgba(220,232,245,${0.45+0.25*Math.sin(t*3+x)})`); } } }
    for(let i=0;i<34;i++){ const xx=sx+6+((i*29+t*20)%(SW-8)), yy=sy+SH-1+Math.sin(t*4+i)*1; px1(xx,yy,2,1,`rgba(200,215,230,${0.3+0.3*Math.sin(t*5+i)})`); }
    for(let i=0;i<12;i++){ const k=(t*0.8+i*0.083)%1; px1(sx-4-k*34,sy+SH+Math.sin(i)*2,3,1,`rgba(200,215,230,${0.5*(1-k)})`); }
    // Gischt über dem Bug, wenn das Schiff in ein Wellental taucht
@@ -1763,7 +1769,7 @@ function drawCine(now){
     puff(ex+dx,ey+dy,3+k*13*(born<1.4?1.6:1),0.75*(1-k)); }
    if(t<1.6){ const k=t/1.6; puff(tx+tr.width*0.9,ty+tr.height+2,10+k*14,0.5*(1-k)); puff(tx+tr.width*0.7,ty-2,8+k*12,0.4*(1-k)); } }
   px1(0,140,320,60,"rgba(6,6,10,.25)"); }
- else if(C.kind==="chartres"){ const sh=Math.sin(t*23)*0.4; if(!pic("cine_zug_leer",sh,Math.abs(Math.sin(t*11))*0.6,1.02)) drawTrain(t); else { for(let i=0;i<4;i++){ const x=((i*97-t*160)%260+260)%260+66; px1(x,46,2,58,"rgba(20,24,40,.35)"); } if(t<1.2){ g.fillStyle=`rgba(0,0,0,${1-t/1.2})`; g.fillRect(0,0,px(320),px(200)); } } px1(0,140,320,60,"rgba(6,4,4,.6)"); }
+ else if(C.kind==="chartres"){ const sh=Math.sin(t*23)*0.4; if(!pic("cine_zug_leer",sh,Math.abs(Math.sin(t*11))*0.6,1.02)) drawTrain(t); else { zugFenster(t); for(let i=0;i<4;i++){ const x=((i*97-t*160)%260+260)%260+66; px1(x,46,2,58,"rgba(20,24,40,.35)"); } if(t<1.2){ g.fillStyle=`rgba(0,0,0,${1-t/1.2})`; g.fillRect(0,0,px(320),px(200)); } } px1(0,140,320,60,"rgba(6,4,4,.6)"); }
  else if(C.kind==="london"){ const glow=(x,y,r,a,c)=>{ const gr=g.createRadialGradient(px(x),px(y),0,px(x),px(y),px(r)); gr.addColorStop(0,`rgba(${c},${Math.max(0,a)})`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.beginPath(); g.arc(px(x),px(y),px(r),0,7); g.fill(); };
   if(t<9){ if(!pic("cine_london",-t*0.5,0,1.02)) drawLondon(t); else { drawRain(t); glow(290,40,26,0.06+0.04*Math.sin(t*9),"255,200,110"); for(let i=0;i<3;i++){ const x=((t*8*(i+1))%480)-160; px1(x,118+i*8,220,6,"rgba(140,150,170,.06)"); } } }
   else if(t<17){ const u=t-9; if(!pic("cine_clubaussen",3-u*0.7,0,1.03)) drawLondon(t); else { drawRain(t); glow(4,62,16,0.10+0.05*Math.sin(t*11),"255,200,110"); glow(310,78,16,0.10+0.05*Math.sin(t*7+1),"255,200,110"); glow(140,70,30,0.06+0.04*Math.max(0,Math.sin(u*0.9)),"255,210,140"); for(let i=0;i<12;i++){ const k=((u*2.2+i*0.37)%1); if(k<0.25){ const x=(i*53)%320, y=172+(i*17)%26; px1(x-k*8,y,1+Math.round(k*10),1,`rgba(190,210,240,${0.5-k*2})`); } } for(let i=0;i<2;i++){ const x=((t*10*(i+1))%480)-160; px1(x,150+i*10,240,8,"rgba(150,160,180,.07)"); } } }
@@ -1775,7 +1781,7 @@ function drawCine(now){
   else { px1(0,0,320,200,"#050405"); const a=t<62?Math.min(1,(t-55)/2)*(0.6+0.4*Math.random()):Math.max(0,1-(t-62)/2); drawSign(t,a); } }
  else if(C.kind==="zug"){ if(t<6.2){ if(!pic("cine_faehre",Math.sin(t*1.4)*1.5,Math.sin(t*2.1)*2,1.04)) drawTrain(t); }
   else { const leer=t>15.5; const sh=Math.sin(t*23)*0.4; if(!pic(leer?"cine_zug_leer":"cine_zug",sh,Math.abs(Math.sin(t*11))*0.6,1.02)) drawTrain(t);
-   else { for(let i=0;i<4;i++){ const x=((i*97-t*160)%260+260)%260+66; px1(x,46,2,58,"rgba(20,24,40,.35)"); } if(t>14.6&&t<15.5){ g.fillStyle=`rgba(0,0,0,${1-Math.abs(t-15.05)*2})`; g.fillRect(0,0,px(320),px(200)); } } }
+   else { zugFenster(t); for(let i=0;i<4;i++){ const x=((i*97-t*160)%260+260)%260+66; px1(x,46,2,58,"rgba(20,24,40,.35)"); } if(t>14.6&&t<15.5){ g.fillStyle=`rgba(0,0,0,${1-Math.abs(t-15.05)*2})`; g.fillRect(0,0,px(320),px(200)); } } }
   px1(0,140,320,60,"rgba(6,5,4,.72)"); }
  else px1(0,0,320,200,"#050405");
  C.lines.forEach(L=>{ if(t<L.t0||t>L.t1) return; const a=Math.min(1,(t-L.t0)/0.8,(L.t1-t)/0.8); g.globalAlpha=Math.max(0,a);
@@ -3092,6 +3098,12 @@ ROOMS.zug.under=function(now){ const t=now/1000; g.save(); g.beginPath(); const 
   if(Math.random()<0.004) g.fillStyle="rgba(255,240,200,.08)", g.fillRect(X,Y,Wd,Hd);
  } else { const im=img("fx_bahnsteig"); if(im.complete&&im.width) g.drawImage(im,X,Y-1); g.fillStyle="rgba(170,180,200,.18)"; g.fillRect(X,Y,Wd,Hd); }
  g.restore(); };
+function zugFenster(t){ const im=img("fx_landschaft"); if(!(im.complete&&im.width)) return; const X=75,Y=35,Wd=171,Hd=74, k=Hd/im.height, sw=im.width*k, off=(t*38)%sw;
+ g.save(); g.beginPath(); if(g.roundRect) g.roundRect(px(X),px(Y),px(Wd),px(Hd),px(4)); else g.rect(px(X),px(Y),px(Wd),px(Hd)); g.clip(); g.imageSmoothingEnabled=false;
+ for(let i=-1;i<3;i++) g.drawImage(im,px(X-off+i*sw),px(Y+Math.sin(t*9)*0.4),px(sw)+1,px(Hd));
+ for(let i=0;i<6;i++){ const bx=X+Wd+30-((t*130+i*61)%(Wd+90)); g.fillStyle="rgba(10,14,22,.85)"; g.beginPath(); g.ellipse(px(bx),px(Y+Hd-3),px(12+(i%3)*4),px(8),0,0,7); g.fill(); }
+ const gr=g.createLinearGradient(px(X),px(Y),px(X+Wd),px(Y+Hd)); gr.addColorStop(0,"rgba(160,175,230,.22)"); gr.addColorStop(.5,"rgba(120,135,200,.08)"); gr.addColorStop(1,"rgba(160,175,230,.2)"); g.fillStyle=gr; g.fillRect(px(X),px(Y),px(Wd),px(Hd));
+ g.restore(); }
 // Der summende Mann sieht zu mir herüber und zieht den Hut
 async function summerHut(ms){ const a=actors.summer, m=actors.me; if(!a) return; a.pose="hut"; a.poseFlip=m&&m.x>a.x; await sleep(ms||1400); if(actors.summer) actors.summer.pose=null; }
 
