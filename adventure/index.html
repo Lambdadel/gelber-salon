@@ -171,7 +171,7 @@ const ITEMS={
  feuerzeug:{n:"Feuerzeug",look:"Mein altes Sturmfeuerzeug. Hat mich durch den Krieg gebracht."},
  aspirin:{n:"Aspirin",look:"Bayer, aus Berlin mitgebracht. Gegen Kopfschmerzen. Ich ahne, ich werde es heute brauchen."},
  feder:{n:"Füllfederhalter",icon:"feder",look:"Für Skizzen. Die Tinte ist fast leer – die letzten Zeichnungen waren alle … gelb."},
- streich:{n:"Streichhölzer",look:"Ein Heftchen Streichhölzer vom „Chat Noir“. Noch sieben Stück."},
+ streich:{n:"Streichhölzer",look:"Ein Heftchen Streichhölzer mit dem Monogramm V. Noch sieben Stück."},
  maske:{n:"Weiße Maske",icon:"pergament",look:"Eine glatte weiße Maske ohne Gesicht. Innen ist sie warm."},
  schluessel:{n:"Schlüssel",icon:"schluessel",look:"Pembrokes Schlüssel zu Henrys Wohnung. Gordon Square 14, zweiter Stock."},
  brief:{n:"Févriers Brief",icon:"pergament",look:"„Cher Monsieur Ashcombe … ich bitte Sie um Ihr Urteil über diese Seite …“ Absender: Le Chat Noir, 31 Rue Mouffetard, Paris. Unterschrieben mit einer kleinen gezeichneten Katze."},
@@ -774,6 +774,7 @@ ACT.salon={
  "look:portrait":()=>portrait(),
  "look:kamin":()=>say(ME(),"Ein Marmorkamin. Das Feuer ist heiß, aber die Hände, die ich darüber halte, bleiben kalt."),
  "use:kamin":()=>say(ME(),"Ich wärme mir die Hände. Es hilft nicht."),
+ "take:kamin":async()=>{ if(ST.inv.includes("streich")||ST.flags.salonStreich) return say(ME(),"Auf dem Sims liegt nichts mehr, das ich brauche."); ST.flags.salonStreich=1; addItem("streich"); await say(ME(),"Auf dem Kaminsims liegt ein Heftchen Streichhölzer. Ich stecke es ein."); },
  "use:kamin:telegramm":()=>say(ME(),"Verbrennen? Nein. Das Telegramm ist mein einziger Hebel gegen Adler."),
  "look:leuchter":()=>say(ME(),"Tausend Kristalle. In jedem spiegelt sich derselbe Raum, nur dass in keinem davon Gäste sind."),
  "look:fenster":()=>say(ME(),"Draußen ist es dunkel. Auf der Scheibe beschlägt mein Atem nicht."),
@@ -963,6 +964,7 @@ async function zweiSonnen(){ if(ST.flags.f6) return say(ME(),"Ich ziehe das Tuch
  if(!await skillOnce("f6sta","Stabilität",ST.sta)) await sanity(1+Math.floor(Math.random()*3)); else await say(ME(),"Ich decke es wieder zu. Ganz ruhig.");
  note("Galerie: Vautrin hat Carcosa gemalt – datiert auf morgen, den 18. Oktober."); if(ART[ST.char]>=40) await say(ME(),"Vautrins eigene Hand. Er malt nicht, was er sieht. Er malt, was er erwartet."); await tick(2); }
 async function kisten(){ await say(ME(),"Kisten mit kyrillischen Schablonenbuchstaben. Leer bis auf Holzwolle.");
+ if(!ST.flags.bleistift){ ST.flags.bleistift=1; addItem("bleistift"); await say(ME(),"Auf dem Deckel liegt ein flacher Zimmermannsbleistift. Eingeritzt: „L. G.“ Ich stecke ihn ein."); }
  if(ST.flags.liefer||tried("liefer")) return;
  if(await skillOnce("liefer","Verborgenes erkennen (schwierig)",hard(SPOT[ST.char]))){ ST.flags.liefer=1; await narr("In einer leeren Kiste steckt ein Lieferschein: „Projektionsleinwand, 4 × 3 m – für Herrn K. Adler, Berlin, nach der Vorstellung.“"); note("Adler lässt eine Projektionsleinwand nach Berlin liefern – nach der Vorstellung."); }
  else await say(ME(),"Nichts. Nur Holzwolle und der Geruch nach einem langen Winter."); await tick(2); }
@@ -994,6 +996,7 @@ ROOMS.bibliothek={bg:"bibliothek",music:"erkunden",musvol:0.8,name:"Bibliothek",
   {id:"regal2",n:"Regale",r:[240,0,320,52],walk:[246,116],face:"back"},
   {id:"leiter",n:"Bibliotheksleiter",r:[56,0,86,104],walk:[70,114],face:"back"},
   {id:"uhr",n:"Wanduhr",r:[130,6,144,32]},
+  {id:"kerzen",n:"Kerzen auf dem Sims",r:[262,24,282,54],walk:[244,124],face:"right"},
   {id:"kamin",n:"Kamin",r:[256,54,314,130],walk:[244,124],face:"right"},
   {id:"tuer",n:"Verbindungstür",def:"open",r:[2,2,42,108],walk:[30,118],face:"left"},
   {id:"galerie",n:"Zur Galerie",r:[80,138,240,144],walk:[160,141],face:"front",exit:true}],
@@ -1006,7 +1009,7 @@ ACT.bibliothek={
  "look:foto":async()=>{ await say(ME(),"Eine junge Frau, die lacht – nicht ins Objektiv, sondern über etwas daneben. Dieselbe Frau wie auf dem Porträt im Salon."); if(!ST.flags.fotoH){ ST.flags.fotoH=1; note("Die Frau auf dem Foto in der Bibliothek ist Hélène, Vautrins Frau."); } },
  "look:lampe":()=>say(ME(),"Die einzige Lampe im Raum brennt. Jemand hat sie für jemanden angelassen."),
  "look:tisch":()=>say(ME(),"Ein runder Beistelltisch. Eine flache Schublade, abgeschlossen ist sie nicht."),
- "open:tisch":async()=>{ if(ST.flags.bibLade) return say(ME(),"Leer, bis auf Staub."); ST.flags.bibLade=1; await say(ME(),"In der Schublade: eine Haarnadel mit einer Margerite aus Emaille. Ich lasse sie liegen. Sie gehört jemandem, der sie nicht mehr braucht."); },
+ "open:tisch":async()=>{ if(ST.flags.bibLade) return say(ME(),"Leer, bis auf Staub."); ST.flags.bibLade=1; await say(ME(),"In der Schublade: eine Haarnadel mit einer Margerite aus Emaille. Sie gehört jemandem, der sie nicht mehr braucht. Ich nehme sie trotzdem mit."); addItem("haarnadel"); },
  "look:sessel":()=>say(ME(),"Zwei Sessel, einander zugewandt. Im linken ist das Leder abgewetzt. Der rechte sieht unbenutzt aus."),"look:sessel2":()=>ACT.bibliothek["look:sessel"](),
  "use:sessel":async()=>{ await say(ME(),"Ich setze mich in den abgewetzten Sessel. Von hier sieht man genau auf den leeren gegenüber."); await tick(2); },"use:sessel2":()=>say(ME(),"In diesen setze ich mich nicht. Er wartet auf jemanden."),
  "look:regal":()=>regal(), "use:regal":()=>regal(), "look:regal2":()=>regal(), "use:regal2":()=>regal(),
@@ -1014,9 +1017,10 @@ ACT.bibliothek={
  "use:leiter":()=>say(ME(),"Ich klettere ein paar Sprossen hinauf. Ganz oben stehen nur Bücher mit gelbem Rücken. Ich klettere wieder hinunter."),
  "look:uhr":()=>say(ME(),"Eine Wanduhr. Sie steht auf zehn nach elf. Das Pendel schwingt trotzdem."),
  "look:kamin":()=>say(ME(),"Ein kleiner Marmorkamin. Die Glut ist fast aus. In der Asche liegen verkohlte Papierränder."),
+ "look:kerzen":()=>say(ME(),"Zwei Kerzen in Messingleuchtern neben der Uhr. Nie angezündet."), "take:kerzen":async()=>{ if(ST.flags.kerzeGen) return say(ME(),"Eine genügt. Die andere soll hier stehen bleiben."); ST.flags.kerzeGen=1; addItem("kerze"); await say(ME(),"Ich ziehe eine Kerze aus dem Leuchter."); },
  "use:kamin":()=>asche(), "open:kamin":()=>asche(), "take:kamin":()=>asche(),
  "look:tuer":()=>say(ME(),"Eine schmale Verbindungstür in der Täfelung, halb hinter dem Vorhang. Sie führt nach links, zu Vautrins Arbeitszimmer."),
- "open:tuer":()=>arbeitTuer(), "use:tuer":()=>arbeitTuer(),
+ "open:tuer":()=>arbeitTuer(), "use:tuer":()=>arbeitTuer(), "use:tuer:haarnadel":()=>arbeitTuer(),
  "use:galerie":()=>toGalerie(true), "open:galerie":()=>toGalerie(true),
 };
 async function tagebuch(){ if(ST.inv.includes("tagebuch")) return say(ME(),"Ich habe es eingesteckt. Die Rose habe ich liegen lassen.");
@@ -1042,9 +1046,10 @@ async function arbeitTuer(){
  if(ST.flags.azOffen){ await walkTo(30,118); await fadeOut(); return gotoRoom("arbeitszimmer",[288,118],"left"); }
  if(tried("azTuer")&&!ST.flags.azOffen) return say(ME(),"Verschlossen. Ein zweiter Versuch, und irgendwer hört mich.");
  await say(ME(),"Abgeschlossen. Ein gutes Schloss, ein Pariser Präzisionsschloss.");
- const k=await choose([{t:"(Schließtechnik) Ich versuche es mit einer Haarnadel.",k:"lock",silent:1},{t:"Lieber nicht.",k:"no"}]);
+ if(!ST.inv.includes("haarnadel")) return say(ME(),line({morrow:"Mit den Fingern bekomme ich das nicht auf. Ich bräuchte etwas Dünnes, Biegsames.",default:"Ohne Werkzeug komme ich da nicht hinein. Etwas Dünnes, Biegsames …"}));
+ const k=await choose([{t:"(Schließtechnik) Ich versuche es mit der Haarnadel.",k:"lock",silent:1},{t:"Lieber nicht.",k:"no"}]);
  if(k==="no") return;
- if(await skillOnce("azTuer","Schließtechnik (schwierig)",hard(LOCK[ST.char]))){ ST.flags.azOffen=1; await say(ME(),"Ein Klicken, leiser als mein Herzschlag. Die Tür ist offen."); await tick(2); return arbeitTuer(); }
+ if(await skillOnce("azTuer","Schließtechnik",Math.max(35,LOCK[ST.char]+20))){ ST.flags.azOffen=1; await say(ME(),"Ein Klicken, leiser als mein Herzschlag. Die Tür ist offen."); await tick(2); return arbeitTuer(); }
  await say(ME(),"Die Nadel bricht ab. Hinter mir knarrt der Boden."); await say("diener","Ein Diener steht in der Galerietür. „Monsieur sucht etwas?“");
  const k2=await choose([{t:"(Überreden) Die Toilette. Man sagte mir, hier entlang.",k:"ueb",silent:1},{t:"Nichts. Ich bewundere die Bücher.",k:"nix"}]);
  if(k2==="ueb"&&await skillOnce("azUeb","Überreden",UEBERZ[ST.char])){ await say("diener","„Neben der Garderobe, Monsieur. Ich begleite Sie.“ Er wartet, bis ich gehe."); }
@@ -1067,20 +1072,22 @@ ROOMS.arbeitszimmer={bg:"arbeitszimmer",music:null,name:"Vautrins Arbeitszimmer"
 ACT.arbeitszimmer={
  "look:grammophon":()=>say(ME(),ST.flags.platteGespielt?"Der Teller steht still. Zum ersten Mal, glaube ich.":"Der Teller dreht sich, leer, ohne Nadel. Niemand hat es aufgezogen."),
  "use:grammophon":()=>say(ME(),"Ohne Nadel und ohne Platte spielt es nichts. Es dreht sich nur."),
- "use:grammophon:platte2":()=>platteSpielen(), "use:platte2:grammophon":()=>platteSpielen(),
+ "use:grammophon:platte2":()=>ST.flags.nadelDrin?platteSpielen():say(ME(),"Ich lege die Platte auf. Der Tonarm hat keine Nadel. Kein Ton, nur das Drehen."), "use:grammophon:nadel":async()=>{ removeItem("nadel"); ST.flags.nadelDrin=1; await say(ME(),"Ich schraube die Nadel in den Tonarm. Jetzt fehlt nur noch eine Platte."); },
  "look:sekretaer":()=>say(ME(),"Ein Sekretär aus Wurzelholz, oben Glastüren, unten eine Klappe. Ein Pariser Präzisionsschloss. Den einzigen Schlüssel trägt Vautrin an der Uhrkette."),
- "open:sekretaer":()=>sekretaer(), "use:sekretaer":()=>sekretaer(),
+ "open:sekretaer":()=>sekretaer(), "use:sekretaer":()=>sekretaer(), "use:sekretaer:brieffoeffner":()=>sekretaer(), "use:sekretaer:haarnadel":()=>sekretaer(),
  "look:regal":()=>say(ME(),"Geschäftsbücher, Rechnungen, ein Stapel Verträge mit dem Siegel einer Berliner Filmgesellschaft."),
  "use:regal":()=>buchfuehrung(), "open:regal":()=>buchfuehrung(),
- "look:tisch":()=>say(ME(),"Ein aufgeräumter Schreibtisch. Ein Federhalter, ein Tintenfass, ein einzelnes Blatt mit der Überschrift „Besetzung“. Darunter: acht Namen und eine leere Zeile."),
+ "look:tisch":()=>say(ME(),"Ein aufgeräumter Schreibtisch. Ein Federhalter, ein Tintenfass, ein Brieföffner, ein Notizblock und ein Blatt mit der Überschrift „Besetzung“: acht Namen und eine leere Zeile."),
  "open:tisch":()=>schublade(), "use:tisch":()=>schublade(),
+ "take:tisch":async()=>{ if(ST.flags.azTake) return say(ME(),"Mehr brauche ich vom Schreibtisch nicht."); ST.flags.azTake=1; addItem("brieffoeffner"); addItem("notizblock"); await say(ME(),"Ich nehme den Brieföffner und den Notizblock. Das oberste Blatt ist leer, aber es hat Rillen."); },
  "look:lampe":()=>say(ME(),"Eine grüne Bankierslampe. Ihr Licht fällt nur auf die leere Zeile."),
  "look:fenster":()=>say(ME(),"Mondlicht. Unten, im Park, sehe ich das Glasdach des Wintergartens. Darunter etwas Schwarzes, Rundes."),
  "use:tuer":async()=>{ await walkTo(290,114); await fadeOut(); await gotoRoom("bibliothek",[34,120],"right"); }, "open:tuer":()=>ACT.arbeitszimmer["use:tuer"](),
 };
 async function sekretaer(){ if(ST.flags.sekOffen) return say(ME(),"Der Sekretär ist offen. Ich habe, was ich brauche.");
  if(ST.rolls&&ST.rolls.sek===false&&ST.rolls.sekGewalt!==undefined) return say(ME(),"Zu riskant. Noch ein Versuch, und das ganze Haus hört es.");
- const k=await choose([{t:"(Schließtechnik, schwierig) Vorsichtig.",k:"lock",silent:1},{t:"(Gewalt) Ich breche die Klappe auf.",k:"force",silent:1},{t:"Lieber nicht.",k:"no"}]);
+ const o=[{t:"(Schließtechnik, schwierig) Vorsichtig.",k:"lock",silent:1}]; if(ST.inv.includes("brieffoeffner")) o.push({t:"(Gewalt) Ich setze den Brieföffner an und breche die Klappe auf.",k:"force",silent:1}); o.push({t:"Lieber nicht.",k:"no"});
+ const k=await choose(o);
  if(k==="no") return;
  if(k==="lock"){ if(tried("sek")) return say(ME(),"Das Schloss lacht mich aus. Das versuche ich nicht noch einmal.");
   if(!await skillOnce("sek","Schließtechnik (schwierig)",hard(LOCK[ST.char]))){ await say(ME(),"Keine Chance. Das Schloss ist besser als ich."); return tick(2); } }
@@ -1096,7 +1103,7 @@ async function sekretaer(){ if(ST.flags.sekOffen) return say(ME(),"Der Sekretär
  await tick(2); }
 async function schublade(){ if(ST.flags.lade) return say(ME(),"Die Schublade ist leer bis auf einen Brieföffner.");
  if(tried("lade")) return say(ME(),"Federn, Siegellack, Briefpapier. Nichts.");
- if(await skillOnce("lade","Verborgenes erkennen",SPOT[ST.char])){ ST.flags.lade=1; await say(ME(),"Unter dem Briefpapier: eine Grammophonnadel und eine Platte ohne Etikett, in Seidenpapier."); addItem("platte2"); }
+ if(await skillOnce("lade","Verborgenes erkennen",SPOT[ST.char])){ ST.flags.lade=1; await say(ME(),"Unter dem Briefpapier: eine Blechdose mit einer Grammophonnadel und eine Platte ohne Etikett, in Seidenpapier."); addItem("platte2"); addItem("nadel"); }
  else await say(ME(),"Federn, Siegellack, Briefpapier. Nichts."); await tick(2); }
 async function buchfuehrung(){ if(tried("acc")) return say(ME(),"Rechnungen. Ich habe sie gelesen.");
  await say(ME(),"Ich ziehe einen Ordner mit Rechnungen heraus.");
@@ -1129,7 +1136,7 @@ ROOMS.wintergarten={bg:"wintergarten",music:"erkunden",musvol:0.7,name:"Winterga
   if(!ST.flags.wgIntro){ ST.flags.wgIntro=1; await narr("Feuchte Wärme unter einer Glaskuppel, Palmen und Orchideen, eine steinerne Bank. In der Mitte ein runder Teich mit schwarzem Wasser."); }
   await k4Raum(); }};
 ACT.wintergarten={
- "look:teich":()=>teich(), "use:teich":()=>waten(), "take:teich":()=>waten(), "open:teich":()=>waten(),
+ "look:teich":()=>teich(), "use:teich:kerze_an":()=>teichLicht(), "use:teich":()=>waten(), "take:teich":()=>waten(), "open:teich":()=>waten(),
  "look:orchideen":()=>orchideen(), "look:orchideen2":()=>orchideen(),
  "take:orchideen":()=>say(ME(),"Ich will eine abbrechen. Der Stiel ist kalt wie Draht. Ich lasse es."),"take:orchideen2":()=>ACT.wintergarten["take:orchideen"](),
  "look:bank":()=>say(ME(),"Eine Steinbank, feucht vom Nebel. Hier hat jemand sehr oft gesessen und aufs Wasser gesehen."),
@@ -1155,7 +1162,10 @@ async function orchideen(){ await say(ME(),"Orchideen, weiß und violett.");
  if(tried("bio")) return;
  if(await skillOnce("bio","Naturwissenschaft (Biologie)",BIO[ST.char])){ await say(ME(),"Alle blühen zur Teichmitte hin. Auch die im Schatten, die gar kein Licht von dort bekommen. Das ist kein Licht, wonach sie sich richten."); note("Die Orchideen blühen alle zur Teichmitte hin."); }
  else await say(ME(),"Sie riechen nach nichts. Das ist bei Orchideen so, glaube ich."); }
+async function teichLicht(){ await say(ME(),"Ich halte die Kerze tief über das schwarze Wasser."); if(ST.flags.ringGesehen) return say(ME(),"Da unten liegt immer noch der Ring.");
+ ST.flags.ringGesehen=1; await narr("Das Licht dringt nicht ins Wasser. Aber auf dem Grund antwortet etwas: ein kleiner goldener Kreis, der zurückglänzt."); }
 async function waten(){ if(ST.inv.includes("ehering")) return say(ME(),"Ich steige nicht noch einmal in dieses Wasser.");
+ if(!ST.flags.ringGesehen) return say(ME(),"Blind in dieses Wasser steigen? Ich sehe nicht einmal den Grund. Ich bräuchte Licht.");
  const k=await choose([{t:"Ich ziehe die Schuhe aus und wate hinein.",k:"wat"},{t:"Lieber nicht.",k:"no"}]);
  if(k==="no") return;
  await narr("Das Wasser ist warm wie Blut. Der Grund ist weiter weg, als er sein dürfte. Meine Finger tasten durch Schlamm, durch etwas Weiches, das ich nicht sehen will.");
@@ -1180,6 +1190,30 @@ async function rede(){ busy=true; await narr("Halb elf. Irgendwo im Haus klingt 
  if(actors.duclos) await say(ME(),"Madame Duclos’ Lippen bewegen sich. Sie spricht jeden Satz lautlos mit – bevor er ihn ausspricht.");
  busy=false; await fadeOut(); await chapterEnd(4); }
 
+
+
+/* ---------------- Rätsel-Gegenstände ---------------- */
+Object.assign(ITEMS,{
+ haarnadel:{n:"Haarnadel",icon:"haarnadel",look:"Eine Haarnadel mit einer Margerite aus Emaille. Lang, dünn, biegsam. Damit ließe sich ein Schloss überreden."},
+ brieffoeffner:{n:"Brieföffner",icon:"brieffoeffner",look:"Ein silberner Brieföffner mit Elfenbeingriff. Für Briefe gedacht. Taugt auch als Hebel."},
+ nadel:{n:"Grammophonnadel",icon:"nadel",look:"Eine einzelne Stahlnadel in einer winzigen Blechdose. Ohne sie bleibt jede Platte stumm."},
+ notizblock:{n:"Notizblock",icon:"notizblock",look:"Vautrins Notizblock. Das oberste Blatt ist leer – aber im Gegenlicht sieht man Rillen. Jemand hat fest aufgedrückt."},
+ bleistift:{n:"Zimmermannsbleistift",icon:"bleistift",look:"Ein flacher Zimmermannsbleistift, eingeritzt: „L. G.“. Er lag auf den Kisten der Galerie."},
+ durchreibung:{n:"Durchreibung",icon:"durchreibung",look:"„Textbuch bleibt im Souffleurkasten. Der Neunte bekommt keinen Platz. Schlüssel zur Theatertür: Henri, linke Brusttasche. Um halb zwölf: zu.“"},
+ kerze:{n:"Kerze",icon:"kerze",look:"Eine weiße Wachskerze vom Kaminsims der Bibliothek. Noch nie angezündet."},
+ kerze_an:{n:"Brennende Kerze",icon:"kerze_an",look:"Die Flamme steht vollkommen still, obwohl ich gehe."}});
+ACT.all={
+ "use:notizblock:bleistift":()=>durchreiben(), "use:bleistift:notizblock":()=>durchreiben(),
+ "use:kerze:streich":()=>kerzeAn("streich"), "use:streich:kerze":()=>kerzeAn("streich"),
+ "use:kerze:feuerzeug":()=>kerzeAn("feuerzeug"), "use:feuerzeug:kerze":()=>kerzeAn("feuerzeug"),
+ "use:platte2:nadel":()=>say(ME(),"Nadel und Platte gehören zusammen – aber erst auf einem Grammophon."), "use:nadel:platte2":()=>say(ME(),"Nadel und Platte gehören zusammen – aber erst auf einem Grammophon."),
+};
+async function durchreiben(){ removeItem("notizblock"); addItem("durchreibung");
+ await say(ME(),"Ich reibe den Bleistift flach über das oberste Blatt. Graue Fläche, und darin, hell, die Schrift von gestern.");
+ await narr("„Textbuch bleibt im Souffleurkasten. Der Neunte bekommt keinen Platz. Schlüssel zur Theatertür: Henri, linke Brusttasche. Um halb zwölf: zu.“");
+ note("Durchreibung: Das Textbuch liegt im Souffleurkasten; den Schlüssel zur Theatertür trägt der Leibwächter Henri."); }
+async function kerzeAn(w){ removeItem("kerze"); addItem("kerze_an"); if(w==="streich") await say(ME(),"Ich reiße ein Streichholz an. Der Docht fängt sofort, als hätte er gewartet.");
+ else await say(ME(),"Das alte Sturmfeuerzeug. Klick, Flamme, Docht."); }
 
 /* ---------------- Blickrichtung, Idle-Drehen, Stimmengewirr ---------------- */
 let lookAt=null, idleNext=0;
@@ -1365,7 +1399,7 @@ async function run(v,first,second){
   } else if(second.item){ key=v+":"+second.item; }
   else { key=v+":"+second.hot.id; target=second.hot; }
   if(target&&target.walk){ await walkTo(target.walk[0],target.walk[1]); if(target.face) setFace("me",target.face); if(target.exit) ST.lastExit=target.walk[0]; }
-  const f=A[key]; ST._ticked=0;
+  const f=A[key]||(ACT.all&&ACT.all[key]); ST._ticked=0;
   if(f){ await f(); }
   else if(second.item&&!first&&v==="look"){ const I=ITEMS[second.item]; await say(ME(),I.look); }
   else await fallback(v,second,first);
