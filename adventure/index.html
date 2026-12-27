@@ -35,7 +35,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    CHIPTUNE-MUSIK (eigene Kompositionen, Web Audio)
    Puls-Lead, Dreieck-Bass, Arpeggio, Rauschen, 16-Bit-Flächen
    ===================================================================== */
-const MUS={ctx:null,master:null,timer:null,song:null,step:0,next:0,vol:0.2,on:true,delay:null};
+const MUS={ctx:null,master:null,timer:null,song:null,step:0,next:0,vol:0.2,on:true,delay:null,k:1,user:(()=>{ const v=localStorage.getItem("gs-adv-vol"); return v===null?0.7:+v; })()};
+function musLevel(){ return MUS.vol*MUS.k*MUS.user; }
+function setUserVol(v){ MUS.user=Math.round(Math.max(0,Math.min(1,v))*10)/10; localStorage.setItem("gs-adv-vol",MUS.user); if(MUS.ctx){ const t=MUS.ctx.currentTime; MUS.master.gain.cancelScheduledValues(t); MUS.master.gain.setValueAtTime(MUS.master.gain.value,t); MUS.master.gain.linearRampToValueAtTime(musLevel(),t+0.15); } toastTxt="Musik "+Math.round(MUS.user*100)+" %"; toastUntil=performance.now()+1200; }
 const NOTE=n=>{ if(!n||n==="."||n==="-") return null; const m=n.match(/^([A-G])(b|#)?(\d)$/); const k={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==="#"?1:m[2]==="b"?-1:0); return 440*Math.pow(2,(k+12*(+m[3]+1)-69)/12); };
 function musInit(){ if(MUS.ctx) return; const C=new (window.AudioContext||window.webkitAudioContext)(); MUS.ctx=C;
  MUS.master=C.createGain(); MUS.master.gain.value=MUS.vol; MUS.master.connect(C.destination);
@@ -101,10 +103,10 @@ const SONGS={
   {wave:"p25",v:0.11,vib:1,echo:1,pat:P(`. . . . . . . . A5 - - - - - G5 -  F5 - - - - - - - - - - - . . . .  . . . . . . . . G5 - - - - - F5 -  E5 - - - D5 - C#5 - E5 - - - - - - -
                     . . . . . . . . A5 - - - Bb5 - A5 -  F5 - - - D5 - - - - - - - . . . .  . . . . . . . . Bb5 - - - A5 - G5 -  A5 - - - - - - - - - - - - - . .`)},
   {drum:1,pat:P(`k . . . h . . . s . . . h . . h  k . . . h . . . s . . . h . h .  k . . . h . . . s . . . h . . h  k . . k h . . . s . . . h . s s`)}]}};
-function musPlay(name){ if(!MUS.on){ MUS.song=null; return; } musInit(); MUS.ctx.resume(); if(MUS.song===name) return; MUS.song=name; MUS.step=0; MUS.next=MUS.ctx.currentTime+0.1; MUS.master.gain.cancelScheduledValues(MUS.ctx.currentTime); MUS.master.gain.setValueAtTime(0,MUS.ctx.currentTime); MUS.master.gain.linearRampToValueAtTime(MUS.vol,MUS.ctx.currentTime+1.5);
+function musPlay(name){ if(!MUS.on){ MUS.song=null; return; } musInit(); MUS.ctx.resume(); if(MUS.song===name) return; MUS.song=name; MUS.step=0; MUS.next=MUS.ctx.currentTime+0.1; MUS.master.gain.cancelScheduledValues(MUS.ctx.currentTime); MUS.master.gain.setValueAtTime(0,MUS.ctx.currentTime); MUS.master.gain.linearRampToValueAtTime(musLevel(),MUS.ctx.currentTime+1.5);
  if(!MUS.timer) MUS.timer=setInterval(musTick,40); }
 function musStop(){ MUS.song=null; }
-function musVol(k){ if(!MUS.ctx) return; const t=MUS.ctx.currentTime; MUS.master.gain.cancelScheduledValues(t); MUS.master.gain.setValueAtTime(MUS.master.gain.value,t); MUS.master.gain.linearRampToValueAtTime(MUS.vol*k,t+1.2); }
+function musVol(k){ MUS.k=k; if(!MUS.ctx) return; const t=MUS.ctx.currentTime; MUS.master.gain.cancelScheduledValues(t); MUS.master.gain.setValueAtTime(MUS.master.gain.value,t); MUS.master.gain.linearRampToValueAtTime(musLevel(),t+1.2); }
 function musTick(){ if(!MUS.song||!MUS.ctx) return; const S0=SONGS[MUS.song]; const dt=60/S0.bpm/4; const C=MUS.ctx;
  while(MUS.next<C.currentTime+0.25){ const t=MUS.next;
   S0.parts.forEach(pt=>{ const pat=pt.pat, n=pat[MUS.step%pat.length];
@@ -601,7 +603,7 @@ function toLogic(e){ const r=cv.getBoundingClientRect(); return [ (e.clientX-r.l
 cv.addEventListener("mousemove",e=>{ [mouse.x,mouse.y]=toLogic(e); });
 cv.addEventListener("contextmenu",e=>e.preventDefault());
 cv.addEventListener("mousedown",e=>{ [mouse.x,mouse.y]=toLogic(e); unlock(); click(e.button===2); });
-addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Escape"||e.key==="."){ if(sayResolve) sayResolve(); } if(e.key==="m"||e.key==="M"){ MUS.on=!MUS.on; if(!MUS.on) musStop(); else musPlay(mode==="play"?ROOMS[ST.room].music:"titel"); toastTxt=MUS.on?"Musik an":"Musik aus"; toastUntil=performance.now()+1500; }
+addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Escape"||e.key==="."){ if(sayResolve) sayResolve(); } if(e.key==="+"||e.key==="="){ setUserVol(MUS.user+0.1); } if(e.key==="-"||e.key==="_"){ setUserVol(MUS.user-0.1); } if(e.key==="m"||e.key==="M"){ MUS.on=!MUS.on; if(!MUS.on) musStop(); else musPlay(mode==="play"?ROOMS[ST.room].music:"titel"); toastTxt=MUS.on?"Musik an":"Musik aus"; toastUntil=performance.now()+1500; }
  if(e.key==="F5"&&mode==="play"){ e.preventDefault(); save(); toastTxt="Gespeichert"; toastUntil=performance.now()+1500; } });
 let unlocked=false; function unlock(){ if(unlocked) return; unlocked=true; try{ new Audio().play().catch(()=>{}); }catch(_){} if(mode==="title"||mode==="select") musPlay("titel"); }
 
@@ -616,6 +618,7 @@ async function click(right){
  if(mode==="select"){ selectClick(); return; }
  if(mode==="ending"){ if(performance.now()-endingShow.start>1200){ const r=endingShow.resolve; endingShow=null; if(curAudio){ curAudio.pause(); curAudio=null; } mode="title"; r&&r(); } return; }
  if(sayResolve){ if(performance.now()-talkText.start>250) sayResolve(); return; }
+ if(mode==="play"&&mouse.y<11&&mouse.x>228&&mouse.x<272){ setUserVol(MUS.user+(mouse.x<250?-0.1:0.1)); return; }
  if(dlg){ const i=Math.floor((mouse.y-150)/9); if(mouse.y>=150&&i>=0&&i<dlg.opts.length) dlg.resolve(dlg.opts[i].k); return; }
  if(busy) return;
  const x=mouse.x,y=mouse.y;
@@ -717,7 +720,7 @@ function drawScene(now){
  if(R.fg){ const f=img(R.fg); if(f.complete) g.drawImage(f,0,0,W,SCN_H); }
  g.restore(); g=G0; S=4; g.imageSmoothingEnabled=false; g.drawImage(scv,px(ox),0,px(W),px(SCN_H));
  // Stabilität
- if(ST){ const c=CHARS[ST.char]; if(ST.time!=null) txt(clockTxt()+(ST.att?"  ·  Aufmerksamkeit "+ST.att:""),4,2,"#c8c0a8","left",7,true); txt("STA "+ST.sta,316,2,ST.sta<CHARS[ST.char].sta-3?"#ff9a80":"#c8c0a8","right",7,true); }
+ if(ST){ const c=CHARS[ST.char]; if(ST.time!=null) txt(clockTxt()+(ST.att?"  ·  Aufmerksamkeit "+ST.att:""),4,2,"#c8c0a8","left",7,true); txt("♪ ◀"+Math.round(MUS.user*100)+"%▶",268,2,"#8a9ab0","right",7,true); txt("STA "+ST.sta,316,2,ST.sta<CHARS[ST.char].sta-3?"#ff9a80":"#c8c0a8","right",7,true); }
  // Sprechtext
  if(talkText){ const a=actors[talkText.who]; const col=talkText.who==="narr"?"#e8e0c8":(a?a.col:"#fff");
   const lines=wrap(talkText.text,talkText.who==="narr"?280:220,8);
@@ -742,9 +745,10 @@ function drawTitle(now){
  titleBtns=[["Neues Spiel","new",160,150]]; if(has) titleBtns.push(["Weiterspielen","load",160,164]);
  titleBtns.push([audioOn?"Ton: an":"Ton: aus","snd",160,has?178:164]);
  titleBtns.forEach(([t,k,x,y])=>{ const hl=Math.abs(mouse.x-x)<50&&mouse.y>=y&&mouse.y<y+12; txt(t,x,y,hl?"#ffe060":"#9ad0ff","center",10,false); });
- const E=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); txt("Gefundene Enden: "+E.length+" / 5  ·  M = Musik an/aus",160,190,"#555","center",6,false);
+ { const y=134, hl=Math.abs(mouse.x-160)<60&&mouse.y>=y&&mouse.y<y+11; txt("Musik:  ◀  "+Math.round(MUS.user*100)+" %  ▶",160,y,hl?"#ffe060":"#7a9ab8","center",8,false); }
+ const E=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); txt("Gefundene Enden: "+E.length+" / 5  ·  M = Musik an/aus  ·  + / − = Lautstärke",160,190,"#555","center",6,false);
 }
-function titleClick(){ for(const [t,k,x,y] of titleBtns){ if(Math.abs(mouse.x-x)<50&&mouse.y>=y&&mouse.y<y+12){ if(k==="new"){ mode="select"; } else if(k==="load"){ load(); } else { audioOn=!audioOn; MUS.on=audioOn; if(!audioOn){ musStop(); } else musPlay("titel"); } } } }
+function titleClick(){ if(Math.abs(mouse.x-160)<60&&mouse.y>=134&&mouse.y<145){ setUserVol(MUS.user+(mouse.x<160?-0.1:0.1)); if(!MUS.song&&MUS.on) musPlay("titel"); return; } for(const [t,k,x,y] of titleBtns){ if(Math.abs(mouse.x-x)<50&&mouse.y>=y&&mouse.y<y+12){ if(k==="new"){ mode="select"; } else if(k==="load"){ load(); } else { audioOn=!audioOn; MUS.on=audioOn; if(!audioOn){ musStop(); } else musPlay("titel"); } } } }
 let selBoxes=[];
 function drawSelect(now){
  g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H));
