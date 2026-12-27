@@ -48,7 +48,7 @@ function musInit(){ if(MUS.ctx) return; const C=new (window.AudioContext||window
  MUS.p25=pw(0.25); MUS.p12=pw(0.125); MUS.p50=pw(0.5);
  const len=C.sampleRate*0.5, nb=C.createBuffer(1,len,C.sampleRate), ch=nb.getChannelData(0); for(let i=0;i<len;i++) ch[i]=Math.random()*2-1; MUS.noise=nb; }
 function tone(t,f,dur,o){ const C=MUS.ctx; const g=C.createGain(); const osc=C.createOscillator();
- if(o.wave==="tri") osc.type="triangle"; else if(o.wave==="saw") osc.type="sawtooth"; else osc.setPeriodicWave(MUS[o.wave||"p25"]);
+ if(o.wave==="tri") osc.type="triangle"; else if(o.wave==="saw") osc.type="sawtooth"; else if(o.wave==="sine") osc.type="sine"; else osc.setPeriodicWave(MUS[o.wave||"p25"]);
  osc.frequency.setValueAtTime(f,t); if(o.vib){ const l=C.createOscillator(), lg=C.createGain(); l.frequency.value=5.2; lg.gain.value=f*0.006; l.connect(lg); lg.connect(osc.frequency); l.start(t+0.12); l.stop(t+dur+0.05); }
  if(o.slide) osc.frequency.exponentialRampToValueAtTime(f*o.slide,t+dur);
  let out=osc; if(o.lp){ const fl=C.createBiquadFilter(); fl.type="lowpass"; fl.frequency.value=o.lp; osc.connect(fl); out=fl; }
@@ -933,7 +933,7 @@ ROOMS.galerie={bg:"galerie",music:"erkunden",musvol:1,name:"Galerie",
   {id:"dame",n:"Porträt einer Dame",r:[164,52,186,80],walk:[176,118],face:"back"},
   {id:"ikone3",n:"Ikone",r:[195,52,217,82],walk:[206,118],face:"back"},
   {id:"stadt",n:"Nachtbild",r:[223,54,245,80],walk:[234,118],face:"back"},
-  {id:"tuch",n:"Verhüllte Staffelei",r:[248,42,283,122],walk:[262,124],face:"back"},
+  {id:"tuch",get n(){ return ST&&ST.flags.f6?"Staffelei mit Gemälde":"Verhüllte Staffelei"; },r:[248,42,283,122],walk:[262,124],face:"back"},
   {id:"kisten",n:"Kisten",r:[0,62,38,122],walk:[34,124],face:"left"},
   {id:"kisten2",n:"Kisten",r:[296,74,320,118],walk:[292,124],face:"right"},
   {id:"fenster",n:"Fenster",r:[92,0,122,50]},
@@ -957,7 +957,7 @@ ACT.galerie={
  "look:ikone3":()=>say(ME(),"Ein Heiliger mit einem Buch. Das Buch ist aufgeschlagen, die Seiten sind gelb übermalt."),
  "look:stadt":()=>say(ME(),"Eine Stadt mit Zwiebeltürmen an einem See, bei Nacht. Die Türme spiegeln sich im Wasser. Einer zu viel."),
  "look:fenster":()=>say(ME(),"Draußen der Park, schwarz. In den Scheiben spiegeln sich die Bilder, nicht ich."),
- "look:tuch":()=>say(ME(),"Eine Staffelei unter einem schwarzen Tuch. Darunter glänzt etwas Feuchtes."),
+ "look:tuch":()=>ST.flags.f6?say(ME(),"Carcosa. Türme zwischen Palmen, zwei Sonnen über einem schwarzen See. Das Tuch liegt zerknüllt davor."):say(ME(),"Eine Staffelei unter einem schwarzen Tuch. Darunter glänzt etwas Feuchtes."),
  "open:tuch":()=>zweiSonnen(), "take:tuch":()=>zweiSonnen(), "use:tuch":()=>zweiSonnen(), "pull:tuch":()=>zweiSonnen(),
  "look:kisten":()=>kisten(), "open:kisten":()=>kisten(), "look:kisten2":()=>kisten(), "open:kisten2":()=>kisten(),
  "use:halle":()=>toHalleK4(), "open:halle":()=>toHalleK4(), "use:biblio":()=>toBiblio(), "open:biblio":()=>toBiblio(),
@@ -965,10 +965,10 @@ ACT.galerie={
  "talk:orlow":()=>talkOrlowK4(),
  "give:orlow:ikone":()=>ikoneOrlow(),
 };
-async function zweiSonnen(){ if(ST.flags.f6) return say(ME(),"Ich ziehe das Tuch nicht noch einmal weg."); ST.flags.f6=1;
+async function zweiSonnen(){ if(ST.flags.f6) return say(ME(),"Das Tuch liegt am Boden. Das Bild sieht mich an – zwei Sonnen, ein schwarzer See."); await tuchZiehen();
  await narr("Spitze, viel zu hohe Türme zwischen Palmen am Ufer eines dunklen Wassers. Hinter der höchsten Spitze steht eine Sonne – und rechts versinkt eine zweite, riesige.");
  await narr("Unten rechts, in roter Farbe, die noch nicht getrocknet ist: „S. V., 18. X.“ – das Datum von morgen.");
- if(!await skillOnce("f6sta","Stabilität",ST.sta)) await sanity(1+Math.floor(Math.random()*3)); else await say(ME(),"Ich decke es wieder zu. Ganz ruhig.");
+ if(!await skillOnce("f6sta","Stabilität",ST.sta)) await sanity(1+Math.floor(Math.random()*3)); else await say(ME(),"Ich lasse das Tuch liegen. Ganz ruhig. Es ist nur Farbe.");
  note("Galerie: Vautrin hat Carcosa gemalt – datiert auf morgen, den 18. Oktober."); if(ART[ST.char]>=40) await say(ME(),"Vautrins eigene Hand. Er malt nicht, was er sieht. Er malt, was er erwartet."); await tick(2); }
 async function kisten(){ await say(ME(),"Kisten mit kyrillischen Schablonenbuchstaben. Leer bis auf Holzwolle.");
  if(!ST.flags.bleistift){ ST.flags.bleistift=1; addItem("bleistift"); await say(ME(),"Auf dem Deckel liegt ein flacher Zimmermannsbleistift. Eingeritzt: „L. G.“ Ich stecke ihn ein."); }
@@ -1851,14 +1851,14 @@ function regalPuz(){ ST.regal=ST.regal||[5,2,0,4,1,3]; let sel=-1, solvedAt=0, s
    if(ok()){ solvedAt=performance.now(); PUZ.msg="Auf den Rücken glimmen goldene Buchstaben auf."; sfx("ok"); } } }); }
 
 // 2) Buchstabenschloss mit sechs Walzen
-function schlossPuz(){ ST.lock=ST.lock||[0,0,0,0,0,0]; const AB="ABCDEFGHIJKLMNOPQRSTUVWXYZ", WX=[107,128,149,170,191,212]; let done=0;
+function schlossPuz(){ ST.lock=ST.lock||[0,0,0,0,0,0]; const AB="ABCDEFGHIJKLMNOPQRSTUVWXYZ", WX=[86,116,146,175,204,234]; let done=0;
  return openPuz({msg:"Oben klicken: vorwärts · unten: rückwärts.",
   draw(now){ puzFrame(); pimg("puz_schloss",0,0,320,180);
-   WX.forEach((x,i)=>{ const hl=Math.abs(mouse.x-x)<9&&mouse.y>56&&mouse.y<104; g.fillStyle=hl?"rgba(255,240,180,.18)":"rgba(0,0,0,0)"; g.fillRect(px(x-8),px(60),px(16),px(40));
-    const c=ST.lock[i]; txt(AB[(c+25)%26],x,63,"rgba(60,40,20,.45)","center",7,false); txt(AB[c],x,74,"#2a1808","center",12,false); txt(AB[(c+1)%26],x,91,"rgba(60,40,20,.45)","center",7,false); });
+   WX.forEach((x,i)=>{ const hl=Math.abs(mouse.x-x)<12&&mouse.y>64&&mouse.y<110; g.fillStyle=hl?"rgba(255,240,180,.16)":"rgba(0,0,0,0)"; g.fillRect(px(x-11),px(68),px(22),px(38));
+    const c=ST.lock[i]; txt(AB[(c+25)%26],x,69,"rgba(60,40,20,.40)","center",7,false); txt(AB[c],x,80,"#2a1808","center",13,false); txt(AB[(c+1)%26],x,97,"rgba(60,40,20,.40)","center",7,false); });
    puzFoot(); if(done&&now-done>1200) closePuz(true); },
-  click(x,y){ if(done) return; if(puzBack(x,y)) return; const i=WX.findIndex(wx=>Math.abs(x-wx)<9); if(i<0||y<52||y>108) return;
-   ST.lock[i]=(ST.lock[i]+(y<80?1:25))%26; sfx("tick");
+  click(x,y){ if(done) return; if(puzBack(x,y)) return; const i=WX.findIndex(wx=>Math.abs(x-wx)<13); if(i<0||y<60||y>114) return;
+   ST.lock[i]=(ST.lock[i]+(y<87?1:25))%26; sfx("tick");
    if(ST.lock.map(c=>AB[c]).join("")==="HASTUR"){ done=performance.now(); sfx("klick"); PUZ.msg="Klick. Der Bügel springt auf."; } } }); }
 
 // 3) Tresor mit drei Zahlenscheiben
@@ -1886,7 +1886,7 @@ Object.assign(ITEMS,{
 Object.assign(SONGS,{
  // Paris: Musette-Walzer, Akkordeon über Gitarren-Bass – ein bisschen zu langsam, ein bisschen zu traurig
  paris:{bpm:92,steps:12,parts:[
-  {wave:"tri",v:0.26,r:0.04,pat:P(`A2 . . . E3C4 . . . E3C4 . . .  E2 . . . E3B3 . . . E3B3 . . .  A2 . . . E3C4 . . . E3C4 . . .  D3 . . . F3A3 . . . F3A3 . . .
+  {wave:"tri",v:0.26,r:0.04,chord:1,pat:P(`A2 . . . E3C4 . . . E3C4 . . .  E2 . . . E3B3 . . . E3B3 . . .  A2 . . . E3C4 . . . E3C4 . . .  D3 . . . F3A3 . . . F3A3 . . .
                     G2 . . . D3B3 . . . D3B3 . . .  C3 . . . E3G3 . . . E3G3 . . .  F2 . . . C3A3 . . . C3A3 . . .  E2 . . . B2G#3 . . . E3B3 . . .`)},
   {wave:"p25",v:0.10,vib:1,echo:1,pat:P(`E5 - - - A5 - - - C6 - B5 A5  G#5 - - - B5 - - - E5 - - -  A5 - - - C6 - - - E6 - D6 C6  D6 - - - - - - - . . . .
                     D6 - - - B5 - G5 - B5 - A5 G5  E5 - - - G5 - - - C6 - B5 A5  A5 - - - F5 - - - A5 - G5 F5  E5 - - - - - - - G#5 - - -`)},
@@ -2012,7 +2012,7 @@ ROOMS.laden={get bg(){ return ST&&ST.flags.teppich?"laden_luke":"laden"; },music
   {id:"vorhang",n:"Vorhang",r:[248,18,278,106],walk:[262,110],face:"back",get exit(){ return !!(ST&&ST.flags.hzOffen); }},
   {id:"plakat",n:"Plakat",r:[294,0,318,66],walk:[292,114],face:"back"},
   {id:"tuer",n:"Ladentür",r:[4,12,40,108],walk:[24,124],face:"left",exit:true}],
- under(now){ const F=ST.flags; if(F.lukeOffen){ g.fillStyle="rgba(6,4,2,.92)"; g.fillRect(132,121,52,22); g.fillStyle="rgba(255,190,90,.10)"; g.fillRect(136,124,44,18); } },
+ under(now){ const F=ST.flags; if(F.lukeOffen){ g.fillStyle="#070503"; g.fillRect(132,121,52,22); for(let i=0;i<4;i++){ g.fillStyle=`rgba(${120+i*25},${80+i*18},${40+i*8},${0.35+i*0.12})`; g.fillRect(138+i*2,125+i*4,40-i*4,2); } const fl=0.08+0.04*Math.sin(now/180)+0.02*Math.random(); g.fillStyle=`rgba(255,180,80,${fl})`; g.fillRect(134,123,48,19); g.fillStyle="#3a2412"; g.fillRect(130,119,56,2); } },
  props(now){ const o=[]; if(!ST.flags._leiterAnim) o.push({y:104,f:()=>prop("pr_leiter",ST.flags.leiterR?200:72,104)}); return o; },
  enter:async()=>{ if(ST.flags.ladenIntro) return; ST.flags.ladenIntro=1;
   await narr("Drinnen ist es still wie in einer Kirche, in der niemand mehr betet. Regale bis unter die Decke, eine Theke, eine stehen gebliebene Uhr.");
@@ -2205,11 +2205,15 @@ async function parisStart(){ await chapterCard("Prolog","Paris · Le Chat Noir")
 
 /* ---------- Galerie: Tuch von der Staffelei ziehen (Animation) ---------- */
 if(ROOMS.galerie){ const R=ROOMS.galerie; const prevUnder=R.under;
- R.under=function(now){ prevUnder&&prevUnder(now); if(ST.flags.f6&&!ST.flags._tuchAnim) patch("galerie_offen",TUCH_RECT); }; }
-const TUCH_RECT=[240,30,52,100];
+ R.under=function(now){ prevUnder&&prevUnder(now); if(ST.flags._tuch===1) patch("galerie_halb",TUCH_RECT); else if(ST.flags.f6) patch("galerie_offen",TUCH_RECT); }; }
+const TUCH_RECT=[234,38,68,94];
+async function tuchZiehen(){ await walkTo(262,124); setFace("me","back"); const m=actors.me; m.act={k:0}; await sleep(380);
+ sfx("knarr"); await wipe("galerie_halb",TUCH_RECT,"fade",260); ST.flags._tuch=1; m.act=null; await sleep(260);
+ await wipe("galerie_offen",TUCH_RECT,"fade",420); ST.flags._tuch=0; ST.flags.f6=1; sfx("klack");
+ await narr("Ich greife in den schweren Stoff und ziehe. Das schwarze Tuch rutscht von der Staffelei und sackt zu einem Haufen auf dem Parkett zusammen."); }
 
 // Grafiken vorladen
-["auffahrt","halle","salon","club","ashcombe","speise","cine_london","cine_brief","cine_faehre","cine_zug","cine_zug_leer","titelbild","cine_meer","fx_schiff","fx_wellen","cine_bahn","fx_zug","zug","galerie","bibliothek","arbeitszimmer","wintergarten","fx_flamme_s","fx_flamme_l","cine_clubaussen","cine_lesezimmer","cine_ashcombe","cine_buch","cine_carcosa","mouffetard","mouffetard_offen","laden","laden_luke","hinterzimmer","keller","galerie_offen","pr_katze","pr_katze_sprung","pr_leiter","puz_regal","puz_schloss","puz_tresor","puz_buch0","puz_buch1","puz_buch2","puz_buch3","puz_buch4","puz_buch5"].forEach(img); ["fevrier","picard","hale_act","marchand_act","morrow_act","albers_act","albers_L","albers_actL","albers_put","ashby_act","hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs","colette"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
+["auffahrt","halle","salon","club","ashcombe","speise","cine_london","cine_brief","cine_faehre","cine_zug","cine_zug_leer","titelbild","cine_meer","fx_schiff","fx_wellen","cine_bahn","fx_zug","zug","galerie","bibliothek","arbeitszimmer","wintergarten","fx_flamme_s","fx_flamme_l","cine_clubaussen","cine_lesezimmer","cine_ashcombe","cine_buch","cine_carcosa","mouffetard","mouffetard_offen","laden","laden_luke","hinterzimmer","keller","galerie_offen","galerie_halb","pr_katze","pr_katze_sprung","pr_leiter","puz_regal","puz_schloss","puz_tresor","puz_buch0","puz_buch1","puz_buch2","puz_buch3","puz_buch4","puz_buch5"].forEach(img); ["fevrier","picard","hale_act","marchand_act","morrow_act","albers_act","albers_L","albers_actL","albers_put","ashby_act","hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs","colette"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
 Object.entries(ITEMS).forEach(([k,I])=>img("it_"+(I.icon||k)));
 document.fonts&&document.fonts.load(`${8*S}px Px`);
 requestAnimationFrame(loop);
