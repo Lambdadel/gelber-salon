@@ -119,7 +119,7 @@ const SONGS={
  zug:{bpm:104,steps:16,parts:[
   {drum:1,pat:P(`k . h . k . h . k . h . k h h .  k . h . k . h . k . h . k h h .`)},
   {wave:"tri",v:0.24,r:0.05,pat:P(`A1 . A1 . E2 . A1 . A1 . A1 . E2 . G1 .  F1 . F1 . C2 . F1 . F1 . F1 . C2 . E1 .`)},
-  {wave:"p25",v:0.07,vib:1,echo:1,a:0.1,pat:P(`. . . . . . . . D5 - - - F5 - E5 -  D5 - - - - - - - C5 - D5 - A4 - - -  . . . . . . . . Bb4 - C5 - D5 - F5 -  E5 - - - - - - - - - - - . . . .`)}]},
+  {hum:1,wave:"p25",v:0.07,vib:1,echo:1,a:0.1,pat:P(`. . . . . . . . D5 - - - F5 - E5 -  D5 - - - - - - - C5 - D5 - A4 - - -  . . . . . . . . Bb4 - C5 - D5 - F5 -  E5 - - - - - - - - - - - . . . .`)}]},
  // Auffahrt: nächtlich, schleichender Bass, gedämpfte Arpeggien, ferner Puls
  auffahrt:{bpm:96,steps:16,parts:[
   {wave:"tri",v:0.3,r:0.05,pat:P(`D2 . . D2 . . A2 . D2 . . D2 . . C3 .  Bb1 . . Bb1 . . F2 . Bb1 . . Bb1 . . A2 .  G1 . . G1 . . D2 . G1 . . G1 . . Bb2 .  A1 . . A1 . . E2 . A1 . . C#2 . . E2 .`)},
@@ -133,7 +133,7 @@ function musStop(){ MUS.song=null; }
 function musVol(k){ MUS.k=k; if(!MUS.ctx) return; const t=MUS.ctx.currentTime; MUS.master.gain.cancelScheduledValues(t); MUS.master.gain.setValueAtTime(MUS.master.gain.value,t); MUS.master.gain.linearRampToValueAtTime(musLevel(),t+1.2); }
 function musTick(){ if(!MUS.song||!MUS.ctx) return; const S0=SONGS[MUS.song]; const dt=60/S0.bpm/4; const C=MUS.ctx;
  while(MUS.next<C.currentTime+0.25){ const t=MUS.next;
-  S0.parts.forEach(pt=>{ const pat=pt.pat, n=pat[MUS.step%pat.length];
+  S0.parts.forEach(pt=>{ if(pt.hum&&MUS.hush) return; const pat=pt.pat, n=pat[MUS.step%pat.length];
    if(pt.drum){ if(n&&n!=="."&&n!=="-") hit(t,n); return; }
    if(!n||n==="."||n==="-") return;
    let len=1; while(pat[(MUS.step+len)%pat.length]==="-"&&len<48) len++;
@@ -1227,7 +1227,7 @@ async function kerzeAn(w){ removeItem("kerze"); addItem("kerze_an"); if(w==="str
 /* ---------------- Prolog: Im Zug durch die Bretagne ---------------- */
 Object.assign(ITEMS,{zugkarte:{n:"Theaterkarte",icon:"zugkarte",look:"Eine gelbe Theaterkarte. THÉÂTRE VAUTRIN, Samstag, 23 Uhr, Reihe 9, Platz 9. Statt eines Namens: das Zeichen. Er hat sie für mich liegen lassen."}});
 let zugAudio=null;
-function zugSumm(on){ if(on&&audioOn){ if(!zugAudio){ zugAudio=new Audio("../audio/zug_summen.mp3"); zugAudio.loop=true; } zugAudio.volume=0.28; zugAudio.play().catch(()=>{}); } else if(zugAudio){ zugAudio.pause(); } }
+function zugSumm(on){ MUS.hush=!on; if(on&&audioOn){ if(!zugAudio){ zugAudio=new Audio("../audio/zug_summen.mp3"); zugAudio.loop=true; } zugAudio.volume=0.28; zugAudio.play().catch(()=>{}); } else if(zugAudio){ zugAudio.pause(); } }
 ROOMS.zug={bg:"zug",music:"zug",musvol:0.45,name:"Abteil erster Klasse",
  walk:[[40,144],[300,144],[300,122],[250,118],[90,118],[40,124]], scale:[116,1.1,144,1.3],
  actors:{summer:{spr:"summer",x:152,y:119,face:"back",name:"Der summende Mann",col:"#c8c8c8"}},
@@ -1262,15 +1262,15 @@ ACT.zug={
  "give:summer:programm":()=>say("summer","Er lächelt und summt weiter."),
 };
 async function talkSummer(){ const a=actors.summer; if(!a) return; a.face=actors.me.x<a.x?"left":"right";
- if(ST.flags.summerTalk){ await say("summer","Er lächelt nur und summt weiter."); return; }
+ if(ST.flags.summerTalk){ zugSumm(false); await say("summer","Er lächelt nur. Dann dreht er sich wieder zum Fenster."); a.face="back"; zugSumm(true); return; }
  ST.flags.summerTalk=1; await say(ME(),line({marchand:"Pardon, Monsieur. Diese Melodie – woher kennen Sie sie?",default:"Verzeihung. Darf ich fragen, was Sie da summen?"}));
- await narr("Er hört auf zu summen. Zum ersten Mal seit Saint-Malo ist es still im Abteil. Er dreht sich um und lächelt.");
+ zugSumm(false); await narr("Er hört auf zu summen. Zum ersten Mal seit Saint-Malo ist es still im Abteil. Er dreht sich um und lächelt.");
  zugSumm(false); await say("summer","„Sie gehen doch auch ins Theater?“",{voice:"zug_mann"});
  const k=await choose([{t:"Welches Theater?",k:"wo"},{t:"(Psychologie) Ich sehe ihm in die Augen.",k:"psy",silent:1},{t:"Nein. Ich fahre nur nach Paris.",k:"nein"}]);
  if(k==="wo") await narr("Er antwortet nicht. Er lächelt nur, als hätte ich etwas sehr Kindliches gefragt.");
  else if(k==="nein") await narr("Er nickt höflich. Er glaubt mir kein Wort.");
  else { if(await skillOnce("summerPsy","Psychologie",PSY[ST.char])){ await say(ME(),"Er hat mich die ganze Zeit angesehen. Im Fenster. Er weiß, wo jeder in diesem Zug sitzt."); note("Der summende Mann im Zug weiß, wo jeder sitzt – er sieht alles im Spiegel der Scheibe."); await sanity(1); } else await say(ME(),"Graue Augen. Höflich. Leer wie ein Bahnsteig um vier Uhr früh."); }
- a.face="back"; zugSumm(true); await narr("Er dreht sich wieder zum Fenster und summt weiter, genau an der Stelle, an der er aufgehört hat."); }
+ a.face="back"; await narr("Er dreht sich wieder zum Fenster."); zugSumm(true); await narr("Und summt weiter, genau an der Stelle, an der er aufgehört hat."); }
 async function zugSitzen(){ if(ST.flags.chartres) return say(ME(),"Paris ist nicht mehr weit. Ich bleibe lieber stehen.");
  await walkTo(actors.me.x<160?96:208,124); await narr("Ich setze mich. Das Summen und das Rattern der Schienen werden eins. Ich schließe die Augen …"); await zugChartres(); }
 async function zugChartres(){ ST.flags.chartres=1; await fadeOut(); await sleep(600);
@@ -1298,7 +1298,7 @@ ROOMS.zug.prep=()=>{ if(ST.flags.chartres) delete actors.summer; };
 let lookAt=null, idleNext=0;
 function faceTo(a,t){ const dx=t.x-a.x, dy=t.y-a.y; if(dy<-10&&Math.abs(dx)<Math.abs(dy)*1.6) a.face="back"; else a.face=dx<0?"left":"right"; }
 function idleLook(now){ const R=ROOMS[ST.room]; if(!R) return;
- if(lookAt&&actors[lookAt]){ const t=actors[lookAt]; for(const id in actors){ const a=actors[id]; if(id===lookAt||a.walking||a.talk) continue; if(a.noTurn){ a.face="front"; continue; } if(a.clap){ a.face=t.y<a.y?"back":"front"; continue; } faceTo(a,t); } return; }
+ if(lookAt&&actors[lookAt]){ const t=actors[lookAt]; for(const id in actors){ const a=actors[id]; if(id===lookAt||a.walking||a.talk) continue; if(a.noTurn){ a.face="front"; continue; } if(a.clap){ const ddx=t.x-a.x, ddy=t.y-a.y; a.face=Math.abs(ddx)>Math.abs(ddy)*1.3?(ddx<0?"left":"right"):(ddy<0?"back":"front"); continue; } faceTo(a,t); } return; }
  if(!R.idleTurn||now<idleNext) return; idleNext=now+900+Math.random()*1800;
  const ids=Object.keys(actors).filter(k=>k!=="me"&&!actors[k].walking&&!actors[k].talk&&!actors[k].noTurn); if(!ids.length) return;
  const a=actors[ids[Math.floor(Math.random()*ids.length)]];
@@ -1520,7 +1520,7 @@ const SPR_LV=[28,31,34,37,40,43,46,49,52,55,58,61,64,67,70,73,76,82,88,94,100], 
 function drawActor(a,id,now){
  const s0=a.sc||(a.stairs&&a.y<102?Math.max(0.28,0.47-(102-a.y)*0.0042):roomScale(a.y)); const want=76*s0; let L=SPR_LV[0]; for(const v of SPR_LV) if((v<=76||BIGSPR[a.spr])&&Math.abs(v-want)<Math.abs(L-want)) L=v;
  let sp=img("spr_"+a.spr+"@"+L); if(!sp.complete||!sp.width) return;
- if(a.clap&&!a.walking&&(a.face==="front"||a.face==="back")){ const cs=img("spr_"+a.spr+(a.face==="back"?"_clapb@":"_clap@")+L); if(cs.complete&&cs.width){ const FW=Math.round(cs.width/4), FH=cs.height; const fr=Math.floor((now+(a.x*37)%400)/170)%4; const x=Math.round(a.x-FW/2), y=Math.round(a.y-FH+2); g.save(); g.imageSmoothingEnabled=false; if(a.clip!=null){ g.beginPath(); g.rect(0,0,W,a.clip); g.clip(); } else { g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); } g.drawImage(cs,fr*FW,0,FW,FH,x,y,FW,FH); g.restore(); return; } }
+ if(a.clap&&!a.walking){ const cside=a.face==="left"||a.face==="right"; const cs=img("spr_"+a.spr+(a.face==="back"?"_clapb@":cside?"_claps@":"_clap@")+L); if(cs.complete&&cs.width){ const FW=Math.round(cs.width/4), FH=cs.height; const fr=Math.floor((now+(a.x*37)%400)/170)%4; const x=Math.round(a.x-FW/2), y=Math.round(a.y-FH+2); g.save(); g.imageSmoothingEnabled=false; if(a.clip!=null){ g.beginPath(); g.rect(0,0,W,a.clip); g.clip(); } else { g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); } if(a.face==="left"){ g.translate(x+FW,0); g.scale(-1,1); g.drawImage(cs,fr*FW,0,FW,FH,0,y,FW,FH); } else g.drawImage(cs,fr*FW,0,FW,FH,x,y,FW,FH); g.restore(); return; } }
  const fr=frameOf(a,now), flip=a.face==="left"&&(a.walking||a.spr!=="hobbs"); const FW=Math.round(sp.width/NFR), FH=sp.height;
  const w=FW, h=FH;   // immer in nativer Größe zeichnen: kein Verzerren der Pixel beim Laufen
  const x=Math.round(a.x-w/2), y=Math.round(a.y-h+2);
