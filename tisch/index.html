@@ -546,7 +546,7 @@ const SHEETS=[{"id": "hale", "name": "Dr. Thomas Hale", "occ": "Literaturwissens
 "use strict";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const IMG=k=>String(k).startsWith("data:")?k:"../img/"+k+".jpg";
+const BUILD="1798369636"; const IMG=k=>String(k).startsWith("data:")?k:"../img/"+k+".jpg?v="+BUILD;
 const PICK=["#5f9bd6","#c4635a","#7cb36a","#b07ad0","#d68b45","#5bbfb0","#d877a8","#9fb4c8","#8a6a4a","#e0e0e0"];
 const COLORS=["#5f9bd6","#c4635a","#7cb36a","#b07ad0","#d68b45","#5bbfb0","#d877a8","#9fb4c8"];
 const params=new URLSearchParams(location.search);
@@ -901,7 +901,7 @@ const CONE_A=0.48, CONE_R=0.13;   // halber Öffnungswinkel (rad), Reichweite (A
 // Sichtmasken: weiß = begehbar/durchsichtig, schwarz = Wand. Der Blick endet an der ersten Wand.
 const SIGHT={"k:Karte6e_FevrierWohnung":"Karte6e_FevrierWohnung_Sicht","k:Karte6a_ChatNoir":"Karte6a_ChatNoir_Sicht","k:Karte6b_RueGaite":"Karte6b_RueGaite_Sicht","k:Karte6c_GareDuNord":"Karte6c_GareDuNord_Sicht","k:Karte6d_HotelLondon":"Karte6d_HotelLondon_Sicht","k:Karte0a_Nachtzug":"Karte0a_Nachtzug_Sicht","k:Karte0b_Faehre":"Karte0b_Faehre_Sicht","k:Karte5a_Seineufer":"Karte5a_Seineufer_Sicht","k:Karte5b_Villa_aussen":"Karte5b_Villa_aussen_Sicht","k:Karte5c_Rotonde":"Karte5c_Rotonde_Sicht","k:Karte5d_Prefecture":"Karte5d_Prefecture_Sicht","k:Karte5e_Bibliotheque":"Karte5e_Bibliotheque_Sicht","k:Karte5f_Charenton":"Karte5f_Charenton_Sicht","k:Karte3b_Keller_Spieler":"Karte3b_Keller_Sicht","k:Karte2_Villa_Spieler":"Karte2_Villa_Sicht","k:Karte2b_Obergeschoss_Spieler":"Karte2b_Obergeschoss_Sicht","k:Karte3a_Theater_Spieler":"Karte3a_Theater_Sicht","k:Karte4a_Ashcombe_Spieler":"Karte4a_Ashcombe_Sicht","k:Karte4b_Pembroke_Spieler":"Karte4b_Pembroke_Sicht","k:Karte4c_Lutetia_Spieler":"Karte4c_Lutetia_Sicht"}; const SM={};
 function sightMask(id){ const k=SIGHT[id]; if(!k) return null; if(SM[k]) return SM[k].ok?SM[k]:null;
- const im=new Image(); SM[k]={ok:false}; im.onload=()=>{ const c=document.createElement("canvas"); c.width=im.width; c.height=im.height; const x=c.getContext("2d"); x.drawImage(im,0,0); const d=x.getImageData(0,0,im.width,im.height).data; const a=new Uint8Array(im.width*im.height); for(let i=0;i<a.length;i++) a[i]=d[i*4]>127?1:0; SM[k]={ok:true,w:im.width,h:im.height,a}; renderAnn(); }; im.src="../img/"+k+".png"; return null; }
+ const im=new Image(); SM[k]={ok:false}; im.onload=()=>{ const c=document.createElement("canvas"); c.width=im.width; c.height=im.height; const x=c.getContext("2d"); x.drawImage(im,0,0); const d=x.getImageData(0,0,im.width,im.height).data; const a=new Uint8Array(im.width*im.height); for(let i=0;i<a.length;i++) a[i]=d[i*4]>127?1:0; SM[k]={ok:true,w:im.width,h:im.height,a}; renderAnn(); }; im.src="../img/"+k+".png?v="+BUILD; return null; }
 function conePoly(c,id){ const M=sightMask(id||curId()); const N=40, pts=[[c.x,c.y]];
  for(let i=0;i<=N;i++){ const a=c.a-CONE_A+2*CONE_A*i/N; const ca=Math.cos(a), sa=Math.sin(a);
   if(!M){ pts.push([c.x+ca*CONE_R, c.y+sa*CONE_R/aspect()]); continue; }
