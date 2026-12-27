@@ -2093,31 +2093,31 @@ async function talkPicard(){ const F=ST.flags;
    if(ST.flags.prologSumm!==0) await say(ME(),line({hale:"Ein Mann in Grau, der summt. Ich habe ihn im Zug gesehen. Und dann nicht mehr.",default:"Ein Mann mit Melone, der summt. Den kenne ich aus dem Zug."})); }
   else return; } }
 
-ROOMS.laden={get bg(){ return ST&&ST.flags.teppich?"laden_luke":"laden"; },music:"laden",musvol:0.9,name:"Le Chat Noir · Buchladen",
- walk:[[14,143],[306,143],[298,108],[22,108]], scale:[108,0.84,144,1.0],
+ROOMS.laden={get bg(){ return ST&&ST.flags.teppich?"laden2_luke":"laden2"; },music:"laden",musvol:0.9,name:"Le Chat Noir · Buchladen",
+ walk:[[14,143],[306,143],[300,100],[20,100]], scale:[100,0.84,144,1.0],
  hot:[
-  {id:"luke",n:"Falltür",r:[124,118,192,144],walk:[158,116],face:"front",when:()=>ST.flags.teppich},
-  {id:"teppich",n:"Teppich",r:[30,110,290,144],walk:[150,124],face:"front",when:()=>!ST.flags.teppich},
-  {id:"teppich2",n:"Zusammengerollter Teppich",r:[246,118,318,144],walk:[262,122],face:"right",when:()=>ST.flags.teppich},
-  {id:"leiter",n:"Bibliotheksleiter",r:[61,6,84,104],walk:[76,110],face:"back",when:()=>!ST.flags.leiterR},
-  {id:"leiter",n:"Bibliotheksleiter",r:[214,54,236,104],walk:[225,110],face:"back",when:()=>ST.flags.leiterR},
-  {id:"zettel",n:"Umschlag",r:[140,66,160,74],walk:[150,110],face:"back",when:()=>!ST.flags.zettel},
-  {id:"kassenbuch",n:"Kassenbuch",r:[138,66,162,74],walk:[150,110],face:"back"},
-  {id:"kasse",n:"Registrierkasse",r:[114,48,136,72],walk:[126,110],face:"back"},
-  {id:"lampe",n:"Tischlampe",r:[164,52,182,72],walk:[172,110],face:"back"},
-  {id:"uhr",n:"Wanduhr",r:[136,8,148,30],walk:[142,110],face:"back"},
-  {id:"luecke",n:"Lücke im Regal",r:[204,36,236,52],walk:[218,110],face:"back"},
-  {id:"oben",n:"Oberstes Regalbrett",r:[160,4,236,16],walk:[204,110],face:"back"},
-  {id:"regal",n:"Bücherregal",r:[54,4,236,100],walk:[120,110],face:"back"},
-  {id:"theke",n:"Ladentheke",r:[100,72,204,110],walk:[150,112],face:"back"},
-  {id:"schloss",n:"Buchstabenschloss",r:[276,56,287,72],walk:[268,112],face:"back"},
-  {id:"vorhang",n:"Vorhang",r:[248,18,278,106],walk:[262,110],face:"back",get exit(){ return !!(ST&&ST.flags.hzOffen); }},
-  {id:"plakat",n:"Plakat",r:[294,0,318,66],walk:[292,114],face:"back"},
-  {id:"tuer",n:"Ladentür",r:[4,12,40,108],walk:[24,124],face:"left",exit:true}],
- under(now){ const F=ST.flags; if(F.uhrLaeuft){ const a=Math.sin(now/520)*0.38; g.strokeStyle="#c8a050"; g.lineWidth=1; g.beginPath(); g.moveTo(142,30); g.lineTo(142+Math.sin(a)*9,30+Math.cos(a)*9); g.stroke(); g.fillStyle="#e0b860"; g.fillRect(Math.round(142+Math.sin(a)*9)-1,Math.round(30+Math.cos(a)*9)-1,3,3); if(Math.floor(now/520)!==F._tk){ F._tk=Math.floor(now/520); sfx("tick"); } }
-  if(F.ladenLampeAus){ g.fillStyle="rgba(0,0,8,.42)"; g.fillRect(0,0,320,144); } else { const fl=0.06+0.015*Math.sin(now/300); g.fillStyle=`rgba(255,230,140,${fl})`; g.beginPath(); g.ellipse(173,70,40,22,0,0,7); g.fill(); }
-  if(F.lukeOffen){ g.fillStyle="#070503"; g.fillRect(132,121,52,22); for(let i=0;i<4;i++){ g.fillStyle=`rgba(${120+i*25},${80+i*18},${40+i*8},${0.35+i*0.12})`; g.fillRect(138+i*2,125+i*4,40-i*4,2); } const fl=0.08+0.04*Math.sin(now/180)+0.02*Math.random(); g.fillStyle=`rgba(255,180,80,${fl})`; g.fillRect(134,123,48,19); g.fillStyle="#3a2412"; g.fillRect(130,119,56,2); } },
- props(now){ const o=[]; if(!ST.flags._leiterAnim) o.push({y:104,f:()=>prop("pr_leiter",ST.flags.leiterR?225:72,104)}); o.push({y:105,f:()=>patch(ROOMS.laden.bg,[100,47,105,60])}); return o; },
+  {id:"luke",n:"Falltür",r:[124,108,192,140],walk:[158,106],face:"front",when:()=>ST.flags.teppich},
+  {id:"teppich",n:"Teppich",r:[30,100,290,144],walk:[150,124],face:"front",when:()=>!ST.flags.teppich},
+  {id:"teppich2",n:"Zusammengerollter Teppich",r:[262,92,320,144],walk:[256,122],face:"right",when:()=>ST.flags.teppich},
+  {id:"leiter",n:"Bibliotheksleiter",r:[60,2,82,98],walk:[72,104],face:"back",when:()=>!ST.flags.leiterR},
+  {id:"leiter",n:"Bibliotheksleiter",r:[112,2,134,98],walk:[124,104],face:"back",when:()=>ST.flags.leiterR},
+  {id:"zettel",n:"Umschlag",r:[200,56,214,64],walk:[208,104],face:"back",when:()=>!ST.flags.zettel},
+  {id:"kassenbuch",n:"Kassenbuch",r:[212,56,228,64],walk:[216,104],face:"back"},
+  {id:"kasse",n:"Registrierkasse",r:[178,38,198,60],walk:[188,104],face:"back"},
+  {id:"lampe",n:"Tischlampe",r:[222,42,240,60],walk:[232,104],face:"back"},
+  {id:"uhr",n:"Wanduhr",r:[136,2,148,22],walk:[142,102],face:"back"},
+  {id:"luecke",n:"Lücke im Regal",r:[106,27,126,39],walk:[124,104],face:"back"},
+  {id:"oben",n:"Oberstes Regalbrett",r:[98,0,136,12],walk:[124,104],face:"back"},
+  {id:"regal",n:"Bücherregal",r:[48,0,176,96],walk:[100,104],face:"back"},
+  {id:"theke",n:"Ladentheke",r:[172,62,262,98],walk:[218,104],face:"back"},
+  {id:"schloss",n:"Buchstabenschloss",r:[279,42,291,56],walk:[276,104],face:"back"},
+  {id:"vorhang",n:"Vorhang",r:[254,8,280,98],walk:[268,104],face:"back",get exit(){ return !!(ST&&ST.flags.hzOffen); }},
+  {id:"plakat",n:"Plakat",r:[294,0,318,52],walk:[296,104],face:"back"},
+  {id:"tuer",n:"Ladentür",r:[4,4,36,98],walk:[24,112],face:"left",exit:true}],
+ under(now){ const F=ST.flags; if(F.uhrLaeuft){ const a=Math.sin(now/520)*0.38; g.strokeStyle="#c8a050"; g.lineWidth=1; g.beginPath(); g.moveTo(142,12); g.lineTo(142+Math.sin(a)*7,12+Math.cos(a)*7); g.stroke(); g.fillStyle="#e0b860"; g.fillRect(Math.round(142+Math.sin(a)*7)-1,Math.round(12+Math.cos(a)*7)-1,3,3); if(Math.floor(now/520)!==F._tk){ F._tk=Math.floor(now/520); sfx("tick"); } }
+  if(F.ladenLampeAus){ g.fillStyle="rgba(0,0,8,.42)"; g.fillRect(0,0,320,144); } else { const fl=0.06+0.015*Math.sin(now/300); g.fillStyle=`rgba(255,230,140,${fl})`; g.beginPath(); g.ellipse(231,62,36,9,0,0,7); g.fill(); g.fillStyle=`rgba(255,220,130,${fl*0.8})`; g.beginPath(); g.ellipse(231,54,14,8,0,0,7); g.fill(); }
+  if(F.lukeOffen){ g.fillStyle="#070503"; g.fillRect(130,113,54,20); for(let i=0;i<4;i++){ g.fillStyle=`rgba(${120+i*25},${80+i*18},${40+i*8},${0.35+i*0.12})`; g.fillRect(136+i*2,116+i*4,42-i*4,2); } const fl=0.08+0.04*Math.sin(now/180)+0.02*Math.random(); g.fillStyle=`rgba(255,180,80,${fl})`; g.fillRect(132,115,50,17); g.fillStyle="#3a2412"; g.fillRect(126,111,62,2); } },
+ props(now){ const o=[]; if(!ST.flags._leiterAnim) o.push({y:98,f:()=>prop("pr_leiter",ST.flags.leiterR?123:71,98)}); return o; },
  enter:async()=>{ if(ST.flags.ladenIntro) return; ST.flags.ladenIntro=1;
   await narr("Drinnen ist es still wie in einer Kirche, in der niemand mehr betet. Regale bis unter die Decke, eine Theke, eine stehen gebliebene Uhr.");
   await say(ME(),line({hale:"Ein Chambers in Erstausgabe, ein Nerval mit Widmung … Février hat einen ausgezeichneten Geschmack. Und einen furchtbaren.",albers:"Kein Staub auf der Theke. Jemand war vor kurzem noch hier.",default:"Monsieur Février? … Niemand antwortet."})); }};
@@ -2158,7 +2158,7 @@ ACT.laden={
  "open:vorhang":()=>ST.flags.hzOffen?gotoRoom("hinterzimmer",[292,130],"left"):schlossBenutzen(), "use:vorhang":()=>ST.flags.hzOffen?gotoRoom("hinterzimmer",[292,130],"left"):schlossBenutzen(),
  "look:plakat":()=>say(ME(),"Le Chat Noir, das alte Kabarettplakat: die schwarze Katze vor gelbem Grund. Unter ihren Pfoten hat jemand mit Bleistift eine Krone gezeichnet."),
  "use:zettel_x":()=>0};
-async function uhrAnstossen(){ if(ST.flags.uhrLaeuft) return say(ME(),"Ich halte das Pendel lieber nicht noch einmal an."); await walkTo(142,110); setFace("me","back"); const m=actors.me; m.act={k:0}; await sleep(500); m.act=null; ST.flags.uhrLaeuft=1;
+async function uhrAnstossen(){ if(ST.flags.uhrLaeuft) return say(ME(),"Ich halte das Pendel lieber nicht noch einmal an."); await walkTo(142,102); setFace("me","back"); const m=actors.me; m.act={k:0}; await sleep(500); m.act=null; ST.flags.uhrLaeuft=1;
  await say(ME(),"Ich stoße das Pendel an. Es schwingt. Tick. Tack. Die Zeiger rühren sich nicht."); }
 async function zettelNehmen(){ if(ST.flags.zettel) return; ST.flags.zettel=1; addItem("zettel");
  await narr("Im Umschlag: ein Blatt in Févriers Schrift. Fünf nummerierte Sätze über Bücher und Farben.");
@@ -2171,26 +2171,26 @@ async function regalOeffnen(){ if(ST.flags.regalOk) return say(ME(),"Die sechs B
  await say(ME(),"H … A … S … T … U … R."); await sanity(1,line({hale:"Hastur. Chambers hat den Namen von Bierce geliehen. Und Bierce von … niemandem.",default:"Hastur. Ich habe das Wort noch nie gehört, und mein Mund kennt es trotzdem."}));
  note("Regal in Févriers Laden: Die Buchrücken ergeben das Wort HASTUR."); }
 async function schlossBenutzen(){ if(ST.flags.hzOffen) return gotoRoom("hinterzimmer",[292,130],"left");
- await walkTo(268,112); setFace("me","back"); const ok=await schlossPuz(); if(!ok) return;
+ await walkTo(276,104); setFace("me","back"); const ok=await schlossPuz(); if(!ok) return;
  ST.flags.hzOffen=1; sfx("knarr"); await narr("Der Bügel springt auf. Hinter dem Vorhang knarrt eine Tür, als hätte sie lange darauf gewartet."); }
 async function leiterSchieben(){ const toR=!ST.flags.leiterR; ST.flags._leiterAnim=1; sfx("knarr");
- await anim(1400,p=>{ const e=p<0.5?2*p*p:1-Math.pow(-2*p+2,2)/2; const x=toR?72+153*e:225-153*e; prop("pr_leiter",x,104); });
+ await anim(1400,p=>{ const e=p<0.5?2*p*p:1-Math.pow(-2*p+2,2)/2; const x=toR?71+52*e:123-52*e; prop("pr_leiter",x,98); });
  delete ST.flags._leiterAnim; ST.flags.leiterR=toR?1:0;
  await say(ME(),toR?"Die Leiter rollt quietschend nach rechts, bis unter das oberste Brett über der Lücke.":"Ich schiebe die Leiter wieder zurück."); }
 async function leiterSteigen(){ if(!ST.flags.leiterR) return say(ME(),"Hier oben gibt es nur Staub und Balzac. Ich schiebe die Leiter besser woandershin."); return obenGreifen(true); }
 async function obenGreifen(viaLeiter){ if(!ST.flags.leiterR) return say(ME(),"Viel zu hoch. Dafür ist die Leiter da – aber sie steht am anderen Ende."); if(ST.flags.theaterz) return say(ME(),ST.flags.theaterzPortier?"Oben liegt nur noch eine leere Schnur. Den Zettel hat mir schon der Portier gegeben – Février hatte offenbar denselben Gedanken.":"Dort oben ist nichts mehr, was ich brauche.");
- await walkTo(225,110); setFace("me","back"); const m=actors.me; m.act={k:0}; await sleep(700); m.act=null;
+ await walkTo(124,104); setFace("me","back"); const m=actors.me; m.act={k:0}; await sleep(700); m.act=null;
  ST.flags.theaterz=1; addItem("theaterzettel");
  await narr("Ich steige drei Sprossen hinauf. Ganz oben liegt, quer über den Büchern, eine zusammengerollte Papierrolle mit einer Schnur.");
  await say(ME(),"Ein Theaterzettel. „Le Roi en Jaune“, Théâtre de l'Œuvre, 13. Dezember 1895. Quer darüber: INTERDIT."); note("Theaterzettel: „Le Roi en Jaune“, Drama in zwei Akten, Uraufführung am 13.12.1895 – verboten."); }
 async function teppichWeg(){ if(ST.flags.teppich) return; await walkTo(40,124); setFace("me","right"); const m=actors.me; m.act={k:1}; await sleep(500); m.act=null;
- await wipe("laden_luke",[0,104,320,40],"right",1300); ST.flags.teppich=1; sfx("klack");
+ await wipe("laden2_luke",[0,92,320,52],"right",1300); ST.flags.teppich=1; sfx("klack");
  await narr("Ich rolle den Teppich zur Seite. Darunter: eine Falltür mit Eisenring und einem kleinen Vorhängeschloss."); }
 async function lukeBenutzen(){ if(ST.flags.lukeOffen) return kellerRunter(); return say(ME(),"Das Vorhängeschloss ist zu. Ich brauche einen kleinen Schlüssel."); }
-async function lukeAuf(){ if(ST.flags.lukeOffen) return kellerRunter(); await walkTo(158,116); setFace("me","front"); sfx("klick"); await sleep(300); sfx("knarr");
- await anim(800,p=>{ g.fillStyle=`rgba(6,4,2,${0.92*p})`; g.fillRect(132,121,52,22); }); ST.flags.lukeOffen=1; removeItem("eisenschluessel");
+async function lukeAuf(){ if(ST.flags.lukeOffen) return kellerRunter(); await walkTo(158,106); setFace("me","front"); sfx("klick"); await sleep(300); sfx("knarr");
+ await anim(800,p=>{ g.fillStyle=`rgba(6,4,2,${0.92*p})`; g.fillRect(130,113,54,20); }); ST.flags.lukeOffen=1; removeItem("eisenschluessel");
  await narr("Das Schloss fällt. Ich ziehe am Eisenring, und die Falltür klappt auf. Unten: eine Treppe, ein warmer Lichtschein, das Rascheln von Papier."); }
-async function kellerRunter(){ await walkTo(158,118); await fadeOut(); await gotoRoom("keller",[66,128],"right"); }
+async function kellerRunter(){ await walkTo(158,108); await fadeOut(); await gotoRoom("keller",[66,128],"right"); }
 
 ROOMS.hinterzimmer={bg:"hinterzimmer",music:"laden",musvol:0.7,name:"Févriers Hinterzimmer",
  walk:[[52,143],[316,143],[316,112],[204,110],[200,134],[60,134]], scale:[110,0.86,144,1.0],
@@ -4036,7 +4036,7 @@ addEventListener("keydown",e=>{ if((e.key==="k"||e.key==="K")){ if(mode==="karte
 
 applySongFx(); applySong16();
 // Grafiken vorladen
-["auffahrt","halle","salon","club","ashcombe","speise","cine_london","cine_brief","cine_faehre","cine_zug","cine_zug_leer","titelbild","cine_meer","fx_schiff","fx_wellen","cine_bahn","fx_zug","zug","galerie","bibliothek","arbeitszimmer","wintergarten","fx_flamme_s","fx_flamme_l","cine_clubaussen","cine_lesezimmer","cine_ashcombe","cine_buch","cine_carcosa","mouffetard","mouffetard_offen","laden","laden_luke","hinterzimmer","keller","galerie_offen","galerie_halb","pr_katze","pr_katze_sprung","pr_leiter","puz_regal","puz_schloss","puz_tresor","puz_buch0","puz_buch1","puz_buch2","puz_buch3","puz_buch4","puz_buch5","gare","quai","theater","puz_stadtplan","pr_pass1_a","pr_pass1_b","pr_pass2_a","pr_pass2_b","pr_crowd0","pr_crowd1","pr_crowd2","pr_crowd3","pr_taube0","pr_taube1","pr_taube2","pr_taube3","pr_taube4","pr_tflug0","pr_tflug1","pr_tflug2","pr_tflug3"].forEach(img); ["fevrier","picard","junge","gaspard","portier","hale_act","marchand_act","morrow_act","albers_act","albers_L","albers_actL","albers_put","ashby_act","hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs","colette"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
+["auffahrt","halle","salon","club","ashcombe","speise","cine_london","cine_brief","cine_faehre","cine_zug","cine_zug_leer","titelbild","cine_meer","fx_schiff","fx_wellen","cine_bahn","fx_zug","zug","galerie","bibliothek","arbeitszimmer","wintergarten","fx_flamme_s","fx_flamme_l","cine_clubaussen","cine_lesezimmer","cine_ashcombe","cine_buch","cine_carcosa","mouffetard","mouffetard_offen","laden2","laden2_luke","laden","laden_luke","hinterzimmer","keller","galerie_offen","galerie_halb","pr_katze","pr_katze_sprung","pr_leiter","puz_regal","puz_schloss","puz_tresor","puz_buch0","puz_buch1","puz_buch2","puz_buch3","puz_buch4","puz_buch5","gare","quai","theater","puz_stadtplan","pr_pass1_a","pr_pass1_b","pr_pass2_a","pr_pass2_b","pr_crowd0","pr_crowd1","pr_crowd2","pr_crowd3","pr_taube0","pr_taube1","pr_taube2","pr_taube3","pr_taube4","pr_tflug0","pr_tflug1","pr_tflug2","pr_tflug3"].forEach(img); ["fevrier","picard","junge","gaspard","portier","hale_act","marchand_act","morrow_act","albers_act","albers_L","albers_actL","albers_put","ashby_act","hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs","colette"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
 Object.entries(ITEMS).forEach(([k,I])=>img("it_"+(I.icon||k)));
 ["kueche","garage","og_flur","og_vautrin","og_helene","og_gast","og_bad","og_dach","kellergang","kellergang_dunkel","probebuehne","kulissenlager","sicherungen","sicherungen_dunkel","it_kellerschl","it_helschl","it_totenschein","it_helbrief","it_mitgliedsbuch","cine_sturm","cine_explo_saal","cine_explo_villa","fx_landschaft","fx_bahnsteig","yard","leichenhalle","oxford","verlag","museum","highgate","puz_london","weinkeller2","pr_rollregal","theatergang","garderobe","unterbuehne","unterbuehne_dunkel","weinkeller","weinkeller_zu","vtheater","vtheater_akt1","vtheater_akt2","vtheater_dunkel","puz_sicherung","puz_bombe","puz_souffleur"].forEach(n=>img(n));
 document.fonts&&document.fonts.load(`${8*S}px Px`);
