@@ -1327,7 +1327,7 @@ function ambStop(){ if(!AMB.on) return; AMB.on=false; clearInterval(AMB.timer); 
 function ambDuck(k){ AMB.duck=k; if(AMB.on&&AMB.g&&MUS.ctx){ const t=MUS.ctx.currentTime; AMB.g.gain.cancelScheduledValues(t); AMB.g.gain.setValueAtTime(AMB.g.gain.value,t); AMB.g.gain.linearRampToValueAtTime(ambLevel()*0.06,t+1.5); } }
 function ambRoom(){ const R=ROOMS[ST.room]; const on=R&&(typeof R.amb==="function"?R.amb():R.amb); if(on) ambStart(); else ambStop(); }
 const MOUTH={};
-const MOUTHPOS={"adler":{"10":[0.5089,0.1282],"8":[0.6339,0.12]},"albers":{"10":[0.5093,0.1154],"8":[0.6204,0.1154],"L8":[0.3426,0.1154]},"ashby":{"10":[0.5089,0.1154],"8":[0.5804,0.1154]},"brun":{"10":[0.5227,0.1538],"8":[0.6288,0.1558]},"castel":{"10":[0.5089,0.1282],"8":[0.6339,0.1184]},"chauffeur":{"10":[0.5083,0.1923],"8":[0.6583,0.1948]},"colette":{"10":[0.5071,0.1538],"8":[0.5929,0.1558]},"diener":{"10":[0.5242,0.1667],"8":[0.6371,0.1429]},"duclos":{"10":[0.5076,0.1795],"8":[0.6742,0.1558]},"ellery":{"10":[0.5089,0.141],"8":[0.5804,0.1558]},"hale":{"10":[0.5078,0.1154],"8":[0.5859,0.1282]},"hobbs":{"10":[0.5081,0.1667],"8":[0.6532,0.1688]},"leib":{"10":[0.4932,0.141],"8":[0.6554,0.1299]},"marchand":{"10":[0.5081,0.1154],"8":[0.5726,0.1282]},"morrow":{"10":[0.5074,0.1282],"8":[0.5809,0.1282]},"oberle":{"10":[0.5083,0.141],"8":[0.6583,0.1333]},"orlow":{"10":[0.525,0.1282],"8":[0.675,0.1169]},"pembroke":{"10":[0.5081,0.141],"8":[0.7177,0.1169]},"riedel":{"10":[0.4891,0.1282],"8":[0.6413,0.1299]},"riviere":{"10":[0.5086,0.1282],"8":[0.5948,0.1429]},"summer":{"10":[0.5083,0.1282],"8":[0.575,0.1282]},"vautrin":{"10":[0.5089,0.1154],"8":[0.5982,0.1154]}};
+const MOUTHPOS={"adler":{"10":[0.4911,0.1026],"8":[0.5804,0.1154]},"albers":{"10":[0.5093,0.1154],"8":[0.6204,0.1154],"L8":[0.3426,0.1154]},"ashby":{"10":[0.5089,0.1154],"8":[0.5804,0.1154]},"brun":{"10":[0.5227,0.1538],"8":[0.6288,0.1558]},"castel":{"10":[0.5089,0.1282],"8":[0.6339,0.1184]},"chauffeur":{"10":[0.5083,0.1923],"8":[0.6583,0.1948]},"colette":{"10":[0.5071,0.1538],"8":[0.5929,0.1558]},"diener":{"10":[0.4919,0.1282],"8":[0.5887,0.1154]},"duclos":{"10":[0.5076,0.1795],"8":[0.6742,0.1558]},"ellery":{"10":[0.5089,0.141],"8":[0.5804,0.1558]},"hale":{"10":[0.5078,0.1154],"8":[0.5859,0.1282]},"hobbs":{"10":[0.5081,0.1667],"8":[0.6532,0.1688]},"leib":{"10":[0.4932,0.141],"8":[0.6554,0.1299]},"marchand":{"10":[0.5081,0.1154],"8":[0.5726,0.1282]},"morrow":{"10":[0.5074,0.1282],"8":[0.5809,0.1282]},"oberle":{"10":[0.5083,0.141],"8":[0.6583,0.1333]},"orlow":{"10":[0.525,0.1282],"8":[0.675,0.1169]},"pembroke":{"10":[0.5081,0.141],"8":[0.7177,0.1169]},"riedel":{"10":[0.4891,0.1026],"8":[0.6196,0.1154]},"riviere":{"10":[0.5086,0.1282],"8":[0.5948,0.1429]},"summer":{"10":[0.5083,0.1282],"8":[0.575,0.1282]},"vautrin":{"10":[0.5089,0.1154],"8":[0.5982,0.1154]}};
 function mouthOf(sp,key,fr,FW,FH,spr,LS){ const k=key+":"+fr; if(k in MOUTH) return MOUTH[k]; const P=MOUTHPOS[spr]&&MOUTHPOS[spr][(LS?"L":"")+fr]; if(!P) return MOUTH[k]=null;
  try{ const c=document.createElement("canvas"); c.width=FW; c.height=FH; const x=c.getContext("2d"); x.drawImage(sp,fr*FW,0,FW,FH,0,0,FW,FH); const d=x.getImageData(0,0,FW,FH).data;
   let y0=-1,y1=-1; for(let yy=0;yy<FH;yy++){ let any=false; for(let xx=0;xx<FW;xx++) if(d[(yy*FW+xx)*4+3]>0){ any=true; break; } if(any){ if(y0<0) y0=yy; y1=yy; } }
@@ -1922,7 +1922,7 @@ ROOMS.mouffetard={get bg(){ return ST&&ST.flags.ladenOffen?"mouffetard_offen":"m
  walk:[[4,143],[316,143],[316,117],[4,117]], scale:[117,0.68,144,0.82],
  actors:{picard:{spr:"picard",x:60,y:123,face:"front",name:"Madame Picard",col:"#f0c8a0"}},
  hot:[
-  {id:"katze",n:"Schwarze Katze",r:[205,68,219,86],walk:[212,120],face:"back",when:()=>!ST.flags.katzeWeg},
+  {id:"katze",n:"Schwarze Katze",r:[204,76,222,98],walk:[212,120],face:"back",when:()=>!ST.flags.katzeWeg},
   {id:"topf",n:"Blumentopf",r:[203,80,223,110],walk:[212,120],face:"back"},
   {id:"fermé",n:"Schild an der Tür",r:[183,62,194,72],walk:[187,119],face:"back"},
   {id:"tuer",n:"Ladentür",r:[172,38,202,108],walk:[187,119],face:"back",get exit(){ return !!(ST&&ST.flags.ladenOffen); }},
@@ -1932,7 +1932,7 @@ ROOMS.mouffetard={get bg(){ return ST&&ST.flags.ladenOffen?"mouffetard_offen":"m
   {id:"bogen",n:"Torbogen zum Hof",r:[230,34,288,108],walk:[258,119],face:"back"},
   {id:"laterne",n:"Gaslaterne",r:[292,14,308,115],walk:[290,126],face:"right"},
   {id:"picard",n:"Madame Picard",actor:"picard",walk:[84,126],face:"left"}],
- props(now){ const o=[]; const K=ST.flags; if(!K.katzeWeg&&!K._katzeSpringt) o.push({y:84,f:()=>prop("pr_katze",212,85)}); return o; },
+ props(now){ const o=[]; const K=ST.flags; if(!K.katzeWeg&&!K._katzeSpringt) o.push({y:96,f:()=>prop("pr_katze",213,97)}); return o; },
  enter:async()=>{ if(ST.flags.parisIntro) return; ST.flags.parisIntro=1;
   await narr("Paris, Samstag, 17. Oktober 1925. Rue Mouffetard, kurz nach zehn Uhr morgens. Es nieselt.");
   await say(ME(),line({hale:"Le Chat Noir. Févriers Laden. Er sieht aus, als hätte ihn seit Tagen niemand mehr geöffnet.",marchand:"Die Mouffe. Hier habe ich mit sechzehn gesungen, für Kleingeld und Kastanien. Der Buchladen war damals schon alt.",morrow:"Rollläden halb unten, kein Licht. Sieht nicht nach einem Laden aus, der Kunden erwartet.",albers:"Der Absender des Briefes. Wenn Février noch lebt, ist er der einzige, der weiß, was Henry gelesen hat.",ashby:"Was für eine Fassade. Das Grün ist genau die Farbe von altem Kupfer, kurz bevor es zu Gift wird."}));
@@ -1966,7 +1966,7 @@ async function katzeFaucht(){ if(ST.flags.katzeWeg) return; sfx("fauch"); await 
 async function katzeFuettern(){ if(ST.flags.katzeWeg) return say(ME(),"Die Katze ist fort."); removeItem("sardine");
  await narr("Ich lege die Sardine auf das Pflaster vor den Topf. Die Katze sieht erst mich an, dann den Fisch. Dann springt sie.");
  ST.flags._katzeSpringt=1; sfx("tick");
- await anim(1300,p=>{ let x,y,n="pr_katze_sprung",fl=true,a=1; if(p<0.45){ const q=p/0.45; x=212+q*12; y=85+q*q*30-Math.sin(q*Math.PI)*10; } else if(p<0.65){ x=224; y=115; n="pr_katze"; fl=false; } else { const q=(p-0.65)/0.35; x=224+q*36; y=115-q*6; a=1-q; }
+ await anim(1300,p=>{ let x,y,n="pr_katze_sprung",fl=true,a=1; if(p<0.45){ const q=p/0.45; x=213+q*12; y=97+q*q*18-Math.sin(q*Math.PI)*10; } else if(p<0.65){ x=224; y=115; n="pr_katze"; fl=false; } else { const q=(p-0.65)/0.35; x=224+q*36; y=115-q*6; a=1-q; }
   prop(n,x,y,{flip:fl,a}); });
  delete ST.flags._katzeSpringt; ST.flags.katzeWeg=1;
  await narr("Sie packt den Fisch mit den Zähnen und verschwindet mit hochgestelltem Schwanz im Torbogen.");
@@ -2207,7 +2207,7 @@ async function parisStart(){ await chapterCard("Prolog","Paris · Le Chat Noir")
 if(ROOMS.galerie){ const R=ROOMS.galerie; const prevUnder=R.under;
  R.under=function(now){ prevUnder&&prevUnder(now); if(ST.flags._tuch===1) patch("galerie_halb",TUCH_RECT); else if(ST.flags.f6) patch("galerie_offen",TUCH_RECT); }; }
 const TUCH_RECT=[234,38,68,94];
-async function tuchZiehen(){ await walkTo(262,124); setFace("me","back"); const m=actors.me; m.act={k:0}; await sleep(380);
+async function tuchZiehen(){ await walkTo(238,124); setFace("me","back"); const m=actors.me; m.act={k:0}; await sleep(380);
  sfx("knarr"); await wipe("galerie_halb",TUCH_RECT,"fade",260); ST.flags._tuch=1; m.act=null; await sleep(260);
  await wipe("galerie_offen",TUCH_RECT,"fade",420); ST.flags._tuch=0; ST.flags.f6=1; sfx("klack");
  await narr("Ich greife in den schweren Stoff und ziehe. Das schwarze Tuch rutscht von der Staffelei und sackt zu einem Haufen auf dem Parkett zusammen."); }
