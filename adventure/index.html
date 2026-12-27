@@ -75,6 +75,19 @@ const SONGS={
                     D4F4A4 - - - - - - - - - - -  F4A4C5 - - - - - - - - - - -  G3Bb3D4 - - - - - - - - - - -  A3C#4E4 - - - - - - - - - - -
                     F4A4C5 - - - - - - - - - - -  D4F4A4 - - - - - - - - - - -  G3Bb3D4 - - - - - - - - - - -  A3C#4E4 - - - - - - - - - - -
                     D4F4A4 - - - - - - - - - - -  F4A4C5 - - - - - - - - - - -  Bb3D4F4 - - - - - - A3C#4E4 - - - - -  D4F4A4 - - - - - - - - - - -`)}]},
+ // Halle: Spieluhr über dem Schachbrett, eine Uhr tickt
+ halle:{bpm:72,steps:16,parts:[
+  {wave:"p12",v:0.045,r:0.05,echo:1,pat:P(`E5 - G5 - B5 - G5 - E6 - B5 - G5 - B5 - C5 - E5 - G5 - E5 - C6 - G5 - E5 - G5 - A4 - C5 - E5 - C5 - A5 - E5 - C5 - E5 - B4 - D#5 - F#5 - A5 - B5 - A5 - F#5 - D#5 -`)},
+  {wave:"p25",v:0.07,vib:1,echo:1,a:0.04,pat:P(`B5 - - - - - - - - - - - A5 - G5 -  E5 - - - - - - - - - - - . . . .  C6 - - - B5 - - - A5 - - - E5 - - -  F#5 - - - - - - - - - - - D#5 - - -`)},
+  {wave:"saw",v:0.028,lp:900,a:0.4,r:0.5,sus:1,chord:1,pat:P(`E3G3B3 - - - - - - - - - - - - - - - C3E3G3 - - - - - - - - - - - - - - - A2C3E3 - - - - - - - - - - - - - - - B2D#3F#3 - - - - - - - - - - - - - - -`)},
+  {wave:"tri",v:0.26,r:0.2,pat:P(`E2 - - - - - - - - - - - - - - - C2 - - - - - - - - - - - - - - - A1 - - - - - - - - - - - - - - - B1 - - - - - - - - - - - - - - -`)},
+  {drum:1,pat:P(`h . . . h . . . h . . . h . . . h . . . h . . . h . . . h . . . h . . . h . . . h . . . h . . . h . . . h . . . h . . . h . . .`)}]},
+ // Vautrin: sein Leitmotiv, langsamer Herzschlag
+ vautrin:{bpm:58,steps:16,parts:[
+  {wave:"p25",v:0.08,vib:1,echo:1,a:0.08,pat:P(`D5 - - - - - - - Eb5 - - - D5 - - -  C#5 - - - - - - - - - - - . . . .  D5 - - - F5 - - - Ab5 - - - G5 - - -  F#5 - - - - - - - - - - - . . . .`)},
+  {wave:"saw",v:0.03,lp:800,a:0.5,r:0.6,sus:1,chord:1,pat:P(`D3F3A3 - - - - - - - - - - - - - - - C#3E3G3 - - - - - - - - - - - - - - - D3F3Ab3 - - - - - - - - - - - - - - - C#3E3A3 - - - - - - - - - - - - - - -`)},
+  {wave:"tri",v:0.28,r:0.1,pat:P(`D2 . . D2 . . . . . . . . . . . . D2 . . D2 . . . . . . . . . . . . D2 . . D2 . . . . Ab1 . . . . . . . A1 . . A1 . . . . A1 . . . . . . .`)},
+  {drum:1,pat:P(`k . . k . . . . . . . . . . . . k . . k . . . . . . . . . . . . k . . k . . . . . . . . . . . . k . . k . . . . . . . . . . . .`)}]},
  // Salon: Walzer des Streichquartetts (a-Moll, mit einem falschen Ton)
  salon:{bpm:84,steps:12,parts:[
   {wave:"p25",v:0.11,vib:1,echo:1,a:0.03,pat:P(`E5 - - - A5 - - - C6 - B5 -  B5 - - - G#5 - - - E5 - - -  A5 - - - C6 - - - E6 - D6 -  D6 - - - - - C6 - A5 - - -  B5 - - - D6 - - - F6 - E6 -  E6 - - - C6 - - - G5 - - -  A5 - G5 - F5 - - - Eb5 - - -  E5 - - - - - - - - - . .`)},
@@ -140,7 +153,7 @@ const ROOMS={};
 ROOMS.auffahrt={bg:"auffahrt",music:"auffahrt",name:"Auffahrt der Villa Vautrin",
  walk:[[18,144],[302,144],[286,98],[236,88],[84,88],[34,98]],
  scale:[88,0.19,144,0.86],
- actors:{riedel:{spr:"riedel",x:172,y:89,face:"front",name:"Butler"},chauffeur:{spr:"chauffeur",x:266,y:97,face:"front",name:"Chauffeur"}},
+ actors:{riedel:{spr:"riedel",x:198,y:128,face:"left",name:"Butler"},chauffeur:{spr:"chauffeur",x:266,y:97,face:"front",name:"Chauffeur"}},
  hot:[
   {id:"tuer",n:"Haustür",def:"open",r:[151,66,167,81],walk:[159,90],face:"back"},
   {id:"fenster",n:"Fenster",r:[124,36,200,64],walk:[150,96],face:"back"},
@@ -151,7 +164,7 @@ ROOMS.auffahrt={bg:"auffahrt",music:"auffahrt",name:"Auffahrt der Villa Vautrin"
   {id:"pfuetze",n:"Pfütze",r:[120,100,200,116],walk:[150,120],face:"front"},
   {id:"tor",n:"Tor",r:[0,72,20,144],walk:[24,136],face:"left",exit:true},
   {id:"tor2",n:"Tor",r:[300,72,320,144],walk:[296,136],face:"right",exit:true},
-  {id:"riedel",n:"Butler",actor:"riedel",walk:[160,96],face:"back"},
+  {id:"riedel",n:"Butler",actor:"riedel",walk:[178,132],face:"right"},
   {id:"chauffeur",n:"Chauffeur",actor:"chauffeur",walk:[252,104],face:"right"}],
  enter:async()=>{
   if(!ST.flags.intro){ ST.flags.intro=1; await narr("Saint-Cloud, Samstag, 17. Oktober 1925. Kurz vor acht."); await narr("Der Regen hat aufgehört. Im Hof stehen noch die Pfützen."); await say(ME(),line({hale:"Villa Vautrin. Ich habe sie mir … größer vorgestellt. Oder kleiner. Jedenfalls anders.",marchand:"Ein Abend wie gemacht für einen Auftritt. Nur weiß ich nicht, wer hier auftritt.",morrow:"Ich hab den Wagen am Tor stehen lassen. Für alle Fälle.",albers:"Puls hundertzehn. Das ist nur die Aufregung. Nur die Aufregung.",ashby:"Das Licht in den Fenstern … es hat die falsche Farbe."})); }
@@ -159,8 +172,8 @@ ROOMS.auffahrt={bg:"auffahrt",music:"auffahrt",name:"Auffahrt der Villa Vautrin"
 
 /* Handlungen in der Auffahrt.  key: "verb:hotspot" oder "verb:hotspot:item" */
 const ACT={auffahrt:{
- "look:tuer":()=>say(ME(),"Eine schwere Eichentür. Davor steht ein Butler, der aussieht, als sei er mit dem Haus geliefert worden."),
- "open:tuer":async()=>{ if(ST.flags.einlass) return enterHouse(); await say(ME(),"Der Butler tritt einen halben Schritt vor. Ich trete einen halben Schritt zurück."); },
+ "look:tuer":()=>say(ME(),"Eine schwere Eichentür. Den Weg dorthin bewacht ein Butler, der aussieht, als sei er mit dem Haus geliefert worden."),
+ "open:tuer":async()=>{ if(ST.flags.einlass) return enterHouse(); await say("riedel","„Monsieur! Ihre Einladung, bitte. Hier am Tor.“"); },
  "look:fenster":()=>say(ME(),line({hale:"Hinter den Fenstern bewegen sich Schatten. Sie bewegen sich alle gleichzeitig.",marchand:"Kerzen. Hunderte. Jemand gibt sich große Mühe, dass alles nach 1880 aussieht.",morrow:"Zwei Mann am oberen Fenster. Wachen. Die rauchen nicht mal.",albers:"Alle Vorhänge zugezogen, bis auf einen. Dahinter steht jemand und schaut. Er blinzelt nicht.",ashby:"Die Fenster sind gelb. Nicht warmgelb. Gelb."})),
  "look:kuppel":()=>say(ME(),"Eine Glaskuppel über dem rechten Flügel. Ein Wintergarten, vermutlich. Etwas Großes und Grünes drückt sich von innen gegen das Glas."),
  "look:theater":async()=>{ await say(ME(),"Ein Bau ohne ein einziges Fenster. Wer baut ein Haus, in das kein Licht fallen soll?"); if(ST.char==="ashby"&&!ST.flags.ashbyBau){ ST.flags.ashbyBau=1; await say(ME(),"Die Proportionen … das ist kein Lagerhaus. Das ist eine Bühne. Ein Theater, versteckt im Garten."); } },
@@ -231,7 +244,7 @@ async function talkRiedel(){
  await say("riedel","„Wie Sie wünschen. Die Vorstellung beginnt nicht ohne Sie.“");
 }
 async function enterHouse(){
- await walkTo(159,90); setFace(ME(),"back");
+ const wb=walkActor("riedel",172,90,"front"); await sleep(500); await walkTo(159,92); setFace(ME(),"back"); await wb;
  if(ST.flags.riedelNein) await say("riedel","„Wir hatten bereits das Vergnügen.“ Er macht sich eine Notiz.");
  await sleep(300); await fadeOut();
  await gotoRoom("halle",[160,138],"back");
@@ -265,7 +278,7 @@ function attention(n,txt){ ST.att=(ST.att||0)+n; toastTxt="Aufmerksamkeit +"+n+(
 async function skillOnce(key,name,val){ ST.rolls=ST.rolls||{}; if(key in ST.rolls) return ST.rolls[key]; const ok=await skill(name,val); ST.rolls[key]=ok; return ok; }
 const tried=k=>ST.rolls&&(k in ST.rolls);
 
-ROOMS.halle={bg:"halle",music:"salon",musvol:0.35,name:"Eingangshalle",
+ROOMS.halle={bg:"halle",music:"halle",musvol:1,name:"Eingangshalle",
  walk:[[2,144],[318,144],[318,114],[300,108],[272,104],[196,104],[124,104],[86,102],[40,113],[2,124]],
  scale:[102,0.47,144,1.0],
  actors:{diener:{spr:"diener",x:46,y:120,face:"front",name:"Diener",col:"#b8e0c8"},leib:{spr:"leib",x:118,y:107,face:"front",name:"Leibwächter",col:"#c8c8d8"}},
@@ -400,11 +413,11 @@ ROOMS.salon={bg:"salon",music:"salon",musvol:1,name:"Großer Salon",
   if(!ST.flags.salonIntro){ ST.flags.salonIntro=1;
    await narr("Kristalllüster, ein Streichquartett, vierzig Gäste. Stimmengewirr auf Französisch, Englisch und Russisch.");
    await narr("Ein schlanker Mann mit silbernem Haar kommt auf dich zu. An der rechten Hand ein Ring mit einem gelben Stein.");
-   const wv=walkActor("vautrin",104,124,"left"); await walkTo(60,126); setFace(ME(),"right"); await wv;
+   musPlay("vautrin"); const wv=walkActor("vautrin",104,124,"left"); await walkTo(60,126); setFace(ME(),"right"); await wv;
    await say("vautrin","„Sébastien Vautrin. Willkommen in meinem Haus. Ich hoffe, Sie sind bereit, heute Abend etwas Wahres zu sehen.“",{voice:"vautrin_begruessung"});
    await narr("Er gibt dir die Hand. Sein Händedruck ist kühl und trocken, wie Papier.");
    if(await skillOnce("ring","Verborgenes erkennen",SPOT[ST.char])) await ringSeen(); else await say(ME(),"Irgendetwas an seiner Hand … aber er hat sie schon zurückgezogen.");
-   await say("vautrin","„Fühlen Sie sich wie zu Hause. Das Diner ist um neun.“"); await walkActor("vautrin",157,101,"front");
+   await say("vautrin","„Fühlen Sie sich wie zu Hause. Das Diner ist um neun.“"); musPlay("salon"); await walkActor("vautrin",157,101,"front");
    await tick(5); }
   else if(ST.time>=45&&!ST.flags.adlerDa) await adlerKommt(); }};
 async function ringSeen(){ ST.flags.ring=1; await say(ME(),"Der Ring. Im gelben Stein ist eine Gravur: dasselbe verschlungene Zeichen wie auf meiner Einladung."); await sanity(1); note("Vautrins Ring trägt das Zeichen."); }
@@ -427,7 +440,7 @@ ACT.salon={
  "talk:quartett":()=>quartet(),"use:quartett":()=>quartet(),
  "use:halle":()=>toHalle(),"open:halle":()=>toHalle(),
  "look:vautrin":async()=>{ await say(ME(),"Sébastien Vautrin. Ruhig. Viel zu ruhig für einen Mann, der gleich vierzig Gäste unterhalten muss."); if(!ST.flags.ring&&!tried("ring2")){ if(await skillOnce("ring2","Verborgenes erkennen",SPOT[ST.char])) await ringSeen(); } },
- "talk:vautrin":()=>talkVautrin(),
+ "talk:vautrin":async()=>{ musPlay("vautrin"); await talkVautrin(); musPlay(ROOMS[ST.room].music); },
  "give:vautrin:telegramm":async()=>{ await say(ME(),"Das hier sollten Sie lesen."); await say("vautrin","Er liest. Er lächelt. „Ach, Konrad. Er glaubt, er nimmt etwas mit nach Berlin.“ Er gibt mir das Papier zurück."); await say("vautrin","„Behalten Sie es. Es ändert nichts. Morgen braucht hier niemand mehr irgendetwas.“"); attention(1); await tick(5); },
  "give:vautrin:champagner":()=>say("vautrin","„Danke, ich trinke nicht. Nicht mehr seit … nun.“"),
  "look:castel":()=>say(ME(),"Ein Herr mit grauem Bart und Ordensband. Minister Castel, öffentliche Arbeiten. Er schwitzt."),
