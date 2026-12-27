@@ -242,8 +242,8 @@ h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
 .deckbtn{display:flex;align-items:center;gap:10px;width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin-bottom:8px;text-align:left}
 .deckbtn:hover:not(:disabled){border-color:var(--gold);color:var(--gold2)}
 .deckbtn:disabled{opacity:.5;cursor:default}
-.cback{width:34px;height:48px;border-radius:4px;flex:0 0 auto;background:radial-gradient(circle at 50% 50%,#3d5a49 0,#24382d 60%,#18261e 100%);border:2px solid var(--gold);box-shadow:2px 2px 0 #18261e,4px 4px 0 #c9a13b66;position:relative}
-.cback::after{content:"✦";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--gold2);font-size:16px}
+.cback{width:34px;height:48px;border-radius:4px;flex:0 0 auto;background:#2f4a3d url(../img/loot_back.jpg) center/cover;border:2px solid var(--gold);box-shadow:2px 2px 0 #18261e,4px 4px 0 #c9a13b66;position:relative}
+.cback::after{content:"";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--gold2);font-size:16px}
 #drawFx{position:fixed;inset:0;z-index:55;pointer-events:none;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#0008;opacity:0;transition:opacity .25s}
 #drawFx.on{opacity:1}
 #drawFx .flip{width:260px;height:364px;perspective:1000px}
@@ -1321,11 +1321,11 @@ function kick(name){
 }
 function lootDraw(who){ const D=S.deck; if(!D||!D.pile.length){ return false; } const L=lootHere(); const i=L?D.pile.findIndex(c=>L.includes(c)):0; if(i<0) return false; const card=D.pile.splice(i,1)[0]; (D.inv[who]=D.inv[who]||[]).push(card); broadcast({t:"drawfx",who,card}); drawFx(who,card); changed(); return true; }
 let lootLocCur=null; function lootLocSel(){ return lootLocCur||(S.stage&&S.stage.id&&String(S.stage.id).startsWith("k:")?S.stage.id:"k:Karte2_Villa_Spieler"); }
-function makeLootCard(name,text,pic,cb){ const bg=new Image(); bg.onload=()=>{ const c=document.createElement("canvas"); c.width=377; c.height=528; const g=c.getContext("2d"); g.drawImage(bg,0,0);
-  if(pic){ g.save(); g.beginPath(); g.rect(124,100,140,124); g.clip(); const sc=Math.max(140/pic.width,124/pic.height); const w=pic.width*sc,h=pic.height*sc; g.drawImage(pic,194-w/2,162-h/2,w,h); g.restore(); }
-  else { g.fillStyle="#b9c7bd"; g.font="64px serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText("✦",194,162); }
-  g.fillStyle="#222"; g.textAlign="center"; g.textBaseline="middle"; g.font="16px 'EB Garamond',Georgia,serif"; wrapT(g,name,188,316,220,19);
-  g.font="15px 'EB Garamond',Georgia,serif"; wrapT(g,text,190,400,230,18); cb(c.toDataURL("image/jpeg",0.78)); }; bg.src=IMG("loot_blank"); }
+function makeLootCard(name,text,pic,cb){ const bg=new Image(); bg.onload=()=>{ const c=document.createElement("canvas"); c.width=750; c.height=1050; const g=c.getContext("2d"); g.drawImage(bg,0,0,750,1050);
+  if(pic){ g.save(); g.beginPath(); g.rect(212,205,346,240); g.clip(); const sc=Math.max(346/pic.width,240/pic.height); const w=pic.width*sc,h=pic.height*sc; g.drawImage(pic,385-w/2,325-h/2,w,h); g.restore(); }
+  else { g.fillStyle="#b9c7bd"; g.font="110px serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText("✦",385,325); }
+  g.fillStyle="#222"; g.textAlign="center"; g.textBaseline="middle"; g.font="32px 'EB Garamond',Georgia,serif"; wrapT(g,name,380,612,440,36);
+  g.font="28px 'EB Garamond',Georgia,serif"; wrapT(g,text,380,800,460,34); cb(c.toDataURL("image/jpeg",0.8)); }; bg.src=IMG("loot_front"); }
 function wrapT(g,t,x,y,w,lh){ if(!t) return; const ws=t.split(/\s+/); const lines=[]; let l=""; ws.forEach(wd=>{ const tt=l?l+" "+wd:wd; if(g.measureText(tt).width>w&&l){ lines.push(l); l=wd; } else l=tt; }); if(l) lines.push(l); const y0=y-(lines.length-1)*lh/2; lines.slice(0,4).forEach((ln,i)=>g.fillText(ln,x,y0+i*lh)); }
 function lootMove(who,card,to,isSL){ const D=S.deck; if(!D) return; const owner=isSL?Object.keys(D.inv).find(k=>(D.inv[k]||[]).includes(card)):who; if(!owner||!(D.inv[owner]||[]).includes(card)) return;
  D.inv[owner]=D.inv[owner].filter(x=>x!==card);
