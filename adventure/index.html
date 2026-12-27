@@ -47,7 +47,7 @@ function musInit(){ if(MUS.ctx) return; const C=new (window.AudioContext||window
  const pw=(duty)=>{ const n=32, re=new Float32Array(n), im=new Float32Array(n); for(let k=1;k<n;k++){ im[k]=0; re[k]=(2/(k*Math.PI))*Math.sin(k*Math.PI*duty); } return C.createPeriodicWave(re,im); };
  MUS.p25=pw(0.25); MUS.p12=pw(0.125); MUS.p50=pw(0.5);
  const len=C.sampleRate*0.5, nb=C.createBuffer(1,len,C.sampleRate), ch=nb.getChannelData(0); for(let i=0;i<len;i++) ch[i]=Math.random()*2-1; MUS.noise=nb; }
-function tone(t,f,dur,o){ const C=MUS.ctx; const g=C.createGain(); const osc=C.createOscillator();
+function tone(t,f,dur,o){ if(o.inst&&INST[o.inst]) return tone16(t,f,dur,o); const C=MUS.ctx; const g=C.createGain(); const osc=C.createOscillator();
  if(o.wave==="tri") osc.type="triangle"; else if(o.wave==="saw") osc.type="sawtooth"; else if(o.wave==="sine") osc.type="sine"; else osc.setPeriodicWave(MUS[o.wave||"p25"]);
  osc.frequency.setValueAtTime(f,t); if(o.vib){ const l=C.createOscillator(), lg=C.createGain(); l.frequency.value=5.2; lg.gain.value=f*0.006; l.connect(lg); lg.connect(osc.frequency); l.start(t+0.12); l.stop(t+dur+0.05); }
  if(o.slide) osc.frequency.exponentialRampToValueAtTime(f*o.slide,t+dur);
@@ -1192,7 +1192,7 @@ ACT.wintergarten={
  "give:brun:ehering":()=>say("brun","Er sieht den Ring an und wird blass. „Nein. Den will ich nicht. Zeigen Sie ihn ihm, nicht mir.“"),
 };
 async function teich(){ await say(ME(),"Schwarzes, stilles Wasser. Durch die Glaskuppel fällt kein Mondlicht.");
- if(ST.flags.f8) return say(ME(),"Ich sehe nicht noch einmal hinein. Ich weiß, was dort scheint."); ST.flags.f8=1;
+ if(ST.flags.f8) return say(ME(),"Ich sehe nicht noch einmal hinein. Ich weiß, was dort scheint."); ST.flags.f8=1; grusel();
  await narr("Und doch spiegeln sich im Wasser zwei helle Punkte, tief über einem Horizont, den es hier nicht gibt. Ein Himmel, der nicht zu Paris gehört.");
  if(!await skillOnce("f8sta","Stabilität",ST.sta)) await sanity(1+Math.floor(Math.random()*4)); else await sanity(1);
  note("Im Teich des Wintergartens spiegeln sich zwei Sonnen."); 
@@ -2237,7 +2237,7 @@ async function tresorFinale(){
  await narr("Im Tresor liegt nur ein gelber Umschlag. Darin: eine Einladung auf schwerem Papier. „Monsieur Vautrin bittet M. Lambert … Samstag, 17. Oktober, 20 Uhr, Villa Vautrin, Saint-Cloud.“");
  addItem("einladung"); note("Févriers Tresor: eine Einladung für „M. Lambert“ – heute Abend, 20 Uhr, Villa Vautrin in Saint-Cloud.");
  await say(ME(),line({hale:"Lambert. Ein Name ohne Gesicht. Dann wird es heute Abend meins sein.",marchand:"M. Lambert. Eine Rolle, die ich noch nie gespielt habe. Ich werde sie lernen müssen, bevor der Vorhang aufgeht.",morrow:"Eine Eintrittskarte. Ich bin schon in schlimmere Häuser gegangen. Nicht viele.",albers:"Février hat sich nicht getraut, selbst hinzugehen. Ich verstehe ihn. Ich gehe trotzdem.",ashby:"Gelbes Papier. Natürlich ist es gelb."}));
- await sleep(400); ST.flags._mannImFenster=performance.now(); sfx("knarr");
+ await sleep(400); ST.flags._mannImFenster=performance.now(); sfx("knarr"); grusel();
  await narr("Etwas bewegt sich am Rand meines Blicks. Draußen, im Hof, unter der Wäscheleine, steht ein Mann in Grau. Melone. Er sieht nicht herein. Er summt.");
  zugSumm&&zugSumm(true); await sanity(1); await sleep(Math.max(300,5200-(performance.now()-ST.flags._mannImFenster))); ST.flags._mannImFenster=0; ST.flags.mannGesehen=1; zugSumm&&zugSumm(false);
  await narr("Ich blinzle. Der Hof ist leer. Nur die Wäsche bewegt sich, obwohl kein Wind geht.");
@@ -2644,7 +2644,7 @@ ACT.garderobe={
  "take:tuch":async()=>{ ST.flags.tuchGen=1; addItem("seidentuch"); await say(ME(),"Ich nehme eines. Wenn ich nicht hinsehen will, brauche ich etwas, das mir hilft."); }};
 async function neunterSpiegel(){ const F=ST.flags;
  if(F.spiegel9) return say(ME(),"Ich sehe nicht noch einmal hinein. Ich weiß, wer mich daraus ansieht.");
- F.spiegel9=1; await narr("Der neunte Spiegel hat keinen Namen. Sein Glas ist dunkel, als wäre dahinter ein anderer Raum ohne Licht.");
+ F.spiegel9=1; grusel(); await narr("Der neunte Spiegel hat keinen Namen. Sein Glas ist dunkel, als wäre dahinter ein anderer Raum ohne Licht.");
  await narr("Dann steht dort jemand. Ein Narr in Gelb und Schwarz, mit Schellen, die keinen Ton machen. Er lächelt mich an und legt den Finger auf die Lippen.");
  if(ST.char==="ashby"){ await say(ME(),"Hinter ihm, ganz klein: ein See. Und zwei Sonnen. Er zeigt auf eine von ihnen. Dann auf mich."); note("Im neunten Spiegel: der Narr – er zeigt mir die zwei Sonnen."); }
  else note("Im neunten Spiegel steht ein Narr und lächelt.");
@@ -2833,13 +2833,13 @@ async function stufe2(){ const inS=ST.room==="vtheater";
  else await narr("Von oben, gedämpft: das Geräusch schwerer Riegel. Halb zwölf. Dann ein Wind, wo kein Wind sein kann.");
  if(!ST.flags.bombeAus&&!ST.flags.bumm) await say(ME(),"Und unter allem, ganz leise, ein Ticken.");
  note("23:30 – Zweiter Akt. Die Türen sind verriegelt."); }
-async function stufe3(){ const inS=ST.room==="vtheater";
+async function stufe3(){ const inS=ST.room==="vtheater"; grusel();
  if(inS){ ROOMS.vtheater.prep(); musPlay("fremd"); await narr("Aus dem Nebel über dem See tritt eine Gestalt, die nicht zur Truppe gehört. Eine glatte, blasse Maske ohne Augenlöcher, ein Umhang in Fetzen, gelb wie alte Zähne.");
   await narr("Die Schauspieler weichen zurück. Cassilda sinkt auf die Knie. Der Fremde hebt eine Hand zu seiner Maske.");
   if(blind()) await sanity(1); else if(!await skillOnce("st3","Stabilität",ST.sta)) await sanity(roll(1,8)); else await sanity(roll(1,4)); }
  else await narr("Über mir wird es vollkommen still. Vierzig Menschen halten den Atem an. Jemand ist auf die Bühne getreten.");
  note("23:50 – Der Fremde steht auf der Bühne. Spätestens um Mitternacht nimmt er die Maske ab."); }
-async function demaskierung(){ ST.flags.spielEnde=1; await narr("Er nimmt die Maske ab.");
+async function demaskierung(){ ST.flags.spielEnde=1; grusel(); await narr("Er nimmt die Maske ab.");
  await narr("Ihr solltet wegsehen. Ihr wisst, dass ihr wegsehen solltet. Unter der Maske ist nichts, und dieses Nichts sieht euch an.");
  await narr("Die Wände des Theaters falten sich nach außen wie Papier, und hinter ihnen ist kein Paris mehr."); await sanity(roll(5,20)); await fadeOut(); await ending(4); }
 async function explosion(){ const r=ST.room, sicher=["weinkeller"].includes(r)||ST.flags.flucht;
@@ -3100,6 +3100,59 @@ function knall(){ rauschen(3.5,2400,0.9); setTimeout(()=>rauschen(4,500,0.6),120
   return o; };
   const pu=R.under; R.under=function(now){ pu&&pu(now); const lo=actors.louis; if(lo){ const a=0.18+0.08*Math.sin(now/70)+0.05*Math.sin(now/23); const gr=g.createRadialGradient(lo.x+6,lo.y-26,1,lo.x+6,lo.y-26,26); gr.addColorStop(0,`rgba(255,200,110,${a})`); gr.addColorStop(1,"rgba(255,200,110,0)"); g.fillStyle=gr; g.fillRect(lo.x-30,lo.y-60,70,70); }
    const so=actors.souffleur; if(so&&ST.flags.dunkel){ const a=0.22+0.1*Math.sin(now/40); const gr=g.createRadialGradient(so.x-8,so.y-34,1,so.x-8,so.y-34,34); gr.addColorStop(0,`rgba(255,210,120,${a})`); gr.addColorStop(1,"rgba(255,210,120,0)"); g.fillStyle=gr; g.fillRect(so.x-50,so.y-80,90,90); } }; }
+
+/* ---------- 16-Bit-Klang: Instrumente aus mehreren Oszillatoren, Hall, Stereo ---------- */
+const INST={
+ strings:{w:[["sawtooth",1,-0.006],["sawtooth",1,0.006],["sawtooth",0.6,0]],lp:1900,a:0.22,r:0.45,vib:0.004,k:0.42},
+ cello:{w:[["sawtooth",1,-0.004],["sawtooth",0.8,0.004]],lp:900,a:0.14,r:0.4,vib:0.003,k:0.55},
+ choir:{w:[["triangle",1,-0.009],["triangle",1,0.009],["sine",0.7,0]],lp:1300,a:0.45,r:0.8,vib:0.005,k:0.6},
+ voice:{w:[["triangle",1,0],["sine",0.5,0.003]],lp:2200,a:0.12,r:0.3,vib:0.008,k:0.9},
+ piano:{w:[["triangle",1,0],["sine",0.35,0,2],["sine",0.15,0.002,3]],lp:2800,a:0.003,pluck:1.8,k:1.1},
+ harp:{w:[["sine",1,0],["triangle",0.25,0,2]],lp:3200,a:0.002,pluck:1.3,k:1.0},
+ harpsi:{w:[["square",0.5,0],["sawtooth",0.4,0.002,2]],lp:3000,a:0.002,pluck:0.5,k:0.45},
+ organ:{w:[["sine",1,0],["sine",0.5,0,2],["sine",0.25,0,4]],lp:2600,a:0.03,r:0.12,k:0.7},
+ accordion:{w:[["square",0.6,-0.008],["square",0.6,0.008],["sawtooth",0.3,0,2]],lp:2100,a:0.04,r:0.12,vib:0.006,k:0.35},
+ flute:{w:[["sine",1,0],["triangle",0.2,0,2]],lp:2600,a:0.08,r:0.2,vib:0.007,k:1.0},
+ bass:{w:[["triangle",1,0],["sine",0.6,0,0.5]],lp:700,a:0.004,pluck:0.9,k:1.2},
+ bell:{w:[["sine",1,0],["sine",0.4,0,2.76],["sine",0.2,0,5.4]],lp:5000,a:0.002,pluck:2.4,k:0.9}};
+function musRevInit(){ if(MUS.rev||!MUS.ctx) return; const C=MUS.ctx, len=Math.floor(C.sampleRate*2.6), ir=C.createBuffer(2,len,C.sampleRate);
+ for(let ch=0;ch<2;ch++){ const d=ir.getChannelData(ch); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6); }
+ MUS.rev=C.createConvolver(); MUS.rev.buffer=ir; MUS.revG=C.createGain(); MUS.revG.gain.value=0.42; MUS.rev.connect(MUS.revG); MUS.revG.connect(MUS.master); }
+function tone16(t,f,dur,o){ const C=MUS.ctx; musRevInit(); const P=INST[o.inst]; const g=C.createGain(); const fl=C.createBiquadFilter(); fl.type="lowpass"; fl.frequency.value=o.lp||P.lp; fl.Q.value=0.4;
+ const pan=C.createStereoPanner?C.createStereoPanner():null; if(pan) pan.pan.value=o.pan??0;
+ const oscs=P.w.map(([typ,amp,det,mul])=>{ const os=C.createOscillator(); os.type=typ; os.frequency.setValueAtTime(f*(mul||1)*(1+(det||0)),t); if(o.slide) os.frequency.exponentialRampToValueAtTime(f*(mul||1)*o.slide,t+dur); const ag=C.createGain(); ag.gain.value=amp; os.connect(ag); ag.connect(fl); return os; });
+ if(P.vib){ const l=C.createOscillator(), lg=C.createGain(); l.frequency.value=5.3; lg.gain.value=f*P.vib; l.connect(lg); oscs.forEach(os=>lg.connect(os.frequency)); l.start(t+0.15); l.stop(t+dur+0.6); }
+ const v=(o.v||0.1)*P.k*1.9, a=o.a16??P.a, r=P.r||0.2; g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v,t+a);
+ let end=t+dur+r; if(P.pluck){ const pl=Math.min(dur+0.6,P.pluck); g.gain.exponentialRampToValueAtTime(Math.max(0.0004,v*0.03),t+a+pl); end=t+a+pl+0.05; } else { g.gain.setValueAtTime(v*0.85,t+Math.max(a,dur)); g.gain.linearRampToValueAtTime(0.0001,t+dur+r); }
+ fl.connect(g); let out=g; if(pan){ g.connect(pan); out=pan; } out.connect(MUS.out||MUS.master); if(MUS.rev) out.connect(MUS.rev);
+ oscs.forEach(os=>{ os.start(t); os.stop(end+0.05); }); }
+// Stücke neu instrumentieren (16 Bit) – Muster bleiben, Klang und Stereo ändern sich
+const SONG16={
+ titel:{0:["strings",-0.2],1:["piano",0.15],2:["choir",0]},
+ halle:{0:["harp",0.3],1:["bell",-0.3],2:["strings",0],3:["bass",0]},
+ vautrin:{0:["cello",-0.15],1:["organ",0.2],2:["bass",0]},
+ salon:{0:["strings",-0.25],1:["cello",0.2],2:["bass",0],3:["harp",0.35]},
+ london:{0:["piano",-0.1],1:["piano",0.2],2:["strings",0]},
+ erkunden:{0:["bell",0.3],1:["choir",-0.1],2:["cello",0]},
+ diner:{0:["piano",-0.15],1:["bass",0],2:["piano",0.25]},
+ zug:{1:["bass",0],2:["choir",-0.2]},
+ auffahrt:{0:["cello",0],1:["harp",0.3],2:["strings",-0.25]},
+ paris:{0:["harp",0.3],1:["accordion",-0.15],2:["harp",0.35]},
+ laden:{0:["cello",-0.1],1:["harpsi",0.2]},
+ keller:{0:["cello",0],1:["bell",0.3]},
+ arbeit:{1:["bass",0],2:["flute",-0.2]},
+ biblio:{0:["harp",-0.2],1:["bell",0.25]},
+ winter:{0:["choir",-0.15],1:["harp",0.2]},
+ gang:{0:["piano",0.1],1:["strings",-0.2]},
+ unter:{1:["cello",0],2:["bell",0.3]},
+ akt1:{0:["harp",0.25],1:["harpsi",-0.2]},
+ akt2:{0:["choir",0],1:["voice",-0.1]},
+ fremd:{0:["cello",0],1:["choir",0.2]}};
+function applySong16(){ Object.entries(SONG16).forEach(([k,P])=>{ const S0=SONGS[k]; if(!S0) return; Object.entries(P).forEach(([i,[inst,pan]])=>{ const p=S0.parts[i]; if(p&&!p.drum){ p.inst=inst; p.pan=pan; } }); }); }
+// Schauriger Akzent über der laufenden Musik: Streicher-Cluster und ein tiefer Schlag
+function grusel(){ if(!MUS.ctx||!MUS.on) return; musInit(); const C=MUS.ctx, t=C.currentTime+0.05, prevOut=MUS.out; MUS.out=null;
+ [["C#3",0],["D3",0.15],["G#3",0.3],["A3",0.45]].forEach(([n,d])=>tone16(t+d,NOTE(n),3.2-d,{inst:"strings",v:0.07,pan:d-0.2}));
+ tone16(t,NOTE("C2"),2.6,{inst:"cello",v:0.1,slide:0.92}); tone16(t+0.2,NOTE("D6"),2.8,{inst:"bell",v:0.04,pan:0.4}); hit(t,"k"); MUS.out=prevOut; }
 /* ---------- Zwischenszenen: über beide Ränder verlassen ---------- */
 ["mouffetard","gare","quai","theater"].forEach(rn=>{ const R=ROOMS[rn]; if(!R) return; const w=R.hot.find(h=>h.id==="weiter"); if(!w) return; const left=w.walk[0]<160;
  R.hot.push({id:"weiter2",n:w.n,r:left?[312,104,320,144]:[0,104,8,144],walk:left?[314,130]:[6,130],face:left?"right":"left",exit:true});
@@ -3277,7 +3330,7 @@ ACT.leichenhalle={ "use:tuer":()=>londonPlan(),
  "look:lampe":()=>say(ME(),"Die Gaslampe zischt und flackert. Bei jedem Flackern scheint Henrys Lächeln breiter."),
  "look:ainsworth":()=>say(ME(),"Dr. Ainsworth, Polizeiarzt. Runde Brille, graue Koteletten, Gummihandschuhe."),
  "talk:ainsworth":()=>talkAinsworth()};
-async function leicheSehen(){ const F=ST.flags; await say(ME(),"Das Lächeln. Es ist nicht der Totenstarre geschuldet.");
+async function leicheSehen(){ const F=ST.flags; if(!F.leicheGesehen) grusel(); await say(ME(),"Das Lächeln. Es ist nicht der Totenstarre geschuldet.");
  if(!F.leicheGesehen){ F.leicheGesehen=1; if(!await skillOnce("leicheSta","Stabilität",ST.sta)) await sanity(roll(1,3)); }
  if(ST.char==="albers"&&!tried("ainsMed")){ if(await skillOnce("ainsMed","Medizin (schwer)",hard(MED[ST.char]||70))){ await leicheTinte(); return; } }
  if(!F.ainsTinte) await say(ME(),"Seine linke Hand ist zur Faust gekrümmt. Unter den Nägeln … etwas Gelbes? Mit bloßem Auge kann ich es nicht erkennen."); }
@@ -3439,7 +3492,7 @@ async function knopfFinden(){ if(ST.inv.includes("knopf")) return; if(!await ski
 // Im Zug: den Manschettenknopf wiedererkennen
 ACT.zug&&(ACT.zug["give:summer:knopf"]=ACT.zug["use:summer:knopf"]=async()=>{ await say(ME(),"Ich lege den Manschettenknopf auf das Tischchen zwischen uns."); await say("summer","Er sieht ihn lange an. Dann schiebt er den Ärmel zurück. An seiner Manschette fehlt genau dieser Knopf. „Sie haben ihn gefunden. Dann sind Sie eingeladen.“"); await sanity(1); note("Im Zug: Der summende Mann ist derselbe wie auf dem Friedhof in Highgate."); });
 
-applySongFx();
+applySongFx(); applySong16();
 // Grafiken vorladen
 ["auffahrt","halle","salon","club","ashcombe","speise","cine_london","cine_brief","cine_faehre","cine_zug","cine_zug_leer","titelbild","cine_meer","fx_schiff","fx_wellen","cine_bahn","fx_zug","zug","galerie","bibliothek","arbeitszimmer","wintergarten","fx_flamme_s","fx_flamme_l","cine_clubaussen","cine_lesezimmer","cine_ashcombe","cine_buch","cine_carcosa","mouffetard","mouffetard_offen","laden","laden_luke","hinterzimmer","keller","galerie_offen","galerie_halb","pr_katze","pr_katze_sprung","pr_leiter","puz_regal","puz_schloss","puz_tresor","puz_buch0","puz_buch1","puz_buch2","puz_buch3","puz_buch4","puz_buch5","gare","quai","theater","puz_stadtplan","pr_pass1_a","pr_pass1_b","pr_pass2_a","pr_pass2_b","pr_crowd0","pr_crowd1","pr_crowd2","pr_crowd3","pr_taube0","pr_taube1","pr_taube2","pr_taube3","pr_taube4","pr_tflug0","pr_tflug1","pr_tflug2","pr_tflug3"].forEach(img); ["fevrier","picard","junge","gaspard","portier","hale_act","marchand_act","morrow_act","albers_act","albers_L","albers_actL","albers_put","ashby_act","hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs","colette"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
 Object.entries(ITEMS).forEach(([k,I])=>img("it_"+(I.icon||k)));
