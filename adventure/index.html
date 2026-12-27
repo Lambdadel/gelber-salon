@@ -1196,7 +1196,7 @@ async function rede(){ busy=true; await narr("Halb elf. Irgendwo im Haus klingt 
  { const pa=applaus(3000); await narr("Applaus. Adler klatscht als Letzter."); await pa; } lookAt=null;
  if(await skillOnce("redePsy","Psychologie",PSY[ST.char])){ await say(ME(),"Er meint jedes Wort wörtlich. Jedes einzelne."); note("Vautrins Rede: Er meint jedes Wort wörtlich."); }
  if(actors.duclos) await say(ME(),"Madame Duclos’ Lippen bewegen sich. Sie spricht jeden Satz lautlos mit – bevor er ihn ausspricht.");
- busy=false; await fadeOut(); await chapterEnd(4); }
+ busy=false; await fadeOut(); await k5Start(); }
 
 
 
@@ -1345,12 +1345,14 @@ function applausSound(ms){ if(!MUS.on) return; musInit(); const C=MUS.ctx; const
   const pan=C.createStereoPanner?C.createStereoPanner():null; src.connect(f); f.connect(gn); if(pan){ pan.pan.value=Math.random()*1.6-0.8; gn.connect(pan); pan.connect(C.destination); } else gn.connect(C.destination); src.start(t); } }
 /* ---------------- Enden ---------------- */
 const ENDINGS={
- 1:{t:"Der Vorhang bleibt unten",x:"…"},
- 2:{t:"Feuer im Salon",x:"…"},
- 3:{t:"Hélène",x:"…"},
- 4:{t:"Der zweite Akt",x:"…"},
- 5:{t:"Flucht nach Paris",x:"Du fährst durch die Nacht zurück nach Paris. Im Rückspiegel wird die Villa kleiner, und das gelbe Licht in ihren Fenstern bleibt erstaunlich lange gleich groß.\n\nDrei Tage später, Le Matin, Seite 4:\n„BRAND IN SAINT-CLOUD – Gesellschaft eines Kunstsammlers spurlos verschwunden. Unter den Vermissten zwei Minister.“\n\nDu schneidest den Artikel aus. Du weißt nicht, warum. Du bewahrst ihn auf, bis du stirbst."}};
-async function ending(n){ if(!ST.endings.includes(n)){ ST.endings.push(n); localStorage.setItem("gs-adv-endings",JSON.stringify(ST.endings)); } const E=ENDINGS[n]; await endScreen({title:"Ende "+n+" von 5",sub:E.t,text:E.x}); }
+ 1:{t:"Der Vorhang fällt",x:"Vautrin bricht in der Loge zusammen wie eine Marionette, der man die Fäden durchgeschnitten hat. Die Blassen bleiben stehen, wo sie stehen, und schminken sich nie wieder ab.\n\nAdler flieht noch in derselben Nacht nach Berlin. Von dem Manuskript bleibt ein Häufchen Asche im Souffleurkasten, das am Morgen niemand wegfegen will."},
+ 2:{t:"Asche und Ruinen",x:"Das Tor bleibt zu. Aber vierzig Menschen sterben im kleinen roten Theater, und mit ihnen zwei Minister, ein Bankier und ein Mann, der nur gekommen war, um die Wahrheit hinter der Maske zu sehen.\n\nDie Zeitungen sprechen vom schlimmsten Anschlag seit dem Krieg. In den Fabriken von Billancourt spricht man leiser darüber – und länger."},
+ 3:{t:"Hélène",x:"Vautrin hält das Stück selbst an. Das Tor ist heute Nacht zu – aber nicht für immer. In der Verwirrung verschwindet das Manuskript, zusammen mit Madame Duclos.\n\nVautrin verkauft die Villa im Frühjahr. Man sagt, er sitze jetzt jeden Abend in einem Café am Seineufer und höre einer Sängerin zu, die nicht singen kann."},
+ 4:{t:"Der zweite Akt",x:"Wer überlebt, erwacht Tage später am Seineufer, nass und ohne Erinnerung an den Weg dorthin – mit gelben Rändern an den Fingernägeln.\n\nIn manchen Nächten, wenn es ganz still ist, hört man das Lied immer noch. Es kommt vom Wasser her."},
+ 5:{t:"Flucht nach Paris",x:"Du fährst durch die Nacht zurück nach Paris. Im Rückspiegel wird die Villa kleiner, und das gelbe Licht in ihren Fenstern bleibt erstaunlich lange gleich groß.\n\nDrei Tage später, Le Matin, Seite 4:\n„BRAND IN SAINT-CLOUD – Gesellschaft eines Kunstsammlers spurlos verschwunden. Unter den Vermissten zwei Minister.“\n\nDu schneidest den Artikel aus. Du weißt nicht, warum. Du bewahrst ihn auf, bis du stirbst."},
+ 6:{t:"Dunkelheit",x:"Das Stück endet im Dunkeln, in Panik und Geschrei. Das Tor ist heute Nacht zu – aber nicht für immer.\n\nAls die Lichter wieder brennen, ist der Souffleurkasten leer. Lebt Vautrin, versucht er es an einem anderen Ort erneut. Vielleicht in London. Vielleicht in Berlin."},
+ 7:{t:"Nach London",x:"Du bringst das Manuskript nach England, in gelbes Leinen gewickelt, auf dem Schoß, die ganze Überfahrt lang. Pembroke nimmt es in Empfang, schließt es in seinen Tresor und bedankt sich mit zu warmen Händen.\n\nIm Dezember lädt er dich zu einer „kleinen Lesung“ nach Oxford ein."}};
+async function ending(n,x){ if(!ST.endings.includes(n)){ ST.endings.push(n); localStorage.setItem("gs-adv-endings",JSON.stringify(ST.endings)); } const E=ENDINGS[n]; await endScreen({title:"Ende "+n+" von 7",sub:E.t,text:x||E.x}); }
 
 /* ---------------- Hilfsfunktionen für Szenen ---------------- */
 const ME=()=>"me";
@@ -1402,18 +1404,20 @@ function endScreen(o){ return new Promise(r=>{ ambStop(); musPlay("titel"); endi
 
 /* ---------------- Spiel starten ---------------- */
 let startAt="prolog";
-const CHAPS=[["prolog","Prolog · London","Reform Club, Ashcombes Wohnung, die Reise"],["zug","Prolog · Die Reise","Fähre und Zug durch die Bretagne"],["paris","Prolog · Paris","Le Chat Noir, Rue Mouffetard"],["k1","Kapitel 1 · Die Auffahrt","Ankunft an der Villa Vautrin"],["k2","Kapitel 2 · Der Empfang","Eingangshalle und Salon, 20:00 Uhr"],["k3","Kapitel 3 · Das Diner","Speisesaal, 21:00 Uhr"],["k4","Kapitel 4 · Die Villa erkunden","Galerie, Bibliothek, Arbeitszimmer, Wintergarten · 21:45"]];
+const CHAPS=[["prolog","Prolog · London","Reform Club, Ashcombes Wohnung, die Reise"],["zug","Prolog · Die Reise","Fähre und Zug durch die Bretagne"],["paris","Prolog · Paris","Le Chat Noir, Rue Mouffetard"],["k1","Kapitel 1 · Die Auffahrt","Ankunft an der Villa Vautrin"],["k2","Kapitel 2 · Der Empfang","Eingangshalle und Salon, 20:00 Uhr"],["k3","Kapitel 3 · Das Diner","Speisesaal, 21:00 Uhr"],["k4","Kapitel 4 · Die Villa erkunden","Galerie, Bibliothek, Arbeitszimmer, Wintergarten · 21:45"],["k5","Kapitel 5 · Der Wintergarten","Duclos im Teich, Garderobe, Unterbühne · 22:40"],["k6","Kapitel 6 · Die Aufführung","Das Theater, 23:00 Uhr – bis Mitternacht"]];
 let chapBoxes=[];
 function drawChap(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); txt("Kapitel wählen",160,10,"#e8c44a","center",11,true); chapBoxes=[];
- CHAPS.forEach(([k,t,d],i)=>{ const y=22+i*22; const hl=mouse.y>=y&&mouse.y<y+20&&mouse.x>40&&mouse.x<280; chapBoxes.push([k,y]); g.fillStyle=hl?"#2a2440":"#17141f"; g.fillRect(px(40),px(y),px(240),px(20)); txt(t,160,y+1,hl?"#ffe060":"#e8e0c8","center",9,true); txt(d,160,y+11,"#a89a80","center",7,false); });
+ CHAPS.forEach(([k,t,d],i)=>{ const c=i<5?0:1, x=8+c*156, y=26+(i%5)*31; const hl=mouse.y>=y&&mouse.y<y+28&&mouse.x>x&&mouse.x<x+148; chapBoxes.push([k,x,y]); g.fillStyle=hl?"#2a2440":"#17141f"; g.fillRect(px(x),px(y),px(148),px(28)); txt(t,x+74,y+2,hl?"#ffe060":"#e8e0c8","center",8,true); wrap(d,140,6).slice(0,2).forEach((l,j)=>txt(l,x+74,y+12+j*7,"#a89a80","center",6,false)); });
  txt("Zurück",160,184,mouse.y>=182&&mouse.y<194?"#ffe060":"#9ad0ff","center",9,false); }
-function chapClick(){ if(mouse.y>=182&&mouse.y<194){ mode="title"; return; } const b=chapBoxes.find(([k,y])=>mouse.y>=y&&mouse.y<y+20&&mouse.x>40&&mouse.x<280); if(b){ startAt=b[0]; mode="select"; } }
+function chapClick(){ if(mouse.y>=182&&mouse.y<194){ mode="title"; return; } const b=chapBoxes.find(([k,x,y])=>mouse.y>=y&&mouse.y<y+28&&mouse.x>x&&mouse.x<x+148); if(b){ startAt=b[0]; mode="select"; } }
 async function startGame(ch){
  ST=JSON.parse(JSON.stringify(G0)); ST.endings=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]");
  ST.char=ch; ST.inv=CHARS[ch].start.slice(); ST.sta=CHARS[ch].sta; ST.flags={};
  if(startAt==="paris"){ ST.inv=ST.inv.filter(k=>k!=="einladung"&&k!=="schluessel"); ST.flags.clubIntro=1; await parisStart(); return; }
  if(startAt==="zug"){ ST.inv=ST.inv.filter(k=>k!=="einladung"); ST.flags.clubIntro=1; await travel(); return; }
  if(startAt==="k1"){ await gotoRoom("auffahrt",[160,140],"back"); return; }
+ if(startAt==="k5"||startAt==="k6"){ Object.assign(ST.flags,{intro:1,halleIntro:1,salonIntro:1,adlerDa:1,gong:1,dinerIntro:1,dinerEnde:1,salonQuiet:1,k4:1,rede:1,colDone:1}); ST.inv.push("maske","programm"); ST.time=150; ST.tmax=150;
+  if(startAt==="k5"){ await k5Start(); return; } ST.flags.k5=1; ST.time=180; ST._k6go=1; await gotoRoom("theatergang",[270,104],"front"); await k6Start(); return; }
  if(startAt==="k4"){ Object.assign(ST.flags,{intro:1,halleIntro:1,salonIntro:1,adlerDa:1,gong:1,dinerIntro:1,dinerEnde:1,salonQuiet:1}); ST.inv.push("maske","programm"); await k4Start(); return; }
  if(startAt==="k3"){ ST.flags.intro=1; ST.flags.halleIntro=1; ST.flags.salonIntro=1; ST.flags.adlerDa=1; ST.flags.gong=1; ST.inv.push("maske"); ST.time=60; ST.tmax=105; await gotoRoom("speise",[174,124],"back"); return; }
  if(startAt==="k2"){ ST.flags.intro=1; ST.flags.halleIntro=0; ST.inv.push("maske"); ST.time=0; ST.flags.hintertuer=1; await gotoRoom("halle",[160,140],"back"); return; }
@@ -1766,7 +1770,7 @@ function drawEnding(now){
  const a=Math.min(1,(now-E.start)/1200); g.globalAlpha=a;
  txt(E.title,160,16,"#e8c44a","center",13,true); txt(E.sub||"",160,36,"#c8c0a8","center",9,true);
  let y=56; E.text.split("\n").forEach(p=>{ if(!p.trim()){ y+=5; return; } wrap(p,280,7).forEach(l=>{ txt(l,160,y,"#e8e0c8","center",7,false); y+=9; }); });
- if(!E.demo){ txt("Gefundene Enden: "+(ST?ST.endings.length:0)+" / 5",160,182,"#777","center",7,false); }
+ if(!E.demo){ txt("Gefundene Enden: "+(ST?ST.endings.length:0)+" / 7",160,182,"#777","center",7,false); }
  txt("Klicken für das Titelbild",160,191,`rgba(154,208,255,${0.5+0.5*Math.sin(now/400)})`,"center",7,false);
  g.globalAlpha=1;
 }
@@ -1825,7 +1829,7 @@ function openPuz(p){ return new Promise(r=>{ PUZ=Object.assign(p,{resolve:r,t0:p
 function closePuz(v){ if(!PUZ) return; const r=PUZ.resolve; PUZ=null; mode="play"; r&&r(v); }
 function pimg(n,x,y,w,h){ const im=img(n); if(!im.complete||!im.width) return; g.imageSmoothingEnabled=false; g.drawImage(im,px(x),px(y),px(w??im.width),px(h??im.height)); }
 function puzFrame(title){ g.fillStyle="#08070c"; g.fillRect(0,0,px(W),px(H)); }
-function puzFoot(){ g.fillStyle="#000"; g.fillRect(0,px(180),px(W),px(20)); if(PUZ.msg) txt(PUZ.msg,8,184,"#e8e0c8","left",7,false);
+function puzFoot(){ g.fillStyle="#000"; g.fillRect(0,px(180),px(W),px(20)); if(PUZ.msg){ const L=wrap(PUZ.msg,250,7); if(L.length===1) txt(PUZ.msg,8,184,"#e8e0c8","left",7,false); else { const L2=wrap(PUZ.msg,250,6); L2.slice(0,2).forEach((l,i)=>txt(l,8,181+i*9,"#e8e0c8","left",6,false)); } }
   const hl=mouse.y>=182&&mouse.x>=270; txt("Zurück",312,184,hl?"#ffe060":"#9ad0ff","right",8,false); }
 function puzBack(x,y){ if(y>=182&&x>=270){ closePuz(false); return true; } return false; }
 
@@ -2367,9 +2371,561 @@ async function tuchZiehen(){ await walkTo(238,124); setFace("me","back"); const 
  await wipe("galerie_offen",TUCH_RECT,"fade",420); ST.flags._tuch=0; ST.flags.f6=1; sfx("klack");
  await narr("Ich greife in den schweren Stoff und ziehe. Das schwarze Tuch rutscht von der Staffelei und sackt zu einem Haufen auf dem Parkett zusammen."); }
 
+/* =====================================================================
+   Kapitel 5 · Der Wintergarten (22:45–23:00)  ·  Kapitel 6 · Die Aufführung (23:00–24:00)
+   Räume: Theatergang, Garderobe, Unterbühne, Weinkeller, Theatersaal
+   Rätsel: Sicherungskasten (Logik), Bombe (Drahtreihenfolge), Souffleurkasten
+   ===================================================================== */
+const FIST={hale:25,marchand:20,morrow:60,albers:20,ashby:25},
+ SING={hale:15,marchand:80,morrow:20,albers:20,ashby:30}, MED={hale:5,marchand:5,morrow:15,albers:70,ashby:5},
+ MECH={hale:20,marchand:15,morrow:65,albers:30,ashby:20};
+const FIRE=["feuerzeug","streich","kerze_an"], hasFire=()=>FIRE.some(k=>ST.inv.includes(k));
+const STUFE=()=>{ const p=ST.play||0, F=ST.flags; if(!F.k6||F.spielEnde) return 0; const s=p<30?1:p<50?2:p<60?3:4; return Math.max(s,F.stufe3?3:F.stufe2?2:1); };
+const blind=()=>ST.flags.binde;   // Seidentuch vor den Augen
+const roll=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const erstmals=k=>{ ST.rolls=ST.rolls||{}; if(k in ST.rolls) return false; ST.rolls[k]=1; return true; };
+
+Object.assign(ITEMS,{
+ halbmaske:{n:"Weiße Halbmaske",icon:"halbmaske",look:"Eine weiße Halbmaske aus gestärktem Leinen. Innen, mit Bleistift: eine Sitznummer. Meine."},
+ seidentuch:{n:"Schwarzes Seidentuch",icon:"seidentuch",look:"Ein langes schwarzes Seidentuch aus der Garderobe. Dicht genug, um nichts mehr zu sehen, wenn man es sich um die Augen bindet."},
+ schere:{n:"Schminkschere",icon:"schere",look:"Eine kleine, scharfe Schere vom Schminktisch. Für Perückenhaar gedacht. Taugt auch für Draht."},
+ sicherungsplan:{n:"Zettel des Elektrikers",icon:"zettel",look:"„Sicherungen, von links: 1. Die Halle bekommt die erste, wie immer. 2. Bühne und Saal nebeneinander, die Bühne links. 3. Das Obergeschoss nicht neben Bühne oder Saal. 4. Garage und Küche sind Nachbarn, die Küche links. 5. Die Garage nicht ganz rechts. 6. Die Küche hat eine höhere Nummer als die Bühne. – L. G.“"},
+ sicherung:{n:"Porzellansicherung",icon:"sicherung",look:"Die Sicherung der Bühnenbeleuchtung. Solange sie in meiner Tasche ist, bleibt es dort oben dunkel."},
+ manuskript:{n:"Le Roi en Jaune",icon:"manuskript",look:"Das Manuskript. Gelbes Leinen, zwei Akte, eine Handschrift, die zittert. Es ist warm, als hätte jemand die ganze Zeit darauf gesessen."},
+ drahtkarte:{n:"Karte aus dem Deckel",icon:"zettel",look:"In Févriers zittriger Schrift: „Für Louis, falls es abgebrochen werden muss. Nie zuerst den roten. Der schwarze kommt immer zuletzt. Grün vor Gelb. Rot gleich nach Gelb. Und dann lauf.“"}});
+
+/* ---------- Musik ---------- */
+Object.assign(SONGS,{
+ // Theatergang: gedämpfter Walzer hinter einer Tür
+ gang:{bpm:84,steps:12,parts:[
+  {wave:"tri",v:0.16,r:0.1,pat:P(`D3 . . A3 . . A3 . . A3 . .  C#3 . . A3 . . A3 . . A3 . .  B2 . . F#3 . . F#3 . . F#3 . .  A2 . . E3 . . G3 . . E3 . .`)},
+  {wave:"p25",v:0.05,echo:1,vib:1,pat:P(`F#4 - - - - - E4 - - D4 - -  E4 - - - - - A3 - - - - -  D4 - - - - - C#4 - - B3 - -  C#4 - - - - - - - - - - -`)}]},
+ // Unterbühne: Herzschlag und tropfende Töne
+ unter:{bpm:56,steps:16,parts:[
+  {drum:1,pat:P(`k . . k . . . . . . . . . . . .  k . . k . . . . . . . . . . . .`)},
+  {wave:"saw",v:0.045,lp:380,a:1.4,r:1.6,sus:1,pat:P(`C2 - - - - - - - - - - - - - - -  Db2 - - - - - - - - - - - - - - -`)},
+  {wave:"sine",v:0.06,echo:1,pat:P(`. . . . . . G5 . . . . . . . . .  . . . . . . . . . . Ab5 . . . . .`)}]},
+ // Erster Akt: höfisches Menuett, ein wenig zu langsam
+ akt1:{bpm:66,steps:12,parts:[
+  {wave:"tri",v:0.18,r:0.12,pat:P(`A2 . . E3 . . A3 . . E3 . .  F2 . . C3 . . F3 . . C3 . .  D3 . . A3 . . D4 . . A3 . .  E2 . . B2 . . E3 . . G#3 . .`)},
+  {wave:"p12",v:0.06,vib:1,echo:1,pat:P(`E5 - - - D5 C5 B4 - - C5 - -  A4 - - - - - C5 - - F5 - -  F5 - - E5 - - D5 - - C5 - -  B4 - - - - - G#4 - - - - -`)}]},
+ // Zweiter Akt: Cassildas Lied über dem See, alles gleitet
+ akt2:{bpm:50,steps:16,parts:[
+  {wave:"saw",v:0.04,lp:520,a:1.6,r:2,sus:1,pat:P(`D2 - - - - - - - - - - - - - - -  Eb2 - - - - - - - - - - - - - - -  D2 - - - - - - - - - - - - - - -  C#2 - - - - - - - - - - - - - - -`)},
+  {wave:"sine",v:0.08,vib:1,echo:1,pat:P(`A4 - - - Bb4 - - - A4 - - - G4 - F4 -  E4 - - - - - - - F4 - - - G4 - - -  A4 - - - D5 - - - C#5 - - - Bb4 - A4 -  G4 - - - - - - - - - - - - - - -`)}]},
+ // Der Fremde: ein einzelner Ton, der nicht aufhört
+ fremd:{bpm:40,steps:16,parts:[
+  {wave:"saw",v:0.05,lp:300,a:2,r:3,sus:1,pat:P(`C2 - - - - - - - - - - - - - - -  C2 - - - - - - - - - - - - - - -`)},
+  {wave:"sine",v:0.05,a:1.5,r:2,sus:1,pat:P(`F#4 - - - - - - - - - - - - - - -  G4 - - - - - - - - - - - - - - -`)},
+  {drum:1,pat:P(`k . . . . . . . . . . . . . . .  . . . . . . . . k . . . . . . .`)}]}});
+
+/* ---------- Zeit, Stufen, Bombe ---------- */
+const _tickK4=tick;
+tick=async function(min){ const before=ST.time; if(ST.flags.k5&&!ST.flags.k6) min=Math.min(min,1);
+ if(ST.flags.k6&&!ST.flags.spielEnde&&!ST.flags.spielPause) ST.play=(ST.play||0)+min;
+ await _tickK4(min);
+ if(ST.flags.k5&&!ST.flags.k6&&ST.time>=180&&!ST._k6go){ ST._k6go=1; await k6Start(); return; }
+ if(!ST.flags.k6||ST.flags.spielEnde||ST._k6busy) return;
+ ST._k6busy=1; try{
+  if(!ST.flags.louisDa&&ST.time>=195&&!ST.flags.bombeAus){ ST.flags.louisDa=1; if(ST.room==="unterbuehne") await louisKommt(); }
+  if(!ST.flags.bombeAus&&!ST.flags.bumm&&ST.time>=(ST.bombAt||215)){ ST.flags.bumm=1; await explosion(); return; }
+  const s=STUFE();
+  if(s>=2&&!ST.flags.stufe2){ ST.flags.stufe2=1; await stufe2(); }
+  if(STUFE()>=3&&!ST.flags.stufe3){ ST.flags.stufe3=1; await stufe3(); }
+  if(STUFE()>=4&&!ST.flags.spielEnde){ await demaskierung(); return; }
+ } finally{ ST._k6busy=0; } };
+function verzoegern(m,txt){ ST.play=Math.max(0,(ST.play||0)-m); toastTxt="Das Stück stockt"+(txt?" · "+txt:""); toastUntil=performance.now()+2400; }
+
+/* ---------- Kapitel 5 ---------- */
+async function k5Raum(){ if(ST.flags.k6) await tick(1); }
+async function k5Start(){ ST.flags.k5=1; ST.time=160; ST.tmax=180; busy=true;
+ await chapterCard("Kapitel 5","Der Wintergarten");
+ await gotoRoom("wintergarten",[60,124],"right");
+ Object.keys(actors).forEach(k=>{ if(k!=="me") delete actors[k]; });
+ mkActor("duclos",{spr:"duclos",x:160,y:104,face:"front",name:"Madame Duclos",col:"#d0b0e8",clip:91});
+ mkActor("vautrin",{spr:"vautrin",x:270,y:126,face:"left",name:"Vautrin",col:"#e8c44a"});
+ mkActor("diener",{spr:"diener",x:316,y:132,face:"left",name:"Diener",col:"#b8e0c8"});
+ await narr("Ein Schrei aus dem Wintergarten. Als ich ankomme, steht Madame Duclos knietief im Teich, ihr Abendkleid schwarz vom Wasser.");
+ await say("duclos","Sie lacht, hoch und schrill, und zeigt nach oben, auf die Glaskuppel. „Seht ihr sie nicht? Seht ihr nicht die beiden Sonnen?“");
+ if(!blind()){ if(!await skillOnce("k5sta","Stabilität",ST.sta)) await sanity(roll(1,3)); }
+ await walkActor("diener",196,114,"left"); await narr("Ein Diener watet hinein und zieht sie heraus. Sie wehrt sich nicht. Sie zeigt nur weiter nach oben.");
+ actors.duclos.x=44; actors.duclos.y=118; actors.duclos.clip=null; actors.duclos.face="right"; await walkActor("diener",80,124,"left");
+ await say("vautrin","Vautrin ist neben mich getreten. Ganz ruhig: „Sie hat es nie abwarten können.“");
+ await say("vautrin","„In zwanzig Minuten öffnet das Theater. Der Gang hinter der Halle ist jetzt frei, falls Sie sich vorher frisch machen möchten.“");
+ await walkActor("vautrin",10,130); delete actors.vautrin;
+ if(ST.flags.adlerDa){ mkActor("adler",{spr:"adler",x:316,y:128,face:"left",name:"Adler",col:"#e0d0a0"}); await walkActor("adler",238,122,"left"); await adlerWG(); }
+ note("22:45 – Madame Duclos im Teich: „Seht ihr nicht die beiden Sonnen?“");
+ busy=false; }
+async function adlerWG(){ const F=ST.flags; if(F.adlerWG) return; F.adlerWG=1;
+ await say("adler","Adler zieht mich hinter eine Palme. Er riecht nach Cognac und Angst. „Ich habe die Probe gefilmt. Gestern. Ich habe mir die Aufnahmen angesehen.“");
+ await say("adler","„Auf dem Film ist hinter der Bühne keine Wand. Da ist ein See.“ Er schluckt. „Nach halb zwölf geht keine Tür im Theater mehr auf.“");
+ await say("adler","„Aber die Falltür in der Bühne führt in die Unterbühne. Von dort geht es in den Weinkeller – und hinter einem Regal liegt ein alter Schmugglergang zur Seine.“");
+ note("Adler: Nach 23:30 bleiben die Türen zu. Ausweg: Falltür der Bühne → Unterbühne → Weinkeller → Tunnel zur Seine.");
+ if(F.adlerDeal){ F.adlerLoge=1; await say("adler","„Unser Handel steht. Ich sitze in der Loge neben ihm. Wenn Sie zu ihm müssen – sagen Sie den Wachen, Sie gehören zu mir.“"); note("Adler lässt mich in die Loge, wenn ich zu Vautrin muss."); }
+ else await say("adler","„Helfen Sie mir hier raus, und ich vergesse, dass Sie mich je gesehen haben.“"); }
+
+// Wintergarten in Kapitel 5
+{ const R=ROOMS.wintergarten, _enter=R.enter;
+  R.enter=async()=>{ if(!ST.flags.k5) return _enter();
+   if(!ST.flags.k6){ mkActor("duclos",{spr:"duclos",x:44,y:118,face:"right",name:"Madame Duclos",col:"#d0b0e8"}); mkActor("diener",{spr:"diener",x:80,y:124,face:"left",name:"Diener",col:"#b8e0c8"}); }
+   await k5Raum(); };
+  R.hot.push({id:"duclos",n:"Madame Duclos",actor:"duclos",walk:[70,126],face:"left"},{id:"diener",n:"Diener",actor:"diener",walk:[100,128],face:"left"},{id:"adler",n:"Adler",actor:"adler",walk:[220,124],face:"right"}); }
+Object.assign(ACT.wintergarten,{
+ "look:duclos":()=>say(ME(),"Madame Duclos, in eine Decke gewickelt. Das Wasser läuft ihr aus den Haaren, aber sie zittert nicht. Sie lächelt."),
+ "talk:duclos":()=>talkDuclos(), "use:duclos":()=>untersuchDuclos(),
+ "give:duclos:aspirin":async()=>{ await say(ME(),"Nehmen Sie das. Es hilft gegen die Kälte."); await say("duclos","Sie nimmt die Tablette und legt sie in den Teich zurück, ganz vorsichtig, wie einen Fisch. „Für sie. Damit sie nicht friert, wenn sie kommt.“"); removeItem("aspirin"); },
+ "look:diener":()=>say(ME(),"Der Diener hält die Decke fest und sieht an mir vorbei, als wäre ich Möbel."),
+ "talk:diener":()=>say("diener","„Madame ist wohlauf, Monsieur. Madame hatte nur einen Moment der Vorfreude.“"),
+ "look:adler":()=>say(ME(),"Konrad Adler. Er hat den Kragen geöffnet. Er sieht aus wie ein Mann, der eine Tür sucht, die es nicht gibt."),
+ "talk:adler":()=>ST.flags.adlerWG?say("adler","„Falltür. Unterbühne. Weinkeller. Merken Sie sich das, wenn es so weit ist.“"):adlerWG()});
+async function talkDuclos(){ const F=ST.flags;
+ while(true){ const o=[{t:"Was haben Sie im Wasser gesehen?",k:"see"},{t:"Kennen Sie das Stück schon?",k:"stueck"}];
+  if(MED[ST.char]>=50&&!F.duclosMed) o.push({t:"(Medizin) Lassen Sie mich Ihren Puls fühlen.",k:"med"});
+  o.push({t:"Ruhen Sie sich aus.",k:"bye"}); const k=await choose(o);
+  if(k==="see"){ await say("duclos","„Die Stadt am anderen Ufer. Die Türme. Sie haben die Fenster schon erleuchtet, für uns.“ Sie flüstert: „Heute Nacht steht der Fremde um zehn vor zwölf auf der Bühne. Um Mitternacht nimmt er die Maske ab.“"); note("Duclos: Um 23:50 betritt der Fremde die Bühne, um Mitternacht nimmt er die Maske ab."); await tick(2); }
+  else if(k==="stueck"){ await say("duclos","„Ich kenne jedes Wort. Ich habe es gelesen, als Hélène noch hier war. Sie hat es mir vorgelesen, im Dunkeln.“ Sie lacht. „Der Souffleur gibt das Buch nie aus der Hand. Nur wenn es dunkel wird. Im Dunkeln muss er das Licht suchen.“"); note("Duclos: Der Souffleur lässt das Manuskript nur los, wenn das Licht ausgeht – dann sucht er es."); await tick(2); }
+  else if(k==="med") await untersuchDuclos();
+  else return; } }
+async function untersuchDuclos(){ const F=ST.flags; if(F.duclosMed) return say(ME(),"Ich habe sie schon untersucht. Ihr Herz schlägt, als hätte sie es nicht eilig.");
+ F.duclosMed=1; if(!await skillOnce("duclosMed","Medizin",MED[ST.char])) return say(ME(),"Sie entzieht mir das Handgelenk und lacht.");
+ await say(ME(),line({albers:"Unterkühlt, Pupillen weit, Puls kaum fünfzig. Und an den Fingernägeln ein gelblicher Rand, wie Nikotin. Sie raucht nicht.",default:"Ihr Puls ist langsam. Und ihre Fingernägel haben einen gelben Rand."}));
+ note("Duclos’ Fingernägel haben einen gelben Rand."); await tick(3); }
+
+// Halle: in Kapitel 5 ist der Theatergang offen
+{ const _gang=ACT.halle["open:gang"];
+  ACT.halle["open:gang"]=ACT.halle["use:gang"]=async()=>{ if(!ST.flags.k5) return _gang(); await walkTo(290,110); await fadeOut(); await gotoRoom("theatergang",[20,128],"right"); };
+  const _lk=ACT.halle["look:gang"]; ACT.halle["look:gang"]=()=>ST.flags.k5?say(ME(),"Die Kordel ist weg. Dahinter ein Gang mit rotem Teppich – zum Theater."):_lk(); }
+{ const _he=ROOMS.halle.enter; ROOMS.halle.enter=async()=>{ await _he(); if(ST.flags.k5) await k5Raum(); }; }
+
+/* ---------- Theatergang (V9) ---------- */
+ROOMS.theatergang={bg:"theatergang",music:"gang",musvol:0.7,name:"Theatergang",
+ walk:[[2,93],[318,93],[318,143],[202,143],[200,102],[124,102],[122,143],[2,143]], scale:[93,0.62,144,1.0],
+ prep(){ if(!ST.flags.k6) mkActor("henri",{spr:"leib",x:286,y:100,face:"front",name:"Henri",col:"#c8c8d8",noTurn:1}); },
+ hot:[
+  {id:"garderobe",n:"Garderobe",r:[18,0,64,92],walk:[42,98],face:"back"},
+  {id:"tuer",n:"Theatertür",def:"open",r:[244,0,318,88],walk:[278,100],face:"back"},
+  {id:"plakate",n:"Plakate",r:[106,0,196,46],walk:[150,96],face:"back"},
+  {id:"wendel",n:"Wendeltreppe",r:[126,103,198,133],walk:[110,124],face:"right"},
+  {id:"halle",n:"Zur Halle",r:[0,96,8,144],walk:[6,128],face:"left",exit:true},
+  {id:"henri",n:"Henri",actor:"henri",walk:[256,104],face:"right"}],
+ enter:async()=>{ if(!ST.flags.gangIntro){ ST.flags.gangIntro=1; await narr("Ein schmaler Gang, rot und warm wie eine Kehle. Hinter der gepolsterten Tür stimmt jemand eine Geige – immer denselben Ton."); } await k5Raum(); }};
+ACT.theatergang={
+ "use:halle":async()=>{ if(ST.flags.k6&&!ST.flags.spielEnde&&STUFE()>=2) return say(ME(),"Die Tür zur Halle ist verriegelt. Von außen."); await walkTo(6,128); await fadeOut(); await gotoRoom("halle",[284,112],"front"); },
+ "use:garderobe":async()=>{ await walkTo(42,98); await fadeOut(); await gotoRoom("garderobe",[300,128],"left"); }, "open:garderobe":()=>ACT.theatergang["use:garderobe"](),
+ "look:garderobe":()=>say(ME(),"Eine offene Tür. Dahinter Glühbirnen, Spiegel, Puder in der Luft."),
+ "look:tuer":()=>say(ME(),"Eine Doppeltür aus rotem Leder mit Messingnägeln. Darüber, in Gold: THÉÂTRE."),
+ "open:tuer":()=>theaterTuer(), "use:tuer":()=>theaterTuer(),
+ "look:plakate":()=>say(ME(),"Plakate vergangener Premieren. Bei allen ist das Datum überklebt – mit demselben gelben Streifen."),
+ "look:wendel":()=>say(ME(),"Eine eiserne Wendeltreppe, die im Boden verschwindet. Von unten kommt kühle Luft und der Geruch von Staub und Leim."),
+ "use:wendel":async()=>{ await walkTo(110,124); await fadeOut(); await gotoRoom("unterbuehne",[14,128],"right"); },
+ "look:henri":()=>say(ME(),"Ein Leibwächter vor der Theatertür. Breit wie die Tür selbst. Die linke Brusttasche seines Jacketts ist ausgebeult."),
+ "talk:henri":()=>talkHenri()};
+async function theaterTuer(){ if(!ST.flags.k6) return say("henri","„Um elf, Monsieur. Monsieur Vautrin wünscht, dass alle gleichzeitig eintreten.“");
+ if(ST.flags.spielEnde) return say(ME(),"Drinnen schreien Menschen. Ich muss hier raus, nicht hinein.");
+ if(STUFE()>=2) return say(ME(),"Verriegelt. Von innen höre ich Wind. In einem Theater.");
+ await walkTo(278,100); await fadeOut(); await gotoRoom("vtheater",[200,136],"back"); }
+async function talkHenri(){ const F=ST.flags;
+ const o=[{t:"Sie heißen Henri, nicht wahr?",k:"name"},{t:"Was passiert um halb zwölf?",k:"zu"}];
+ if(ST.inv.includes("durchreibung")) o.push({t:"(Durchreibung) „Schlüssel: Henri, linke Brusttasche.“",k:"schl"}); o.push({t:"Nichts.",k:"bye"});
+ const k=await choose(o);
+ if(k==="name") await say("henri","„Henri, Monsieur.“ Er sieht mich nicht an. „Ich war Bühnenarbeiter, beim Bau. Die anderen von damals sind nicht mehr da.“");
+ else if(k==="zu") await say("henri","„Um halb zwölf schließe ich zu. Von außen. Dann bleibe ich hier und höre nicht hin.“");
+ else if(k==="schl"){ if(F.henriSchl) return say("henri","„Sie haben ihn schon, Monsieur. Ich habe nichts gesehen.“");
+  if(await skillOnce("henriCh","Überreden",CHARM[ST.char])){ F.henriSchl=1; await say("henri","Er sieht lange auf die Tür. Dann gibt er mir einen schweren Schlüssel. „Wenn Sie wieder herauskommen wollen. Ich will heute niemanden mehr einschließen.“"); addItem("schluessel"); note("Henri hat mir den Schlüssel zur Theatertür gegeben – damit komme ich nach 23:30 aus dem Saal."); }
+  else await say("henri","„Ich weiß nicht, was Sie meinen.“ Seine Hand legt sich auf die Brusttasche."); } }
+
+/* ---------- Garderobe (V8) ---------- */
+ROOMS.garderobe={bg:"garderobe",music:"gang",musvol:0.45,name:"Garderobe",
+ walk:[[54,84],[136,84],[136,117],[236,117],[236,84],[318,84],[318,143],[54,143]], scale:[84,0.7,144,1.02],
+ hot:[
+  {id:"spiegel",n:"Spiegel",r:[54,14,268,64],walk:[160,86],face:"back"},
+  {id:"spiegel9",n:"Der neunte Spiegel",r:[269,14,296,64],walk:[282,88],face:"back"},
+  {id:"masken",n:"Halbmasken",r:[139,90,233,112],walk:[186,120],face:"back"},
+  {id:"kostueme",n:"Kostüme",r:[0,38,52,124],walk:[62,120],face:"left"},
+  {id:"tisch",n:"Schminktisch",r:[54,64,268,80],walk:[100,86],face:"back"},
+  {id:"tuch",n:"Seidentücher",r:[248,48,268,64],walk:[256,86],face:"back",when:()=>!ST.flags.tuchGen},
+  {id:"gang",n:"Zum Gang",r:[312,84,320,144],walk:[314,126],face:"right",exit:true}],
+ enter:async()=>{ if(!ST.flags.gardIntro){ ST.flags.gardIntro=1; await narr("Neun Spiegel mit Glühbirnenrahmen. Perückenköpfe, Puder, Schminke. Auf einer Bank liegen Dutzende weißer Halbmasken in Reihen, wie Gesichter in einem Leichenhaus."); } await k5Raum(); }};
+ACT.garderobe={
+ "use:gang":async()=>{ await walkTo(314,126); await fadeOut(); await gotoRoom("theatergang",[48,100],"front"); },
+ "look:spiegel":()=>say(ME(),"Acht Spiegel, acht Plätze. An jedem ein Name auf Kreppband: die Schauspieler. Die Gläser sind sauber geputzt und zeigen – mich. Nur mich."),
+ "look:spiegel9":()=>neunterSpiegel(), "use:spiegel9":()=>neunterSpiegel(),
+ "look:masken":()=>say(ME(),"Weiße Halbmasken, genau vierzig. Auf der Innenseite jeder Maske eine Sitznummer."),
+ "take:masken":async()=>{ if(ST.inv.includes("halbmaske")) return say(ME(),"Ich habe schon meine. Die Nummer stimmt."); addItem("halbmaske"); await say(ME(),"Ich suche meine Sitznummer – und finde sie sofort. Als hätte die Maske auf mich gewartet."); },
+ "look:kostueme":()=>say(ME(),"Verblichener gelber Brokat. Ein Königskleid, Höflingswämser. An einem leeren Bügel hängt ein Schild: „LE FRÈRE INCONNU – braucht keines“."),
+ "take:kostueme":()=>say(ME(),"Ich fasse den Brokat an. Er ist feucht und riecht nach Seewasser."),
+ "look:tisch":async()=>{ await say(ME(),"Puder, Pinsel, Kohlestifte. Eine kleine Schere für die Perücken."); if(!ST.flags.schereGen){ ST.flags.schereGen=1; addItem("schere"); await say(ME(),"Die Schere stecke ich ein."); } },
+ "take:tisch":()=>ACT.garderobe["look:tisch"](),
+ "look:tuch":()=>say(ME(),"Ein Stapel schwarzer Seidentücher – für die Augenbinden im zweiten Akt, steht auf einem Zettel. „Für die, die es nicht ertragen.“"),
+ "take:tuch":async()=>{ ST.flags.tuchGen=1; addItem("seidentuch"); await say(ME(),"Ich nehme eines. Wenn ich nicht hinsehen will, brauche ich etwas, das mir hilft."); }};
+async function neunterSpiegel(){ const F=ST.flags;
+ if(F.spiegel9) return say(ME(),"Ich sehe nicht noch einmal hinein. Ich weiß, wer mich daraus ansieht.");
+ F.spiegel9=1; await narr("Der neunte Spiegel hat keinen Namen. Sein Glas ist dunkel, als wäre dahinter ein anderer Raum ohne Licht.");
+ await narr("Dann steht dort jemand. Ein Narr in Gelb und Schwarz, mit Schellen, die keinen Ton machen. Er lächelt mich an und legt den Finger auf die Lippen.");
+ if(ST.char==="ashby"){ await say(ME(),"Hinter ihm, ganz klein: ein See. Und zwei Sonnen. Er zeigt auf eine von ihnen. Dann auf mich."); note("Im neunten Spiegel: der Narr – er zeigt mir die zwei Sonnen."); }
+ else note("Im neunten Spiegel steht ein Narr und lächelt.");
+ if(!await skillOnce("sp9","Stabilität",ST.sta)) await sanity(roll(1,3)); else await sanity(0); await tick(2); }
+ACT.all["use:seidentuch"]=async()=>{ ST.flags.binde=!ST.flags.binde; await say(ME(),ST.flags.binde?"Ich binde mir das Tuch locker um die Stirn. Ein Griff, und ich sehe nichts mehr. Wenn es so weit ist.":"Ich nehme das Tuch wieder ab."); };
+ACT.all["use:halbmaske"]=async()=>{ ST.flags.maskeAuf=!ST.flags.maskeAuf; await say(ME(),ST.flags.maskeAuf?"Ich setze die Halbmaske auf. Sie liegt sofort warm an. Mit ihr sehe ich aus wie alle anderen.":"Ich nehme die Maske ab. Es fühlt sich an, als zöge ich eine zweite Haut ab."); };
+
+/* ---------- Unterbühne (K4) mit Sicherungen (K5) ---------- */
+ROOMS.unterbuehne={get bg(){ return ST.flags.dunkel?"unterbuehne_dunkel":"unterbuehne"; }, get music(){ return "unter"; }, musvol:0.8, name:"Unterbühne",
+ walk:[[2,108],[318,108],[318,143],[2,143]], scale:[108,0.8,144,1.02],
+ prep(){ if(ST.flags.louisDa&&!ST.flags.louisWeg&&!ST.flags.bombeAus) mkActor("louis",{spr:"louis",x:122,y:118,face:"left",name:"Petit Louis",col:"#f0c890"}); },
+ hot:[
+  {id:"kasten",n:"Sicherungskasten",r:[0,20,44,84],walk:[30,114],face:"left"},
+  {id:"kiste",n:"Kiste „DÉCORS“",r:[88,73,140,112],walk:[110,116],face:"back"},
+  {id:"leiter",n:"Leiter zur Falltür",r:[140,7,168,105],walk:[154,112],face:"back"},
+  {id:"kulissen",n:"Kulissenwände",r:[58,28,88,100],walk:[70,112],face:"back"},
+  {id:"zettel",n:"Zettel am Balken",r:[46,40,56,56],walk:[52,112],face:"back",when:()=>!ST.inv.includes("sicherungsplan")},
+  {id:"tuer",n:"Eisentür",def:"open",r:[280,30,314,107],walk:[290,112],face:"right"},
+  {id:"gang",n:"Zur Wendeltreppe",r:[0,112,6,144],walk:[6,128],face:"left",exit:true},
+  {id:"louis",n:"Petit Louis",actor:"louis",walk:[100,124],face:"right"}],
+ enter:async()=>{ if(!ST.flags.ubIntro){ ST.flags.ubIntro=1; await narr("Unter der Bühne. Balken, Staub, alte Kulissen. Über mir knarrt das Holz, als ginge dort oben schon jemand auf und ab. Eine einzelne Glühbirne."); }
+  if(ST.flags.k5&&!ST.flags.k6&&!ST.flags.colUnten&&ST.flags.colDone){ await colUnten(); }
+  if(ST.flags.louisDa&&!ST.flags.louisGesehen&&actors.louis) await louisKommt();
+  await k5Raum(); }};
+ACT.unterbuehne={
+ "use:gang":async()=>{ if(ST.flags.k6&&STUFE()>=2&&!ST.flags.spielEnde) return say(ME(),"Oben an der Wendeltreppe ist zugesperrt. Ich höre den Riegel nicht – aber ich höre Henri atmen."); await walkTo(6,128); await fadeOut(); await gotoRoom("theatergang",[108,124],"right"); },
+ "look:kasten":()=>say(ME(),"Ein Sicherungskasten: sechs Porzellansicherungen und ein großer Hebel. Unter den Sicherungen leere Emailleschilder – niemand hat sie beschriftet."),
+ "use:kasten":()=>kastenOeffnen(), "open:kasten":()=>kastenOeffnen(),
+ "use:kasten:sicherung":async()=>{ removeItem("sicherung"); ST.flags.dunkel=0; await say(ME(),"Ich drehe die Sicherung wieder ein. Oben flammt das Licht auf."); },
+ "look:zettel":()=>say(ME(),"Ein Zettel mit Reißzwecke, voller Bleistiftnotizen. Unterschrieben „L. G.“."),
+ "take:zettel":async()=>{ addItem("sicherungsplan"); await say(ME(),"Ich nehme den Zettel mit. L. G. – derselbe Zimmermann wie auf dem Bleistift in der Galerie."); },
+ "look:kiste":()=>kiste(), "open:kiste":()=>kiste(true), "use:kiste":()=>kiste(true),
+ "use:kiste:schere":()=>kiste(true),
+ "look:leiter":()=>say(ME(),ST.flags.k6?"Die Leiter führt hinauf zur Falltür in der Bühne. Durch die Ritzen fällt gelbes Licht – und ein Lied.":"Eine Leiter zur Falltür in der Bühnenmitte. Oben ist sie verriegelt."),
+ "use:leiter":()=>leiterHoch(),
+ "look:kulissen":()=>say(ME(),"Alte Kulissenwände, Wolken und ein Gartenpavillon. Dahinter ist genug Platz für einen Menschen, der sich klein macht."),
+ "use:kulissen":()=>say(ME(),"Ich trete hinter die Wolken. Hier sieht mich keiner, der nicht danach sucht. Gut zu wissen."),
+ "look:tuer":()=>say(ME(),"Eine Eisentür mit Gittern. Kalte Luft, Weingeruch."),
+ "open:tuer":async()=>{ await walkTo(290,112); await fadeOut(); await gotoRoom("weinkeller",[24,130],"right"); }, "use:tuer":()=>ACT.unterbuehne["open:tuer"](),
+ "look:louis":()=>say(ME(),"Ein Junge, kaum zwanzig, mit Schiebermütze und einer Öllampe. Er sitzt auf der Kiste, als könnte er sie mit seinem Gewicht festhalten."),
+ "talk:louis":()=>talkLouis()};
+async function colUnten(){ const F=ST.flags; F.colUnten=1;
+ mkActor("colette",{spr:"colette",x:120,y:116,face:"left",name:"Colette",col:"#f0b0b0"});
+ await narr("Vor der Kiste kniet die Kellnerin aus dem Speisesaal. Sie fährt herum, ein kleiner Revolver in der Hand.");
+ await say("colette","„Sie.“ Sie lässt die Waffe sinken, aber nicht ganz. „Ich habe Ihnen gesagt: halb zwölf. Was tun Sie hier unten?“");
+ while(true){ const o=[{t:"Was ist in der Kiste?",k:"kiste"},{t:"Warum tun Sie das?",k:"warum"}]; if(F.febColette) o.push({t:"Février schickt mich nicht – aber er hat von Ihnen gesprochen.",k:"feb"}); o.push({t:"Ich halte mich raus. Versprochen.",k:"ok"});
+  const k=await choose(o);
+  if(k==="kiste"){ await say("colette","„Eine Antwort.“ Sie klopft auf den Deckel. „Um fünf nach halb zwölf. Dann sitzen zwei Minister, ein Bankier und dieser Mann in der Loge genau über uns.“"); note("Colette: In der Kiste unter der Bühne liegt eine Bombe – Zündung um 23:35."); ST.bombAt=215; F.bombeBekannt=1; }
+  else if(k==="warum"){ await say("colette","„Als er das Theater gebaut hat, hat er Arbeiter gebraucht. Mein Bruder. Meine Cousins. Leute aus meiner Straße.“ Ihre Stimme wird ganz flach. „Sie haben die Bühne fertig gebaut. Dann waren sie weg. Alle.“"); await say("colette","„Die Zeitungen werden sagen: Anarchisten. Gut. Dann wissen sie in den Fabriken, dass man sich wehren kann.“"); note("Colettes Motiv: Vautrin ließ beim Theaterbau ihre Familie und andere Arbeiter verschwinden. Die Bombe soll die Minister treffen und die Arbeiter aufrütteln."); }
+  else if(k==="feb"){ await say("colette","„Mon oncle.“ Zum ersten Mal sieht sie unsicher aus. „Er hat das hier gebaut. Er schämt sich. Er schämt sich für alles.“"); F.colVertraut=1; }
+  else { F.colTrust=1; await say("colette","„Gut.“ Sie steht auf. „Petit Louis kommt um Viertel nach elf und passt auf. Ich warte am Pont de Sèvres. Wenn Sie lebend herauskommen – nehme ich Sie mit.“"); note("Colette wartet nach der Aufführung am Pont de Sèvres. Petit Louis bewacht ab 23:15 die Kiste."); break; } }
+ await walkActor("colette",290,112); delete actors.colette; await tick(3); }
+async function louisKommt(){ ST.flags.louisGesehen=1; if(!actors.louis) mkActor("louis",{spr:"louis",x:122,y:118,face:"left",name:"Petit Louis",col:"#f0c890"});
+ await narr("Auf der Kiste sitzt jetzt ein Junge mit Schiebermütze, eine Öllampe zwischen den Knien. Als er mich sieht, zieht er ein Messer."); await say("louis","„Bleiben Sie weg! Weg von der Kiste!“"); }
+async function talkLouis(){ const F=ST.flags; if(F.louisWeg) return;
+ const o=[{t:"Du hast Angst. Ich auch.",k:"angst"}]; if(F.colDone||F.febColette||F.colUnten) o.push({t:"Colette will nicht, dass du hier stirbst. Geh.",k:"col"});
+ if(FIST[ST.char]>=50) o.push({t:"(Faustkampf) Gib mir das Messer.",k:"fist"}); o.push({t:"Schon gut.",k:"bye"});
+ const k=await choose(o);
+ if(k==="angst") await say("louis","„Ich hab keine Angst. Ich will nur, dass es knallt. Dass sie es hören, in Billancourt und in Saint-Denis.“ Seine Hand zittert.");
+ else if(k==="col"){ if(await skillOnce("louisCh","Überreden",CHARM[ST.char]+(F.colTrust?15:0))){ F.louisWeg=1; await say("louis","Er sieht lange in die Lampe. „Sie hat gesagt, ich soll rechtzeitig gehen.“ Er steckt das Messer weg und verschwindet durch die Eisentür."); await walkActor("louis",290,112); delete actors.louis; }
+  else await say("louis","„Lüg nicht! Sie hat gesagt, keiner kommt runter!“"); }
+ else if(k==="fist"){ if(await skillOnce("louisFist","Faustkampf",FIST[ST.char])){ F.louisWeg=1; await narr("Ein Griff ans Handgelenk, eine Drehung. Das Messer klirrt auf den Stein. Louis stolpert rückwärts – und rennt."); await walkActor("louis",290,112); delete actors.louis; }
+  else { await narr("Er ist schneller. Die Klinge streift meinen Unterarm."); await sanity(1); } }
+ await tick(2); }
+async function kiste(auf){ const F=ST.flags;
+ if(F.bombeAus) return say(ME(),"Die Bombe ist still. Vier Drähte, sauber getrennt. Ich will sie trotzdem nicht mehr ansehen.");
+ if(actors.louis&&!F.louisWeg) return say("louis","„Finger weg! Ich schwör’s, ich stech zu!“");
+ if(!auf) return say(ME(),F.bombeBekannt?"Die Kiste mit Colettes „Antwort“. Ganz leise: ein Ticken.":"Eine Kiste mit der Aufschrift DÉCORS. Der Deckel liegt schief. Darin raschelt Stroh – und etwas tickt.");
+ if(!F.bombeGesehen){ F.bombeGesehen=1; F.bombeBekannt=1; ST.bombAt=ST.bombAt||215; await narr("Unter dem Stroh: Dynamitstangen, gebündelt, ein Wecker, eine Batterie. Vier Drähte. Der Zeiger des Weckers steht auf fünf nach halb zwölf."); note("Unter der Bühne liegt eine Bombe – Zündung um 23:35."); addItem("drahtkarte"); await say(ME(),"Im Deckel steckt eine Karte. Ich nehme sie heraus."); }
+ const ok=await bombePuz(); if(ok==="aus"){ F.bombeAus=1; await say(ME(),"Der Wecker tickt weiter. Aber er ist jetzt nur noch ein Wecker."); note("Ich habe die Bombe entschärft."); if(F.colTrust) F.colVerrat=1; } }
+async function kastenOeffnen(){ const r=await sicherungPuz(); if(r==="buehne") await lichtAus(); }
+async function leiterHoch(){ const F=ST.flags;
+ if(!F.k6) return say(ME(),"Die Falltür ist von oben verriegelt. Jemand will nicht, dass vor der Vorstellung hier jemand hinaufsteigt.");
+ if(F.spielEnde) return say(ME(),"Oben ist es vorbei. Ich muss hinaus, nicht hinauf.");
+ if(F.dunkel&&F.souffleurUnten&&!F.manuGesehen) return souffleurkasten();
+ if(F.dunkel) return say(ME(),"Oben ist es stockdunkel und voller Schreie.");
+ if(STUFE()<=1) return say(ME(),"Ich drücke die Falltür einen Spalt auf. Direkt neben mir: der Souffleurkasten, und darin ein riesiger Rücken. Er würde mich sofort sehen. Nicht, solange Licht brennt.");
+ return say(ME(),"Über mir der zweite Akt. Durch die Ritzen weht Wind, der nach Salz riecht. Wenn ich jetzt hinaufsteige, laufe ich den Blassen in die Arme. Nicht bei Licht."); }
+
+/* ---------- Weinkeller (K6) ---------- */
+ROOMS.weinkeller={get bg(){ return ST.flags.tunnelOffen?"weinkeller":"weinkeller_zu"; }, music:"keller", musvol:0.7, name:"Weinkeller",
+ walk:[[60,116],[318,116],[318,143],[2,143],[2,132]], scale:[116,0.86,144,1.04],
+ hot:[
+  {id:"faesser",n:"Fässer",r:[0,20,62,128],walk:[56,130],face:"left"},
+  {id:"regal",n:"Weinregal",r:[84,36,212,112],walk:[150,118],face:"back"},
+  {id:"regal2",n:"Regal mit Rollen",r:[262,36,318,114],walk:[262,120],face:"right",when:()=>!ST.flags.tunnelOffen},
+  {id:"tunnel",n:"Tunnel",r:[262,36,318,114],walk:[290,120],face:"right",when:()=>ST.flags.tunnelOffen},
+  {id:"zurueck",n:"Zur Unterbühne",r:[0,132,8,144],walk:[6,138],face:"left",exit:true}],
+ enter:async()=>{ if(!ST.flags.wkIntro){ ST.flags.wkIntro=1; await narr("Ein Gewölbe voller Fässer und Flaschen. Es tropft. Irgendwo hinter den Wänden rauscht Wasser – die Seine ist nicht weit."); } await k5Raum(); }};
+ACT.weinkeller={
+ "use:zurueck":async()=>{ await walkTo(6,138); await fadeOut(); await gotoRoom("unterbuehne",[278,114],"left"); },
+ "look:faesser":()=>say(ME(),"Château Vautrin 1922. Das Jahr, in dem Hélène verschwand. Er hat einen ganzen Jahrgang danach benannt."),
+ "look:regal":()=>say(ME(),"Hunderte Flaschen, alle mit Staub. Außer einer Reihe ganz unten – dort sind Fingerabdrücke."),
+ "look:regal2":()=>say(ME(),"Ein zweites Regal, schief an die Wand geschoben. Am Boden Schleifspuren in einem Halbkreis. Es hat Rollen."),
+ "push:regal2":()=>tunnelAuf(), "pull:regal2":()=>tunnelAuf(), "use:regal2":()=>tunnelAuf(), "open:regal2":()=>tunnelAuf(),
+ "look:tunnel":()=>say(ME(),"Ein niedriger, gemauerter Gang. Es riecht nach Fluss. Schmuggler, Revolutionäre, Liebespaare – alle sind schon hier hindurch."),
+ "use:tunnel":()=>tunnelFlucht()};
+async function tunnelAuf(){ if(ST.flags.tunnelOffen) return; await walkTo(262,120); setFace("me","right"); sfx("knarr");
+ await wipe("weinkeller",[262,36,58,78],"left",1200); ST.flags.tunnelOffen=1; await say(ME(),"Das Regal rollt zur Seite. Dahinter: ein Loch in der Mauer, ein Gang, kalte Luft. Der Schmugglertunnel."); note("Im Weinkeller: Schmugglertunnel zur Seine hinter dem Rollregal."); }
+async function tunnelFlucht(){ const F=ST.flags;
+ if(F.spielEnde) return finaleFlucht("tunnel");
+ const k=await choose([{t:"Jetzt fliehen. Allein. Was im Theater geschieht, geht mich nichts mehr an.",k:"go"},{t:"Noch nicht.",k:"no"}]);
+ if(k!=="go") return; await fadeOut(); F.flucht="tunnel"; await ending(5, fluchtText()); }
+
+/* ---------- Theatersaal (T1–T6) ---------- */
+const STAGE_RECT=[88,22,147,71];
+ROOMS.vtheater={ name:"Theater",
+ get bg(){ const F=ST.flags; if(F.dunkel) return "vtheater_dunkel"; if(!F.vorhangAuf) return "vtheater"; return STUFE()>=2?"vtheater_akt2":"vtheater_akt1"; },
+ get music(){ const s=STUFE(); return ST.flags.dunkel||ST.flags.spielEnde?"unter":s>=3?"fremd":s===2?"akt2":ST.flags.vorhangAuf?"akt1":"gang"; }, musvol:0.8,
+ walk:[[128,124],[256,124],[318,128],[318,143],[140,143]], scale:[96,0.5,144,1.0],
+ prep(){ const F=ST.flags, s=STUFE();
+  mkActor("oberle",{spr:"oberle",x:300,y:96,face:"left",name:"Oberle",col:"#d8c8a0"});
+  if(F.vorhangAuf&&!F.dunkel&&!F.spielEnde){ mkActor("cassilda",{spr:"cassilda",x:150,y:92,face:"front",name:"Cassilda",col:"#ffe68a"});
+   mkActor("blasser",{spr:"blasser",x:118,y:91,face:"front",name:"Ein Blasser",col:"#f0f0f0"}); mkActor("blasser2",{spr:"blasser",x:198,y:91,face:"front",name:"Ein Blasser",col:"#f0f0f0"});
+   if(!F.souffleurUnten) mkActor("souff",{spr:"souffleur",x:162,y:118,sc:0.5,clip:92,face:"front",name:"Souffleur",col:"#e8e0d0",noTurn:1});
+   if(s>=3) mkActor("fremder",{spr:"fremder",x:172,y:92,face:"front",name:"Der Fremde",col:"#fff2b0"}); } },
+ hot:[
+  {id:"buehne",n:"Bühne",r:STAGE_RECT,walk:[190,126],face:"back"},
+  {id:"souffleur",n:"Souffleurkasten",r:[148,89,176,104],walk:[162,126],face:"back"},
+  {id:"loge",n:"Loge",r:[0,30,52,66],walk:[134,128],face:"left"},
+  {id:"kamera",n:"Kamera",r:[284,40,318,96],walk:[300,130],face:"back"},
+  {id:"podest",n:"Kamerapodest",r:[254,104,290,135],walk:[262,130],face:"right"},
+  {id:"platz",n:"Dein Platz",r:[0,90,126,144],walk:[142,134],face:"left"},
+  {id:"ausgang",n:"Saalausgang",r:[150,139,260,144],walk:[200,141],face:"front",exit:true},
+  {id:"cassilda",n:"Cassilda",actor:"cassilda",walk:[150,126],face:"back"},
+  {id:"fremder",n:"Der Fremde",actor:"fremder",walk:[172,126],face:"back"},
+  {id:"blasser",n:"Ein Blasser",actor:"blasser",walk:[130,126],face:"back"},{id:"blasser2",n:"Ein Blasser",actor:"blasser2",walk:[200,126],face:"back"},
+  {id:"oberle",n:"Oberle",actor:"oberle",walk:[290,130],face:"back"}],
+ props(){ return [{y:500,f:()=>patch(ROOMS.vtheater.bg,[0,30,54,36])}]; },
+ enter:async()=>{ await k5Raum(); }};
+ACT.vtheater={
+ "look:buehne":()=>buehneSehen(), "use:buehne":()=>falltuerSaal(), "open:buehne":()=>falltuerSaal(),
+ "look:souffleur":()=>say(ME(),ST.flags.dunkel?"Der Souffleurkasten ist leer. Auf dem Pult schimmert etwas Gelbes.":ST.flags.k6?"Im Muschelkasten an der Bühnenkante sitzt ein riesiger, kahler Mann. Er flüstert jede Zeile mit, bevor sie gesprochen wird. Seine Hände liegen auf dem Manuskript wie zwei Steine.":"Ein kleiner Kasten in Muschelform an der Bühnenkante. Leer."),
+ "use:souffleur":()=>souffleurSaal(), "take:souffleur":()=>souffleurSaal(), "talk:souffleur":()=>say(ME(),"Er hört mich nicht. Er hört nur das Stück."),
+ "look:loge":()=>say(ME(),"Die Loge, vergoldet und dunkel. Dort oben sitzen Vautrin und Adler. Hinter dem Aufgang stehen zwei Leibwächter."),
+ "use:loge":()=>loge(), "open:loge":()=>loge(), "talk:loge":()=>loge(),
+ "give:loge:ehering":()=>loge("ehering"), "give:loge:tagebuch":()=>loge("tagebuch"),
+ "look:kamera":()=>say(ME(),"Eine Debrie-Kamera auf dem Podest. Darin rattert Nitrofilm – das Zeug brennt, wenn man es nur böse ansieht."),
+ "use:kamera":()=>say("oberle","„Nicht anfassen! Nicht jetzt!“"),
+ ...Object.fromEntries(FIRE.map(f=>["use:kamera:"+f,()=>kameraFeuer(f)])),
+ ...Object.fromEntries(FIRE.map(f=>["use:souffleur:"+f,()=>souffleurSaal(f)])),
+ "look:podest":()=>say(ME(),"Drei Stufen hinauf zum Kamerapodest."),
+ "look:platz":()=>say(ME(),"Mein Samtsessel"+(ST.flags.reihe1?" in der ersten Reihe.":" in Reihe vier.")+" Neben mir atmet ein Minister durch den Mund."),
+ "use:platz":()=>zusehen(),
+ "use:ausgang":()=>saalVerlassen(), "open:ausgang":()=>saalVerlassen(),
+ "look:cassilda":()=>say(ME(),"Die Königin in verblichenem Brokat. Ihre Stimme kommt nicht von der Bühne. Sie kommt von direkt neben mir."),
+ "talk:cassilda":()=>gegenlied(), "look:blasser":()=>blasse(), "look:blasser2":()=>blasse(), "talk:blasser":()=>blasse(), "talk:blasser2":()=>blasse(),
+ "look:fremder":()=>fremderSehen(), "talk:fremder":()=>say(ME(),"Ich öffne den Mund. Es kommt nichts heraus. Er hat mich trotzdem gehört."),
+ "look:oberle":()=>say(ME(),"Fritz Oberle hinter seiner Kamera. Er kurbelt gleichmäßig, wie ein Uhrwerk. Seine Lippen bewegen sich mit dem Text."),
+ "talk:oberle":()=>talkOberle(),
+ "use:fremder:ehering":()=>say(ME(),"Ich halte den Ring hoch. Der Fremde sieht nicht hin. Er hat keine Augen, mit denen er hinsehen müsste.")};
+
+async function k6Start(){ const F=ST.flags; F.k6=1; ST.tmax=300; ST.play=0; busy=true;
+ await narr("Irgendwo im Haus schlägt eine Uhr elf Mal. Vautrin klatscht leise in die Hände: „Meine Damen und Herren – das Theater.“");
+ const unten=["unterbuehne","weinkeller"].includes(ST.room);
+ await fadeOut(); await chapterCard("Kapitel 6","Die Aufführung");
+ if(unten){ await gotoRoom(ST.room,[actors.me?actors.me.x:160,actors.me?actors.me.y:130],"front"); await narr("Über mir klappen Sessel, dann wird es still. Durch die Ritzen der Falltür fällt gelbes Licht. Der Vorhang hebt sich – ohne mich."); F.vorhangAuf=1; F.ohneMich=1; busy=false; return; }
+ await gotoRoom("vtheater",[160,136],"back");
+ await narr("Das Theater ist klein und rot wie das Innere einer Muschel. Vierzig Samtsessel, alle besetzt. Auf dem Podest steht Oberle hinter seiner Kamera, die Kurbel schon in der Hand.");
+ mkActor("diener",{spr:"diener",x:250,y:134,face:"left",name:"Diener",col:"#b8e0c8"});
+ await say("diener","Ein Diener reicht mir eine weiße Halbmaske. „Monsieur Vautrin bittet darum, dass Sie sie tragen.“");
+ if(!ST.inv.includes("halbmaske")) addItem("halbmaske");
+ const k=await choose([{t:"(Maske aufsetzen)",k:"auf",silent:1},{t:"(Maske untersuchen)",k:"u",silent:1},{t:"Nein danke.",k:"nein"}]);
+ if(k==="auf"){ F.maskeAuf=1; await say(ME(),"Sie liegt sofort warm an. Ich bin jetzt einer von vierzig."); }
+ else if(k==="u"){ await say(ME(),"Innen, im Leinen, ganz fein mit Bleistift: dieselbe Spirale wie auf dem Thron des Bühnenbilds. Und meine Sitznummer."); note("In jeder Halbmaske ist das Gelbe Zeichen eingezeichnet."); await sanity(1); }
+ else { await say("diener","„Monsieur Vautrin bittet sehr darum.“"); attention(1,"Vautrin sieht dich aus der Loge an"); await narr("Oben in der Loge steht Vautrin auf und sieht mich nur an. Lange. Dann setzt er sich wieder."); }
+ delete actors.diener;
+ await narr("Das Licht erlischt. Der gelbe Vorhang hebt sich.");
+ musStop(); await sleep(1600); await wipe("vtheater_akt1",STAGE_RECT,"up",2600); F.vorhangAuf=1; ST.play=0; ROOMS.vtheater.prep(); musPlay("akt1");
+ await say("cassilda","Eine Königin in verblichenem Brokat tritt vor. Ihre Stimme füllt den Saal, als stünde sie direkt neben mir: „Wir sind Carcosa. Wir waren immer Carcosa.“");
+ note("23:00 – Der Vorhang hebt sich. Um 23:30 werden die Türen verriegelt.");
+ busy=false; }
+async function stufe2(){ const inS=ST.room==="vtheater";
+ if(inS){ await narr("Irgendwann während des Aktwechsels ist die Rückwand der Bühne verschwunden. Wo Holz und Leinwand sein sollten, liegt ein schwarzer See unter einem fremden Himmel. Zwei Sonnen hängen tief über dem Wasser.");
+  musPlay("akt2"); ROOMS.vtheater.prep();
+  await narr("Wind weht in den Saal. Er riecht nach Salz und nach etwas sehr Altem. Neben mir beginnt ein Minister leise zu weinen. Und Cassilda singt.");
+  if(blind()) { await say(ME(),"Ich ziehe das Tuch über die Augen. Ich höre den See trotzdem."); await sanity(1); }
+  else if(!await skillOnce("st2","Stabilität",ST.sta)) await sanity(roll(1,6)); else await sanity(1);
+  if(ST.flags.maskeAuf){ await say(ME(),"Die Maske ist heiß geworden. Sie will, dass ich hinsehe."); } }
+ else await narr("Von oben, gedämpft: das Geräusch schwerer Riegel. Halb zwölf. Dann ein Wind, wo kein Wind sein kann.");
+ if(!ST.flags.bombeAus&&!ST.flags.bumm) await say(ME(),"Und unter allem, ganz leise, ein Ticken.");
+ note("23:30 – Zweiter Akt. Die Türen sind verriegelt."); }
+async function stufe3(){ const inS=ST.room==="vtheater";
+ if(inS){ ROOMS.vtheater.prep(); musPlay("fremd"); await narr("Aus dem Nebel über dem See tritt eine Gestalt, die nicht zur Truppe gehört. Eine glatte, blasse Maske ohne Augenlöcher, ein Umhang in Fetzen, gelb wie alte Zähne.");
+  await narr("Die Schauspieler weichen zurück. Cassilda sinkt auf die Knie. Der Fremde hebt eine Hand zu seiner Maske.");
+  if(blind()) await sanity(1); else if(!await skillOnce("st3","Stabilität",ST.sta)) await sanity(roll(1,8)); else await sanity(roll(1,4)); }
+ else await narr("Über mir wird es vollkommen still. Vierzig Menschen halten den Atem an. Jemand ist auf die Bühne getreten.");
+ note("23:50 – Der Fremde steht auf der Bühne. Spätestens um Mitternacht nimmt er die Maske ab."); }
+async function demaskierung(){ ST.flags.spielEnde=1; await narr("Er nimmt die Maske ab.");
+ await narr("Ihr solltet wegsehen. Ihr wisst, dass ihr wegsehen solltet. Unter der Maske ist nichts, und dieses Nichts sieht euch an.");
+ await narr("Die Wände des Theaters falten sich nach außen wie Papier, und hinter ihnen ist kein Paris mehr."); await sanity(roll(5,20)); await fadeOut(); await ending(4); }
+async function explosion(){ const r=ST.room, sicher=["weinkeller"].includes(r)||ST.flags.flucht;
+ if(!sicher){ await narr("Unter dem Boden ein Klicken, viel zu laut."); await narr("Dann ist das Licht weiß."); ST.flags.tot=1; await fadeOut(); return ending(2); }
+ await narr("Die Erde bebt. Staub rieselt aus dem Gewölbe, Flaschen zerspringen. Über mir, dumpf, ein Donnern – und danach Schreie, sehr viele."); ST.flags.spielEnde=1; await fadeOut(); await ending(2); }
+
+async function buehneSehen(){ const s=STUFE(), F=ST.flags;
+ if(F.dunkel) return say(ME(),"Schwarz. Nur Stimmen, Stolpern, ein Kind, das nach seiner Mutter ruft – aber hier ist kein Kind.");
+ if(!F.vorhangAuf) return say(ME(),"Der gelbe Vorhang. Er bewegt sich leicht, als atmete etwas dahinter.");
+ if(s===1) return say(ME(),"Der Hof von Carcosa. Ein leerer Thron mit einer Spirale darauf. In der Bühnenmitte, kaum zu sehen: die Fugen einer Falltür.");
+ if(s===2){ if(blind()) return say(ME(),"Ich sehe nicht hin. Ich höre Wellen."); await say(ME(),"Der See. Die Sonnen. Die Türme, die zu hoch sind, um zu stehen."); if(erstmals("seeLook")) await sanity(1); return; }
+ return fremderSehen(); }
+async function fremderSehen(){ if(blind()) return say(ME(),"Ich sehe ihn nicht. Ich spüre, wo er steht, wie man in einem dunklen Zimmer eine offene Tür spürt.");
+ await say(ME(),"Er steht einfach da. Und er wartet nicht auf mich. Er wartet auf Mitternacht."); if(erstmals("fremdLook")) await sanity(2); }
+async function blasse(){ if(STUFE()<2) return say(ME(),"Höflinge, kalkweiß geschminkt. Sie bewegen sich, als hätten sie das hier schon tausendmal gespielt. Vielleicht haben sie das."); return say(ME(),"Die Blassen stehen jetzt an der Bühnenkante. Sie sehen niemanden an. Aber wer zur Bühne will, kommt nicht an ihnen vorbei."); }
+async function zusehen(){ if(!ST.flags.k6||ST.flags.spielEnde) return say(ME(),"Ich setze mich nicht. Nicht jetzt.");
+ await walkTo(142,134); await say(ME(),line({hale:"Ich setze mich. Ich kenne den Text. Ich kenne ihn besser als ich sollte.",marchand:"Ich setze mich und höre zu. Diese Stimme … so möchte ich singen können. Gott bewahre.",morrow:"Ich setze mich. Wie im Graben: warten, bis es losgeht.",albers:"Ich setze mich und zähle meinen Puls. Er wird langsamer, wie bei allen hier.",ashby:"Ich setze mich. Die Farben auf der Bühne sind nicht von dieser Welt. Ich will sie malen. Ich will sie nie wieder sehen."}));
+ await tick(10); }
+async function falltuerSaal(){ const s=STUFE(), F=ST.flags;
+ if(!F.k6) return say(ME(),"Der Vorhang ist zu."); if(F.spielEnde||F.dunkel) return say(ME(),"Im Dunkeln finde ich die Falltür nicht – und ich will nicht auf die Bühne, wo eben noch der See war.");
+ if(s>=2) return say(ME(),"Die Blassen stehen an der Bühnenkante. Einer dreht langsam den Kopf zu mir. Ich bleibe stehen.");
+ if(!F.maskeAuf){ attention(1,"Ein Diener hält dich auf"); return say("diener","Ein Diener legt mir eine Hand auf die Schulter. „Monsieur. Ihr Platz ist dort.“"); }
+ await narr("Mit der Maske bin ich einer von vierzig. Ich gehe geduckt an der Bühnenkante entlang, hinter Cassildas Schleppe hinauf, und lasse mich durch die Falltür fallen. Niemand sieht hin. Alle sehen nur sie.");
+ await fadeOut(); await gotoRoom("unterbuehne",[154,114],"front"); }
+async function saalVerlassen(){ const F=ST.flags;
+ if(!F.k6||F.spielEnde||STUFE()<=1){ await walkTo(200,141); await fadeOut(); return gotoRoom("theatergang",[270,104],"front"); }
+ if(ST.inv.includes("schluessel")&&F.henriSchl){ await narr("Ich schließe die Ledertür mit Henris Schlüssel auf, schlüpfe hinaus und ziehe sie hinter mir zu."); await fadeOut(); return gotoRoom("theatergang",[270,104],"front"); }
+ if(ST.char==="morrow"&&await skillOnce("tuerST","Stärke (extrem)",13)){ await narr("Ich werfe mich gegen die Tür. Einmal, zweimal – das Holz am Riegel splittert."); await fadeOut(); return gotoRoom("theatergang",[270,104],"front"); }
+ await say(ME(),"Verriegelt. Von außen. Ich rüttle, und niemand im Saal dreht sich auch nur um."); }
+async function talkOberle(){ const s=STUFE();
+ if(s<=1) return say("oberle","„Nicht jetzt! Ich muss alles kriegen. Er hat gesagt: jede Sekunde.“");
+ return say("oberle","Er kurbelt, und Tränen laufen ihm übers Gesicht. „Ich kann nicht aufhören. Wenn ich aufhöre, hat es keiner gesehen.“"); }
+async function kameraFeuer(f){ const F=ST.flags; if(F.filmWeg) return say(ME(),"Von der Kamera ist nur noch ein schwarzes Gerippe übrig.");
+ if(!F.k6||F.spielEnde) return say(ME(),"Die Kamera steht still. Es gibt nichts mehr zu verhindern.");
+ await walkTo(300,130); setFace("me","back");
+ if(!await skillOnce("kamGl","Glück",55+(ST.char==="morrow"?10:0))){ await say("oberle","Oberle schlägt mir die Flamme aus der Hand. „Sind Sie wahnsinnig? Das ist Nitro!“"); attention(1,"Oberle schreit"); if(f==="kerze_an"){ removeItem("kerze_an"); addItem("kerze"); } return; }
+ F.filmWeg=1; F.logeFrei=1; sfx("fauch");
+ await narr("Die Flamme erreicht den Filmstreifen. Für einen Herzschlag passiert nichts. Dann brennt die Kamera wie ein Magnesiumblitz, weiß und zischend.");
+ await narr("Oberle schreit. Der Saal schreit. Die Leibwächter springen die Logentreppe hinunter und reißen ihn von den Flammen weg.");
+ verzoegern(15,"der Film brennt"); note("Ich habe Oberles Film verbrannt. Die Leibwächter haben die Loge verlassen."); await tick(3); }
+async function gegenlied(){ const F=ST.flags, s=STUFE();
+ if(!F.k6||!s) return say(ME(),"Sie hört mich nicht.");
+ if((F.lieder||0)>=2) return say(ME(),"Mir fällt kein Lied mehr ein. Kein einziges. Nur ihres.");
+ const k=await choose([{t:"(Ein Gegenlied singen)",k:"sing",silent:1},{t:"(Lieber still sein)",k:"no",silent:1}]); if(k!=="sing") return;
+ F.lieder=(F.lieder||0)+1; const v=s>=3?Math.floor(SING[ST.char]/2):SING[ST.char];
+ if(await skill("Gesang",v)){ await narr(line({marchand:"Meine Stimme ist dünn gegen den Wind vom See, aber sie ist da. Ein Chanson aus einem Café in Montmartre, über einen Jungen und ein Fahrrad.",default:"Ich singe. Irgendetwas – ein Kinderlied, falsch und viel zu laut. Aber es ist meins."}));
+  await narr("Für einen Moment stockt Cassilda. Die zwei Sonnen flackern wie Kerzen im Luftzug."); verzoegern(10+roll(0,10),"Gegenlied"); }
+ else { await narr("Meine Stimme bricht. Cassilda singt weiter, und für einen schrecklichen Augenblick singe ich ihre Melodie mit."); await sanity(1); }
+ await tick(3); }
+async function souffleurSaal(f){ const F=ST.flags;
+ if(!F.k6) return say(ME(),"Der Kasten ist leer.");
+ if(F.dunkel&&F.souffleurUnten) return say(ME(),"Von hier unten komme ich nicht heran. Durch die Unterbühne vielleicht.");
+ if(f){ await say(ME(),"Ich halte die Flamme an den Rand des Kastens."); await narr("Eine riesige Hand kommt heraus und drückt die Flamme aus, ohne dass der Mann aufhört zu flüstern. Er sieht mich nicht einmal an."); await sanity(1); if(f==="kerze_an"){ removeItem("kerze_an"); addItem("kerze"); } return; }
+ if(FIST[ST.char]>=50&&!tried("soufFist")){ if(await skillOnce("soufFist","Faustkampf (schwer)",hard(FIST[ST.char]))){ await narr("Ich packe sein Handgelenk. Es ist, als zöge ich an einem Baum. Aber für einen Moment hebt er die Hand vom Buch –"); await narr("– und legt sie sofort wieder darauf. Er hat nicht einmal hingesehen. Mit Kraft geht das nicht. Er muss das Buch freiwillig loslassen."); return; } }
+ await say(ME(),"Seine Hände liegen auf dem Manuskript. Er würde es nicht loslassen, wenn das Haus brennt. Nur, wenn er es nicht mehr sehen kann."); }
+async function loge(it){ const F=ST.flags;
+ if(!F.k6||F.spielEnde) return say(ME(),"Die Loge ist leer.");
+ if(!F.logeFrei&&!F.adlerLoge){ attention(1,"Die Leibwächter"); return say("leib","Zwei Leibwächter verstellen den Aufgang zur Loge. „Monsieur wünscht, nicht gestört zu werden.“"); }
+ if(!F.logeDrin){ F.logeDrin=1; await narr(F.logeFrei?"Der Aufgang ist frei – die Wachen sind beim Feuer. Ich steige die Treppe hinauf.":"„Er gehört zu mir“, sagt Adler zu den Wachen, ohne sich umzudrehen. Sie lassen mich hinauf."); }
+ await narr("Vautrin sitzt vorgebeugt, die Hände auf der Brüstung. Er bewegt die Lippen mit Cassilda, Wort für Wort.");
+ if(!it){ const o=[{t:"Halten Sie das an, Vautrin!",k:"stop"}]; if(ST.inv.includes("ehering")) o.push({t:"(Ihm den Ehering zeigen)",k:"ring",silent:1}); if(ST.inv.includes("tagebuch")) o.push({t:"(Ihm Hélènes Tagebuch hinhalten)",k:"tb",silent:1}); o.push({t:"(Wieder hinuntergehen)",k:"bye",silent:1});
+  const k=await choose(o); if(k==="ring") it="ehering"; else if(k==="tb") it="tagebuch"; else if(k==="stop") return say("vautrin","Er sieht mich nicht an. „Anhalten? Mein Freund. Man hält einen Fluss nicht an. Man wartet, bis er das Meer erreicht.“"); else return; }
+ if(it==="ehering"){ if(F.ringGezeigt) return say(ME(),"Er hat den Ring gesehen. Er hält ihn in der Faust, aber er sieht wieder zur Bühne.");
+  F.ringGezeigt=1; await say(ME(),"Ich lege ihm den Ring auf die Brüstung. „S. à H. 1901.“"); await narr("Er erstarrt. Zum ersten Mal an diesem Abend sieht er weg von der Bühne. Dann greift er nach dem Ring, und unten verliert Cassilda für eine Zeile den Text.");
+  verzoegern(5,"Vautrin zögert"); if(!ST.inv.includes("tagebuch")) await say("vautrin","„Sie hat ihn ins Wasser geworfen, um mir zu folgen. Nicht, um mich zu verlassen.“ Er glaubt es. Fast."); }
+ if(it==="tagebuch"){ if(!F.ringGezeigt) return say("vautrin","Er sieht das Büchlein und lächelt. „Hélènes Schrift. Sie hat so viel geschrieben, damals.“ Er nimmt es nicht. Etwas fehlt noch, um ihn zu erreichen.");
+  await say(ME(),"„Lesen Sie den fünften August. Sie wollte Sie warnen. Nicht rufen.“"); await narr("Diesmal nimmt er das Buch. Er liest. Seine Hand mit dem gelben Ring zittert, dann die andere, die mit dem goldenen.");
+  await say("vautrin","Er steht auf. Seine Stimme ist plötzlich alt: „Vorhang. VORHANG!“");
+  return endeHelene(); } }
+async function endeHelene(){ const F=ST.flags; F.spielEnde=1; F.manuWeg=1;
+ await narr("Der gelbe Vorhang fällt wie ein Fallbeil. Für einen Moment ist es still. Dann zerfällt die Stille in Husten, Schluchzen, Stühlerücken.");
+ await narr("Als die Lichter angehen, ist der Souffleurkasten leer. Madame Duclos’ Platz auch.");
+ await say("vautrin","Vautrin sitzt in der Loge, den Ring und das Tagebuch im Schoß. „Sie hat gesungen, damit ich nicht komme“, sagt er. „Siebenundzwanzig Jahre falsch zugehört.“");
+ F.endeTyp=3; await fluchtWahl(); }
+
+/* ---------- Licht aus und Souffleurkasten ---------- */
+async function lichtAus(){ const F=ST.flags; F.dunkel=1; addItem("sicherung"); F.spielPause=1; sfx("klack"); ROOMS.unterbuehne.prep&&0;
+ await narr("Ich drehe die Sicherung heraus. Über mir: ein Aufschrei aus vierzig Kehlen – und dann Dunkelheit, so vollständig, dass das Lied mitten im Wort abbricht.");
+ await narr("Schritte. Jemand Schweres kommt die Leiter herunter, flucht auf Französisch und schlägt ein Streichholz an. Der Souffleur. Er sucht den Sicherungskasten.");
+ const k=await choose([{t:"(Hinter die Kulissenwände)",k:"hide",silent:1},{t:"(Stehen bleiben)",k:"stay",silent:1}]);
+ mkActor("souffleur",{spr:"souffleur",x:154,y:112,face:"front",name:"Souffleur",col:"#e8e0d0"});
+ if(k==="hide"){ await walkTo(70,112); setFace("me","back"); await walkActor("souffleur",36,116,"left");
+  await narr("Er tastet über die Sicherungen, zählt mit den Fingern, findet die leere Fassung – und brüllt. Die Sicherung liegt in meiner Tasche."); F.souffleurUnten=1;
+  await say(ME(),"Er steht mit dem Rücken zu mir. Und oben ist der Souffleurkasten leer."); return; }
+ await walkActor("souffleur",60,116,"left"); await narr("Das Streichholz findet mein Gesicht. Eine Hand, groß wie ein Spaten, packt mich am Kragen.");
+ if(FIST[ST.char]>=50&&await skill("Faustkampf",FIST[ST.char])){ await narr("Ich ramme ihm den Ellbogen unters Kinn. Er taumelt gegen die Kulissen, und die Wolken begraben ihn."); F.souffleurUnten=1; return; }
+ await narr("Er schleudert mich gegen einen Balken. Als ich wieder sehen kann, ist er weg – mit dem Streichholz. Oben schreien sie immer noch."); await sanity(2); delete actors.souffleur;
+ F.spielEnde=1; F.manuWeg=1; F.endeTyp=6; await narr("Das Stück ist vorbei. Im Dunkeln. Aber irgendwo da oben trägt jemand ein Buch in gelbem Leinen hinaus."); await fluchtWahl(); }
+async function souffleurkasten(){ const F=ST.flags; F.manuGesehen=1;
+ await narr("Ich klettere die Leiter hinauf, drücke die Falltür auf und krieche im Dunkeln an der Bühnenkante entlang. Meine Hand findet Holz, ein Pult – und Leinen.");
+ const r=await souffleurPuz(); if(!r) { F.manuGesehen=0; return; }
+ if(r==="brennen"){ F.manuBrennt=1; F.spielEnde=1; F.endeTyp=1;
+  await narr("Das Papier fängt sofort, als hätte es darauf gewartet. Für einen Moment sehe ich im Feuerschein Worte über die Seiten laufen, die eben noch nicht da waren. Dann ist es nur Asche.");
+  await narr("Es ist, als würde jemand ein Buch zuschlagen. Der Wind bricht ab. Die Sonnen verlöschen. Da, wo eben noch ein See war, ist nur eine staubige Holzwand mit einem Riss darin.");
+  await narr("Die Maske des Fremden liegt auf den Brettern. Sie ist leer. Sie war immer leer."); note("Ich habe das Manuskript verbrannt."); await fluchtWahl(); return; }
+ if(r==="nehmen"){ addItem("manuskript"); F.manuGenommen=1; F.spielEnde=1; F.endeTyp=7;
+  await narr("Ich klemme mir das Manuskript unter den Arm. Es ist warm. Auf der Bühne schreit Cassilda, als hätte man ihr die Zunge herausgerissen. Das Stück ist vorbei – für heute Nacht."); await fluchtWahl(); return; }
+ if(r==="lesen"){ await narr("Ich schlage es auf. Im Dunkeln. Und ich kann es trotzdem lesen.");
+  if(await skill("Willenskraft",45)){ await narr("Nach drei Zeilen reiße ich den Blick los. Es kostet mich etwas, das ich nicht zurückbekomme."); await sanity(roll(2,8)); F.manuGesehen=0; return souffleurkasten(); }
+  await sanity(roll(4,10)); await narr("Ich lese. Laut. Vor Publikum. Im Dunkeln hören sie mir zu, alle vierzig. Ich höre nicht auf, bis es Mitternacht ist."); await fadeOut(); return ending(4); } }
+function fluchtText(){ const F=ST.flags, w=F.flucht;
+ const a=[];
+ if(w==="tunnel") a.push("Der Tunnel ist niedrig und nass. Ich krieche, bis meine Knie bluten, und dann rieche ich den Fluss.");
+ if(w==="wagen") a.push("Adlers Hispano springt beim ersten Mal an. Er fährt selbst, ohne Licht, die Auffahrt hinunter, und lacht dabei wie ein Kind.");
+ if(F.colTrust&&!F.colVerrat&&w!=="wagen") a.push("Am Pont de Sèvres wartet ein Lieferwagen mit abgeblendeten Scheinwerfern. Colette öffnet die Tür, ohne ein Wort zu sagen.");
+ else if(F.colTrust&&F.colVerrat) a.push("Am Pont de Sèvres steht niemand. Nur eine Zigarette, noch warm, auf dem Geländer.");
+ if(F.bumm) a.push("Hinter uns brennt die Villa. Le Matin wird von Anarchisten schreiben, von vierzig Toten, vom schlimmsten Anschlag seit dem Krieg.");
+ else if(F.bombeAus) a.push("Die Bombe liegt noch unter der Bühne, entschärft. Niemand wird je erfahren, wie nah es war.");
+ if(F.filmWeg) a.push("Oberles Film ist verbrannt. Was er gesehen hat, sieht niemand mehr.");
+ else a.push("Oberles Filmkoffer ist verschwunden. Im Frühjahr läuft in einem Berliner Kino ein Film ohne Titel. Nach der dritten Vorstellung schließt das Kino, weil niemand mehr hinausgeht.");
+ return a.join("\n\n"); }
+async function fluchtWahl(){ const F=ST.flags; delete actors.souffleur;
+ await narr("Schreie, splitterndes Glas, Rauch. Irgendwo brüllt ein Leibwächter Befehle, die niemand befolgt. Draußen heulen Motoren – die Chauffeure starten die Wagen, wie befohlen.");
+ const o=[{t:"(Durch den Weinkeller und den Tunnel zur Seine)",k:"tunnel",silent:1}]; if(F.adlerDeal||F.adlerWG) o.push({t:"(Mit Adler im Wagen die Auffahrt hinunter)",k:"wagen",silent:1});
+ const k=await choose(o); F.flucht=k; await fadeOut();
+ const n=F.endeTyp||1; await ending(n, ENDINGS[n].x+"\n\n"+fluchtText()); }
+
+/* ---------- Rätsel: Sicherungskasten ---------- */
+const FUSE_X=[53,86,118,149,181,212];
+function sicherungPuz(){ ST.fuse=ST.fuse||[1,1,1,1,1,1]; let showPlan=false, done=0, res=null;
+ return openPuz({msg:"Eine Sicherung anklicken, um sie herauszudrehen oder wieder einzusetzen.",
+  draw(now){ puzFrame(); pimg("puz_sicherung",0,0,320,180);
+   FUSE_X.forEach((x,i)=>{ const hl=Math.abs(mouse.x-x)<12&&mouse.y>48&&mouse.y<98; if(!ST.fuse[i]){ g.fillStyle="#140f0a"; g.fillRect(px(x-12),px(48),px(24),px(48)); g.fillStyle="#3a2c1c"; g.beginPath(); g.arc(px(x),px(72),px(6),0,7); g.fill(); }
+    if(hl){ g.strokeStyle="#ffe060"; g.lineWidth=S; g.strokeRect(px(x-13),px(47),px(26),px(50)); } txt(String(i+1),x,103,"#3a2a18","center",7,false); });
+   const hk=mouse.x>262&&mouse.x<294&&mouse.y>28&&mouse.y<122; if(hk) txt("Hauptschalter",278,124,"#ffe060","center",7,true);
+   if(ST.inv.includes("sicherungsplan")){ const hl=mouse.y>=182&&mouse.x>=130&&mouse.x<200; txt("Zettel lesen",130,184,hl?"#ffe060":"#9ad0ff","left",8,false); }
+   if(showPlan){ g.fillStyle="rgba(228,216,188,.97)"; g.fillRect(px(18),px(10),px(284),px(112)); const L=["Sicherungen, von links (L. G.):","1. Die Halle bekommt die erste, wie immer.","2. Bühne und Saal nebeneinander, die Bühne links.","3. Das Obergeschoss nicht neben Bühne oder Saal.","4. Garage und Küche sind Nachbarn, die Küche links.","5. Die Garage nicht ganz rechts.","6. Die Küche hat eine höhere Nummer als die Bühne."]; L.forEach((l,i)=>txt(l,26,16+i*14,"#2a1c10","left",7,false)); }
+   puzFoot(); if(done&&now-done>1100) closePuz(res); },
+  click(x,y){ if(done) return; if(showPlan){ showPlan=false; return; } if(puzBack(x,y)) return;
+   if(y>=182&&x>=130&&x<200&&ST.inv.includes("sicherungsplan")){ showPlan=true; return; }
+   if(x>262&&x<294&&y>28&&y<122){ sfx("nein"); PUZ.msg="Der Hauptschalter ist mit Draht festgebunden und verplombt. Mit einem Siegel: einer gelben Spirale."; return; }
+   const i=FUSE_X.findIndex(fx=>Math.abs(x-fx)<12); if(i<0||y<46||y>100) return;
+   if(ST.fuse[i]){ if(!ST.flags.k6){ sfx("nein"); PUZ.msg="Noch läuft nichts. Wenn ich jetzt eine herausdrehe, setzt sie einfach jemand wieder ein."; return; }
+    if(ST.flags.dunkel||ST.flags.spielEnde){ PUZ.msg="Ich lasse den Kasten, wie er ist."; return; }
+    ST.fuse[i]=0; sfx("klack");
+    if(i===1){ PUZ.msg="Oben, durch den Boden, ein Aufschrei. Dann Stille."; done=performance.now(); res="buehne"; }
+    else { PUZ.msg=["Irgendwo in der Halle wird es dunkel. Ein Diener flucht.","Im Saal gehen die letzten Wandlampen aus – das Stück läuft weiter, im Bühnenlicht.","Aus der Küche: Geschirr, das zu Boden fällt.","Draußen in der Garage erlischt eine Lampe. Sonst nichts.","Oben im Haus wird es dunkel. Hier unten merkt man nichts."][[0,2,3,4,5].indexOf(i)]; tick(2); } }
+   else { ST.fuse[i]=1; sfx("klick"); PUZ.msg="Ich drehe die Sicherung wieder ein."; } } }); }
+
+/* ---------- Rätsel: Bombe entschärfen ---------- */
+const WIRES=[{c:"grün",x:76,y:88,col:"#4a8a4a"},{c:"gelb",x:212,y:78,col:"#d8a040"},{c:"rot",x:162,y:68,col:"#c83030"},{c:"schwarz",x:272,y:122,col:"#202020"}];
+function bombePuz(){ ST.cut=ST.cut||[]; let showCard=false, done=0, res=null;
+ return openPuz({msg:ST.inv.includes("schere")?"Mit der Schere einen Draht anklicken, um ihn durchzuschneiden.":"Ohne Werkzeug komme ich an die Drähte nicht heran.",
+  draw(now){ puzFrame(); pimg("puz_bombe",0,0,320,180);
+   const left=Math.max(0,(ST.bombAt||215)-ST.time); g.fillStyle="rgba(0,0,0,.6)"; g.fillRect(px(4),px(4),px(96),px(12)); txt("Zündung: "+clockOf(ST.bombAt||215)+"  ("+left+" Min.)",8,6,left<=10?"#ff8060":"#f0e0b0","left",7,false);
+   WIRES.forEach((w,i)=>{ const cut=ST.cut.includes(i), hl=Math.hypot(mouse.x-w.x,mouse.y-w.y)<10;
+    if(cut){ g.fillStyle="#120c06"; g.fillRect(px(w.x-4),px(w.y-4),px(8),px(8)); g.fillStyle="#d0a060"; g.fillRect(px(w.x-5),px(w.y-1),px(2),px(2)); g.fillRect(px(w.x+3),px(w.y-1),px(2),px(2)); }
+    if(hl&&!cut){ g.strokeStyle="#ffe060"; g.lineWidth=S; g.beginPath(); g.arc(px(w.x),px(w.y),px(9),0,7); g.stroke(); txt(w.c,w.x,w.y+11,"#ffe060","center",7,true); } });
+   if(ST.inv.includes("drahtkarte")){ const hl=mouse.y>=182&&mouse.x>=130&&mouse.x<200; txt("Karte lesen",130,184,hl?"#ffe060":"#9ad0ff","left",8,false); }
+   if(showCard){ g.fillStyle="rgba(228,216,188,.97)"; g.fillRect(px(30),px(20),px(260),px(90)); ["Für Louis, falls es abgebrochen werden muss:","Nie zuerst den roten.","Der schwarze kommt immer zuletzt.","Grün vor Gelb.","Rot gleich nach Gelb.","Und dann lauf. – F."].forEach((l,i)=>txt(l,40,28+i*13,"#2a1c10","left",7,false)); }
+   puzFoot(); if(done&&now-done>1400) closePuz(res); },
+  click(x,y){ if(done) return; if(showCard){ showCard=false; return; } if(puzBack(x,y)) return;
+   if(y>=182&&x>=130&&x<200&&ST.inv.includes("drahtkarte")){ showCard=true; return; }
+   const i=WIRES.findIndex(w=>Math.hypot(x-w.x,y-w.y)<10); if(i<0||ST.cut.includes(i)) return;
+   if(!ST.inv.includes("schere")){ sfx("nein"); PUZ.msg="Mit bloßen Fingern? Die Drähte sind fest verschraubt. Ich brauche etwas Scharfes."; return; }
+   const need=ST.cut.length; sfx("klick");
+   if(i===need){ ST.cut.push(i); if(ST.cut.length===4){ done=performance.now(); res="aus"; sfx("ok"); PUZ.msg="Der letzte Draht. Der Wecker tickt weiter – ins Leere."; } else PUZ.msg="Schnipp. Nichts passiert. Gut."; }
+   else { ST.cut=[]; ST.bombAt=(ST.bombAt||215)-10; sfx("nein"); PUZ.msg="Der Zeiger des Weckers springt vor! Zehn Minuten weniger. Die Drähte sind wieder verbunden – nein, Unsinn. Ich muss von vorn anfangen."; if(ST.bombAt<=ST.time){ done=performance.now(); res="bumm"; } } } }); }
+function clockOf(t){ const m=20*60+t; return String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); }
+
+/* ---------- Rätsel: Souffleurkasten ---------- */
+function souffleurPuz(){ let res=null, done=0;
+ const B=[{k:"brennen",t:"Verbrennen",x:70,need:()=>hasFire()},{k:"nehmen",t:"Mitnehmen",x:160},{k:"lesen",t:"Aufschlagen",x:250}];
+ return openPuz({msg:"Das Manuskript. Im Dunkeln. Was tue ich?",
+  draw(now){ puzFrame(); pimg("puz_souffleur",0,0,320,180); g.fillStyle="rgba(0,0,6,.62)"; g.fillRect(0,0,px(320),px(180));
+   const fl=0.5+0.5*Math.sin(now/90); g.fillStyle=`rgba(255,220,120,${0.05+0.04*fl})`; g.beginPath(); g.arc(px(160),px(70),px(70),0,7); g.fill();
+   B.forEach(b=>{ const ok=!b.need||b.need(), hl=Math.abs(mouse.x-b.x)<40&&mouse.y>150&&mouse.y<172; g.fillStyle=hl&&ok?"rgba(80,60,20,.9)":"rgba(20,14,8,.85)"; g.fillRect(px(b.x-40),px(152),px(80),px(18)); txt(b.t,b.x,157,ok?(hl?"#ffe060":"#e8d8a8"):"#666","center",8,false); });
+   puzFoot(); if(done&&now-done>300) closePuz(res); },
+  click(x,y){ if(done) return; if(puzBack(x,y)) return; const b=B.find(b=>Math.abs(x-b.x)<40&&y>150&&y<172); if(!b) return;
+   if(b.need&&!b.need()){ sfx("nein"); PUZ.msg="Ich habe nichts, womit ich Feuer machen könnte."; return; } res=b.k; done=performance.now(); } }); }
+
+
 // Grafiken vorladen
 ["auffahrt","halle","salon","club","ashcombe","speise","cine_london","cine_brief","cine_faehre","cine_zug","cine_zug_leer","titelbild","cine_meer","fx_schiff","fx_wellen","cine_bahn","fx_zug","zug","galerie","bibliothek","arbeitszimmer","wintergarten","fx_flamme_s","fx_flamme_l","cine_clubaussen","cine_lesezimmer","cine_ashcombe","cine_buch","cine_carcosa","mouffetard","mouffetard_offen","laden","laden_luke","hinterzimmer","keller","galerie_offen","galerie_halb","pr_katze","pr_katze_sprung","pr_leiter","puz_regal","puz_schloss","puz_tresor","puz_buch0","puz_buch1","puz_buch2","puz_buch3","puz_buch4","puz_buch5","gare","quai","theater","puz_stadtplan","pr_pass1_a","pr_pass1_b","pr_pass2_a","pr_pass2_b","pr_crowd0","pr_crowd1","pr_crowd2","pr_crowd3","pr_taube0","pr_taube1","pr_taube2","pr_taube3","pr_taube4","pr_tflug0","pr_tflug1","pr_tflug2","pr_tflug3"].forEach(img); ["fevrier","picard","junge","gaspard","portier","hale_act","marchand_act","morrow_act","albers_act","albers_L","albers_actL","albers_put","ashby_act","hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs","colette"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
 Object.entries(ITEMS).forEach(([k,I])=>img("it_"+(I.icon||k)));
+["theatergang","garderobe","unterbuehne","unterbuehne_dunkel","weinkeller","weinkeller_zu","vtheater","vtheater_akt1","vtheater_akt2","vtheater_dunkel","puz_sicherung","puz_bombe","puz_souffleur"].forEach(n=>img(n));
 document.fonts&&document.fonts.load(`${8*S}px Px`);
 requestAnimationFrame(loop);
 </script>
