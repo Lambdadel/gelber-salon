@@ -1637,7 +1637,7 @@ function flamme(big,u,v,z,dx,t,seed,bg,lit){ const sx=(u-160)*z+160+dx, sy=(v-10
  if(!lit) return 0; const im=img(big?"fx_flamme_l":"fx_flamme_s"); if(!im.complete||!im.width) return 0;
  const fr=FLSEQ[Math.floor(t*9+seed)%FLSEQ.length]; g.imageSmoothingEnabled=false;
  g.drawImage(im,fr*fw,0,fw,fh,px(Math.round(sx-fw/2)),px(Math.round(sy-fh+1)),px(fw),px(fh)); return fr===1||fr===4?0.6:1; }
-const TRAIN_Y=104;
+const TRAIN_Y=100;
 function drawCine(now){
  const C=cine; const t=(now-C.start)/1000;
  g.save(); g.translate(0,0);
