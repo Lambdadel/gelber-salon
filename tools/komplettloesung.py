@@ -137,12 +137,25 @@ table([['Ort','Was es dort gibt'],
  ['Arbeitszimmer','Tür mit der <b>Haarnadel</b> öffnen (Schließtechnik). Schreibtisch: <b>Brieföffner</b> und <b>Notizblock</b>. Sekretär: mit Schließtechnik oder Brieföffner (laut!) öffnen → <b>Telegramm</b> und <b>Probenplan</b>. Schublade: Grammophonnadel und Platte ohne Etikett → Nadel und Platte ins Grammophon: Hélène singt Cassildas Lied.'],
  ['Notizblock + Bleistift','Kombinieren: <b>Durchreibung</b> – „Textbuch bleibt im Souffleurkasten … Schlüssel zur Theatertür: Henri, linke Brusttasche“.'],
  ['Kerze + Streichhölzer','<b>Brennende Kerze</b>. Im Wintergarten über den <b>Teich</b> halten: Auf dem Grund glänzt der <b>Ehering</b>. In den Teich waten und ihn herausholen („S. à H. 1901“).'],
- ['Salon','Vautrin den Ehering zeigen (er verliert kurz die Fassung); Hélènes Tagebuch ist in Kapitel 6 der Schlüssel zum Ende „Hélène“.']],[38*mm,127*mm])
+ ['Salon','Vautrin den Ehering zeigen (er verliert kurz die Fassung); Hélènes Tagebuch ist in Kapitel 6 der Schlüssel zum Ende „Hélène“. Rechts geht es in den <b>Speisesaal</b>.']],[38*mm,127*mm])
+h2('Wirtschaftsflügel, Obergeschoss und Keller')
+p('Die linke Tür der Halle führt in die <b>Küche</b>. Mit <b>K</b> (oder „◈ Karte“ oben) öffnet sich in der Villa eine Übersichtskarte mit Erdgeschoss, Obergeschoss und Keller; besuchte Räume sind beschriftet.')
+table([['Ort','Was es dort gibt'],
+ ['Küche','Bis 22:00 ist der <b>Koch</b> da. Ihm ein Glas <b>Champagner</b> geben lenkt ihn ab; sonst Verborgen bleiben/Fingerfertigkeit. <b>Schlüsselbrett</b>: Kellerschlüssel „CAVE“. Acht unberührte Tabletts für die Schauspieler. Die <b>Wendeltreppe</b> führt hinunter in den Keller und hinauf ins Obergeschoss (erst ab Kapitel 4).'],
+ ['Garage','Durch die linke Küchentür. <b>Kartentisch</b>: „Motoren um Mitternacht“. In Adlers Wagen der <b>Filmkoffer</b>: Streichholz/Feuerzeug darauf benutzen verbrennt die Probenfilme; Schere auf den Wagen = Zündkabel durch (Mechanische Reparaturen).'],
+ ['Galerieflur (OG)','Das <b>verhängte Bild</b> abnehmen: Hochzeitsfoto, Schild „S. & H. · 14 · V · 1901“ (der Tresorcode!). Hinter der gelben Tür singt es.'],
+ ['Vautrins Zimmer','Fotowand (eine Gestalt zu viel). <b>Nachttisch</b> öffnen: Schlüssel mit gelbem Band. <b>Bild am Kopfende</b>: Wandtresor – „Der Tag, an dem sie Ja sagte“ → <b>14 – 5 – 1</b> → <b>Totenschein</b>.'],
+ ['Hélènes Zimmer','Mit dem gelben Schlüssel (oder Haarnadel). <b>Frisiertisch</b> öffnen (Verborgenes erkennen, mehrfach möglich) → <b>Hélènes Brief</b>: „Folge mir nicht.“ Er wirkt in der Loge wie das Tagebuch. Spiegel aufdecken und Klavier spielen kosten Stabilität.'],
+ ['Gästezimmer / Bad','Madame Duclos’ Briefe „Bald, Henri. Am Samstag.“ · Die Wanne ohne Boden, der Spiegel: „Folge ihm nicht.“'],
+ ['Dachboden','Leiter am Flurende. Werkzeugtaschen „L. ROUX“; die <b>Bauzeichnungen</b> zeigen Sicherungsraum, Falltür und den Tunnel hinter dem Weinkeller.'],
+ ['Kellergang','Türen: Probebühne (Regiebuch: „Er kam von selbst“), <b>Kulissenlager</b>, <b>Sicherungsraum</b>, Weinkeller (Gitter: Kellerschlüssel, Haarnadel oder von innen), Gang zur Unterbühne.'],
+ ['Kulissenlager','Zwei tote Bühnenarbeiter. Lucien Roux’ Jacke durchsuchen → <b>Mitgliedsbuch</b> mit Foto: Colettes Bruder. Das Buch Colette <b>geben</b> → sie vertraut dir sofort (leichteres Überreden bei Louis).']],[38*mm,127*mm])
 h1('Kapitel 5 · Der Wintergarten (22:40–23:00)')
 bullets(['Madame Duclos steht im Teich und wird herausgeholt. Mit ihr reden: Um 23:50 erscheint der Fremde, und der <b>Souffleur lässt das Buch nur los, wenn das Licht ausgeht</b>.',
  'Adler (falls in Kapitel 2 der Handel steht) verrät den Fluchtweg und lässt dich später in die <b>Loge</b>.',
  '<b>Garderobe</b> (über den Theatergang hinter der Halle): Halbmaske, <b>Seidentuch</b> (Augenbinde), <b>Schminkschere</b> am Schminktisch. Im neunten Spiegel steht der Narr.',
- '<b>Unterbühne</b> (Wendeltreppe im Gang): Hat man im Diner mit Colette gesprochen, trifft man sie hier an der Bombe – „Ich halte mich raus“ macht sie zur Verbündeten. Den <b>Zettel am Balken</b> (Sicherungsplan von L. G.) nehmen. Die Kiste ist die Bombe (Zündung 23:35).',
+ '<b>Unterbühne</b> (Wendeltreppe im Gang): Hat man im Diner mit Colette gesprochen, trifft man sie hier an der Bombe – „Ich halte mich raus“ macht sie zur Verbündeten. Den <b>Zettel am Balken</b> (Sicherungsplan von L. G.) nehmen. Die Kiste ist die Bombe (Zündung 23:35). Rechts geht es in den Kellergang.',
+ '<b>Sicherungsraum</b> (Kellergang, Tür mit Warnschild): hier sitzt jetzt der Hauptsicherungskasten.',
  '<b>Weinkeller</b> (Eisentür): Das Rollregal wegschieben → <b>Schmugglertunnel</b> zur Seine.',
  'Henri an der Theatertür: mit der Durchreibung und Überreden bekommt man den <b>Theaterschlüssel</b> (Ausgang nach 23:30).'])
 h1('Kapitel 6 · Die Aufführung (23:00–24:00)')
@@ -154,14 +167,15 @@ box('Karte: „Nie zuerst den roten. Der schwarze kommt immer zuletzt. Grün vor
 h2('Das beste Ende: Licht aus, Manuskript verbrennen')
 steps(['Den Theatersaal betreten, die Halbmaske <b>aufsetzen</b> und im ersten Akt die Bühne benutzen: Mit Maske gleitet man unbemerkt durch die Falltür in die Unterbühne (oder gleich unten bleiben).',
  'Ein Feuer bereithalten (Feuerzeug, Streichhölzer oder brennende Kerze).',
- 'Den <b>Sicherungskasten</b> öffnen und, sobald das Stück läuft, die Bühnensicherung herausdrehen.',
- 'Sofort <b>„Hinter die Kulissenwände“</b> wählen: Der Souffleur kommt herunter, findet die Sicherung nicht.',
+ 'In den <b>Sicherungsraum</b> am Kellergang gehen, den <b>Sicherungskasten</b> öffnen und, sobald das Stück läuft, die Bühnensicherung herausdrehen.',
+ 'Sofort <b>„Hinter die Kohlenkisten“</b> wählen: Der Souffleur kommt herein, findet die Sicherung nicht und wühlt in den Kisten.',
+ 'Zurück durch den Kellergang in die <b>Unterbühne</b>.',
  'Die <b>Leiter</b> hinauf: Im dunklen Souffleurkasten liegt das Manuskript → <b>Verbrennen</b>. Dann fliehen (Tunnel oder Adlers Wagen).'])
 box('Sicherungen, von links: (1) Halle ganz links → 1. (2) Bühne und Saal nebeneinander, Bühne links. (4) Küche direkt links neben der Garage. (5) Garage nicht ganz rechts. (3) Obergeschoss nicht neben Bühne oder Saal. (6) Küche höher als Bühne.<br/>Probiert man Bühne/Saal auf 2/3, bleiben 4–6: Küche 4, Garage 5, Obergeschoss 6 – alles erfüllt. Andere Lagen scheitern an (3), (5) oder (6). → <b>1 Halle · 2 Bühne · 3 Saal · 4 Küche · 5 Garage · 6 Obergeschoss</b>. Die Bühnensicherung ist die <b>zweite</b>. Der Hauptschalter ist verplombt.')
 h2('Weitere Möglichkeiten im Saal')
 bullets(['<b>Kamera anzünden</b> (Feuer auf die Kamera, Glück): Der Nitrofilm brennt, das Stück stockt 15 Minuten, die Wachen verlassen die Loge.',
  '<b>Gegenlied</b>: Cassilda ansprechen und singen (Marchand am besten) – verzögert das Stück, höchstens zweimal.',
- '<b>Loge</b>: nur über Adlers Fürsprache oder nach dem Kamerabrand. Vautrin erst den <b>Ehering</b>, dann <b>Hélènes Tagebuch</b> zeigen → er lässt selbst den Vorhang fallen (Ende 3).',
+ '<b>Loge</b>: nur über Adlers Fürsprache oder nach dem Kamerabrand. Vautrin erst den <b>Ehering</b>, dann <b>Hélènes Tagebuch</b> oder <b>Hélènes Brief</b> zeigen → er lässt selbst den Vorhang fallen (Ende 3).',
  'Saal verlassen: bis 23:30 frei; danach nur mit Henris Schlüssel, als Morrow mit Gewalt oder durch die Falltür.'])
 h1('Alle Enden')
 table([['Nr.','Titel','So erreicht man es'],
