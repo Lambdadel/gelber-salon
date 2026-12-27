@@ -96,6 +96,18 @@ const SONGS={
   {wave:"saw",v:0.03,lp:1400,a:0.2,r:0.3,sus:1,pat:P(`C5 - - - - - - - - - - -  D5 - - - - - - - - - - -  C5 - - - - - - - - - - -  F5 - - - - - - - - - - -  G5 - - - - - - - - - - -  E5 - - - - - - - - - - -  C5 - - - - - - - - - - -  B4 - - - - - - - - - - -`)},
   {wave:"tri",v:0.3,r:0.05,pat:P(`A2 . . . . . . . . . . . E2 . . . . . . . . . . . A2 . . . . . . . . . . . D2 . . . . . . . . . . . G2 . . . . . . . . . . . C3 . . . . . . . . . . . F2 . . . . . . . . . . . E2 . . . . . . . . . . .`)},
   {wave:"p50",v:0.035,r:0.02,chord:1,lp:1800,pat:P(`. . . . A3C4E4 . . . A3C4E4 . . . . . . . G#3B3D4 . . . G#3B3D4 . . . . . . . A3C4E4 . . . A3C4E4 . . . . . . . F3A3D4 . . . F3A3D4 . . . . . . . F3G3B3 . . . F3G3B3 . . . . . . . E3G3C4 . . . E3G3C4 . . . . . . . F3A3C4 . . . F3A3C4 . . . . . . . G#3B3D4 . . . G#3B3D4 . . .`)}]},
+ // London: Regen, Nebel, ein müdes Klavier in e-Moll
+ london:{bpm:66,steps:16,parts:[
+  {wave:"p25",v:0.09,vib:1,echo:1,a:0.05,pat:P(`E5 - - - G5 - - - F#5 - - - E5 - - -  B4 - - - - - - - . . . . . . . .  C5 - - - E5 - - - D5 - - - C5 - - -  B4 - - - A4 - - - B4 - - - - - - -
+                    E5 - - - G5 - - - B5 - - - A5 - - -  G5 - - - F#5 - - - E5 - - - . . . .  C5 - - - A4 - - - B4 - - - D#5 - - -  E5 - - - - - - - - - - - . . . .`)},
+  {wave:"tri",v:0.26,r:0.1,pat:P(`E2 . . . B2 . . . E3 . . . B2 . . .  E2 . . . B2 . . . G2 . . . B2 . . .  A2 . . . E3 . . . A2 . . . E3 . . .  B1 . . . F#2 . . . B2 . . . F#2 . . .`)},
+  {wave:"saw",v:0.028,lp:900,a:0.6,r:0.8,sus:1,chord:1,pat:P(`E3G3B3 - - - - - - - - - - - - - - -  E3G3B3 - - - - - - - - - - - - - - -  A2C3E3 - - - - - - - - - - - - - - -  B2D#3F#3 - - - - - - - - - - - - - - -`)},
+  {drum:1,pat:P(`h . . . . . h . . . h . . . . .  h . . . . . h . . . h . . . . .  h . . . . . h . . . h . . . . .  h . . . . . h . . . h . . . h .`)}]},
+ // Zug: Schienenstöße, eine summende Melodie über allem
+ zug:{bpm:104,steps:16,parts:[
+  {drum:1,pat:P(`k . h . k . h . k . h . k h h .  k . h . k . h . k . h . k h h .`)},
+  {wave:"tri",v:0.24,r:0.05,pat:P(`A1 . A1 . E2 . A1 . A1 . A1 . E2 . G1 .  F1 . F1 . C2 . F1 . F1 . F1 . C2 . E1 .`)},
+  {wave:"p25",v:0.07,vib:1,echo:1,a:0.1,pat:P(`. . . . . . . . D5 - - - F5 - E5 -  D5 - - - - - - - C5 - D5 - A4 - - -  . . . . . . . . Bb4 - C5 - D5 - F5 -  E5 - - - - - - - - - - - . . . .`)}]},
  // Auffahrt: nächtlich, schleichender Bass, gedämpfte Arpeggien, ferner Puls
  auffahrt:{bpm:96,steps:16,parts:[
   {wave:"tri",v:0.3,r:0.05,pat:P(`D2 . . D2 . . A2 . D2 . . D2 . . C3 .  Bb1 . . Bb1 . . F2 . Bb1 . . Bb1 . . A2 .  G1 . . G1 . . D2 . G1 . . G1 . . Bb2 .  A1 . . A1 . . E2 . A1 . . C#2 . . E2 .`)},
@@ -148,10 +160,62 @@ const ITEMS={
  aspirin:{n:"Aspirin",look:"Bayer, aus Berlin mitgebracht. Gegen Kopfschmerzen. Ich ahne, ich werde es heute brauchen."},
  feder:{n:"Füllfederhalter",icon:"feder",look:"Für Skizzen. Die Tinte ist fast leer – die letzten Zeichnungen waren alle … gelb."},
  streich:{n:"Streichhölzer",look:"Ein Heftchen Streichhölzer vom „Chat Noir“. Noch sieben Stück."},
- maske:{n:"Weiße Maske",icon:"pergament",look:"Eine glatte weiße Maske ohne Gesicht. Innen ist sie warm."}};
+ maske:{n:"Weiße Maske",icon:"pergament",look:"Eine glatte weiße Maske ohne Gesicht. Innen ist sie warm."},
+ schluessel:{n:"Schlüssel",icon:"schluessel",look:"Pembrokes Schlüssel zu Henrys Wohnung. Gordon Square 14, zweiter Stock."},
+ brief:{n:"Févriers Brief",icon:"pergament",look:"„Cher Monsieur Ashcombe … ich bitte Sie um Ihr Urteil über diese Seite …“ Absender: Le Chat Noir, 31 Rue Mouffetard, Paris. Unterschrieben mit einer kleinen gezeichneten Katze."},
+ abschrift:{n:"Übersetzung",icon:"pergament",look:"Henrys Übersetzung. Ich habe sie gelesen. Ich wünschte, ich hätte es nicht getan. Ich wünschte, es gäbe mehr davon."},
+ platte:{n:"Schallplatte",icon:"buch",look:"Eine Schellackplatte ohne Etikett. Mit Bleistift: „Paris, 1896“."}};
 
 /* ---------------- Räume ---------------- */
 const ROOMS={};
+ROOMS.club={bg:"club",music:"london",musvol:1,name:"Reform Club · Lesezimmer",
+ walk:[[2,144],[318,144],[318,108],[262,104],[60,104],[2,110]],
+ scale:[104,0.64,144,1.0],
+ actors:{pembroke:{spr:"pembroke",x:224,y:114,face:"left",name:"Pembroke",col:"#d8c8a8"}},
+ hot:[
+  {id:"kamin",n:"Kamin",r:[122,50,194,100],walk:[160,110],face:"back"},
+  {id:"bild",n:"Porträt",r:[138,2,178,42],walk:[160,110],face:"back"},
+  {id:"uhr",n:"Kaminuhr",r:[126,42,136,52],walk:[140,110],face:"back"},
+  {id:"fenster",n:"Fenster",r:[0,0,40,96],walk:[26,114],face:"back"},
+  {id:"regal",n:"Bücherregal",r:[60,4,118,74],walk:[90,108],face:"back"},
+  {id:"regal2",n:"Bücherregal",r:[200,4,262,74],walk:[230,108],face:"back"},
+  {id:"sessel",n:"Ledersessel",r:[70,74,114,104],walk:[92,110],face:"back"},
+  {id:"sessel2",n:"Ledersessel",r:[188,74,234,104],walk:[210,110],face:"back"},
+  {id:"karaffe",n:"Karaffe",r:[112,70,122,86],walk:[118,108],face:"back"},
+  {id:"zeitung",n:"Zeitung",r:[122,80,140,88],walk:[128,108],face:"back"},
+  {id:"lampe",n:"Stehlampe",r:[240,40,258,100],walk:[248,108],face:"back"},
+  {id:"tuer",n:"Tür",r:[274,14,316,104],walk:[296,112],face:"back",exit:true},
+  {id:"pembroke",n:"Pembroke",actor:"pembroke",walk:[204,120],face:"right"}],
+ enter:async()=>{
+  if(!ST.flags.clubIntro){ ST.flags.clubIntro=1;
+   await narr("London, Montag, der 12. Oktober 1925. Der Reform Club, Pall Mall. Draußen regnet es seit drei Tagen.");
+   await say("pembroke","„Sie sind gekommen. Danke. Setzen Sie sich – nein, bleiben Sie stehen, ich kann auch nicht sitzen.“");
+   await say("pembroke","„Henry Ashcombe war mein ältester Freund. Er ist am 24. September gestorben. Man sagt, er habe sich erschossen.“",{voice:"pembroke_club"});
+   await say(ME(),line({hale:"Ashcombe? Der Ashcombe, der über das Pariser Theater der Jahrhundertwende geschrieben hat?",marchand:"Ich kannte ihn flüchtig. Er kam in den Club, wenn ich in London sang. Er hat nie applaudiert, nur zugehört.",morrow:"Mein Beileid, Professor. Sie wollen, dass ich jemanden finde – oder dass ich jemanden fahre?",albers:"Sie glauben nicht an Selbstmord. Das sehe ich Ihnen an.",ashby:"Er hat mir einmal ein Gedicht zurückgeschickt. Mit nur einem Wort am Rand: Nein."}));
+  } }};
+ROOMS.ashcombe={bg:"ashcombe",music:"london",musvol:0.6,name:"Henry Ashcombes Arbeitszimmer",
+ walk:[[2,144],[318,144],[318,112],[232,110],[40,114],[2,120]],
+ scale:[110,0.68,144,1.0],
+ actors:{hobbs:{spr:"hobbs",x:286,y:122,face:"left",name:"Mrs. Hobbs",col:"#e0c8b0"}},
+ hot:[
+  {id:"loesch",n:"Löschpapier",r:[128,66,162,74],walk:[150,114],face:"back"},
+  {id:"tisch",n:"Schreibtisch",r:[106,64,200,106],walk:[150,114],face:"back"},
+  {id:"korb",n:"Papierkorb",r:[200,82,222,110],walk:[212,116],face:"back"},
+  {id:"fenster",n:"Fensterbrett",r:[118,0,188,62],walk:[150,114],face:"back"},
+  {id:"regal",n:"Bücherregal",r:[0,0,48,100],walk:[30,120],face:"back"},
+  {id:"sessel",n:"Ohrensessel",r:[40,52,84,112],walk:[64,118],face:"back"},
+  {id:"bild",n:"Bild",r:[66,12,92,40],walk:[80,116],face:"back"},
+  {id:"gramm",n:"Grammophon",r:[82,48,104,80],walk:[94,116],face:"back"},
+  {id:"kalender",n:"Kalender",r:[200,20,222,58],walk:[212,114],face:"back"},
+  {id:"fleck",n:"Loch in der Wand",r:[228,28,256,50],walk:[242,114],face:"back"},
+  {id:"tuer",n:"Aufgebrochene Tür",r:[262,8,316,108],walk:[290,116],face:"back",exit:true},
+  {id:"hobbs",n:"Mrs. Hobbs",actor:"hobbs",walk:[266,126],face:"right"}],
+ enter:async()=>{
+  if(!ST.flags.ashIntro){ ST.flags.ashIntro=1;
+   await narr("Bloomsbury, Gordon Square 14, zweiter Stock. Die Tür wurde aufgebrochen; der Riegel hängt noch am Rahmen.");
+   await say("hobbs","„Sie sind die Freunde vom Professor? Gehen Sie nur hinein. Ich habe nichts angerührt. Ich bringe es nicht fertig.“");
+  } }};
+
 ROOMS.auffahrt={bg:"auffahrt",music:"auffahrt",name:"Auffahrt der Villa Vautrin",
  walk:[[18,144],[302,144],[286,98],[236,88],[84,88],[34,98]],
  scale:[88,0.19,144,0.86],
@@ -280,6 +344,95 @@ function attention(n,txt){ ST.att=(ST.att||0)+n; toastTxt="Aufmerksamkeit +"+n+(
 async function skillOnce(key,name,val){ ST.rolls=ST.rolls||{}; if(key in ST.rolls) return ST.rolls[key]; const ok=await skill(name,val); ST.rolls[key]=ok; return ok; }
 const tried=k=>ST.rolls&&(k in ST.rolls);
 
+ACT.club={
+ "look:kamin":()=>say(ME(),"Ein Kaminfeuer. Das einzig Warme in ganz London heute."),
+ "look:bild":()=>say(ME(),"Ein Gründer des Clubs, in Öl. Er sieht aus, als hätte er sein Leben lang keinen einzigen Regentag verpasst."),
+ "look:fenster":()=>say(ME(),"Pall Mall im Regen. Eine Gaslaterne, ein Droschkenpferd, das den Kopf hängen lässt."),
+ "look:regal":()=>say(ME(),line({hale:"Dickens, Thackeray, ein Chambers von 1895. Natürlich. Er steht verkehrt herum im Regal.",default:"Ledergebundene Bände. Ein schmales gelbes Buch steht verkehrt herum zwischen den anderen."})),
+ "take:regal":()=>say(ME(),"Das ist eine Clubbibliothek, kein Buchladen."),
+ "look:zeitung":()=>say(ME(),"Die Times. Seite sieben: „Oxford-Gelehrter tot aufgefunden – Polizei geht von Freitod aus.“ Drei Zeilen."),
+ "take:zeitung":()=>say(ME(),"Die gehört dem Club. Ich habe gelesen, was ich lesen musste."),
+ "look:karaffe":()=>say(ME(),"Sherry. Pembroke hat sein Glas nicht angerührt."),
+ "look:uhr":()=>say(ME(),"Die Kaminuhr. Sie geht drei Minuten nach, wie jede Uhr in einem Club, der stolz darauf ist."),
+ "look:regal2":()=>ACT.club["look:regal"](), "take:regal2":()=>ACT.club["take:regal"](),
+ "look:sessel":()=>say(ME(),"Grünes Leder, tief und weich. Henry hat hier gesessen, sagt Pembroke. Jeden Montag."), "look:sessel2":()=>ACT.club["look:sessel"](),
+ "use:sessel":async()=>{ await say(ME(),"Ich setze mich kurz. Das Leder ist noch warm, obwohl niemand dort saß."); }, "use:sessel2":()=>ACT.club["use:sessel"](),
+ "look:lampe":()=>say(ME(),"Eine Stehlampe mit Fransen. Das Licht ist gelblich. Natürlich ist es gelblich."),
+ "use:karaffe":()=>say(ME(),"Ich schenke dem Professor ein. Er sieht das Glas an, als wüsste er nicht, wozu es da ist."),
+ "look:tuer":()=>say(ME(),"Die Tür zum Treppenhaus. Draußen wartet London."),
+ "use:tuer":()=>leaveClub(), "open:tuer":()=>leaveClub(),
+ "look:pembroke":()=>say(ME(),"Professor Arthur Pembroke, Magdalen College. Grauer Bart, Tweed, Hände, die nicht stillhalten. Er hat seit Tagen nicht geschlafen."),
+ "talk:pembroke":()=>talkPembroke(),
+};
+async function talkPembroke(){
+ const opts=[];
+ if(!ST.flags.pTod) opts.push({t:"Wie ist er gestorben?",k:"tod"});
+ if(!ST.flags.pSeite) opts.push({t:"Woran hat Henry gearbeitet?",k:"seite"});
+ if(ST.flags.pSeite&&!ST.inv.includes("abschrift")&&!ST.flags.pLesen) opts.push({t:"Darf ich die Übersetzung lesen?",k:"lesen"});
+ if(!tried("pPsy")) opts.push({t:"(Psychologie) Was verschweigen Sie mir?",k:"psy",silent:1});
+ if(!ST.flags.pPlan) opts.push({t:"Was soll ich für Sie tun?",k:"plan"});
+ opts.push({t:"Ich sehe mich ein wenig um.",k:"bye"});
+ const k=await choose(opts);
+ if(k==="tod"){ ST.flags.pTod=1; await say("pembroke","„Seine Wirtin hörte ihn lachen. Lange, wie ein Kind. Dann den Schuss. Die Tür war von innen verriegelt.“"); await say("pembroke","„Auf dem Schreibtisch lag ein Zettel. In seiner Handschrift. ‚Habt ihr das Gelbe Zeichen gesehen?‘“"); note("Ashcombe lachte, bevor er sich erschoss – und hinterließ: „Habt ihr das Gelbe Zeichen gesehen?“"); return talkPembroke(); }
+ if(k==="seite"){ ST.flags.pSeite=1; await say("pembroke","„Ein Pariser Buchhändler, Février, hatte ihm eine Seite geschickt. Eine Abschrift aus einem Stück: ‚Le Roi en Jaune‘. Zweiter Akt.“"); await say("pembroke","„Henry hat sie übersetzt. Drei Stunden später war er tot. Ich habe die Übersetzung an mich genommen, bevor die Polizei kam.“"); note("Henry übersetzte eine Seite aus „Le Roi en Jaune“ – drei Stunden später war er tot."); return talkPembroke(); }
+ if(k==="lesen"){ ST.flags.pLesen=1; await say("pembroke","Er zögert lange. Dann zieht er ein gefaltetes Blatt aus der Brusttasche. „Ich habe es nicht gelesen. Ich habe es mir verboten. Sie … Sie entscheiden selbst.“");
+  const r=await choose([{t:"(Lesen) Ich lese.",k:"ja",silent:1},{t:"Nein. Behalten Sie es.",k:"nein"}]);
+  if(r==="ja"){ addItem("abschrift"); await narr("„… und Cassilda sprach: Die Masken fallen um Mitternacht. Nur er trägt keine. Er trägt keine, und doch …“"); await narr("Der Rest ist Henrys Handschrift, die immer größer wird, bis nur noch ein Wort auf die Zeile passt."); await sanity(2,"Ich lese es noch einmal. Ich kann nicht anders."); note("Die Seite: Um Mitternacht fallen die Masken – nur „er“ trägt keine."); }
+  else { await say("pembroke","Er steckt das Blatt weg, erleichtert. „Gut. Gut. Einer von uns muss klar bleiben.“"); }
+  return talkPembroke(); }
+ if(k==="psy"){ if(await skillOnce("pPsy","Psychologie",PSY[ST.char])){ await say(ME(),"Er gibt sich die Schuld."); await say("pembroke","Er nickt, ohne aufzusehen. „Février hat mich gefragt, wer in England das Theater dieser Zeit am besten kennt. Ich habe Henry genannt. Ich habe ihn ausgesucht.“"); note("Pembroke hat Ashcombe selbst an das Stück verwiesen – und gibt sich die Schuld."); }
+  else await say("pembroke","„Ich verschweige nichts. Ich bin nur müde.“ Er lügt schlecht."); return talkPembroke(); }
+ if(k==="plan"){ ST.flags.pPlan=1; await say("pembroke","„In Paris soll das Stück aufgeführt werden. Diesen Samstag, in einer Villa in Saint-Cloud. Ein Sammler, Vautrin.“");
+  await say("pembroke","„Fahren Sie hin. Finden Sie heraus, was Henry getötet hat – und verhindern Sie, dass es noch einmal geschieht. Ich bezahle alles. Die Fahrkarten liegen am Bahnhof.“");
+  await say("pembroke","Er drückt dir einen Schlüssel in die Hand. „Henrys Wohnung. Gordon Square. Vielleicht finden Sie dort, was ich nicht sehen wollte.“"); addItem("schluessel"); note("Pembroke schickt mich nach Paris – zur Aufführung in Saint-Cloud."); return talkPembroke(); }
+ await say(ME(),"Ich sehe mich ein wenig um.");
+}
+async function leaveClub(){
+ if(!ST.flags.pPlan) return say("pembroke","„Bitte – gehen Sie noch nicht. Hören Sie mich an.“");
+ const k=await choose([{t:"Zu Henrys Wohnung, Gordon Square.",k:"ash"},{t:"Zum Bahnhof. Ich fahre nach Paris.",k:"weg"},{t:"Ich bleibe noch.",k:"no"}]);
+ if(k==="no") return; await walkTo(296,116); await fadeOut();
+ if(k==="ash") return gotoRoom("ashcombe",[290,138],"left");
+ return travel(); }
+ACT.ashcombe={
+ "look:tisch":()=>say(ME(),ST.inv.includes("brief")?"Papiere, Bücher, eine leere Hülle aus Paris. Den Brief habe ich schon.":"Papiere, ein Tintenfass, ein Löschblatt. Obenauf ein Brief mit Pariser Briefmarke."),
+ "take:tisch":()=>briefNehmen(), "open:tisch":async()=>{ await say(ME(),"In der Schublade: der alte Webley-Revolver ist weg. Die Polizei hat ihn mitgenommen. Nur die Schachtel mit den Patronen liegt noch da – eine fehlt."); },
+ "look:loesch":async()=>{ if(ST.rolls&&("loesch" in ST.rolls)) return say(ME(),ST.rolls.loesch?"Das Zeichen. Ich sehe es noch, wenn ich die Augen schließe.":"Nur Tintenflecken."); if(await skillOnce("loesch","Verborgenes erkennen",SPOT[ST.char]-10)){ await say(ME(),"Spiegelverkehrt im Löschpapier: eine Zeichnung. Eine Art Schnörkel, verschlungen, immer wieder nachgezogen, bis die Feder durchs Papier gestoßen ist."); await sanity(1); note("Im Löschpapier: das Gelbe Zeichen, immer wieder nachgezogen."); } else await say(ME(),"Nur Tintenflecken und ein paar verwischte Wörter."); },
+ "look:korb":()=>korb(), "take:korb":()=>korb(), "open:korb":()=>korb(),
+ "look:fenster":()=>say(ME(),"Auf dem Fensterbrett: Asche. Er hat hier etwas verbrannt, das Fenster offen, im Regen."),
+ "look:regal":()=>say(ME(),line({hale:"Seine Bibliothek. Mallarmé, Villiers, Chambers in drei Ausgaben. In der ältesten ist eine Seite eingeknickt: „Der König in Gelb“.",default:"Theater, Theater, Theater. Und ein schmales Buch mit gelbem Rücken, mit einer Randnotiz: „Wer hat den zweiten Akt?“"})),
+ "look:gramm":()=>say(ME(),"Ein Grammophon. Auf dem Teller liegt eine Platte ohne Etikett."),
+ "use:gramm":()=>grammophon(), "push:gramm":()=>grammophon(),
+ "take:gramm":async()=>{ if(ST.inv.includes("platte")) return say(ME(),"Die Platte habe ich schon."); addItem("platte"); await say(ME(),"Ich nehme die Platte. Mit Bleistift auf dem Rand: „Paris, 1896“."); },
+ "look:kalender":()=>say(ME(),"Ein Abreißkalender. Er steht auf dem 24. September. Darunter, in Henrys Hand: „Antwort an F. – nicht schicken“."),
+ "look:fleck":()=>say(ME(),"Ein Loch im Putz, notdürftig ausgekratzt. Hier ist die Kugel eingeschlagen. Die Polizei hat sie mitgenommen."),
+ "look:sessel":()=>say(ME(),"Sein Ohrensessel, abgewetzt. Auf dem Sitz liegt eine Lupe."), "take:sessel":async()=>{ await say(ME(),"Die Lupe. Henry hat damit die Seite gelesen, Zeile für Zeile. Ich lasse sie liegen."); },
+ "look:bild":()=>say(ME(),"Ein Stich: eine Stadt mit Türmen. Nicht Oxford. Die Türme sind zu hoch, und der Himmel hat zwei helle Flecken."),
+ "look:tuer":()=>say(ME(),"Die Tür, die Mrs. Hobbs und ein Constable aufgebrochen haben. Von innen verriegelt."),
+ "use:tuer":()=>leaveAsh(), "open:tuer":()=>leaveAsh(),
+ "look:hobbs":()=>say(ME(),"Mrs. Hobbs, die Wirtin. Sie hält einen Schlüsselbund so fest, dass die Knöchel weiß sind."),
+ "talk:hobbs":()=>talkHobbs(),
+};
+async function briefNehmen(){ if(ST.inv.includes("brief")) return say(ME(),"Den Brief habe ich schon."); addItem("brief"); await say(ME(),"Ein Brief aus Paris. „Le Chat Noir, 31 Rue Mouffetard.“ Unterschrieben mit einer kleinen Katze."); note("Kontakt in Paris: Février, Buchhandlung „Le Chat Noir“, Rue Mouffetard."); }
+async function korb(){ if(ST.flags.korb) return say(ME(),"Ich habe die Schnipsel gelesen. Einmal reicht."); ST.flags.korb=1;
+ await say(ME(),"Zerrissene Entwürfe der Übersetzung. Ich lege ein paar Stücke zusammen …"); await narr("„… der zweite Akt beginnt, wo das Publikum aufhört zu atmen …“");
+ if(ST.char==="albers"){ await say(ME(),"Die Handschrift verfällt von Zeile zu Zeile. Das ist kein Text. Das ist ein Befund."); } await sanity(1); }
+async function grammophon(){ if(ST.flags.gramm) return say(ME(),"Ich lasse die Platte lieber still."); ST.flags.gramm=1;
+ await say(ME(),"Ich lege die Nadel auf."); musPlay("titel"); await narr("Knistern. Dann eine Frauenstimme, sehr fern, ein Lied in einer Sprache, die fast Französisch ist.");
+ await say("hobbs","Mrs. Hobbs erstarrt in der Tür. „Das hat er gespielt. Den ganzen Abend. Immer wieder. Und dann hat er gelacht.“");
+ await sanity(1,"Ich kenne die Melodie. Ich habe sie nie gehört, und ich kenne sie."); note("Ashcombes Platte: „Paris, 1896“ – ein Lied, das man zu kennen glaubt."); await sleep(400); musPlay("london"); }
+async function talkHobbs(){
+ const opts=[];
+ if(!ST.flags.hAbend) opts.push({t:"Was ist an jenem Abend passiert?",k:"abend"});
+ if(!ST.flags.hBesuch) opts.push({t:"Hatte er Besuch?",k:"besuch"});
+ opts.push({t:"Danke, Mrs. Hobbs.",k:"bye"});
+ const k=await choose(opts);
+ if(k==="abend"){ ST.flags.hAbend=1; await say("hobbs","„Am Vormittag kam ein Päckchen aus Paris. Er hat den ganzen Tag geschrieben. Abends hat er gelacht – gelacht wie ein Kind, Sir. Dann war es still. Dann der Schuss.“"); return talkHobbs(); }
+ if(k==="besuch"){ ST.flags.hBesuch=1; await say("hobbs","„Nein. Aber eine Woche vorher hat ein Herr nach ihm gefragt. Ein Deutscher, sehr höflich, mit Pelzkragen. Er wollte Mr. Ashcombe etwas abkaufen.“"); note("Ein höflicher Deutscher fragte eine Woche vor Ashcombes Tod nach ihm."); return talkHobbs(); }
+ await say(ME(),"Danke, Mrs. Hobbs."); }
+async function leaveAsh(){
+ if(!ST.inv.includes("brief")){ await say(ME(),"Ich sollte mir den Schreibtisch noch ansehen, bevor ich gehe."); return; }
+ const k=await choose([{t:"Zum Bahnhof. Ich fahre nach Paris.",k:"weg"},{t:"Ich sehe mich noch um.",k:"no"}]);
+ if(k==="no") return; await walkTo(292,118); await fadeOut(); return travel(); }
 ROOMS.halle={bg:"halle",music:"halle",musvol:1,name:"Eingangshalle",
  walk:[[2,144],[318,144],[318,114],[300,108],[272,104],[196,104],[124,104],[86,102],[40,113],[2,124]],
  scale:[102,0.47,144,1.0],
@@ -665,10 +818,20 @@ function fadeIn(){ fadeTarget=0; return sleep(700); }
 function endScreen(o){ return new Promise(r=>{ musPlay("titel"); endingShow=Object.assign({start:performance.now(),resolve:r},o); mode="ending"; fade=0; fadeTarget=0; localStorage.removeItem("gs-adv-save"); if(o.voice&&audioOn){ try{ if(curAudio) curAudio.pause(); curAudio=new Audio("../audio/"+o.voice+".mp3"); curAudio.play().catch(()=>{}); }catch(_){} } }); }
 
 /* ---------------- Spiel starten ---------------- */
+let startAt="prolog";
+const CHAPS=[["prolog","Prolog · London","Reform Club, Ashcombes Wohnung, die Reise"],["k1","Kapitel 1 · Die Auffahrt","Ankunft an der Villa Vautrin"],["k2","Kapitel 2 · Der Empfang","Eingangshalle und Salon, 20:00 Uhr"]];
+let chapBoxes=[];
+function drawChap(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); txt("Kapitel wählen",160,10,"#e8c44a","center",11,true); chapBoxes=[];
+ CHAPS.forEach(([k,t,d],i)=>{ const y=40+i*34; const hl=mouse.y>=y&&mouse.y<y+28&&mouse.x>40&&mouse.x<280; chapBoxes.push([k,y]); g.fillStyle=hl?"#2a2440":"#17141f"; g.fillRect(px(40),px(y),px(240),px(28)); txt(t,160,y+4,hl?"#ffe060":"#e8e0c8","center",9,true); txt(d,160,y+16,"#a89a80","center",7,false); });
+ txt("Zurück",160,180,mouse.y>=178&&mouse.y<190?"#ffe060":"#9ad0ff","center",9,false); }
+function chapClick(){ if(mouse.y>=178&&mouse.y<190){ mode="title"; return; } const b=chapBoxes.find(([k,y])=>mouse.y>=y&&mouse.y<y+28&&mouse.x>40&&mouse.x<280); if(b){ startAt=b[0]; mode="select"; } }
 async function startGame(ch){
  ST=JSON.parse(JSON.stringify(G0)); ST.endings=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]");
  ST.char=ch; ST.inv=CHARS[ch].start.slice(); ST.sta=CHARS[ch].sta; ST.flags={};
- await gotoRoom("auffahrt",[160,140],"back");
+ if(startAt==="k1"){ await gotoRoom("auffahrt",[160,140],"back"); return; }
+ if(startAt==="k2"){ ST.flags.intro=1; ST.flags.halleIntro=0; ST.inv.push("maske"); ST.time=0; ST.flags.hintertuer=1; await gotoRoom("halle",[160,140],"back"); return; }
+ ST.inv=ST.inv.filter(k=>k!=="einladung"); ST.room="club";
+ await introLondon(); await gotoRoom("club",[300,136],"left");
 }
 async function gotoRoom(r,pos,face){
  ST.room=r; const R=ROOMS[r]; actors={};
@@ -686,7 +849,7 @@ function toLogic(e){ const r=cv.getBoundingClientRect(); return [ (e.clientX-r.l
 cv.addEventListener("mousemove",e=>{ [mouse.x,mouse.y]=toLogic(e); });
 cv.addEventListener("contextmenu",e=>e.preventDefault());
 cv.addEventListener("mousedown",e=>{ [mouse.x,mouse.y]=toLogic(e); unlock(); click(e.button===2); });
-addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Escape"||e.key==="."){ if(sayResolve) sayResolve(); } if(e.key==="+"||e.key==="="){ setUserVol(MUS.user+0.1); } if(e.key==="-"||e.key==="_"){ setUserVol(MUS.user-0.1); } if(e.key==="m"||e.key==="M"){ MUS.on=!MUS.on; if(!MUS.on) musStop(); else musPlay(mode==="play"?ROOMS[ST.room].music:"titel"); toastTxt=MUS.on?"Musik an":"Musik aus"; toastUntil=performance.now()+1500; }
+addEventListener("keydown",e=>{ if((e.key===" "||e.key==="Escape")&&mode==="cine"){ endCine(); return; } if(e.key===" "||e.key==="Escape"||e.key==="."){ if(sayResolve) sayResolve(); } if(e.key==="+"||e.key==="="){ setUserVol(MUS.user+0.1); } if(e.key==="-"||e.key==="_"){ setUserVol(MUS.user-0.1); } if(e.key==="m"||e.key==="M"){ MUS.on=!MUS.on; if(!MUS.on) musStop(); else musPlay(mode==="play"?ROOMS[ST.room].music:"titel"); toastTxt=MUS.on?"Musik an":"Musik aus"; toastUntil=performance.now()+1500; }
  if(e.key==="F5"&&mode==="play"){ e.preventDefault(); save(); toastTxt="Gespeichert"; toastUntil=performance.now()+1500; } });
 let unlocked=false; function unlock(){ if(unlocked) return; unlocked=true; try{ new Audio().play().catch(()=>{}); }catch(_){} if(mode==="title"||mode==="select") musPlay("titel"); }
 
@@ -702,6 +865,8 @@ function verbAt(x,y){ if(y<154||x>=170) return null; const col=Math.floor(x/56.6
 async function click(right){
  if(mode==="title"){ titleClick(); return; }
  if(mode==="select"){ selectClick(); return; }
+ if(mode==="cine"){ endCine(); return; }
+ if(mode==="chap"){ chapClick(); return; }
  if(mode==="ending"){ if(performance.now()-endingShow.start>1200){ const r=endingShow.resolve; endingShow=null; if(curAudio){ curAudio.pause(); curAudio=null; } mode="title"; r&&r(); } return; }
  if(sayResolve){ if(performance.now()-talkText.start>250) sayResolve(); return; }
  if(mode==="play"&&mouse.y<11&&mouse.x>228&&mouse.x<272){ setUserVol(MUS.user+(mouse.x<250?-0.1:0.1)); return; }
@@ -829,6 +994,76 @@ function drawScene(now){
  if(now<toastUntil) txt(toastTxt,160,132,"#ffd080","center",7,true);
 }
 
+/* ---------------- Bewegtbild: Intro London & Reise ---------------- */
+let cine=null;   // {kind, start, resolve, lines:[{t0,t1,text,y,size,col}]}
+function playCine(kind,lines,dur,song){ return new Promise(r=>{ if(song) musPlay(song); cine={kind,start:performance.now(),dur,lines,resolve:r}; mode="cine"; fade=0; fadeTarget=0; }); }
+function endCine(){ if(!cine) return; const r=cine.resolve; cine=null; mode="play"; r&&r(); }
+const RAIN=Array.from({length:140},(_,i)=>({x:Math.random()*320,y:Math.random()*200,v:2.2+Math.random()*1.8,l:3+Math.random()*4}));
+function px1(x,y,w,h,c){ g.fillStyle=c; g.fillRect(px(Math.round(x)),px(Math.round(y)),px(w),px(h)); }
+function drawLondon(t){
+ for(let y=0;y<200;y+=4){ const k=y/200; px1(0,y,320,4,`rgb(${Math.round(10+20*k)},${Math.round(14+22*k)},${Math.round(30+26*k)})`); }
+ const pan=Math.min(1,t/14)*40;
+ // Mond hinter Wolken
+ px1(250-pan*0.2,24,14,14,"#c8c8b0"); px1(248-pan*0.2,26,18,10,"#c8c8b0"); for(let i=0;i<5;i++) px1(200+((t*3+i*70)%260)-pan*0.3,20+i*7,80,4,"rgba(40,46,64,.8)");
+ // Parlament und Uhrturm
+ const bx=60-pan; px1(bx,108,200,40,"#0b0d14"); for(let i=0;i<20;i++) px1(bx+i*10,100+(i%3)*2,4,10,"#0b0d14");
+ px1(bx+150,46,22,100,"#0b0d14"); px1(bx+154,34,14,14,"#0b0d14"); px1(bx+158,24,6,12,"#0b0d14"); px1(bx+160,16,2,10,"#0b0d14");
+ const lit=0.7+0.3*Math.sin(t*1.3); px1(bx+153,58,16,16,`rgba(232,196,74,${lit})`); px1(bx+160,60,2,7,"#0b0d14"); px1(bx+160,66,6,2,"#0b0d14");
+ for(let i=0;i<14;i++){ if((i*37)%5<2) px1(bx+14+i*12,116+(i%2)*8,3,4,"#c8a050"); }
+ // Themse mit Spiegelungen
+ px1(0,148,320,52,"#0a0e18"); for(let i=0;i<30;i++){ const x=(i*47+Math.sin(t*2+i)*4)%320; px1(x,152+(i%6)*7,8+(i%3)*4,1,"rgba(232,196,74,.35)"); }
+ px1(bx+150,150,22,30,"rgba(232,196,74,.08)");
+ // Gaslaterne vorne
+ px1(276,96,3,70,"#151515"); px1(270,88,15,10,"#2a2418"); px1(272,90,11,6,`rgba(255,210,120,${0.8+0.2*Math.sin(t*9)})`); g.fillStyle="rgba(255,200,100,.08)"; g.beginPath(); g.arc(px(278),px(93),px(30),0,7); g.fill();
+ // Nebel
+ for(let i=0;i<4;i++){ const x=((t*6*(i+1))%480)-160; px1(x,120+i*10,200,8,"rgba(120,130,150,.07)"); }
+ drawRain(t); }
+function drawRain(t){ g.fillStyle="rgba(170,190,220,.45)"; RAIN.forEach(d=>{ const y=(d.y+t*60*d.v)%210-10, x=(d.x-t*12*d.v+640)%320; g.fillRect(px(Math.round(x)),px(Math.round(y)),px(1),px(Math.round(d.l))); }); }
+function drawLetter(t){ px1(0,0,320,200,"#0d0b09"); px1(60,14,200,170,"#e4d8bc"); px1(60,14,200,3,"#cbbd9c"); for(let i=0;i<40;i++) px1(60+(i*53)%200,14+(i*29)%170,2,2,"rgba(140,110,70,.25)"); }
+function drawSign(t,a){ const cx=160,cy=92; g.strokeStyle=`rgba(232,196,74,${a})`; g.lineWidth=px(2); g.beginPath();
+ for(let k=0;k<3;k++){ const r0=k*2.094+t*0.3; for(let i=0;i<=24;i++){ const u=i/24; const r=6+u*30; const ang=r0+u*3.6; const x=cx+Math.cos(ang)*r, y=cy+Math.sin(ang)*r*0.9; if(i===0) g.moveTo(px(x),px(y)); else g.lineTo(px(x),px(y)); } } g.stroke();
+ g.beginPath(); g.arc(px(cx),px(cy),px(5),0,7); g.stroke(); }
+function drawTrain(t){
+ px1(0,0,320,200,"#07080c");
+ // Fenster mit vorbeiziehender Landschaft
+ px1(40,30,240,110,"#10141e"); for(let i=0;i<8;i++){ const x=((i*67-t*90)%380+380)%380-40; px1(x,92,30+(i%3)*10,48,"#0a0c12"); if(i%2) px1(x+8,98,3,3,"#c8a050"); }
+ for(let i=0;i<6;i++){ const x=((i*91-t*220)%400+400)%400-40; px1(x,60,2,80,"#1a1d26"); }
+ px1(0,0,320,30,"#2a1e14"); px1(0,140,320,60,"#2a1e14"); px1(0,30,40,110,"#2a1e14"); px1(280,30,40,110,"#2a1e14"); px1(150,30,6,110,"#2a1e14");
+ // Spiegelung: Gestalt im Fenster
+ const a=Math.max(0,Math.min(0.45,(t-6)/4)); px1(200,74,16,18,`rgba(200,200,190,${a*0.6})`); px1(196,92,24,40,`rgba(200,200,190,${a*0.4})`);
+ if(t>12&&t<13.2){ px1(203,78,4,2,`rgba(232,196,74,.8)`); px1(209,78,4,2,`rgba(232,196,74,.8)`); }
+ // Abteil-Lampe
+ px1(156,8,8,6,`rgba(255,210,120,${0.7+0.2*Math.sin(t*20)})`); g.fillStyle="rgba(255,200,100,.05)"; g.fillRect(0,0,px(320),px(200)); }
+function drawCine(now){
+ const C=cine; const t=(now-C.start)/1000;
+ g.save(); g.translate(0,0);
+ if(C.kind==="london"){ if(t<15) drawLondon(t); else if(t<31) drawLetter(t); else { px1(0,0,320,200,"#050405"); const a=t<38?Math.min(1,(t-31)/2)*(0.6+0.4*Math.random()):Math.max(0,1-(t-38)/2); drawSign(t,a); } }
+ else if(C.kind==="zug") drawTrain(t);
+ else px1(0,0,320,200,"#050405");
+ C.lines.forEach(L=>{ if(t<L.t0||t>L.t1) return; const a=Math.min(1,(t-L.t0)/0.8,(L.t1-t)/0.8); g.globalAlpha=Math.max(0,a);
+  let text=L.text; if(L.type){ const n=Math.floor((t-L.t0)*28); text=text.slice(0,n); }
+  wrap(text,L.w||280,L.size||8).forEach((l,i)=>txt(l,L.x||160,L.y+i*((L.size||8)+3),L.col||"#e8e0c8",L.align||"center",L.size||8,!L.dark)); g.globalAlpha=1; });
+ g.restore();
+ if(t>C.dur) endCine();
+ txt("Klick oder Leertaste: überspringen",316,192,"rgba(150,150,150,.6)","right",6,false); }
+async function introLondon(){
+ await playCine("london",[
+  {t0:1,t1:7,text:"London, im Oktober 1925.",y:170,size:10,col:"#e8c44a"},
+  {t0:7.5,t1:14,text:"Seit drei Tagen regnet es. Und seit drei Wochen ist Henry Ashcombe tot.",y:170,size:8},
+  {t0:15.5,t1:30.5,type:1,dark:1,align:"left",x:72,w:178,y:24,size:7,col:"#2a2018",text:"Oxford, den 29. September 1925. Meine lieben Freunde, Henry ist tot. Man sagt, er habe sich erschossen, und ich muss es wohl glauben. Aber ich habe Dinge in seinem Zimmer gefunden, über die ich nicht schreiben kann. Kommen Sie am Montag in den Reform Club. Ich bitte Sie. Ihr A. Pembroke"},
+  {t0:32,t1:39,text:"Habt ihr das Gelbe Zeichen gesehen?",y:150,size:9,col:"#e8c44a"},
+  {t0:40,t1:44,text:"DER GELBE SALON",y:80,size:18,col:"#e8c44a"},{t0:41,t1:44,text:"Prolog · London",y:104,size:9}],45,"london"); }
+async function travel(){
+ await playCine("zug",[
+  {t0:0.5,t1:6,text:"Donnerstagnacht: die Fähre von Southampton nach Saint-Malo. Freitag früh der Zug durch die Bretagne.",y:150,size:8},
+  {t0:6.5,t1:13,text:"Im Abteil sitzt ein hagerer Mann im grauen Anzug. Er summt ununterbrochen dieselbe Melodie, ohne Anfang und Ende.",y:150,size:8},
+  {t0:13.5,t1:19,text:"In Chartres steigt er aus. Ihr seht ihn auf den Bahnsteig treten – und dann ist der Bahnsteig leer.",y:150,size:8},
+  {t0:19.5,t1:26,text:"Paris. Février, Colette, eine Einladung auf den Namen „M. Lambert“. Samstagabend, Saint-Cloud.",y:150,size:8,col:"#e8c44a"}],27,"zug");
+ note("Im Zug summte ein hagerer Mann – und verschwand in Chartres vom leeren Bahnsteig.");
+ removeItem("schluessel"); addItem("einladung"); ST.flags.prolog=1;
+ await chapterCard("Kapitel 1","Die Auffahrt"); await gotoRoom("auffahrt",[160,140],"back"); }
+async function chapterCard(a,b){ await playCine("karte",[{t0:0.2,t1:3.6,text:a,y:78,size:9,col:"#a89a80"},{t0:0.6,t1:3.6,text:b,y:94,size:16,col:"#e8c44a"}],4,null); }
+
 /* ---------------- Titel & Figurenwahl ---------------- */
 let titleBtns=[];
 function drawTitle(now){
@@ -839,13 +1074,13 @@ function drawTitle(now){
  txt("Eine Nacht in Saint-Cloud",160,48,"#e8e0c8","center",9,true);
  txt("Ein Abenteuer nach Robert W. Chambers' „Der König in Gelb“",160,62,"#a89a80","center",6,true);
  const has=!!localStorage.getItem("gs-adv-save");
- titleBtns=[["Neues Spiel","new",160,150]]; if(has) titleBtns.push(["Weiterspielen","load",160,164]);
+ titleBtns=[["Neues Spiel","new",110,150],["Kapitel wählen","chap",210,150]]; if(has) titleBtns.push(["Weiterspielen","load",160,164]);
  titleBtns.push([audioOn?"Ton: an":"Ton: aus","snd",160,has?178:164]);
  titleBtns.forEach(([t,k,x,y])=>{ const hl=Math.abs(mouse.x-x)<50&&mouse.y>=y&&mouse.y<y+12; txt(t,x,y,hl?"#ffe060":"#9ad0ff","center",10,false); });
  { const y=134, hl=Math.abs(mouse.x-160)<60&&mouse.y>=y&&mouse.y<y+11; txt("Musik:  ◀  "+Math.round(MUS.user*100)+" %  ▶",160,y,hl?"#ffe060":"#7a9ab8","center",8,false); }
  const E=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); txt("Gefundene Enden: "+E.length+" / 5  ·  M = Musik an/aus  ·  + / − = Lautstärke",160,190,"#555","center",6,false);
 }
-function titleClick(){ if(Math.abs(mouse.x-160)<60&&mouse.y>=134&&mouse.y<145){ setUserVol(MUS.user+(mouse.x<160?-0.1:0.1)); if(!MUS.song&&MUS.on) musPlay("titel"); return; } for(const [t,k,x,y] of titleBtns){ if(Math.abs(mouse.x-x)<50&&mouse.y>=y&&mouse.y<y+12){ if(k==="new"){ mode="select"; } else if(k==="load"){ load(); } else { audioOn=!audioOn; MUS.on=audioOn; if(!audioOn){ musStop(); } else musPlay("titel"); } } } }
+function titleClick(){ if(Math.abs(mouse.x-160)<60&&mouse.y>=134&&mouse.y<145){ setUserVol(MUS.user+(mouse.x<160?-0.1:0.1)); if(!MUS.song&&MUS.on) musPlay("titel"); return; } for(const [t,k,x,y] of titleBtns){ if(Math.abs(mouse.x-x)<50&&mouse.y>=y&&mouse.y<y+12){ if(k==="new"){ startAt="prolog"; mode="select"; } else if(k==="chap"){ mode="chap"; } else if(k==="load"){ load(); } else { audioOn=!audioOn; MUS.on=audioOn; if(!audioOn){ musStop(); } else musPlay("titel"); } } } }
 let selBoxes=[];
 function drawSelect(now){
  g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H));
@@ -878,6 +1113,8 @@ function loop(now){
  if(mode==="title") drawTitle(now);
  else if(mode==="select") drawSelect(now);
  else if(mode==="ending") drawEnding(now);
+ else if(mode==="cine"&&cine) drawCine(now);
+ else if(mode==="chap") drawChap(now);
  else {
   // Bewegung
   for(const id in actors){ const m=actors[id]; if(!m.walking) continue; const dx=m.tx-m.x, dy=m.ty-m.y, d=Math.hypot(dx,dy); const sp=0.05*dt*(0.45+roomScale(m.y)*0.9);
@@ -893,7 +1130,7 @@ function loop(now){
  requestAnimationFrame(loop);
 }
 // Grafiken vorladen
-["auffahrt","halle","salon"].forEach(img); ["hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
+["auffahrt","halle","salon"].forEach(img); ["hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
 Object.entries(ITEMS).forEach(([k,I])=>img("it_"+(I.icon||k)));
 document.fonts&&document.fonts.load(`${8*S}px Px`);
 requestAnimationFrame(loop);
