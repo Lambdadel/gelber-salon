@@ -820,7 +820,7 @@ function renderStage(){ setTimeout(()=>{ fitStage(); renderFog(); },0);
  renderAnn();
 }
 /* ---------- Zeichnen und Figuren ---------- */
-let tool="ping", drawing=null, dragTok=null, lookSel=null, lookDrag=null;
+let tool="ping", drawing=null, dragTok=null, lookSel=null, lookDrag=null; let dragMoved=false;
 const myKey=()=>ME.role==="sl"?"Spielleitung":ME.name;
 function annOf(){ const id=curId(); return (S.ann&&id&&S.ann[id])||{tokens:{},strokes:[]}; }
 function relXY(e){ const r=$("#stageImg").getBoundingClientRect(); return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]; }
@@ -858,6 +858,8 @@ function walkOk(id,x0,y0,x1,y1){ const M=sightMask(id);
  // kurze Schritte: nur das Ziel prüfen (Ecken gleiten); lange Sprünge: der ganze Weg muss frei sein
  if(Math.hypot((x1-x0)*M.w,(y1-y0)*M.h)<6) return true;
  const n=Math.ceil(Math.hypot((x1-x0)*M.w,(y1-y0)*M.h)/0.5); let bad=0; for(let i=1;i<=n;i++) if(!maskOpen(M,x0+(x1-x0)*i/n,y0+(y1-y0)*i/n)){ if(++bad>3) return false; } else bad=0; return true; }   // bis 1,5 px Ecke schneiden ist erlaubt, eine Wand (≥ 4 px) nicht
+// Treppe benutzen: Figur steht auf/an der Zone und man klickt die Zone an
+function linkNear(id,t,x,y){ if(!t) return null; const m=0.035; return (LINKS[id]||[]).find(l=>x>=l[0]-0.01&&x<=l[2]+0.01&&y>=l[1]-0.01&&y<=l[3]+0.01&&t.x>=l[0]-m&&t.x<=l[2]+m&&t.y>=l[1]-m*1.4&&t.y<=l[3]+m*1.4); }
 function linkAt(id,x,y){ return (LINKS[id]||[]).find(l=>x>=l[0]&&x<=l[2]&&y>=l[1]&&y<=l[3]); }
 function annSend(o){ const id=curId(); if(!id) return; o.id=id; if(ME.role==="sl") annApply("Spielleitung",o); else if(NET.host){ annApply(ME.name,o,true); NET.host.send({t:"ann",o}); } }
 // gemeinsame Logik; local=true heißt nur Vorschau beim Spieler
@@ -870,7 +872,7 @@ function annApply(who,o,local){
    if(!isSL&&!A.tokens[key]&&ENTRY[o.id]){ if(local) return; const [ex,ey]=entrySnap(o.id,A,f(o.x),f(o.y)); o.x=ex; o.y=ey; }
    else if(!isSL&&A.tokens[key]&&ENTRY[o.id]){ if(o.place) return; const t=A.tokens[key]; if(!local&&!walkOk(o.id,t.x,t.y,f(o.x),f(o.y))){ if(o.fin) changed(); return; } }
    A.tokens[key]=Object.assign({},A.tokens[key]||{},{x:f(o.x),y:f(o.y)});
-   const L=!local&&o.fin&&ME.role==="sl"&&!key.startsWith("n:")&&linkAt(o.id,f(o.x),f(o.y));
+   const L=!local&&o.use&&ME.role==="sl"&&!key.startsWith("n:")&&linkNear(o.id,A.tokens[key],f(o.ux),f(o.uy));
    if(L){ const tid="k:"+L[4]; if(CATBY[tid]){ const t=A.tokens[key]; delete A.tokens[key]; const B=S.ann[tid]||(S.ann[tid]={tokens:{},strokes:[]}); B.tokens[key]=Object.assign({x:L[5],y:L[6]},t.dir!=null?{dir:t.dir}:{});
      S.table=S.table||[]; if(!S.table.includes(tid)){ S.table.push(tid); if(S.table.length>12) S.table.shift(); }
      S.shared=S.shared||[]; if(!S.shared.find(x=>x.id===tid&&x.to==="*")) S.shared.push({id:tid,to:"*",ts:Date.now()});
@@ -915,7 +917,7 @@ const darkMap=id=>!!SIGHT[id||curId()];   // eingerichtete Karten: für Spieler 
 function seenList(){ const A=annOf(); return A.seenV===2?(A.seen||[]):[]; }
 function seenAt(x,y){ return seenList().some(P=>inPolyN(x,y,P)); }
 function objAt(x,y){ const L=OBJ[curId()]; if(!L) return null; const o=L.find(([x0,y0,x1,y1])=>x>=x0&&x<=x1&&y>=y0&&y<=y1); if(!o) return null;
- if(ME.role!=="sl"&&inFog(x,y)) return null; if(!(inCone(x,y)||seenAt(x,y))) return null; const lk=linkAt(curId(),x,y); return o[4]+(lk?" · Figur hierher ziehen, um "+lk[7].replace(/^(ins|in|hinab|hinauf|durch|zurück)/,m=>m)+" zu gehen":""); }
+ if(ME.role!=="sl"&&inFog(x,y)) return null; if(!(inCone(x,y)||seenAt(x,y))) return null; const lk=linkAt(curId(),x,y); const key=kbKey(); const near=lk&&key&&linkNear(curId(),annOf().tokens[key],x,y); return o[4]+(lk?(near?" · Klicken, um "+lk[7]+" zu gehen":" · Mit der Figur hingehen und anklicken, um "+lk[7]+" zu gehen"):""); }
 function polyPath(P,W,H){ return "M"+P.map(([x,y])=>(x*W).toFixed(1)+","+(y*H).toFixed(1)).join("L")+"Z"; }
 function conePath(c,W,H){ return polyPath(c.poly||conePoly(c),W,H); }
 function renderLook(){
@@ -1004,9 +1006,9 @@ function tokEl(key,pos){
  if(can){
   const rm=document.createElement("span"); rm.className="rm"; rm.textContent="✕"; rm.title="Figur entfernen"; d.appendChild(rm);
   rm.addEventListener("pointerdown",e=>{ e.preventDefault(); e.stopPropagation(); annSend({op:"untok",key}); });
-  d.addEventListener("pointerdown",e=>{ e.preventDefault(); e.stopPropagation(); if(tool==="erase"){ annSend({op:"untok",key}); return; } d.setPointerCapture(e.pointerId); dragTok={key,el:d,last:0}; d.classList.add("drag"); });
-  d.addEventListener("pointermove",e=>{ if(!dragTok||dragTok.el!==d) return; const [x,y]=relXY(e); d.style.left=x*100+"%"; d.style.top=y*100+"%"; const now=Date.now(); if(now-dragTok.last>140){ dragTok.last=now; annSend({op:"tok",key,x,y}); } });
-  d.addEventListener("pointerup",e=>{ if(!dragTok||dragTok.el!==d) return; const [x,y]=relXY(e); d.classList.remove("drag"); dragTok=null; annSend({op:"tok",key,x,y,fin:1}); });
+  d.addEventListener("pointerdown",e=>{ e.preventDefault(); e.stopPropagation(); if(tool==="erase"){ annSend({op:"untok",key}); return; } d.setPointerCapture(e.pointerId); dragTok={key,el:d,last:0,sx:e.clientX,sy:e.clientY}; dragMoved=false; d.classList.add("drag"); });
+  d.addEventListener("pointermove",e=>{ if(!dragTok||dragTok.el!==d) return; if(Math.hypot(e.clientX-dragTok.sx,e.clientY-dragTok.sy)>5) dragMoved=true; if(!dragMoved) return; const [x,y]=relXY(e); d.style.left=x*100+"%"; d.style.top=y*100+"%"; const now=Date.now(); if(now-dragTok.last>140){ dragTok.last=now; annSend({op:"tok",key,x,y}); } });
+  d.addEventListener("pointerup",e=>{ if(!dragTok||dragTok.el!==d) return; const [x,y]=relXY(e); d.classList.remove("drag"); dragTok=null; if(dragMoved) annSend({op:"tok",key,x,y,fin:1}); setTimeout(()=>dragMoved=false,0); });
   d.addEventListener("dblclick",e=>{ e.stopPropagation(); annSend({op:"untok",key}); });
  }
  return d;
@@ -1026,7 +1028,9 @@ SI.addEventListener("pointerup",()=>{ lookDrag=null; });
 SI.addEventListener("pointermove",e=>{ if(fogDrag){ const [x,y]=relXY(e); fogBrush(x,y,tool==="fogx"); return; } if(!drawing) return; const [x,y]=relXY(e); const l=drawing.pts[drawing.pts.length-1]; if(Math.hypot(x-l[0],(y-l[1])*aspect())>0.004){ drawing.pts.push([x,y]); renderAnn(); } });
 SI.addEventListener("pointerup",e=>{ if(fogDrag){ fogDrag=false; clearTimeout(fogT); changed(); return; } if(!drawing) return; const st=drawing; drawing=null; if(st.pts.length===1) st.pts.push([st.pts[0][0]+0.002,st.pts[0][1]]); annSend({op:"stroke",s:st}); });
 SI.addEventListener("click",e=>{
- if(e.target.closest(".tok")||!curId()) return; const [x,y]=relXY(e);
+ if(!curId()) return; const [x,y]=relXY(e);
+ if(tool!=="pen"&&tool!=="erase"&&!dragMoved){ const key=kbKey(); const t=key&&annOf().tokens[key]; const L=t&&linkNear(curId(),t,x,y); if(L){ annSend({op:"tok",key,x:t.x,y:t.y,use:1,ux:x,uy:y}); return; } }
+ if(e.target.closest(".tok")) return;
  if(tool==="ping"){ const id=curId(); if(ME.role==="sl"){ broadcast({t:"ping",x,y,who:"Spielleitung",id}); showPing(x,y,"Spielleitung",id); } else if(NET.host) NET.host.send({t:"ping",x,y,id}); }
  else if(tool==="tok"){ const A=annOf(); if(ME.role!=="sl"&&!A.tokens[ME.name]&&ENTRY[curId()]) toast("Deine Figur betritt die Karte am nächsten Eingang"); if(ME.role!=="sl"&&A.tokens[ME.name]&&ENTRY[curId()]){ toast("Deine Figur steht schon auf der Karte – zieh sie, um zu gehen"); return; } annSend({op:"tok",key:myKey(),x,y,fin:1,place:1}); }
  else if(tool==="look"){ const A=annOf(); const asp=aspect();
