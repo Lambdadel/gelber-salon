@@ -546,7 +546,7 @@ const SHEETS=[{"id": "hale", "name": "Dr. Thomas Hale", "occ": "Literaturwissens
 "use strict";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const BUILD="1798370161"; const IMG=k=>String(k).startsWith("data:")?k:"../img/"+k+".jpg?v="+BUILD;
+const BUILD="1798371504"; const IMG=k=>String(k).startsWith("data:")?k:"../img/"+k+".jpg?v="+BUILD;
 const PICK=["#5f9bd6","#c4635a","#7cb36a","#b07ad0","#d68b45","#5bbfb0","#d877a8","#9fb4c8","#8a6a4a","#e0e0e0"];
 const COLORS=["#5f9bd6","#c4635a","#7cb36a","#b07ad0","#d68b45","#5bbfb0","#d877a8","#9fb4c8"];
 const params=new URLSearchParams(location.search);
@@ -697,6 +697,12 @@ function changed(){
  clearTimeout(saveT); saveT=setTimeout(()=>localStorage.setItem("gs-host-"+ME.code,JSON.stringify(S)),300);
  render();
 }
+// Schnelle Bewegungs-Updates: nur Figuren und Gesehenes verschicken, kein kompletter Neuaufbau beim Spielleiter
+let quickT=null;
+function annQuick(id){ const A=S.ann&&S.ann[id]; if(!A) return;
+ for(const c of NET.conns.values()) if(c.name&&(S.table||[]).includes(id)) c.send({t:"annq",id,tokens:A.tokens,sg:A.sg||null});
+ renderAnn();
+ clearTimeout(quickT); quickT=setTimeout(()=>{ for(const c of NET.conns.values()) if(c.name) c.send({t:"state",s:viewFor(c.name)}); localStorage.setItem("gs-host-"+ME.code,JSON.stringify(S)); },1200); }
 function broadcast(m,exceptName){ for(const c of NET.conns.values()) if(c.name&&c.name!==exceptName) c.send(m); }
 function addRoll(r){
  if(r.loss&&r.kind==="pct"&&r.target){ setTimeout(()=>staLoss(r),1600); }
@@ -732,6 +738,9 @@ function pushRoll(r){ const n=pctRoll(r.target,r.b,r.m); n.diff=r.diff; n.pushed
 let firstState=true;
 function clientRecv(m){
  if(!m||typeof m!=="object") return;
+ if(m.t==="annq"){ S.ann=S.ann||{}; const A=S.ann[m.id]||(S.ann[m.id]={tokens:{},strokes:[]}); const own=A.tokens[ME.name];
+  A.tokens=m.tokens||{}; if(m.sg) A.sg=m.sg; if(own&&kbPos&&(KEYS.size||Date.now()-kbPos.t<250)&&A.tokens[ME.name]) Object.assign(A.tokens[ME.name],{x:own.x,y:own.y,dir:own.dir});
+  if(m.id===curId()) renderAnn(); return; }
  if(m.t==="state"){
   if(firstState){ firstState=false; setNet(true); enterRoom(); }
   setNet(true);
@@ -897,7 +906,9 @@ function annApply(who,o,local){
  else return;
  // Gesehenes merken (nur beim Gastgeber, nur Spielerfiguren mit Blick)
  if(!local&&ME.role==="sl"&&(o.op==="look"||o.op==="tok")){ const key=String(o.key||""); const t=A.tokens[key]; if(t&&t.dir!=null&&!key.startsWith("n:")&&(!SIGHT[o.id]||sightMask(o.id))){ const P=conePoly({x:t.x,y:t.y,a:t.dir},o.id).filter((_,i)=>i%2===0).map(([x,y])=>[Math.round(x*1000)/1000,Math.round(y*1000)/1000]); if(A.seenV!==2){ A.seen=[]; A.seenV=2; } if(darkMap(o.id)) sgAdd(A,P); else { A.seen.push(P); if(A.seen.length>400) A.seen.shift(); } } }
- if(local) renderAnn(); else changed();
+ if(local) renderAnn();
+ else if((o.op==="tok"&&!o.fin&&!o.use&&!o.place)||o.op==="look") annQuick(o.id);
+ else changed();
 }
 const CONE_A=0.52, CONE_R=0.2;   // halber Öffnungswinkel (rad), Reichweite (Anteil der Kartenbreite)
 // Sichtmasken: weiß = begehbar/durchsichtig, schwarz = Wand. Der Blick endet an der ersten Wand.
