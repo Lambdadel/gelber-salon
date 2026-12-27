@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charaktererschaffung · Cthulhu 1920er</title>
+<style>
+@font-face{font-family:"EB Garamond";src:url(../fonts/eb-garamond-latin-400-normal.ttf)}
+@font-face{font-family:"EB Garamond";font-weight:600 700;src:url(../fonts/eb-garamond-latin-700-normal.ttf)}
+@font-face{font-family:"EB Garamond";font-style:italic;src:url(../fonts/eb-garamond-latin-400-italic.ttf)}
+@font-face{font-family:"Cinzel";src:url(../fonts/cinzel-latin-400-normal.ttf)}
+:root{--bg:#16130f;--panel:#1f1b16;--panel2:#29231c;--line:#3b3226;--ink:#ece3cf;--dim:#a89a80;--gold:#c9a13b;--gold2:#e5c66a;--red:#c4635a;--green:#8fbf74}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"EB Garamond",Georgia,serif;font-size:17px;line-height:1.45}
+a{color:var(--gold2)}
+button{font-family:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:16px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--gold)}
+input[type=number]{width:70px;text-align:center}
+h1,h2,h3{font-family:"Cinzel",Georgia,serif;font-weight:400;color:var(--gold);letter-spacing:2px;margin:0}
+h1{font-size:26px;letter-spacing:4px}
+h2{font-size:18px;margin-bottom:10px}
+h3{font-size:12px;letter-spacing:2.5px;margin:18px 0 8px}
+.muted{color:var(--dim)}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:7px 13px;font-size:15.5px}
+.btn:hover{border-color:var(--gold);color:var(--gold2)}
+.btn.gold{background:var(--gold);color:#16130f;border-color:var(--gold)}
+.btn.gold:hover{background:var(--gold2);color:#16130f}
+.btn.small{padding:3px 9px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+header{position:sticky;top:0;z-index:20;background:#0f0d0aee;border-bottom:1px solid var(--line);backdrop-filter:blur(4px)}
+.hd{max-width:1100px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.steps{display:flex;gap:4px;flex-wrap:wrap;flex:1;justify-content:flex-end}
+.steps button{background:none;border:1px solid var(--line);border-radius:16px;padding:3px 11px;font-size:13.5px;color:var(--dim)}
+.steps button.on{background:var(--gold);color:#16130f;border-color:var(--gold)}
+.steps button.ok{color:var(--green);border-color:#4d7a3d}
+main{max-width:1100px;margin:0 auto;padding:22px 18px 120px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:18px}
+section.hide{display:none}
+.intro{font-size:16.5px;color:#d9cfb8;margin:0 0 14px}
+.tip{background:#c9a13b14;border-left:3px solid var(--gold);padding:8px 12px;border-radius:0 6px 6px 0;font-size:15.5px;margin:10px 0}
+.warn{background:#c4635a1f;border-left:3px solid var(--red);padding:8px 12px;border-radius:0 6px 6px 0;font-size:15.5px;margin:10px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 18px}
+label.f{display:block;font-family:"Cinzel",serif;font-size:11px;letter-spacing:2px;color:var(--dim);margin-bottom:3px}
+.f+input,.f+select,.f+textarea{width:100%}
+.attr{display:grid;grid-template-columns:150px 110px 54px 80px 1fr;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #2c261e}
+.attr b{font-size:17px}
+.attr .form{color:var(--dim);font-size:14.5px}
+.attr .hf{color:var(--dim);font-size:14px}
+.die{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:6px;background:#efe4c8;color:#1b140c;font-weight:700;margin:0 2px;font-size:15px}
+.roll{animation:wob .5s}
+@keyframes wob{0%{transform:rotate(-30deg) scale(.6)}60%{transform:rotate(12deg) scale(1.15)}100%{transform:none}}
+.stat{display:inline-block;min-width:118px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0 8px 8px 0;text-align:center}
+.stat b{display:block;font-size:24px;color:var(--gold2)}
+.stat span{font-family:"Cinzel",serif;font-size:10.5px;letter-spacing:2px;color:var(--dim)}
+.stat small{display:block;color:var(--dim);font-size:12.5px}
+.occs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.occ{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;text-align:left;font-size:15px;line-height:1.25}
+.occ:hover{border-color:var(--gold)}
+.occ.on{border-color:var(--gold);background:#c9a13b26}
+.occ b{display:block;font-size:16.5px}
+.occ small{color:var(--dim)}
+table.sk{width:100%;border-collapse:collapse;font-size:15.5px}
+table.sk th{font-family:"Cinzel",serif;font-weight:400;font-size:10.5px;letter-spacing:1.5px;color:var(--dim);text-align:center;padding:4px;border-bottom:1px solid var(--line);background:var(--panel)}
+table.sk th:first-child{text-align:left}
+table.sk td{padding:3px 4px;border-bottom:1px solid #2a241c;text-align:center}
+table.sk td:first-child{text-align:left}
+table.sk tr.occ-on td:first-child b{color:var(--gold2)}
+table.sk tr.occ-on{background:#c9a13b12}
+table.sk input[type=number]{width:58px;padding:3px}
+table.sk input.nm{width:130px;padding:2px 6px;font-size:14.5px}
+table.sk .tot{font-weight:700;font-size:16.5px}
+table.sk .hf{color:var(--dim);font-size:13px}
+table.sk tr.sep td{background:#0f0d0a;color:var(--gold);font-family:"Cinzel",serif;font-size:11px;letter-spacing:2px;text-align:left;padding:7px 6px}
+.pool{position:sticky;top:var(--hh,60px);z-index:5;display:flex;gap:10px;flex-wrap:wrap;background:#0f0d0aee;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:10px}
+.pool div{flex:1;min-width:160px}
+.pool b{font-size:20px}
+.pool .neg{color:var(--red)}
+.pool .zero{color:var(--green)}
+.nav{display:flex;justify-content:space-between;margin-top:16px;gap:10px}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:14px 26px}
+.sum .k{font-family:"Cinzel",serif;font-size:11px;letter-spacing:2px;color:var(--dim)}
+.cards{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.cards .btn{padding:10px 16px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--gold);color:#16130f;padding:9px 18px;border-radius:7px;z-index:60;box-shadow:0 6px 20px #000a;transition:opacity .3s;opacity:0;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1}
+@media (max-width:760px){.grid2,.grid3,.sum{grid-template-columns:1fr}.attr{grid-template-columns:1fr 90px 44px 70px;}.attr .hf{grid-column:1/-1}.steps{justify-content:flex-start}}
+@media print{header,.nav,.noprint{display:none!important}section{display:block!important;break-inside:avoid;border:0}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<header><div class="hd"><h1>Charakter&shy;erschaffung</h1><span class="muted" style="font-style:italic">Cthulhu · 7. Edition · 1920er</span><div class="steps" id="steps"></div></div></header>
+<main>
+
+<section data-step="0">
+ <h2>1 · Wer bist du?</h2>
+ <p class="intro">Wir bauen zusammen einen Investigator für die 1920er Jahre. Du gehst Schritt für Schritt durch: würfeln, Beruf wählen, Punkte verteilen, Hintergrund ausdenken. Am Ende bekommst du einen druckfertigen Charakterbogen (auch als PDF) und den Charakter direkt am Spieltisch verwenden. Alles wird in diesem Browser zwischengespeichert.</p>
+ <div class="grid2">
+  <div><label class="f">Name des Investigators</label><input id="pName" placeholder="z. B. Vivienne Marchand"></div>
+  <div><label class="f">Gespielt von</label><input id="pPlayer" placeholder="dein Name"></div>
+  <div><label class="f">Alter</label><input id="pAge" type="number" min="15" max="89" value="30" style="width:100%"></div>
+  <div><label class="f">Geschlecht</label><input id="pSex"></div>
+  <div><label class="f">Geburtsort</label><input id="pBorn" placeholder="z. B. Lyon"></div>
+  <div><label class="f">Wohnort</label><input id="pHome" placeholder="z. B. London"></div>
+  <div><label class="f">Geburtstag (optional)</label><input id="pBday" placeholder="z. B. 3. März 1895"></div>
+  <div><label class="f">Muttersprache</label><input id="pLang" placeholder="z. B. Englisch, Französisch, Deutsch"></div>
+ </div>
+ <div class="tip">Das Alter ändert später ein paar Werte: Junge Investigatoren haben weniger Bildung, ältere mehr Bildung, dafür weniger Körperkraft und Bewegung. 20 bis 39 Jahre ist der einfachste Bereich.</div>
+ <div class="nav"><span></span><button class="btn gold" data-next>Weiter: Attribute →</button></div>
+</section>
+
+<section data-step="1" class="hide">
+ <h2>2 · Attribute</h2>
+ <p class="intro">Die acht Attribute beschreiben Körper und Geist. Würfle jedes einzeln oder alle auf einmal – oder tragt Werte ein, auf die ihr euch geeinigt habt. Die halben und fünftel Werte brauchst du später für schwierige und extreme Proben.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn gold" id="rollAll">🎲 Alle würfeln</button><button class="btn" id="useArray" title="Statt zu würfeln: diese acht Werte frei verteilen">Feste Werte verteilen</button></div>
+ <div id="arrayHint" class="tip" style="display:none">Verteile diese acht Werte auf die Attribute (jeden genau einmal): <b>40, 50, 50, 50, 60, 60, 70, 80</b>. Tipp: Den höchsten Wert in das Attribut, das zu deinem Beruf passt.</div>
+ <div id="attrs"></div>
+ <div class="muted" style="margin-top:8px" id="attrSum"></div>
+ <div class="nav"><button class="btn" data-prev>← Zurück</button><button class="btn gold" data-next>Weiter: Alter →</button></div>
+</section>
+
+<section data-step="2" class="hide">
+ <h2>3 · Alter</h2>
+ <div id="ageBox"></div>
+ <div class="nav"><button class="btn" data-prev>← Zurück</button><button class="btn gold" data-next>Weiter: Abgeleitete Werte →</button></div>
+</section>
+
+<section data-step="3" class="hide">
+ <h2>4 · Abgeleitete Werte</h2>
+ <p class="intro">Diese Werte ergeben sich aus den Attributen. Nur das Glück wird extra gewürfelt.</p>
+ <div id="derived"></div>
+ <div style="margin-top:10px" id="luckBox"></div>
+ <div class="nav"><button class="btn" data-prev>← Zurück</button><button class="btn gold" data-next>Weiter: Beruf →</button></div>
+</section>
+
+<section data-step="4" class="hide">
+ <h2>5 · Beruf</h2>
+ <p class="intro">Der Beruf bestimmt, worin dein Investigator gut ist. Er gibt dir Berufsfertigkeitspunkte für acht Fertigkeiten und legt fest, wie wohlhabend du bist (Finanzkraft).</p>
+ <div class="occs" id="occs"></div>
+ <div id="occInfo" style="margin-top:14px"></div>
+ <div class="nav"><button class="btn" data-prev>← Zurück</button><button class="btn gold" data-next>Weiter: Fertigkeiten →</button></div>
+</section>
+
+<section data-step="5" class="hide">
+ <h2>6 · Fertigkeiten</h2>
+ <p class="intro">Verteile deine Punkte. <b>Berufspunkte</b> gehen nur in die gelb markierten Berufsfertigkeiten und in Finanzkraft. <b>Hobbypunkte</b> (IN × 2) darfst du überall verteilen – außer in Cthulhu-Mythos. Häkchen in der ersten Spalte markieren eine Fertigkeit als Berufsfertigkeit, falls dein Beruf dir eine freie Wahl lässt.</p>
+ <div class="pool" id="pool"></div>
+ <label style="font-size:15px;display:inline-flex;gap:6px;align-items:center;margin-bottom:8px"><input type="checkbox" id="onlyUsed"> nur Fertigkeiten mit verteilten Punkten zeigen</label>
+ <div style="overflow-x:auto"><table class="sk" id="sk"></table></div>
+ <div class="tip">Faustregel: Kein Wert über 75 bis 80 am Anfang, und lieber ein paar Fertigkeiten richtig gut als viele ein bisschen. Werte über 90 gibt es bei der Erschaffung nur in Ausnahmefällen.</div>
+ <div class="nav"><button class="btn" data-prev>← Zurück</button><button class="btn gold" data-next>Weiter: Hintergrund →</button></div>
+</section>
+
+<section data-step="6" class="hide">
+ <h2>7 · Hintergrund und Ausrüstung</h2>
+ <p class="intro">Jetzt wird aus Zahlen eine Person. Für jeden Punkt reicht ein Satz – fang mit den wichtigsten Personen und einem gehüteten Besitz an. Die Spielleitung baut das gern ins Abenteuer ein.</p>
+ <div class="grid2">
+  <div><label class="f">Beschreibung (Aussehen)</label><textarea id="bDesc" rows="2"></textarea></div>
+  <div><label class="f">Ideologie und Glaube</label><textarea id="bBelief" rows="2"></textarea></div>
+  <div><label class="f">Wichtige Personen</label><textarea id="bPeople" rows="2"></textarea></div>
+  <div><label class="f">Bedeutsame Orte</label><textarea id="bPlaces" rows="2"></textarea></div>
+  <div><label class="f">Gehüteter Besitz</label><textarea id="bTreasure" rows="2"></textarea></div>
+  <div><label class="f">Wesenszüge</label><textarea id="bTraits" rows="2"></textarea></div>
+  <div><label class="f">Verletzungen und Narben</label><textarea id="bScars" rows="2"></textarea></div>
+  <div><label class="f">Phobien und Manien</label><textarea id="bPhob" rows="2"></textarea></div>
+ </div>
+ <h3>Ausrüstung</h3><textarea id="bGear" rows="3" style="width:100%" placeholder="z. B. Notizbuch, Füllfederhalter, Taschenlampe, Revolver (.38) mit 12 Patronen"></textarea>
+ <h3>Waffen</h3>
+ <div class="muted" style="font-size:15px;margin-bottom:6px">Nur wenn dein Investigator eine trägt. Faustfeuerwaffe .38 Revolver: Schaden 1W10, Reichweite 15 m, Schuss 6. Messer: 1W4+SB.</div>
+ <div class="grid3"><div><label class="f">Waffe 1</label><input id="w1n" placeholder="z. B. Revolver .38"></div><div><label class="f">Schaden</label><input id="w1d" placeholder="1W10"></div><div><label class="f">Fertigkeit</label><select id="w1s"><option value="">–</option><option>Fernkampf (Faustfeuerwaffe)</option><option>Fernkampf (Gewehr/Schrotflinte)</option><option>Nahkampf (Handgemenge)</option></select></div></div>
+ <h3>Finanzen</h3><div id="money"></div>
+ <div class="nav"><button class="btn" data-prev>← Zurück</button><button class="btn gold" data-next>Weiter: Fertig →</button></div>
+</section>
+
+<section data-step="7" class="hide">
+ <h2>8 · Fertig</h2>
+ <div id="check"></div>
+ <div id="summary"></div>
+ <h3>Was jetzt?</h3>
+ <div class="cards noprint">
+  <button class="btn gold" id="dlPdf">📄 Charakterbogen drucken / als PDF</button>
+  <button class="btn" id="toTable">🎲 Am Spieltisch verwenden</button>
+  <button class="btn" id="copyCode">📋 Code für die Spielleitung kopieren</button>
+  <a class="btn" href="Charakterbogen_leer.pdf" download style="text-decoration:none">Offizieller leerer Bogen (zum Ausfüllen)</a>
+  <button class="btn" id="restart">Neu anfangen</button>
+ </div>
+ <div class="muted" style="font-size:15px;margin-top:10px">„Am Spieltisch verwenden“ legt den Charakter in diesem Browser ab – öffne danach den Spieltisch und tritt dem Raum bei. Mit dem Code kann die Spielleitung den Charakter unter „Bögen → Code einfügen“ übernehmen.</div>
+ <div class="nav"><button class="btn" data-prev>← Zurück</button><span></span></div>
+</section>
+
+</main>
+<div id="toast"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),3000);}
+const rnd=n=>{ const a=new Uint32Array(1); crypto.getRandomValues(a); return 1+(a[0]%n); };
+const roll=(n,s)=>{ const r=[]; for(let i=0;i<n;i++) r.push(rnd(s)); return r; };
+
+/* ---------- Regeldaten ---------- */
+const ATTRS=[
+ ["ST","Stärke","Stärke","3W6 × 5",()=>{const r=roll(3,6);return [r,(r[0]+r[1]+r[2])*5];}],
+ ["KO","Konstitution","Konstitution","3W6 × 5",()=>{const r=roll(3,6);return [r,(r[0]+r[1]+r[2])*5];}],
+ ["GR","Größe","Größe","(2W6+6) × 5",()=>{const r=roll(2,6);return [r,(r[0]+r[1]+6)*5];}],
+ ["GE","Geschicklichkeit","Geschicklichkeit","3W6 × 5",()=>{const r=roll(3,6);return [r,(r[0]+r[1]+r[2])*5];}],
+ ["ER","Erscheinung","Erscheinung","3W6 × 5",()=>{const r=roll(3,6);return [r,(r[0]+r[1]+r[2])*5];}],
+ ["IN","Intelligenz","Intelligenz","(2W6+6) × 5",()=>{const r=roll(2,6);return [r,(r[0]+r[1]+6)*5];}],
+ ["MA","Mana","Mana","3W6 × 5",()=>{const r=roll(3,6);return [r,(r[0]+r[1]+r[2])*5];}],
+ ["BI","Bildung","Bildung","(2W6+6) × 5",()=>{const r=roll(2,6);return [r,(r[0]+r[1]+6)*5];}]];
+const AHELP={ST:"Muskelkraft – tragen, heben, zuschlagen",KO:"Zähigkeit und Gesundheit",GR:"Körpergröße und Masse",GE:"Beweglichkeit und Geschick",ER:"Ausstrahlung und Aussehen",IN:"Auffassungsgabe, Intuition",MA:"Willenskraft – auch Grundlage der geistigen Stabilität",BI:"Schulbildung und Wissen"};
+
+// Fertigkeiten: [Name, Basis, PDF-Feld]
+const SK=[["Anthropologie",1,"Anthropologie"],["Archäologie",1,"Archäologie"],["Autofahren",20,"Autofahren"],["Ausweichen","GE/2","Ausweichen"],["Bibliotheksnutzung",20,"Bibliotheksnutzung"],["Buchführung",5,"Buchführung"],["Charme",15,"Charme"],["Cthulhu-Mythos",0,"Cthulhu-Mythos"],["Einschüchtern",15,"Einschüchtern"],["Elektrische Reparaturen",10,"Elektrische Reparaturen"],["Erste Hilfe",30,"ErsteHilfe"],["Finanzkraft",0,"Finanzkraft"],["Geschichte",5,"Geschichte"],["Horchen",20,"Horchen"],["Kaschieren",10,"Kaschieren"],["Klettern",20,"Klettern"],["Mechanische Reparaturen",10,"Mechanische Reparaturen"],["Medizin",1,"Medizin"],["Muttersprache","BI","Muttersprache"],["Naturkunde",10,"Naturkunde"],["Okkultismus",5,"Okkultismus"],["Orientierung",10,"Orientierung"],["Psychoanalyse",1,"Psychoanalyse"],["Psychologie",10,"Psychologie"],["Rechtswesen",5,"Rechtswesen"],["Reiten",5,"Reiten"],["Schließtechnik",1,"Schließtechnik"],["Schweres Gerät",1,"Schweres Gerät"],["Schwimmen",20,"Schwimmen"],["Springen",20,"Springen"],["Spurensuche",10,"Spurensuche"],["Überreden",5,"Überreden"],["Überzeugen",10,"Überzeugen"],["Verborgen bleiben",20,"Verborgen bleiben"],["Verborgenes erkennen",25,"Verborgenes erkennen"],["Verkleiden",5,"Verkleiden"],["Werfen",20,"Werfen"],["Werte schätzen",5,"Werte schätzen"],
+ ["Nahkampf (Handgemenge)",25,"NKH"],["Fernkampf (Faustfeuerwaffe)",20,"FKF"],["Fernkampf (Gewehr/Schrotflinte)",25,"FKG"]];
+const SKHELP={"Kaschieren":"Fingerfertigkeit: etwas verstecken, Taschendiebstahl, Tricks","Verborgen bleiben":"Heimlich bewegen, sich verstecken","Werte schätzen":"Den Wert von Dingen einschätzen","Finanzkraft":"Wie wohlhabend du bist – vom Beruf vorgegebener Bereich","Cthulhu-Mythos":"Verbotenes Wissen – startet bei 0","Muttersprache":"Startet bei deiner BI","Ausweichen":"Startet bei der Hälfte deiner GE","Spurensuche":"Fährten lesen","Orientierung":"Weg finden, Karten lesen","Naturkunde":"Pflanzen, Tiere, Natur"};
+// Spezialisierungs-Plätze: [Typ, Anzahl, Basis, PDF-Präfix]
+const SLOTS=[["Handwerk",2,5,"Handwerk","Kunst/Handwerk, z. B. Fotografie, Schauspielerei, Malen, Literatur"],["Fremdsprache",2,1,"Fremdsprache","z. B. Französisch, Latein, Deutsch"],["Naturwissenschaft",3,1,"Naturwissenschaft","z. B. Biologie, Chemie, Pharmazie, Physik"],["Überlebenskunst",2,10,"Überlebenskunst","z. B. Wüste, Gebirge, See"],["Steuern",3,1,"Steuern","Flugzeug oder Boot"],["Weitere",5,1,"Wissen","Eigene Fertigkeit, Basis selbst eintragen"]];
+const SOCIAL=["Charme","Einschüchtern","Überreden","Überzeugen"];
+
+// Berufe (angelehnt an die Grundregeln). pts: Liste aus [Attribut(e), Faktor]
+const OCC=[
+ {n:"Antiquar",pts:[["BI",4]],cr:[30,70],sk:["Werte schätzen","Handwerk:","Geschichte","Bibliotheksnutzung","Fremdsprache:","Verborgenes erkennen"],soc:1,free:1,d:"Händler alter Bücher und Kunstgegenstände – kennt Sammler und Fälschungen."},
+ {n:"Arzt",pts:[["BI",4]],cr:[30,80],sk:["Erste Hilfe","Fremdsprache:Latein","Medizin","Psychologie","Naturwissenschaft:Biologie","Naturwissenschaft:Pharmazie"],soc:0,free:2,d:"Hausarzt, Chirurg oder Gerichtsmediziner."},
+ {n:"Archäologe",pts:[["BI",4]],cr:[10,40],sk:["Werte schätzen","Archäologie","Geschichte","Fremdsprache:","Bibliotheksnutzung","Verborgenes erkennen","Mechanische Reparaturen"],soc:0,free:1,free_hint:"Orientierung oder Naturwissenschaft",d:"Gräbt in fernen Ländern – und manchmal Dinge aus, die besser begraben blieben."},
+ {n:"Autor",pts:[["BI",4]],cr:[9,30],sk:["Handwerk:Literatur","Geschichte","Bibliotheksnutzung","Muttersprache","Fremdsprache:","Psychologie"],soc:0,free:2,free_hint:"z. B. Naturkunde oder Okkultismus",d:"Romanautor, Dichter oder Verfasser von Schauergeschichten."},
+ {n:"Bibliothekar",pts:[["BI",4]],cr:[9,35],sk:["Buchführung","Bibliotheksnutzung","Fremdsprache:","Muttersprache"],soc:0,free:4,d:"Hüter von Büchern – findet jede Quelle."},
+ {n:"Dilettant",pts:[["BI",2],["ER",2]],cr:[50,99],sk:["Handwerk:","Fernkampf (Gewehr/Schrotflinte)","Fremdsprache:","Reiten"],soc:1,free:3,d:"Reicher Müßiggänger mit Zeit, Geld und Neugier."},
+ {n:"Fotograf",pts:[["BI",4]],cr:[9,30],sk:["Handwerk:Fotografie","Psychologie","Naturwissenschaft:Chemie","Verborgen bleiben","Verborgenes erkennen"],soc:1,free:2,d:"Pressefotograf oder Porträtist im eigenen Atelier."},
+ {n:"Geistlicher",pts:[["BI",4]],cr:[9,60],sk:["Buchführung","Geschichte","Bibliotheksnutzung","Horchen","Fremdsprache:","Psychologie"],soc:1,free:1,d:"Pfarrer, Priester oder Rabbiner – Vertrauensperson seiner Gemeinde."},
+ {n:"Ingenieur",pts:[["BI",4]],cr:[30,60],sk:["Handwerk:Technisches Zeichnen","Elektrische Reparaturen","Bibliotheksnutzung","Mechanische Reparaturen","Schweres Gerät","Naturwissenschaft:Ingenieurwesen","Naturwissenschaft:Physik"],soc:0,free:1,d:"Baut Brücken, Maschinen oder Stromnetze."},
+ {n:"Journalist",pts:[["BI",4]],cr:[9,30],sk:["Handwerk:Fotografie","Geschichte","Bibliotheksnutzung","Muttersprache","Psychologie"],soc:1,free:2,d:"Reporter, immer auf der Suche nach der nächsten Schlagzeile."},
+ {n:"Kriminalbeamter",pts:[["BI",2],[["GE","ST"],2]],cr:[20,50],sk:["Verkleiden","Fernkampf (Faustfeuerwaffe)","Rechtswesen","Horchen","Psychologie","Verborgenes erkennen"],soc:1,free:1,d:"Inspektor bei Scotland Yard oder der Sûreté."},
+ {n:"Krankenpfleger",pts:[["BI",4]],cr:[9,30],sk:["Erste Hilfe","Horchen","Medizin","Psychologie","Naturwissenschaft:Biologie","Naturwissenschaft:Chemie","Verborgenes erkennen"],soc:1,free:0,d:"Pflegt Kranke und Verwundete – hat schon vieles gesehen."},
+ {n:"Krimineller",pts:[["BI",2],[["GE","ST"],2]],cr:[5,65],sk:["Werte schätzen","Nahkampf (Handgemenge)","Schließtechnik","Verborgen bleiben","Psychologie","Verborgenes erkennen","Verkleiden"],soc:1,free:0,d:"Einbrecher, Hehler oder Schmuggler."},
+ {n:"Künstler",pts:[["BI",2],[["GE","MA"],2]],cr:[9,50],sk:["Handwerk:","Geschichte","Fremdsprache:","Psychologie","Verborgenes erkennen"],soc:1,free:2,free_hint:"z. B. Naturkunde",d:"Maler, Bildhauer oder Surrealist."},
+ {n:"Musiker",pts:[["BI",2],[["GE","MA"],2]],cr:[9,30],sk:["Handwerk:Instrument","Horchen","Psychologie"],soc:1,free:4,d:"Spielt im Orchester, in Jazzclubs oder Varietés."},
+ {n:"Polizist",pts:[["BI",2],[["GE","ST"],2]],cr:[9,30],sk:["Nahkampf (Handgemenge)","Fernkampf (Faustfeuerwaffe)","Erste Hilfe","Rechtswesen","Psychologie","Verborgenes erkennen"],soc:1,free:1,free_hint:"Autofahren oder Reiten",d:"Streifenpolizist – kennt die Straßen seines Viertels."},
+ {n:"Privatdetektiv",pts:[["BI",2],[["GE","ST"],2]],cr:[9,30],sk:["Handwerk:Fotografie","Verkleiden","Rechtswesen","Bibliotheksnutzung","Psychologie","Verborgenes erkennen"],soc:1,free:1,free_hint:"z. B. Schließtechnik oder Faustfeuerwaffe",d:"Ermittelt für zahlende Kunden – diskret."},
+ {n:"Professor",pts:[["BI",4]],cr:[20,70],sk:["Bibliotheksnutzung","Fremdsprache:","Muttersprache","Psychologie"],soc:0,free:4,free_hint:"Fachgebiete, z. B. Geschichte, Okkultismus, Naturwissenschaft",d:"Lehrt an einer Universität – Oxford, Sorbonne, Miskatonic."},
+ {n:"Rechtsanwalt",pts:[["BI",4]],cr:[30,80],sk:["Buchführung","Rechtswesen","Bibliotheksnutzung","Psychologie"],soc:2,free:2,d:"Kennt Gesetze – und ihre Lücken."},
+ {n:"Schauspieler",pts:[["BI",2],["ER",2]],cr:[9,40],sk:["Handwerk:Schauspielerei","Verkleiden","Nahkampf (Handgemenge)","Geschichte","Psychologie"],soc:2,free:1,d:"Bühne oder Stummfilm – Applaus ist alles."},
+ {n:"Soldat / Veteran",pts:[["BI",2],[["GE","ST"],2]],cr:[9,30],sk:["Klettern","Ausweichen","Nahkampf (Handgemenge)","Fernkampf (Gewehr/Schrotflinte)","Verborgen bleiben","Überlebenskunst:"],soc:0,free:2,free_hint:"Erste Hilfe, Mechanische Reparaturen oder Fremdsprache",d:"Hat den Großen Krieg erlebt – und nicht vergessen."},
+ {n:"Eigener Beruf",pts:[["BI",4]],cr:[9,60],sk:[],soc:0,free:8,d:"Mit der Spielleitung abgesprochen: acht passende Fertigkeiten frei wählen."}];
+
+const AGE=[[15,19,{bi:-5,stgr:5,luck2:true,checks:0,phys:0,er:0,bw:0}],[20,39,{checks:1,phys:0,er:0,bw:0}],[40,49,{checks:2,phys:5,er:5,bw:1}],[50,59,{checks:3,phys:10,er:10,bw:2}],[60,69,{checks:4,phys:20,er:15,bw:3}],[70,79,{checks:4,phys:40,er:20,bw:4}],[80,89,{checks:4,phys:80,er:25,bw:5}]];
+const SBT=[[2,64,"−2",-2],[65,84,"−1",-1],[85,124,"0",0],[125,164,"+1W4",1],[165,204,"+1W6",2],[205,284,"+2W6",3],[285,364,"+3W6",4]];
+
+/* ---------- Zustand ---------- */
+const blank=()=>({step:0,p:{name:"",player:"",age:30,sex:"",born:"",home:"",bday:""},a:{},adice:{},useArray:false,ageDone:{},biChecks:[],phys:{ST:0,KO:0,GE:0},youth:{ST:0,GR:0},luck:null,luckDice:null,occ:null,ptsChoice:null,occMark:{},alloc:{},slots:{},bg:{},w1:{}});
+let C=JSON.parse(localStorage.getItem("gs-charbuilder")||"null")||blank();
+const save=()=>localStorage.setItem("gs-charbuilder",JSON.stringify(C));
+const ageRule=()=>(AGE.find(r=>C.p.age>=r[0]&&C.p.age<=r[1])||AGE[1])[2];
+
+/* Endwerte der Attribute nach Alter */
+function finalA(){ const a=Object.assign({},C.a); const r=ageRule();
+ if(r.bi) a.BI=(a.BI||0)+r.bi;
+ if(r.stgr){ a.ST=(a.ST||0)-(C.youth.ST||0); a.GR=(a.GR||0)-(C.youth.GR||0); }
+ if(r.phys){ ["ST","KO","GE"].forEach(k=>a[k]=(a[k]||0)-(C.phys[k]||0)); }
+ if(r.er) a.ER=(a.ER||0)-r.er;
+ a.BI=(a.BI||0)+C.biChecks.reduce((s,c)=>s+(c.gain||0),0); if(a.BI>99) a.BI=99;
+ return a; }
+function derived(){ const a=finalA(); const r=ageRule(); const sg=(a.ST||0)+(a.GR||0); const sb=SBT.find(t=>sg>=t[0]&&sg<=t[1])||SBT[2];
+ let bw=(a.GE<a.GR&&a.ST<a.GR)?7:(a.GE>a.GR&&a.ST>a.GR)?9:8; bw-=r.bw||0;
+ return {tp:Math.floor(((a.KO||0)+(a.GR||0))/10),mp:Math.floor((a.MA||0)/5),sta:a.MA||0,sb:sb[2],statur:sb[3],bw,a}; }
+function occPts(){ const o=OCC[C.occ]; if(!o) return 0; const a=finalA(); return o.pts.reduce((s,[k,f])=>s+(Array.isArray(k)?Math.max(...k.map(x=>a[x]||0)):(a[k]||0))*f,0); }
+function hobbyPts(){ return (finalA().IN||0)*2; }
+
+/* ---------- Schritte ---------- */
+const STEPS=["Person","Attribute","Alter","Werte","Beruf","Fertigkeiten","Hintergrund","Fertig"];
+function renderSteps(){ $("#steps").innerHTML=STEPS.map((t,i)=>`<button data-go="${i}" class="${i===C.step?"on":stepOk(i)?"ok":""}">${i+1} ${t}</button>`).join(""); document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(+b.dataset.go)); }
+function stepOk(i){ if(i===0) return !!C.p.name; if(i===1) return ATTRS.every(([k])=>C.a[k]>0); if(i===2) return ageOk(); if(i===3) return C.luck>0; if(i===4) return C.occ!=null; if(i===5){ const P=pools(); return P.occLeft===0&&P.hobLeft===0; } return i<C.step; }
+function go(i){ C.step=Math.max(0,Math.min(7,i)); save(); document.querySelectorAll("section[data-step]").forEach(s=>s.classList.toggle("hide",+s.dataset.step!==C.step)); renderSteps(); RENDER[C.step]&&RENDER[C.step](); scrollTo({top:0,behavior:"smooth"}); }
+document.querySelectorAll("[data-next]").forEach(b=>b.onclick=()=>go(C.step+1));
+document.querySelectorAll("[data-prev]").forEach(b=>b.onclick=()=>go(C.step-1));
+
+/* 1 Person */
+const PF={pName:"name",pPlayer:"player",pAge:"age",pSex:"sex",pBorn:"born",pHome:"home",pBday:"bday",pLang:"lang"};
+Object.entries(PF).forEach(([id,k])=>{ const e=$("#"+id); e.value=C.p[k]??""; e.oninput=()=>{ C.p[k]=k==="age"?Math.max(15,Math.min(89,parseInt(e.value)||30)):e.value; save(); renderSteps(); }; });
+
+/* 2 Attribute */
+function renderAttrs(){ const B=$("#attrs"); B.innerHTML=ATTRS.map(([k,n,_,f])=>`<div class="attr"><b>${n} <span class="muted" style="font-size:14px">${k}</span></b><span class="form">${C.useArray?"Wert wählen":f}</span><button class="btn small" data-r="${k}" ${C.useArray?"disabled":""} title="Würfeln">🎲</button><input type="number" data-a="${k}" min="15" max="90" value="${C.a[k]??""}"><span class="hf">${C.adice[k]?C.adice[k].map(d=>`<span class="die">${d}</span>`).join("")+" · ":""}${AHELP[k]}${C.a[k]?` · ½ ${Math.floor(C.a[k]/2)} · ⅕ ${Math.floor(C.a[k]/5)}`:""}</span></div>`).join("");
+ B.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{ rollA(b.dataset.r); renderAttrs(); });
+ B.querySelectorAll("[data-a]").forEach(i=>i.onchange=()=>{ const v=parseInt(i.value); C.a[i.dataset.a]=isNaN(v)?undefined:Math.max(5,Math.min(99,v)); delete C.adice[i.dataset.a]; save(); renderAttrs(); renderSteps(); });
+ const sum=ATTRS.reduce((s,[k])=>s+(C.a[k]||0),0); $("#attrSum").textContent=ATTRS.every(([k])=>C.a[k])?`Summe aller Attribute: ${sum} (Durchschnitt beim Würfeln etwa 460${C.useArray?"; mit festen Werten genau 460":""})`:"";
+ if(C.useArray){ const vals=ATTRS.map(([k])=>C.a[k]).filter(Boolean).sort((a,b)=>a-b).join(","); if(ATTRS.every(([k])=>C.a[k])&&vals!=="40,50,50,50,60,60,70,80") $("#attrSum").innerHTML+=` <span style="color:var(--red)">– die Werte passen nicht zu 40, 50, 50, 50, 60, 60, 70, 80</span>`; }
+ $("#arrayHint").style.display=C.useArray?"":"none"; $("#useArray").textContent=C.useArray?"Doch würfeln":"Feste Werte verteilen"; }
+function rollA(k){ const at=ATTRS.find(x=>x[0]===k); const [d,v]=at[4](); C.a[k]=v; C.adice[k]=d; save(); setTimeout(()=>document.querySelectorAll(`.attr .die`).forEach(e=>e.classList.add("roll")),0); }
+$("#rollAll").onclick=()=>{ C.useArray=false; ATTRS.forEach(([k])=>rollA(k)); renderAttrs(); renderSteps(); };
+$("#useArray").onclick=()=>{ C.useArray=!C.useArray; C.adice={}; if(C.useArray) C.a={}; save(); renderAttrs(); };
+
+/* 3 Alter */
+function ageOk(){ const r=ageRule(); if(C.biChecks.length<r.checks) return false; if(r.phys&&(C.phys.ST||0)+(C.phys.KO||0)+(C.phys.GE||0)!==r.phys) return false; if(r.stgr&&(C.youth.ST||0)+(C.youth.GR||0)!==r.stgr) return false; return true; }
+function renderAge(){ const r=ageRule(); const a=finalA(); const B=$("#ageBox"); let h=`<p class="intro">Dein Investigator ist <b>${C.p.age}</b> Jahre alt. Das bedeutet:</p><ul>`;
+ if(r.stgr) h+=`<li>Jugend: <b>5 Punkte</b> von ST und GR abziehen (beliebig aufteilen), <b>BI −5</b>, Glück wird zweimal gewürfelt – der bessere Wurf zählt.</li>`;
+ if(r.checks) h+=`<li><b>${r.checks}× Bildungssteigerung</b>: Würfle W100. Liegt der Wurf <i>über</i> deiner BI, steigt BI um 1W10.</li>`;
+ if(r.phys) h+=`<li><b>${r.phys} Punkte</b> von ST, KO und GE abziehen (beliebig aufteilen).</li>`;
+ if(r.er) h+=`<li><b>ER −${r.er}</b> (wird automatisch abgezogen).</li>`;
+ if(r.bw) h+=`<li><b>Bewegungsweite −${r.bw}</b> (automatisch).</li>`;
+ h+=`</ul>`;
+ if(r.stgr) h+=`<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${["ST","GR"].map(k=>`<label>${k} −<input type="number" data-y="${k}" min="0" max="5" value="${C.youth[k]||0}"></label>`).join("")}<span class="muted">noch ${r.stgr-(C.youth.ST||0)-(C.youth.GR||0)}</span></div>`;
+ if(r.phys) h+=`<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${["ST","KO","GE"].map(k=>`<label>${k} −<input type="number" data-ph="${k}" min="0" max="${r.phys}" value="${C.phys[k]||0}"></label>`).join("")}<span class="muted">noch ${r.phys-(C.phys.ST||0)-(C.phys.KO||0)-(C.phys.GE||0)} zu verteilen</span></div>`;
+ if(r.checks){ h+=`<h3>Bildungssteigerung</h3><div id="biC">${C.biChecks.map((c,i)=>`<div>Wurf ${i+1}: <span class="die">${c.r}</span> gegen BI ${c.bi} → ${c.gain?`<b style="color:var(--green)">+${c.gain} BI</b>`:"keine Steigerung"}</div>`).join("")}</div>`;
+  if(C.biChecks.length<r.checks) h+=`<button class="btn gold" id="biRoll" style="margin-top:8px">🎲 Bildungssteigerung ${C.biChecks.length+1} von ${r.checks} würfeln</button>`; }
+ h+=`<h3>Ergebnis</h3><div>${ATTRS.map(([k])=>`<span class="stat"><span>${k}</span><b>${a[k]??"–"}</b>${a[k]!==C.a[k]?`<small>vorher ${C.a[k]??"–"}</small>`:"<small>&nbsp;</small>"}</span>`).join("")}</div>`;
+ if(!ageOk()) h+=`<div class="warn">Erst alles verteilen und würfeln, dann geht's weiter.</div>`;
+ B.innerHTML=h;
+ B.querySelectorAll("[data-ph]").forEach(i=>i.onchange=()=>{ C.phys[i.dataset.ph]=Math.max(0,parseInt(i.value)||0); save(); renderAge(); renderSteps(); });
+ B.querySelectorAll("[data-y]").forEach(i=>i.onchange=()=>{ C.youth[i.dataset.y]=Math.max(0,parseInt(i.value)||0); save(); renderAge(); renderSteps(); });
+ if($("#biRoll")) $("#biRoll").onclick=()=>{ const bi=finalA().BI; const r=rnd(100); const gain=r>bi?rnd(10):0; C.biChecks.push({r,bi,gain}); save(); renderAge(); renderSteps(); };
+}
+
+/* 4 Abgeleitet */
+function renderDerived(){ const D=derived(); const a=D.a;
+ $("#derived").innerHTML=[["TP","Trefferpunkte",D.tp,"(KO + GR) ÷ 10"],["MP","Magiepunkte",D.mp,"MA ÷ 5"],["STA","Stabilität",D.sta,"= MA · max. 99"],["SB","Schadensbonus",D.sb,"aus ST + GR = "+((a.ST||0)+(a.GR||0))],["Statur","Statur",D.statur,"aus ST + GR"],["BW","Bewegungsweite",D.bw,"aus ST, GE, GR und Alter"]].map(([s,n,v,f])=>`<span class="stat"><span>${n}</span><b>${v}</b><small>${f}</small></span>`).join("");
+ const r=ageRule(); const L=$("#luckBox");
+ L.innerHTML=`<h3>Glück</h3><div class="muted" style="margin-bottom:6px">3W6 × 5${r.luck2?" – in der Jugend zweimal würfeln, der höhere zählt":""}. Mit Glück kannst du später knapp misslungene Würfe retten.</div>
+  ${C.luck?`<span class="stat"><span>Glück</span><b>${C.luck}</b><small>${(C.luckDice||[]).map(d=>`<span class="die">${d}</span>`).join("")}</small></span>`:`<button class="btn gold" id="luckRoll">🎲 Glück würfeln</button>`}`;
+ if($("#luckRoll")) $("#luckRoll").onclick=()=>{ let d=roll(3,6), v=(d[0]+d[1]+d[2])*5; if(r.luck2){ const d2=roll(3,6), v2=(d2[0]+d2[1]+d2[2])*5; if(v2>v){ d=d2; v=v2; } toast("Zwei Würfe – der bessere zählt: "+v); } C.luck=v; C.luckDice=d; save(); renderDerived(); renderSteps(); };
+}
+
+/* 5 Beruf */
+function renderOcc(){ const a=finalA();
+ $("#occs").innerHTML=OCC.map((o,i)=>`<button class="occ ${C.occ===i?"on":""}" data-o="${i}"><b>${o.n}</b><small>${o.d}</small></button>`).join("");
+ document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ if(C.occ!==+b.dataset.o){ C.occ=+b.dataset.o; C.occMark={}; C.alloc={}; C.slots={}; applyOccSlots(); } save(); renderOcc(); renderSteps(); });
+ const o=OCC[C.occ]; if(!o){ $("#occInfo").innerHTML='<div class="tip">Wähle einen Beruf. Ihr könnt auch „Eigener Beruf“ nehmen und gemeinsam festlegen, was passt.</div>'; return; }
+ const ptsTxt=o.pts.map(([k,f])=>Array.isArray(k)?`(${k.join(" oder ")}) × ${f}`:`${k} × ${f}`).join(" + ");
+ $("#occInfo").innerHTML=`<div class="tip"><b>${o.n}</b> · Berufspunkte: ${ptsTxt} = <b>${occPts()}</b> · Hobbypunkte: IN × 2 = <b>${hobbyPts()}</b> · Finanzkraft ${o.cr[0]}–${o.cr[1]}<br>
+  Berufsfertigkeiten: ${o.sk.map(s=>esc(s.replace(/:$/,": frei wählbar"))).join(", ")||"–"}${o.soc?`, <b>${o.soc}×</b> zwischenmenschlich (Charme, Einschüchtern, Überreden oder Überzeugen)`:""}${o.free?`, <b>${o.free}×</b> frei wählbar${o.free_hint?" ("+esc(o.free_hint)+")":""}`:""}.</div>`;
+}
+function applyOccSlots(){ const o=OCC[C.occ]; if(!o) return; const used={};
+ o.sk.forEach(s=>{ if(s.includes(":")){ const [t,n]=s.split(":"); const i=(used[t]||0)+1; used[t]=i; const id=t+i; C.slots[id]=C.slots[id]||{n:""}; if(n) C.slots[id].n=n; C.occMark[id]=1; } else C.occMark[s]=1; });
+ C.occMark["Finanzkraft"]=1; C.alloc["Finanzkraft"]={o:o.cr[0],h:0}; }
+function occSlotsNeeded(){ const o=OCC[C.occ]; return o?o.sk.length+o.soc+o.free:0; }
+
+/* 6 Fertigkeiten */
+function rows(){ const a=finalA(); const out=[];
+ SK.forEach(([n,b,f])=>out.push({id:n,n,base:b==="GE/2"?Math.floor((a.GE||0)/2):b==="BI"?(a.BI||0):b,f}));
+ SLOTS.forEach(([t,cnt,b,pf,hint])=>{ for(let i=1;i<=cnt;i++){ const id=t+i; const sl=C.slots[id]||{}; out.push({id,n:t,slot:true,i,base:t==="Weitere"?(sl.b??1):b,f:pf+i,hint,t}); } });
+ return out; }
+function val(r){ const al=C.alloc[r.id]||{}; return r.base+(al.o||0)+(al.h||0); }
+function pools(){ let o=0,h=0; Object.entries(C.alloc).forEach(([id,al])=>{ o+=al.o||0; h+=al.h||0; }); return {occ:occPts(),hob:hobbyPts(),occLeft:occPts()-o,hobLeft:hobbyPts()-h}; }
+function renderSkills(){ if(C.occ==null){ $("#sk").innerHTML='<tr><td>Erst einen Beruf wählen.</td></tr>'; return; }
+ const P=pools(); const o=OCC[C.occ]; const marked=Object.keys(C.occMark).filter(k=>k!=="Finanzkraft").length; const need=occSlotsNeeded(); const cr=(C.alloc.Finanzkraft||{});
+ const crv=(cr.o||0)+(cr.h||0);
+ $("#pool").innerHTML=`<div>Berufspunkte übrig<br><b class="${P.occLeft<0?"neg":P.occLeft===0?"zero":""}">${P.occLeft}</b> <span class="muted">von ${P.occ}</span></div><div>Hobbypunkte übrig<br><b class="${P.hobLeft<0?"neg":P.hobLeft===0?"zero":""}">${P.hobLeft}</b> <span class="muted">von ${P.hob}</span></div><div>Berufsfertigkeiten<br><b class="${marked>need?"neg":marked===need?"zero":""}">${marked}</b> <span class="muted">von ${need} markiert</span></div><div>Finanzkraft<br><b class="${crv<o.cr[0]||crv>o.cr[1]?"neg":"zero"}">${crv}</b> <span class="muted">soll ${o.cr[0]}–${o.cr[1]}</span></div>`;
+ const only=$("#onlyUsed").checked; let h=`<tr><th>Fertigkeit</th><th title="Berufsfertigkeit">Beruf</th><th>Basis</th><th>+ Beruf</th><th>+ Hobby</th><th>Wert</th><th>½ · ⅕</th></tr>`; let lastSlot=false;
+ rows().forEach(r=>{ const al=C.alloc[r.id]||{}; const v=val(r); const used=(al.o||0)+(al.h||0)>0||C.occMark[r.id]; if(only&&!used) return;
+  if(r.slot&&!lastSlot){ h+=`<tr class="sep"><td colspan="7">Spezialisierungen – Namen eintragen</td></tr>`; lastSlot=true; }
+  const om=!!C.occMark[r.id]; const myth=r.id==="Cthulhu-Mythos";
+  h+=`<tr class="${om?"occ-on":""}"><td><b>${r.slot?esc(r.t==="Weitere"?"Weitere":r.n)+":":esc(r.n)}</b> ${r.slot?`<input class="nm" data-nm="${r.id}" value="${esc((C.slots[r.id]||{}).n||"")}" placeholder="${esc(r.hint.split(",")[0])}">${r.t==="Weitere"?` Basis <input type="number" data-sb="${r.id}" value="${r.base}" style="width:48px">`:""}`:SKHELP[r.n]?`<span class="muted" style="font-size:13px">· ${esc(SKHELP[r.n])}</span>`:""}</td>
+   <td><input type="checkbox" data-om="${r.id}" ${om?"checked":""} ${r.id==="Finanzkraft"||myth?"disabled":""}></td><td>${r.base}</td>
+   <td><input type="number" data-o="${r.id}" value="${al.o||""}" min="0" ${om?"":"disabled"}></td><td><input type="number" data-h="${r.id}" value="${al.h||""}" min="0" ${myth?"disabled":""}></td>
+   <td class="tot" style="${v>90?"color:var(--red)":""}">${v}</td><td class="hf">${Math.floor(v/2)} · ${Math.floor(v/5)}</td></tr>`; });
+ $("#sk").innerHTML=h;
+ const T=$("#sk");
+ T.querySelectorAll("[data-o],[data-h]").forEach(i=>i.onchange=()=>{ const id=i.dataset.o||i.dataset.h, k=i.dataset.o?"o":"h"; const al=C.alloc[id]=C.alloc[id]||{}; al[k]=Math.max(0,parseInt(i.value)||0); if(!al.o&&!al.h) delete C.alloc[id]; save(); renderSkills(); renderSteps(); });
+ T.querySelectorAll("[data-om]").forEach(i=>i.onchange=()=>{ const id=i.dataset.om; if(i.checked) C.occMark[id]=1; else { delete C.occMark[id]; if(C.alloc[id]){ delete C.alloc[id].o; if(!C.alloc[id].h) delete C.alloc[id]; } } save(); renderSkills(); renderSteps(); });
+ T.querySelectorAll("[data-nm]").forEach(i=>i.onchange=()=>{ (C.slots[i.dataset.nm]=C.slots[i.dataset.nm]||{}).n=i.value.trim(); save(); });
+ T.querySelectorAll("[data-sb]").forEach(i=>i.onchange=()=>{ (C.slots[i.dataset.sb]=C.slots[i.dataset.sb]||{}).b=Math.max(0,parseInt(i.value)||0); save(); renderSkills(); });
+}
+$("#onlyUsed").onchange=renderSkills;
+
+/* 7 Hintergrund */
+const BG=["bDesc","bBelief","bPeople","bPlaces","bTreasure","bTraits","bScars","bPhob","bGear","w1n","w1d","w1s"];
+BG.forEach(id=>{ const e=$("#"+id); e.value=C.bg[id]||""; e.oninput=()=>{ C.bg[id]=e.value; save(); }; });
+function money(){ const cr=val({id:"Finanzkraft",base:0}); let bar,ver,aus;
+ if(cr===0){bar="0,50 $";ver="keins";aus="0,50 $";} else if(cr<10){bar=cr+" $";ver=cr*10+" $";aus="2 $";} else if(cr<50){bar=cr*2+" $";ver=(cr*50).toLocaleString("de-DE")+" $";aus="10 $";} else if(cr<90){bar=cr*5+" $";ver=(cr*500).toLocaleString("de-DE")+" $";aus="50 $";} else if(cr<99){bar=cr*20+" $";ver=(cr*2000).toLocaleString("de-DE")+" $";aus="250 $";} else {bar="50.000 $";ver="5.000.000 $";aus="5.000 $";}
+ const lvl=cr===0?"mittellos":cr<10?"arm":cr<50?"durchschnittlich":cr<90?"wohlhabend":cr<99?"reich":"superreich";
+ return {cr,bar,ver,aus,lvl}; }
+function renderMoney(){ const m=money(); $("#money").innerHTML=`<span class="stat"><span>Finanzkraft</span><b>${m.cr}</b><small>${m.lvl}</small></span><span class="stat"><span>Barschaft</span><b>${m.bar}</b><small>in der Tasche</small></span><span class="stat"><span>Vermögen</span><b>${m.ver}</b><small>Besitz, Konten</small></span><span class="stat"><span>Ausgaben</span><b>${m.aus}</b><small>pro Tag ohne Nachdenken</small></span>`; }
+
+/* 8 Fertig */
+function buildChar(){ const D=derived(); const a=D.a; const o=OCC[C.occ]||{n:""}; const m=money();
+ const sk=[]; rows().forEach(r=>{ const v=val(r); let name=r.n; if(r.slot){ const n=(C.slots[r.id]||{}).n; if(!n&&v===r.base) return; name=(r.t==="Weitere"?(n||"Weitere Fertigkeit"):r.t+": "+(n||"?")); } if(r.id==="Muttersprache"){ const n=C.p.lang; if(n) name="Muttersprache: "+n; } sk.push([name,v,r.base]); });
+ return {name:C.p.name||"Unbenannt",player:C.p.player,occ:o.n+(C.p.age?", "+C.p.age:""),age:C.p.age,attr:a,tp:D.tp,tpmax:D.tp,mp:D.mp,mpmax:D.mp,sta:D.sta,stamax:99-(val({id:"Cthulhu-Mythos",base:0})),gl:C.luck||0,glmax:99,sb:D.sb,statur:D.statur,bw:D.bw,skills:sk,money:m,
+  bio:[["Beschreibung","bDesc"],["Ideologie/Glaube","bBelief"],["Wichtige Personen","bPeople"],["Bedeutsame Orte","bPlaces"],["Gehüteter Besitz","bTreasure"],["Wesenszüge","bTraits"],["Narben","bScars"],["Phobien","bPhob"],["Ausrüstung","bGear"]].filter(([,k])=>C.bg[k]).map(([l,k])=>l+": "+C.bg[k]).join("\n")}; }
+function renderFinal(){ const ch=buildChar(); const P=pools(); const probs=[];
+ ATTRS.forEach(([k,n])=>{ if(!(C.a[k]>0)) probs.push("Attribut "+n+" fehlt"); }); if(!ageOk()) probs.push("Altersanpassung nicht fertig"); if(!C.luck) probs.push("Glück noch nicht gewürfelt"); if(C.occ==null) probs.push("Kein Beruf gewählt");
+ if(P.occLeft) probs.push((P.occLeft>0?"Noch ":"")+Math.abs(P.occLeft)+" Berufspunkte "+(P.occLeft>0?"übrig":"zu viel")); if(P.hobLeft) probs.push((P.hobLeft>0?"Noch ":"")+Math.abs(P.hobLeft)+" Hobbypunkte "+(P.hobLeft>0?"übrig":"zu viel"));
+ const o=OCC[C.occ]; if(o&&(ch.money.cr<o.cr[0]||ch.money.cr>o.cr[1])) probs.push("Finanzkraft "+ch.money.cr+" liegt außerhalb von "+o.cr[0]+"–"+o.cr[1]);
+ $("#check").innerHTML=probs.length?`<div class="warn"><b>Noch offen:</b> ${probs.join(" · ")}</div>`:`<div class="tip">✓ Alles nach den Regeln – dein Investigator ist bereit.</div>`;
+ const top=ch.skills.filter(s=>s[1]>s[2]).sort((a,b)=>b[1]-a[1]);
+ $("#summary").innerHTML=`<div class="sum"><div><div class="k">Investigator</div><div style="font-size:24px;color:var(--gold2)">${esc(ch.name)}</div><div class="muted" style="font-style:italic">${esc(ch.occ)}${C.p.home?" · "+esc(C.p.home):""}</div>
+  <div style="margin-top:8px">${ATTRS.map(([k])=>`<span class="stat" style="min-width:66px;padding:4px 6px"><span>${k}</span><b style="font-size:19px">${ch.attr[k]}</b></span>`).join("")}</div>
+  <div>${[["TP",ch.tp],["MP",ch.mp],["STA",ch.sta],["Glück",ch.gl],["SB",ch.sb],["Statur",ch.statur],["BW",ch.bw]].map(([k,v])=>`<span class="stat" style="min-width:66px;padding:4px 6px"><span>${k}</span><b style="font-size:19px">${v}</b></span>`).join("")}</div></div>
+  <div><div class="k">Stärken</div>${top.map(s=>`<div>${esc(s[0])} <b style="float:right">${s[1]} %</b></div>`).join("")||'<span class="muted">–</span>'}
+  <div class="k" style="margin-top:10px">Finanzen</div><div>Barschaft ${ch.money.bar} · Vermögen ${ch.money.ver}</div></div></div>`;
+}
+$("#toTable").onclick=()=>{ const ch=buildChar(); const sheet={attr:ch.attr,bio:ch.bio,tp:ch.tp,tpmax:ch.tpmax,mp:ch.mp,mpmax:ch.mpmax,sta:ch.sta,stamax:ch.stamax,gl:ch.gl,glmax:99,occ:ch.occ,skills:ch.skills,notes:""};
+ localStorage.setItem("gs-sheet",JSON.stringify(sheet)); const me=JSON.parse(localStorage.getItem("gs-me")||"{}"); me.char=ch.name; if(ch.player&&!me.name) me.name=ch.player; localStorage.setItem("gs-me",JSON.stringify(me));
+ toast("Gespeichert – öffne jetzt den Spieltisch"); setTimeout(()=>{ if(confirm("Charakter ist im Spieltisch hinterlegt. Jetzt den Spieltisch öffnen?")) location.href="../tisch/"; },300); };
+$("#copyCode").onclick=()=>{ const ch=buildChar(); const code="GS1:"+btoa(unescape(encodeURIComponent(JSON.stringify({name:ch.name,occ:ch.occ,attr:ch.attr,tp:ch.tp,tpmax:ch.tpmax,mp:ch.mp,mpmax:ch.mpmax,sta:ch.sta,stamax:ch.stamax,gl:ch.gl,glmax:99,skills:ch.skills,bio:ch.bio}))));
+ (navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>toast("Code kopiert – schick ihn der Spielleitung"),()=>{ prompt("Code kopieren:",code); }); };
+$("#restart").onclick=()=>{ if(confirm("Alles löschen und neu anfangen?")){ C=blank(); save(); location.reload(); } };
+
+/* Druckbarer Bogen */
+$("#dlPdf").onclick=()=>{ const ch=buildChar(); const w=window.open("","_blank"); if(!w){ toast("Bitte Pop-ups erlauben"); return; }
+ const A=[["ST","Stärke"],["KO","Konstitution"],["GR","Größe"],["GE","Geschicklichkeit"],["ER","Erscheinung"],["IN","Intelligenz"],["MA","Mana"],["BI","Bildung"]];
+ const cell=(v)=>`<td class="v">${v}</td><td class="h">${Math.floor(v/2)}</td><td class="h">${Math.floor(v/5)}</td>`;
+ const sk=ch.skills.slice().sort((a,b)=>a[0].localeCompare(b[0],"de"));
+ const half=Math.ceil(sk.length/2);
+ const skt=list=>`<table class="sk"><tr><th>Fertigkeit</th><th>%</th><th>½</th><th>⅕</th></tr>${list.map(s=>`<tr class="${s[1]>s[2]?"up":""}"><td>${esc(s[0])}${s[1]>s[2]?"":` <span class="b">(${s[2]})</span>`}</td>${cell(s[1])}</tr>`).join("")}</table>`;
+ const box=(t,k)=>C.bg[k]?`<div class="bg"><div class="k">${t}</div><div>${esc(C.bg[k])}</div></div>`:"";
+ const m=ch.money;
+ w.document.write(`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Charakterbogen · ${esc(ch.name)}</title>
+ <style>@page{size:A4;margin:12mm}body{font-family:Georgia,"Times New Roman",serif;color:#1d1a14;margin:0 auto;max-width:190mm;font-size:10.5pt}
+ h1{font-variant:small-caps;letter-spacing:2px;margin:0;font-size:22pt;border-bottom:2px solid #8a6a1c}.sub{font-style:italic;color:#555;margin:2px 0 10px}
+ .row{display:flex;gap:12px}.col{flex:1}.k{font-variant:small-caps;letter-spacing:1.5px;color:#7a5a10;font-size:9pt}
+ table{border-collapse:collapse;width:100%}td,th{padding:2px 4px;border-bottom:1px solid #d8cfbd;font-size:10pt}th{font-variant:small-caps;color:#7a5a10;font-weight:400;text-align:left}
+ .v{font-weight:700;text-align:center;width:30px}.h{text-align:center;color:#666;width:24px;font-size:9pt}.b{color:#999;font-size:8.5pt}tr.up td:first-child{font-weight:700}
+ .stats{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.st{border:1.5px solid #8a6a1c;border-radius:6px;padding:3px 8px;text-align:center;min-width:52px}.st b{display:block;font-size:15pt}.st span{font-variant:small-caps;font-size:8.5pt;color:#7a5a10}
+ .track{display:flex;flex-wrap:wrap;gap:2px;margin:3px 0 8px}.track i{width:15px;height:15px;border:1px solid #bba;font-size:7pt;font-style:normal;display:flex;align-items:center;justify-content:center;color:#999}.track i.on{background:#8a6a1c;color:#fff;border-color:#8a6a1c}
+ .bg{margin-bottom:7px}.bg div:last-child{border-bottom:1px solid #d8cfbd;min-height:14px;padding-bottom:2px}
+ .pb{break-before:page}.noprint{position:fixed;top:10px;right:10px}@media print{.noprint{display:none}}</style></head><body>
+ <button class="noprint" onclick="print()" style="padding:8px 14px;font-size:14px">Drucken / als PDF speichern</button>
+ <h1>${esc(ch.name)}</h1><div class="sub">${esc((OCC[C.occ]||{}).n||"")} · ${C.p.age} Jahre${C.p.sex?" · "+esc(C.p.sex):""}${C.p.born?" · geboren in "+esc(C.p.born):""}${C.p.home?" · wohnt in "+esc(C.p.home):""}${C.p.player?" · gespielt von "+esc(C.p.player):""}</div>
+ <div class="row"><div class="col"><table><tr><th>Attribut</th><th>Wert</th><th>½</th><th>⅕</th></tr>${A.map(([k,n])=>`<tr><td>${n} <span class="b">${k}</span></td>${cell(ch.attr[k]||0)}</tr>`).join("")}</table></div>
+ <div class="col"><div class="stats">${[["TP",ch.tp],["MP",ch.mp],["STA",ch.sta],["Glück",ch.gl],["SB",ch.sb],["Statur",ch.statur],["BW",ch.bw]].map(([k,v])=>`<div class="st"><span>${k}</span><b>${v}</b></div>`).join("")}</div>
+ <div class="k">Trefferpunkte</div><div class="track">${Array.from({length:ch.tpmax+1},(_,i)=>`<i class="${i===ch.tp?"on":""}">${i}</i>`).join("")}</div>
+ <div class="k">Magiepunkte</div><div class="track">${Array.from({length:ch.mpmax+1},(_,i)=>`<i class="${i===ch.mp?"on":""}">${i}</i>`).join("")}</div>
+ <div class="k">Stabilität (Start ${ch.sta}, Höchstwert ${ch.stamax})</div><div class="k" style="margin-top:6px">Finanzen</div><div>Finanzkraft ${m.cr} (${m.lvl}) · Barschaft ${m.bar} · Vermögen ${m.ver} · Ausgaben ${m.aus}/Tag</div></div></div>
+ <div class="row" style="margin-top:10px"><div class="col">${skt(sk.slice(0,half))}</div><div class="col">${skt(sk.slice(half))}</div></div>
+ <div class="pb"></div><h1 style="font-size:16pt">Hintergrund · ${esc(ch.name)}</h1>
+ <div class="row" style="margin-top:8px"><div class="col">${box("Beschreibung","bDesc")}${box("Ideologie und Glaube","bBelief")}${box("Wichtige Personen","bPeople")}${box("Bedeutsame Orte","bPlaces")}</div><div class="col">${box("Gehüteter Besitz","bTreasure")}${box("Wesenszüge","bTraits")}${box("Verletzungen und Narben","bScars")}${box("Phobien und Manien","bPhob")}</div></div>
+ ${box("Ausrüstung","bGear")}${C.bg.w1n?`<div class="bg"><div class="k">Waffe</div><div>${esc(C.bg.w1n)} · Schaden ${esc(C.bg.w1d||"–")} · ${esc(C.bg.w1s||"")}</div></div>`:""}
+ <div class="bg"><div class="k">Notizen</div><div style="min-height:120px"></div></div>
+ </body></html>`); w.document.close(); };
+
+const RENDER={1:renderAttrs,2:renderAge,3:renderDerived,4:renderOcc,5:renderSkills,6:renderMoney,7:renderFinal};
+const setHH=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px'); addEventListener('resize',setHH); setHH();
+go(C.step);
+</script>
+</body>
+</html>
