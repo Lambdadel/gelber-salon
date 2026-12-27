@@ -1145,8 +1145,15 @@ function drawCine(now){
  const C=cine; const t=(now-C.start)/1000;
  g.save(); g.translate(0,0);
  const pic=(n,dx,dy,zoom)=>{ const im=img(n); if(!im.complete||!im.width) return false; const z=zoom||1; const w=320*z,h=200*z; g.imageSmoothingEnabled=false; g.drawImage(im,px(-(w-320)/2+(dx||0)),px(-(h-200)/2+(dy||0)),px(w),px(h)); return true; };
- if(C.kind==="london"){ if(t<15){ if(!pic("cine_london",0,0,1+t*0.006)) drawLondon(t); else { drawRain(t); const a=0.06+0.04*Math.sin(t*9); g.fillStyle=`rgba(255,200,110,${a})`; g.beginPath(); g.arc(px(290),px(40),px(26),0,7); g.fill(); for(let i=0;i<3;i++){ const x=((t*8*(i+1))%480)-160; px1(x,118+i*8,220,6,"rgba(140,150,170,.06)"); } } }
-  else if(t<31){ if(!pic("cine_brief",0,0,1.06-(t-15)*0.003)) drawLetter(t); else { drawRainPanes(t,1.06-(t-15)*0.003); px1(0,150,320,50,"rgba(8,6,4,.78)"); } } else { px1(0,0,320,200,"#050405"); const a=t<38?Math.min(1,(t-31)/2)*(0.6+0.4*Math.random()):Math.max(0,1-(t-38)/2); drawSign(t,a); } }
+ if(C.kind==="london"){ const glow=(x,y,r,a,c)=>{ const gr=g.createRadialGradient(px(x),px(y),0,px(x),px(y),px(r)); gr.addColorStop(0,`rgba(${c},${Math.max(0,a)})`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.beginPath(); g.arc(px(x),px(y),px(r),0,7); g.fill(); };
+  if(t<9){ if(!pic("cine_london",0,0,1+t*0.006)) drawLondon(t); else { drawRain(t); glow(290,40,26,0.06+0.04*Math.sin(t*9),"255,200,110"); for(let i=0;i<3;i++){ const x=((t*8*(i+1))%480)-160; px1(x,118+i*8,220,6,"rgba(140,150,170,.06)"); } } }
+  else if(t<17){ const u=t-9; if(!pic("cine_clubaussen",-u*0.8,0,1.08)) drawLondon(t); else { drawRain(t); glow(4,62,16,0.10+0.05*Math.sin(t*11),"255,200,110"); glow(310,78,16,0.10+0.05*Math.sin(t*7+1),"255,200,110"); for(let i=0;i<2;i++){ const x=((t*10*(i+1))%480)-160; px1(x,150+i*10,240,8,"rgba(150,160,180,.07)"); } } }
+  else if(t<22){ const u=t-17; if(pic("cine_lesezimmer",0,0,1.1-u*0.008)){ const f=0.10+0.08*Math.sin(t*13)+0.05*Math.sin(t*29); glow(300,125,36,f,"255,140,50"); g.fillStyle=`rgba(255,150,60,${f*0.25})`; g.fillRect(0,0,px(320),px(200)); } }
+  else if(t<37){ const z=1.06-(t-22)*0.003; if(!pic("cine_brief",0,0,z)) drawLetter(t); else { drawRainPanes(t,z); px1(0,150,320,50,"rgba(8,6,4,.78)"); } }
+  else if(t<45){ const u=t-37; if(pic("cine_ashcombe",-u*0.6,0,1.05+u*0.006)){ const out=u>7.2?Math.min(1,(u-7.2)/0.6):0; const fl=(0.12+0.08*Math.sin(t*17)+0.05*Math.random())*(1-out); glow(285,66,14,fl,"255,210,120"); glow(240,100,34,(0.16+0.08*Math.sin(t*3))*(1+u*0.12),"200,230,120"); g.fillStyle=`rgba(0,0,0,${out*0.85})`; g.fillRect(0,0,px(320),px(200)); px1(0,150,320,50,"rgba(4,4,6,.6)"); } }
+  else if(t<50){ const u=t-45; const a=Math.min(1,u/0.8); g.globalAlpha=a; if(pic("cine_buch",-u*3,u*1.2,1.05+u*0.03)){ glow(38,38,18,0.10+0.08*Math.sin(t*19),"255,200,110"); g.fillStyle="rgba(230,210,90,.55)"; for(let i=0;i<14;i++){ const y=60-((u*14+i*9)%60), x=210+Math.sin(i*2.1+u*1.5)*14+i; g.fillRect(px(Math.round(x)),px(Math.round(y)),px(1),px(1)); } } g.globalAlpha=1; px1(0,150,320,50,"rgba(4,4,6,.55)"); }
+  else if(t<55){ const u=t-50; const on=!(u<0.6&&Math.random()<0.5)&&!(u>4.2&&Math.random()<0.6); if(on&&pic("cine_carcosa",-u*1.5,0,1.04+u*0.01)){ const p=0.18+0.12*Math.sin(t*2.4); glow(139,90,20,p,"240,250,190"); glow(275,90,20,p,"240,250,190"); for(let i=0;i<4;i++){ const y=((u*6+i*10)%44)+28; px1(0,y,320,1,"rgba(180,200,150,.08)"); } } else px1(0,0,320,200,"#050405"); }
+  else { px1(0,0,320,200,"#050405"); const a=t<62?Math.min(1,(t-55)/2)*(0.6+0.4*Math.random()):Math.max(0,1-(t-62)/2); drawSign(t,a); } }
  else if(C.kind==="zug"){ if(t<6.2){ if(!pic("cine_faehre",Math.sin(t*1.4)*1.5,Math.sin(t*2.1)*2,1.04)) drawTrain(t); }
   else { const leer=t>15.5; const sh=Math.sin(t*23)*0.4; if(!pic(leer?"cine_zug_leer":"cine_zug",sh,Math.abs(Math.sin(t*11))*0.6,1.02)) drawTrain(t);
    else { for(let i=0;i<4;i++){ const x=((i*97-t*160)%260+260)%260+66; px1(x,46,2,58,"rgba(20,24,40,.35)"); } if(t>14.6&&t<15.5){ g.fillStyle=`rgba(0,0,0,${1-Math.abs(t-15.05)*2})`; g.fillRect(0,0,px(320),px(200)); } } }
@@ -1160,11 +1167,15 @@ function drawCine(now){
  txt("Klick oder Leertaste: überspringen",316,192,"rgba(150,150,150,.6)","right",6,false); }
 async function introLondon(){
  await playCine("london",[
-  {t0:1,t1:7,text:"London, im Oktober 1925.",y:170,size:10,col:"#e8c44a"},
-  {t0:7.5,t1:14,text:"Seit drei Tagen regnet es. Und seit drei Wochen ist Henry Ashcombe tot.",y:170,size:8},
-  {t0:15.5,t1:30.5,type:1,align:"left",x:14,w:292,y:154,size:7,col:"#f0e4c4",text:"Oxford, den 29. September 1925. Meine lieben Freunde, Henry ist tot. Man sagt, er habe sich erschossen, und ich muss es wohl glauben. Aber ich habe Dinge in seinem Zimmer gefunden, über die ich nicht schreiben kann. Kommen Sie am Montag in den Reform Club. Ich bitte Sie. Ihr A. Pembroke"},
-  {t0:32,t1:39,text:"Habt ihr das Gelbe Zeichen gesehen?",y:150,size:9,col:"#e8c44a"},
-  {t0:40,t1:44,text:"DER GELBE SALON",y:80,size:18,col:"#e8c44a"},{t0:41,t1:44,text:"Prolog · London",y:104,size:9}],45,"london"); }
+  {t0:1,t1:8,text:"London, im Oktober 1925.",y:170,size:10,col:"#e8c44a"},
+  {t0:9.6,t1:16.4,text:"Seit drei Tagen regnet es. Und seit drei Wochen ist Henry Ashcombe tot.",y:170,size:8},
+  {t0:17.6,t1:21.6,text:"Der Reform Club, Pall Mall. Ein Sessel bleibt leer.",y:170,size:8},
+  {t0:22.5,t1:36.5,type:1,align:"left",x:14,w:292,y:154,size:7,col:"#f0e4c4",text:"Oxford, den 29. September 1925. Meine lieben Freunde, Henry ist tot. Man sagt, er habe sich erschossen, und ich muss es wohl glauben. Aber ich habe Dinge in seinem Zimmer gefunden, über die ich nicht schreiben kann. Kommen Sie am Montag in den Reform Club. Ich bitte Sie. Ihr A. Pembroke"},
+  {t0:37.6,t1:41.2,text:"Drei Wochen zuvor.",y:166,size:9,col:"#e8c44a"},
+  {t0:41.4,t1:44.4,text:"Henry übersetzt eine einzige Seite.",y:166,size:8},
+  {t0:45.6,t1:49.6,text:"Drei Stunden später ist er tot.",y:166,size:8},
+  {t0:56,t1:62,text:"Habt ihr das Gelbe Zeichen gesehen?",y:150,size:9,col:"#e8c44a"},
+  {t0:63,t1:68,text:"DER GELBE SALON",y:80,size:18,col:"#e8c44a"},{t0:64,t1:68,text:"Prolog · London",y:104,size:9}],69,"london"); }
 async function travel(){
  await playCine("zug",[
   {t0:0.5,t1:6,text:"Donnerstagnacht: die Fähre von Southampton nach Saint-Malo. Freitag früh der Zug durch die Bretagne.",y:152,size:8},
@@ -1242,7 +1253,7 @@ function loop(now){
  requestAnimationFrame(loop);
 }
 // Grafiken vorladen
-["auffahrt","halle","salon","club","ashcombe","speise","cine_london","cine_brief","cine_faehre","cine_zug","cine_zug_leer"].forEach(img); ["hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs","colette"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
+["auffahrt","halle","salon","club","ashcombe","speise","cine_london","cine_brief","cine_faehre","cine_zug","cine_zug_leer","cine_clubaussen","cine_lesezimmer","cine_ashcombe","cine_buch","cine_carcosa"].forEach(img); ["hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs","colette"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
 Object.entries(ITEMS).forEach(([k,I])=>img("it_"+(I.icon||k)));
 document.fonts&&document.fonts.load(`${8*S}px Px`);
 requestAnimationFrame(loop);
