@@ -1414,9 +1414,9 @@ function walkActor(id,x,y,face){ const a=actors[id]; if(!a) return Promise.resol
 let sayResolve=null, curAudio=null;
 const FEM={marchand:1,albers:1};
 function anrede(t){ if(!ST||!FEM[ST.char]) return t; return t.replace(/Monsieur(?!\s+[A-ZÄÖÜ])/g,"Madame").replace(/\bSir\b/g,"Madam"); }
-function say(who,text,opt={}){ if(who!=="me"&&who!=="narr"&&!opt.voice) text=anrede(text); if(who==="me"&&lastAuto&&text===lastAuto){ lastAuto=null; return Promise.resolve(); } if(who!=="me"||!dlg) lastAuto=who==="me"?null:lastAuto; return new Promise(async res=>{
+function say(who,text,opt={}){ if(text==null) text="…"; text=String(text); if(who!=="me"&&who!=="narr"&&!opt.voice) text=anrede(text); if(who==="me"&&lastAuto&&text===lastAuto){ lastAuto=null; return Promise.resolve(); } if(who!=="me"||!dlg) lastAuto=who==="me"?null:lastAuto; if(sayResolve) sayResolve(); return new Promise(async res=>{
  const a=actors[who]; if(a){ a.talk=true; if(who!=="me"){ const m=actors.me; if(m) m.face=a.x<m.x?"left":"right"; } }
- talkText={who,text,start:performance.now(),until:performance.now()+Math.max(1800,text.length*55)};
+ talkText={who,text,start:performance.now(),until:performance.now()+Math.max(1800,text.length*55)*(OPT.txt||1)};
  let audioDone=Promise.resolve();
  if(opt.voice&&audioOn){ try{ if(curAudio) curAudio.pause(); curAudio=new Audio("../audio/"+opt.voice+".mp3"); curAudio.volume=0.9; audioDone=new Promise(r=>{ curAudio.onended=r; curAudio.onerror=r; }); await curAudio.play(); talkText.until=1e15; if(opt.parts){ const au=curAudio; au.ontimeupdate=()=>{ let tx=text; for(const [sec,tt] of opt.parts) if(au.currentTime>=sec) tx=tt; if(talkText&&talkText.who===who&&talkText.text!==tx){ talkText.text=tx; talkText.start=performance.now(); } }; } audioDone.then(()=>{ if(talkText&&talkText.who===who) talkText.until=performance.now()+300; }); }catch(_){ } }
  sayResolve=()=>{ if(a) a.talk=false; if(curAudio){ curAudio.pause(); curAudio=null; } talkText=null; sayResolve=null; res(); };
@@ -1425,7 +1425,8 @@ function narr(text){ return say("narr",text); }
 
 /* ---------------- Dialogauswahl ---------------- */
 let lastAuto=null;
-function choose(opts){ ST.asked=ST.asked||{}; const all=opts; const vis=opts.filter((o,i)=>i===opts.length-1||o.keep||o.silent||!ST.asked[o.t]); opts=vis;
+let dlgActive=false;
+function choose(opts){ dlgActive=true; ST.asked=ST.asked||{}; const all=opts; const vis=opts.filter((o,i)=>i===opts.length-1||o.keep||o.silent||!ST.asked[o.t]); opts=vis;
  return new Promise(r=>{ dlg={opts,resolve:async k=>{ const o=opts.find(x=>x.k===k); dlg=null; if(o&&ST.asked) ST.asked[o.t]=1;
  const t=o&&!o.silent?o.t.replace(/^\(.*?\)\s*/,"").trim():""; if(t){ await say(ME(),t); lastAuto=t; } r(k); }}; }); }
 
@@ -1457,7 +1458,7 @@ async function startGame(ch){
  await introLondon(); await gotoRoom("club",[300,136],"left");
 }
 async function gotoRoom(r,pos,face){
- ST.room=r; const R=ROOMS[r]; actors={};
+ ST.room=r; const R=ROOMS[r]; Object.values(actors).forEach(a=>{ if(a.onArrive){ const f=a.onArrive; a.onArrive=null; try{ f(); }catch(_){} } }); if(walkResolve){ const f=walkResolve; walkResolve=null; f(); } actors={};
  mkActor("me",{spr:ST.char,x:pos[0],y:pos[1],face:face||"front",col:CHARS[ST.char].col});
  Object.entries(R.actors||{}).forEach(([id,o])=>mkActor(id,Object.assign({col:"#e8d8a0"},o)));
  if(R.prep) R.prep(); actors.riedel&&(actors.riedel.col="#d8d0ff"); actors.chauffeur&&(actors.chauffeur.col="#b8e0a0");
@@ -1496,18 +1497,22 @@ async function click(right){
  if(mode==="chap"){ chapClick(); return; }
  if(mode==="puz"){ if(PUZ) PUZ.click(mouse.x,mouse.y,right); return; }
  if(mode==="mappe"){ mappeClick(); return; }
+ if(mode==="opt"){ optClick(); return; }
  if(mode==="ending"){ if(performance.now()-endingShow.start>1200){ const r=endingShow.resolve; endingShow=null; if(curAudio){ curAudio.pause(); curAudio=null; } mode="title"; r&&r(); } return; }
  if(sayResolve){ if(performance.now()-talkText.start>250) sayResolve(); return; }
  if(mode==="play"&&mouse.y<11&&mouse.x>=150&&mouse.x<200&&!dlg&&!busy){ mode="mappe"; mappeSeite=0; return; }
- if(mode==="play"&&mouse.y<11&&mouse.x>228&&mouse.x<272){ setUserVol(MUS.user+(mouse.x<250?-0.1:0.1)); return; }
+ if(mode==="play"&&mouse.y<11&&mouse.x>=238&&mouse.x<272&&!dlg&&!busy){ mode="opt"; return; }
  if(dlg){ const N=5, off=dlg.off||0; if(dlg.opts.length>N&&mouse.x>=300&&mouse.y>=150){ dlg.off=mouse.y<172?Math.max(0,off-1):Math.min(dlg.opts.length-N,off+1); return; } const i=Math.floor((mouse.y-150)/9)+off; if(mouse.y>=150&&i>=off&&i<Math.min(dlg.opts.length,off+N)) dlg.resolve(dlg.opts[i].k); return; }
- if(busy){ if(walkPhase&&!dlg&&!sayResolve&&mode==="play"){ actGen++; walkPhase=false; busy=false; } else return; }
+ { const hh=mouse.y<SCN_H?hotAt(mouse.x,mouse.y):null, nowc=performance.now();
+   if(hh&&hh.exit&&lastClick.h===hh&&nowc-lastClick.t<420&&walkPhase&&actors.me&&actors.me.walking){ const m=actors.me; m.x=m.tx; m.y=m.ty; m.walking=false; m.dist=0; if(walkResolve){ const f=walkResolve; walkResolve=null; f(); } lastClick={h:null,t:0}; return; }
+   lastClick={h:hh,t:nowc}; }
+ if(busy){ if(walkPhase&&!dlg&&!sayResolve&&mode==="play"){ actGen++; walkPhase=false; busy=false; } else { queuedClick={x:mouse.x,y:mouse.y,right,verb,t:performance.now()}; return; } }
  const x=mouse.x,y=mouse.y;
  // Verben
  const v=verbAt(x,y); if(v){ verb=v; pending=null; return; }
  const iv=invAt(x,y);
  if(iv==="up"){ invScroll=Math.max(0,invScroll-1); return; } if(iv==="down"){ if((invScroll+2)*4<ST.inv.length) invScroll++; return; }
- if(iv&&iv.item){ const it=iv.item; const vv=right?"look":verb;
+ if(iv&&iv.item){ const it=iv.item; const vv=right||verb==="walk"?"look":verb;
   if(pending){ return run(pending.verb,pending.obj,{item:it}); }
   if(vv==="look"){ verb="walk"; return run("look",null,{item:it,only:true}); }
   if(vv==="use"||vv==="give"){ pending={verb:vv,obj:{item:it}}; return; }
@@ -1526,7 +1531,7 @@ async function gesture(t){ const m=actors.me; if(!m||!ACTSPR[m.spr]||!t.r) retur
  const low=t.r[1]>=m.y-14*roomScale(m.y); const put=PUTSPR[m.spr]&&(m.face==="left"||m.face==="right");
  if(put){ m.act={put:1}; await sleep(260); } m.act={k:low?1:0}; await sleep(low?650:520); if(put){ m.act={put:1}; await sleep(260); } m.act=null; await sleep(120); }
 const PUTSPR={albers:1};
-let actGen=0, walkPhase=false;
+let busyIdle=0, actGen=0, walkPhase=false, queuedClick=null, lastClick={h:null,t:0};
 async function walkPh(x,y){ const my=actGen; walkPhase=true; await walkTo(x,y); if(my===actGen) walkPhase=false; return my===actGen; }
 async function run(v,first,second){
  busy=true; pending=null; const keep=verb; verb="walk"; const my=++actGen;
@@ -1554,7 +1559,7 @@ async function fallback(v,second,first){
  const n=second.hot?second.hot.n:(ITEMS[second.item]||{}).n;
  const generic={give:"Das will ich nicht hergeben.",open:"Das lässt sich nicht öffnen.",close:"Das lässt sich nicht schließen.",take:"Das lasse ich lieber, wo es ist.",look:"Nichts Besonderes.",talk:"Ich glaube nicht, dass ich darauf eine Antwort bekomme.",use:"Das bringt nichts.",push:"Es bewegt sich nicht.",pull:"Es bewegt sich nicht."};
  const per={hale:{use:"Interessant. Aber nutzlos.",take:"Ich bin Gast, kein Dieb."},marchand:{talk:"Selbst ich kann nicht jeden um den Finger wickeln.",use:"Chérie, das passt nicht zusammen."},morrow:{use:"Das passt nicht. Hab ich im Krieg schon nicht hingekriegt.",push:"Rührt sich nicht. Nicht mal mit Gewalt."},albers:{use:"Wissenschaftlich betrachtet: Unsinn.",take:"Ich nehme keine Proben ohne Erlaubnis."},ashby:{look:"Hübsche Linien. Sonst nichts.",use:"Nein. Das ergibt kein Bild."}};
- await say(ME(),(per[ST.char]&&per[ST.char][v])||generic[v]);
+ await say(ME(),(per[ST.char]&&per[ST.char][v])||generic[v]||"Das bringt nichts.");
 }
 
 /* ---------------- Zeichnen ---------------- */
@@ -1609,6 +1614,7 @@ function sentence(){ const vn=verb==="walk"?(hoverItem?"Schau an":"Gehe zu"):VER
 function drawUI(now){
  g.fillStyle="#000"; g.fillRect(0,px(SCN_H),px(W),px(H-SCN_H));
  // Satzzeile
+ if(dlgActive&&!dlg) return;
  if(!dlg) txt(sentence(),160,145,"#9ad0ff","center",8,false);
  if(dlg){ const N=5, off=dlg.off||0, many=dlg.opts.length>N; if(many){ txt(off>0?"▲":"△",310,151,off>0?"#ffe060":"#555","center",8,false); txt(off<dlg.opts.length-N?"▼":"▽",310,184,off<dlg.opts.length-N?"#ffe060":"#555","center",8,false); }
   dlg.opts.slice(off,off+N).forEach((o,i)=>{ const y=150+i*9; const hl=mouse.y>=y&&mouse.y<y+9&&!(many&&mouse.x>=300); let t=o.t; g.font=`${8*S}px Px, monospace`; while(g.measureText(t).width/S>(many?292:306)&&t.length>4) t=t.slice(0,-2); if(t!==o.t) t=t.trimEnd()+"…"; txt(t,6,y+1,hl?"#ffe060":"#a0e070","left",8,false); }); return; }
@@ -1635,7 +1641,7 @@ function drawScene(now){
  if(showHot&&!dlg&&mode==="play") drawHotHints(now);
  g.restore(); g=G0; S=4; g.imageSmoothingEnabled=false; g.drawImage(scv,px(ox),0,px(W),px(SCN_H));
  // Stabilität
- if(ST){ const c=CHARS[ST.char]; if(ST.time!=null) txt(clockTxt()+(ST.att?"  ·  Aufmerksamkeit "+ST.att:""),4,2,"#c8c0a8","left",7,true); txt("♪ ◀"+Math.round(MUS.user*100)+"%▶",268,2,"#8a9ab0","right",7,true); txt("STA "+ST.sta,316,2,ST.sta<CHARS[ST.char].sta-3?"#ff9a80":"#c8c0a8","right",7,true); }
+ if(ST){ const c=CHARS[ST.char]; if(ST.time!=null) txt(clockTxt()+(ST.att?"  ·  Aufmerksamkeit "+ST.att:""),4,2,"#c8c0a8","left",7,true); { const hl=mouse.y<11&&mouse.x>=238&&mouse.x<272; txt("⚙ Optionen",268,2,hl?"#ffe060":"#8a9ab0","right",7,true); } txt("STA "+ST.sta,316,2,ST.sta<CHARS[ST.char].sta-3?"#ff9a80":"#c8c0a8","right",7,true); }
  // Sprechtext
  if(talkText){ const a=actors[talkText.who]; const col=talkText.who==="narr"?"#e8e0c8":(a?a.col:"#fff");
   const lines=wrap(talkText.text,talkText.who==="narr"?280:220,8);
@@ -1834,6 +1840,7 @@ function loop(now){
  else if(mode==="chap") drawChap(now);
  else if(mode==="puz"&&PUZ) PUZ.draw(now);
  else if(mode==="mappe") drawMappe(now);
+ else if(mode==="opt") drawOpt(now);
  else {
   // Bewegung
   for(const id in actors){ const m=actors[id]; if(!m.walking) continue; const dx=m.tx-m.x, dy=m.ty-m.y, d=Math.hypot(dx,dy); const sp=0.05*dt*(0.45+roomScale(m.y)*0.9);
@@ -1843,7 +1850,11 @@ function loop(now){
   // Hover
   const h=(!dlg&&!sayResolve&&mouse.y<SCN_H)?hotAt(mouse.x,mouse.y):null; const iv=(!dlg&&mouse.y>=SCN_H)?invAt(mouse.x,mouse.y):null;
   hover=h?h.n:(iv&&iv.item?ITEMS[iv.item].n:null); hoverHot=h; hoverItem=!h&&!!(iv&&iv.item);
+  if(queuedClick&&!busy&&!dlg&&!sayResolve&&mode==="play"){ const q=queuedClick; queuedClick=null; if(performance.now()-q.t<2500){ const mx=mouse.x,my=mouse.y; mouse.x=q.x; mouse.y=q.y; if(q.verb&&q.verb!=="walk") verb=q.verb; click(q.right); mouse.x=mx; mouse.y=my; } }
+  if(!busy&&!dlg) dlgActive=false;
+  if(busy&&!dlg&&!sayResolve&&!ANIMS.length&&mode==="play"&&!(actors.me&&actors.me.walking)&&!Object.values(actors).some(a=>a.walking)){ busyIdle=(busyIdle||performance.now()); if(performance.now()-busyIdle>12000){ busy=false; walkPhase=false; busyIdle=0; actGen++; } } else busyIdle=0;
   drawScene(now); drawUI(now);
+  if(showHot&&!dlg&&mode==="play"){ HOTLBL.forEach(([n,x,y,ex])=>{ g.font=`${5*S}px Px, monospace`; const w=g.measureText(n).width/S+4; g.fillStyle="rgba(0,0,0,.62)"; g.fillRect(px(x-w/2),px(y),px(w),px(7)); txt(n,x,y+0.5,ex?"#bfe6ff":"#ffe68a","center",5,false); }); }
   if(hoverHot&&hoverHot.exit&&!dlg&&mode==="play"){ const a=exitArrow(hoverHot); txt(a,mouse.x+(a==="◀"?-7:a==="▶"?7:0),mouse.y+(a==="▼"?5:a==="▲"?-12:-4),"#ffe060","center",11,true); }
   if(mode==="play"&&!dlg){ const hl=mouse.y<11&&mouse.x>=150&&mouse.x<200; txt("▤ Mappe",175,2,hl?"#ffe060":"#a89a80","center",7,true); if(ST.notes&&ST.notes.length&&performance.now()-(window._noteT||0)<2500) txt("▤ Mappe",175,2,"#ffe060","center",7,true); }
  }
@@ -3042,6 +3053,22 @@ async function duclosRetten(){ const d=actors.duclos, dn=actors.diener; teichWat
 ["mouffetard","gare","quai","theater"].forEach(rn=>{ const R=ROOMS[rn]; if(!R) return; const w=R.hot.find(h=>h.id==="weiter"); if(!w) return; const left=w.walk[0]<160;
  R.hot.push({id:"weiter2",n:w.n,r:left?[312,104,320,144]:[0,104,8,144],walk:left?[314,130]:[6,130],face:left?"right":"left",exit:true});
  ACT[rn]["use:weiter2"]=async()=>{ await (ACT[rn]["use:weiter"])(); }; });
+
+/* ---------- Einstellungen ---------- */
+const OPT=Object.assign({txt:1},JSON.parse(localStorage.getItem("gs-adv-opt")||"{}"));
+function optSave(){ localStorage.setItem("gs-adv-opt",JSON.stringify({txt:OPT.txt})); }
+function optRows(){ return [
+ ["Musik",MUS.on?"an":"aus",()=>{ MUS.on=!MUS.on; if(!MUS.on) musStop(); else if(ST&&ROOMS[ST.room]&&ROOMS[ST.room].music) musPlay(ROOMS[ST.room].music); }],
+ ["Lautstärke","◀ "+Math.round(MUS.user*100)+" % ▶",x=>setUserVol(MUS.user+(x<200?-0.1:0.1))],
+ ["Sprachausgabe",audioOn?"an":"aus",()=>{ audioOn=!audioOn; if(!audioOn&&curAudio){ curAudio.pause(); } }],
+ ["Textgeschwindigkeit",OPT.txt>1.2?"langsam":OPT.txt<0.8?"schnell":"normal",()=>{ OPT.txt=OPT.txt>1.2?0.65:OPT.txt<0.8?1:1.5; optSave(); }],
+ ["Speichern","jetzt speichern (F5)",()=>{ save(); toastTxt="Gespeichert"; toastUntil=performance.now()+1500; }],
+ ["Zum Titelbild","beenden",()=>{ save(); mode="title"; musPlay("titel"); }]]; }
+function drawOpt(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); txt("Optionen",160,12,"#e8c44a","center",11,true);
+ optRows().forEach(([n,v],i)=>{ const y=40+i*20, hl=mouse.y>=y-3&&mouse.y<y+14&&mouse.x>40&&mouse.x<280; g.fillStyle=hl?"#2a2440":"#17141f"; g.fillRect(px(40),px(y-3),px(240),px(17)); txt(n,52,y,"#e8e0c8","left",8,false); txt(v,268,y,hl?"#ffe060":"#9ad0ff","right",8,false); });
+ txt("Tasten: H/Tab halten = Hervorheben · N = Mappe · Leertaste = Text weiter · M = Musik",160,166,"#a89a80","center",6,false);
+ txt("Zurück",160,184,mouse.y>=182?"#ffe060":"#9ad0ff","center",9,false); }
+function optClick(){ if(mouse.y>=180){ mode="play"; return; } optRows().forEach(([n,v,f],i)=>{ const y=40+i*20; if(mouse.y>=y-3&&mouse.y<y+14&&mouse.x>40&&mouse.x<280) f(mouse.x); }); }
 /* ---------- Hinweismappe ---------- */
 let mappeSeite=0, mappeLines=[];
 function drawMappe(now){ g.fillStyle="#0e0b08"; g.fillRect(0,0,px(W),px(H));
@@ -3056,11 +3083,12 @@ function drawMappe(now){ g.fillStyle="#0e0b08"; g.fillRect(0,0,px(W),px(H));
  txt("Schließen (N)",300,184,mouse.y>=182&&mouse.x>250?"#ffe060":"#9ad0ff","right",8,false); }
 function mappeClick(){ if(mouse.y>=182&&Math.abs(mouse.x-120)<22){ mappeSeite=Math.max(0,mappeSeite-1); return; } if(mouse.y>=182&&Math.abs(mouse.x-200)<22){ mappeSeite++; return; } mode="play"; }
 /* ---------- Hervorheben (Taste H oder Tab gedrückt halten) ---------- */
-function drawHotHints(now){ const R=ROOMS[ST.room]; if(!R||!R.hot) return; const seen=new Set();
+function drawHotHints(now){ HOTLBL=[]; const R=ROOMS[ST.room]; if(!R||!R.hot) return; const seen=new Set();
  R.hot.forEach(h=>{ if(h.when&&!h.when()) return; let x,y; if(h.actor){ const a=actors[h.actor]; if(!a) return; const sc=a.sc||roomScale(a.y); x=a.x; y=a.y-60*sc; } else if(h.r){ x=(h.r[0]+h.r[2])/2; y=(h.r[1]+h.r[3])/2; } else return;
   const k=Math.round(x/6)+":"+Math.round(y/6); if(seen.has(k)) return; seen.add(k);
   const p=0.6+0.4*Math.sin(now/200); g.fillStyle=h.exit?`rgba(120,200,255,${p})`:`rgba(255,224,96,${p})`; g.beginPath(); g.arc(x,y,2.2,0,7); g.fill(); g.strokeStyle="rgba(0,0,0,.8)"; g.lineWidth=0.6; g.stroke();
-  txt(h.n,Math.max(20,Math.min(300,x)),y+3,h.exit?"#bfe6ff":"#ffe68a","center",6,true); }); }
+  HOTLBL.push([h.n,Math.max(24,Math.min(296,x)),y+3,h.exit]); }); }
+let HOTLBL=[];
 function exitArrow(h){ const x=h.walk?h.walk[0]:(h.r[0]+h.r[2])/2, y=h.walk?h.walk[1]:(h.r[1]+h.r[3])/2; return x<24?"◀":x>296?"▶":y>134?"▼":"▲"; }
 /* ---------- Kulissen-Leben Kapitel 5/6 ---------- */
 ROOMS.garderobe.under=function(now){ // Glühbirnen flackern, im neunten Spiegel bewegt sich manchmal etwas
