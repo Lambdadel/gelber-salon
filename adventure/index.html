@@ -1815,7 +1815,7 @@ function prop(name,x,y,o={}){ const im=img(name); if(!im.complete||!im.width) re
   if(o.flip){ g.translate(Math.round(x+w/2),0); g.scale(-1,1); g.drawImage(im,0,Math.round(y-h),w,h); } else g.drawImage(im,Math.round(x-w/2),Math.round(y-h),w,h); g.restore(); }
 function sprFrame(spr,L,fr,x,y){ const im=img("spr_"+spr+"@"+L); if(!im.complete||!im.width) return; const FW=Math.round(im.width/25); g.drawImage(im,fr*FW,0,FW,im.height,Math.round(x-FW/2),Math.round(y-im.height),FW,im.height); }
 function sfx(kind){ if(!MUS.ctx||!MUS.on) return; const C=MUS.ctx, t=C.currentTime, o=C.createOscillator(), v=C.createGain(); o.connect(v); v.connect(C.destination);
-  const P={klick:[1800,0.05,0.12,"square"],klack:[420,0.09,0.18,"square"],tick:[2600,0.02,0.05,"square"],ok:[660,0.25,0.12,"triangle"],nein:[140,0.2,0.12,"sawtooth"],fauch:[300,0.35,0.06,"sawtooth"],knarr:[90,0.5,0.1,"sawtooth"]}[kind]||[440,0.1,0.1,"sine"];
+  const P={klick:[1800,0.05,0.12,"square"],klack:[420,0.09,0.18,"square"],tick:[2600,0.02,0.05,"square"],ok:[660,0.25,0.12,"triangle"],nein:[140,0.2,0.12,"sawtooth"],fauch:[300,0.35,0.06,"sawtooth"],flatter:[180,0.4,0.05,"square"],knarr:[90,0.5,0.1,"sawtooth"]}[kind]||[440,0.1,0.1,"sine"];
   o.type=P[3]; o.frequency.setValueAtTime(P[0],t); if(kind==="ok") o.frequency.setValueAtTime(P[0]*1.5,t+0.12); if(kind==="knarr"||kind==="fauch") o.frequency.exponentialRampToValueAtTime(P[0]*0.6,t+P[1]);
   v.gain.setValueAtTime(P[2]*MUS.user,t); v.gain.exponentialRampToValueAtTime(0.0001,t+P[1]); o.start(t); o.stop(t+P[1]+0.02); }
 
@@ -1931,15 +1931,17 @@ ROOMS.mouffetard={get bg(){ return ST&&ST.flags.ladenOffen?"mouffetard_offen":"m
   {id:"stand",n:"Fischstand",r:[0,72,76,110],walk:[84,124],face:"left"},
   {id:"bogen",n:"Torbogen zum Hof",r:[230,34,288,108],walk:[258,119],face:"back"},
   {id:"laterne",n:"Gaslaterne",r:[292,14,308,115],walk:[290,126],face:"right"},
+  {id:"weiter",n:"Zum Stadtplan",r:[0,112,8,144],walk:[6,130],face:"left",exit:true},
   {id:"picard",n:"Madame Picard",actor:"picard",walk:[84,126],face:"left"}],
  under(now){ if(!ST.flags.laterneAus){ const fl=0.10+0.04*Math.sin(now/170)+0.03*Math.random(); g.fillStyle=`rgba(255,210,120,${fl})`; g.beginPath(); g.ellipse(300,28,16,14,0,0,7); g.fill(); g.fillStyle=`rgba(255,200,110,${fl*0.6})`; g.fillRect(286,120,30,20); } else { g.fillStyle="rgba(10,14,30,.5)"; g.fillRect(292,18,16,20); } },
- props(now){ const o=[]; const K=ST.flags; if(!K.katzeWeg&&!K._katzeSpringt) o.push({y:96,f:()=>prop("pr_katze",213,97)}); return o; },
+ props(now){ const o=[...walkersProps([{n:"pr_pass2",y:131,v:11,o:100,dir:1},{n:"pr_pass1",y:141,v:14,o:10,dir:-1}],now)]; const K=ST.flags; if(!K.katzeWeg&&!K._katzeSpringt) o.push({y:96,f:()=>prop("pr_katze",213,97)}); return o; },
  enter:async()=>{ if(ST.flags.parisIntro) return; ST.flags.parisIntro=1;
   await narr("Paris, Samstag, 17. Oktober 1925. Rue Mouffetard, kurz nach zehn Uhr morgens. Es nieselt.");
   await say(ME(),line({hale:"Le Chat Noir. Févriers Laden. Er sieht aus, als hätte ihn seit Tagen niemand mehr geöffnet.",marchand:"Die Mouffe. Hier habe ich mit sechzehn gesungen, für Kleingeld und Kastanien. Der Buchladen war damals schon alt.",morrow:"Rollläden halb unten, kein Licht. Sieht nicht nach einem Laden aus, der Kunden erwartet.",albers:"Der Absender des Briefes. Wenn Février noch lebt, ist er der einzige, der weiß, was Henry gelesen hat.",ashby:"Was für eine Fassade. Das Grün ist genau die Farbe von altem Kupfer, kurz bevor es zu Gift wird."}));
   note("Paris: Févriers Buchladen „Le Chat Noir“ in der Rue Mouffetard ist verschlossen."); }};
 
 ACT.mouffetard={
+ "use:weiter":()=>stadtplan(),
  "look:katze":()=>say(ME(),"Eine schwarze Katze thront im Blumentopf neben der Tür, als hätte sie ihn gekauft. Sie sieht mich an, ohne zu blinzeln."),
  "take:katze":()=>katzeFaucht(), "push:katze":()=>katzeFaucht(), "pull:katze":()=>katzeFaucht(), "use:katze":()=>katzeFaucht(),
  "talk:katze":()=>say(ME(),line({marchand:"„Minou, minou …“ Sie gähnt mich an. Ein Publikum, das ich nicht erreiche.",default:"„Na, Kleine?“ Sie legt die Ohren an. Ein Gespräch unter Fremden."})),
@@ -2211,8 +2213,150 @@ async function talkFevrier(){ const F=ST.flags;
   else if(k==="mit"){ await say("fevrier","„Nach oben? Wo die Fenster sind?“ Er schüttelt heftig den Kopf. „Gehen Sie. Nehmen Sie die Einladung. Und bei Gott – lesen Sie nichts, was man Ihnen dort reicht. Meine Nichte Colette serviert heute Abend in der Villa. Sprechen Sie sie nicht an. Sie wird Sie finden.“"); note("Février: Seine Nichte Colette serviert heute Abend in der Villa – nicht ansprechen, sie findet mich."); F.febColette=1; }
   else { if(F.tresorOffen) await parisEnde(); return; } } }
 
+/* ---------- Paris: Stadtplan, Außenorte, Passanten, Tauben ---------- */
+function spr76(name,x,y,sc,o={}){ const im=img(name); if(!im.complete||!im.width) return; const h=Math.round(im.height*sc), w=Math.round(im.width*sc); g.save(); g.imageSmoothingEnabled=false; if(o.a!=null) g.globalAlpha=o.a;
+ if(o.flip){ g.translate(Math.round(x+w/2),0); g.scale(-1,1); g.drawImage(im,0,Math.round(y-h),w,h); } else g.drawImage(im,Math.round(x-w/2),Math.round(y-h),w,h); g.restore(); }
+// Passanten laufen quer durchs Bild (zwei Posen im Wechsel), Statisten stehen
+function walkersProps(list,now){ return list.map(p=>{ const span=360, t=now/1000; let x=((t*p.v+p.o)%span+span)%span-20; if(p.dir<0) x=320-x; const fr=Math.floor((t*p.v+p.o)/7)%2;
+ return {y:p.y,f:()=>{ const s=roomScale(p.y); g.fillStyle="rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(Math.round(x),p.y,Math.round(7*s),2,0,0,7); g.fill(); spr76(p.n+(fr?"_b":"_a"),x,p.y+1,s,{flip:p.dir<0}); }}; }); }
+function standersProps(list){ return list.map(p=>({y:p.y,f:()=>{ const s=roomScale(p.y); spr76(p.n,p.x,p.y+1,s,{flip:p.flip}); }})); }
+// Tauben: picken, flattern auf, kommen später wieder
+function taubenProps(key,base,now){ const st=ST.flags[key]||0, t0=ST.flags[key+"_t"]||0, age=(now-t0)/1000; if(st===1&&age>40) ST.flags[key]=0;
+ return base.map((b,i)=>({y:b[1],f:()=>{ if(ST.flags[key]===1){ if(age>4) return; const q=age*(0.8+i*0.12); const x=b[0]+q*(60+i*14), y=b[1]-q*q*28-q*20; spr76("pr_tflug"+((Math.floor(now/90)+i)%4),x,y,1,{flip:i%2===1}); return; }
+  const peck=Math.floor(now/(420+i*70)+i)%5===0; spr76("pr_taube"+(i%5),b[0]+(peck?1:0),b[1]+(peck?1:0),1,{flip:b[2]}); }})); }
+async function taubenScheuchen(key,txtLine){ if(ST.flags[key]===1) return say(ME(),"Die Tauben sind fort. Sie werden zurückkommen. Tauben kommen immer zurück.");
+ ST.flags[key]=1; ST.flags[key+"_t"]=performance.now(); sfx("flatter"); await say(ME(),txtLine||"Ich mache einen Schritt auf die Tauben zu. Sie fliegen auf, ein graues Klatschen, und landen irgendwo anders."); }
+
+// Stadtplan von Paris als eigener Bildschirm
+const PARISORTE=[{k:"gare",n:"Gare Montparnasse",x:70,y:146,pos:[300,132],face:"left"},{k:"quai",n:"Quai des Grands-Augustins",x:148,y:102,pos:[14,132],face:"right"},
+ {k:"mouffetard",n:"Rue Mouffetard · Le Chat Noir",x:236,y:146,pos:[14,132],face:"right"},{k:"theater",n:"Théâtre de l'Œuvre",x:162,y:44,pos:[14,132],face:"right"}];
+function stadtplanPuz(){ return openPuz({msg:"Wohin? Klick auf einen Ort.",
+ draw(now){ puzFrame(); pimg("puz_stadtplan",0,0,320,180); g.fillStyle="rgba(20,12,4,.18)"; g.fillRect(0,0,px(320),px(180));
+  PARISORTE.forEach(o=>{ const hl=Math.hypot(mouse.x-o.x,mouse.y-o.y)<10, here=ST.room===o.k, p=(Math.sin(now/300)+1)/2;
+   g.fillStyle=here?"#e8c44a":hl?"#ffe060":"#b02818"; g.beginPath(); g.arc(px(o.x),px(o.y-6),px(here?4+p:3.5),0,7); g.fill(); g.fillRect(px(o.x-0.5),px(o.y-4),px(1),px(5));
+   txt(o.n,o.x,o.y+2,hl?"#ffe060":here?"#e8c44a":"#fff3d0","center",7,true); });
+  puzFoot(); },
+ click(x,y){ if(puzBack(x,y)) return; const o=PARISORTE.find(o=>Math.hypot(x-o.x,y-o.y)<11); if(!o) return; if(o.k===ST.room){ PUZ.msg="Hier bin ich schon."; return; } closePuz(o); } }); }
+async function stadtplan(){ const o=await stadtplanPuz(); if(!o) return; await fadeOut(); await gotoRoom(o.k,o.pos,o.face); }
+
+Object.assign(ITEMS,{ matin:{n:"Le Matin",icon:"zeitung",look:"Le Matin, Samstag, 17. Oktober. Seite vier, unten links: „LONDON. – Der Gelehrte Henry Ashcombe wurde am Montag tot in seiner Wohnung, Gordon Square Nr. 14, aufgefunden. Scotland Yard geht von Freitod aus.“"} });
+
+ROOMS.gare={bg:"gare",music:"paris",musvol:0.8,name:"Gare Montparnasse · Vorplatz",
+ walk:[[4,143],[316,143],[316,104],[4,104]], scale:[104,0.6,144,0.84],
+ actors:{junge:{spr:"junge",x:124,y:118,face:"front",name:"Zeitungsjunge",col:"#f0e0a0"}},
+ hot:[
+  {id:"tauben",n:"Tauben",r:[150,110,200,128],walk:[160,130],face:"right",when:()=>ST.flags.tauben1!==1},
+  {id:"plan",n:"Plan de Paris",r:[66,54,104,102],walk:[86,110],face:"back"},
+  {id:"kiosk",n:"Zeitungskiosk",r:[0,14,66,108],walk:[40,112],face:"left"},
+  {id:"uhr",n:"Bahnhofsuhr",r:[160,4,186,28],walk:[172,110],face:"back"},
+  {id:"bahnhof",n:"Bahnhofshalle",r:[112,30,226,92],walk:[172,108],face:"back"},
+  {id:"taxi",n:"Taxis",r:[230,62,296,98],walk:[262,112],face:"back"},
+  {id:"weiter",n:"Zum Stadtplan",r:[310,104,320,144],walk:[314,130],face:"right",exit:true},
+  {id:"junge",n:"Zeitungsjunge",actor:"junge",walk:[92,126],face:"left"}],
+ props(now){ return [...walkersProps([{n:"pr_pass1",y:126,v:16,o:0,dir:1},{n:"pr_pass2",y:139,v:13,o:170,dir:-1}],now),
+  ...standersProps([{n:"pr_crowd3",x:250,y:110},{n:"pr_crowd0",x:206,y:107,flip:1}]), ...taubenProps("tauben1",[[156,122,0],[164,124,1],[172,121,0],[182,125,1],[192,122,0]],now)]; },
+ enter:async()=>{ if(ST.flags.gareIntro) return; ST.flags.gareIntro=1;
+  await narr("Paris, Samstag, 17. Oktober 1925. Gare Montparnasse, kurz nach zehn. Es nieselt.");
+  await say(ME(),line({hale:"Paris. Ich war seit dem Krieg nicht mehr hier. Die Stadt hat sich erholt. Ich bin mir nicht sicher, ob ich es habe.",marchand:"Paris! Wie der Regen hier riecht – nach Kaffee und nassem Stein. Ich bin zu Hause und doch nicht.",morrow:"Taxis, Tauben, Zeitungsjungen. Und irgendwo da draußen ein Buchhändler, der seit Tagen kein Licht macht.",albers:"Février, Rue Mouffetard. Wenn ich mich recht erinnere, ist das nicht weit. Ein Blick auf den Stadtplan wird helfen.",ashby:"Paris im Regen. Wer das malen will, braucht kein Gelb. Nur Grau, tausend Sorten Grau."}));
+  note("Paris: Vom Stadtplan am Bahnhof aus kann ich zu den Orten der Stadt reisen."); }};
+ACT.gare={
+ "look:plan":()=>say(ME(),"Ein großer, bemalter Stadtplan. Montparnasse, die Seine, das Quartier Latin, Montmartre. Ich kann sehen, wohin ich will."),
+ "use:plan":()=>stadtplan(), "open:plan":()=>stadtplan(), "use:weiter":()=>stadtplan(),
+ "use:taxi":async()=>{ await say(ME(),"„Chauffeur!“ Ein Taxi hält. Ich zeige auf den Stadtplan in meinem Kopf."); await stadtplan(); }, "look:taxi":()=>say(ME(),"Zwei schwarze Renault-Taxis, die Motoren laufen. Die Fahrer rauchen und warten auf Leute mit Gepäck."),
+ "look:kiosk":()=>say(ME(),"Ein grüner Kiosk mit Zeitungen, Ansichtskarten und Zigaretten. Die Schlagzeilen: ein Streik, ein Mord in Belleville, eine Uraufführung in Saint-Cloud."),
+ "look:uhr":()=>say(ME(),"Die große Bahnhofsuhr. Zehn nach zehn. Sie läuft – das beruhigt mich mehr, als es sollte."),
+ "look:bahnhof":()=>say(ME(),"Die Halle, aus der ich gerade gekommen bin. Ich habe nicht vor, so bald wieder einen Zug zu nehmen."),
+ "use:bahnhof":()=>say(ME(),"Zurück in den Zug? Nein. Nicht, bevor ich weiß, wer dort gesummt hat."),
+ "look:tauben":()=>say(ME(),"Tauben, die zwischen den Pflastersteinen nach Krümeln picken. Eine hat nur ein Bein. Sie pickt trotzdem am schnellsten."),
+ "push:tauben":()=>taubenScheuchen("tauben1"), "use:tauben":()=>taubenScheuchen("tauben1"), "take:tauben":()=>taubenScheuchen("tauben1","Ich greife nach einer Taube. Ich bin nicht annähernd so schnell, wie ich dachte."), "talk:tauben":()=>taubenScheuchen("tauben1","„Gurr.“ Sie antworten, indem sie wegfliegen."),
+ "look:junge":()=>say(ME(),"Ein Zeitungsjunge mit Schiebermütze und einem Sack voller Le Matin. Er schreit die Schlagzeilen, als hinge sein Leben daran."),
+ "talk:junge":()=>talkJunge()};
+async function talkJunge(){ const F=ST.flags;
+ if(!F.junge1){ F.junge1=1; await say("junge","„Le Matin! Le Matin! Streik bei Renault! Mord in Belleville! Ein Engländer tot in London!“"); }
+ while(true){ const o=[]; if(!ST.inv.includes("matin")) o.push({t:"Eine Zeitung, bitte.",k:"zeitung"}); o.push({t:"Ein Engländer tot in London?",k:"eng"},{t:"Kennst du die Rue Mouffetard?",k:"mouff"},{t:"Danke, Kleiner.",k:"bye"});
+  const k=await choose(o);
+  if(k==="zeitung"){ addItem("matin"); await say("junge","„Fünfzehn Centimes, M'sieur – merci!“ Er drückt mir die Zeitung in die Hand und schreit schon wieder."); }
+  else if(k==="eng"){ await say("junge","„Ein Professor! Hat sich erschossen, steht da. Seite vier. Ich lese nicht, M'sieur, ich schreie nur.“"); }
+  else if(k==="mouff"){ await say("junge","„Die Mouffe? Den Hügel rauf, hinter dem Panthéon. Fragen Sie nach Madame Picard, die mit den Fischen – die weiß alles, was da passiert.“"); }
+  else return; } }
+
+ROOMS.quai={bg:"quai",music:"paris",musvol:0.8,name:"Quai des Grands-Augustins",
+ walk:[[4,143],[316,143],[316,108],[4,108]], scale:[108,0.62,144,0.84],
+ actors:{gaspard:{spr:"gaspard",x:160,y:114,face:"front",name:"Bouquinist",col:"#d8c8a0"}},
+ hot:[
+  {id:"tauben",n:"Tauben",r:[214,116,262,134],walk:[226,134],face:"right",when:()=>ST.flags.tauben2!==1},
+  {id:"kisten",n:"Bücherstand",r:[70,48,150,104],walk:[110,112],face:"back"},
+  {id:"kisten2",n:"Bücherkisten",r:[172,70,316,104],walk:[240,112],face:"back"},
+  {id:"notre",n:"Notre-Dame",r:[200,4,256,50],walk:[228,112],face:"back"},
+  {id:"seine",n:"Die Seine",r:[150,58,266,76],walk:[200,112],face:"back"},
+  {id:"bank",n:"Bank",r:[20,78,74,108],walk:[48,114],face:"back"},
+  {id:"baum",n:"Platane",r:[0,0,30,110],walk:[24,118],face:"left"},
+  {id:"laterne",n:"Laterne",r:[290,8,306,114],walk:[288,120],face:"right"},
+  {id:"weiter",n:"Zum Stadtplan",r:[0,104,8,144],walk:[6,130],face:"left",exit:true},
+  {id:"gaspard",n:"Bouquinist",actor:"gaspard",walk:[156,126],face:"left"}],
+ props(now){ return [...walkersProps([{n:"pr_pass2",y:128,v:12,o:40,dir:1},{n:"pr_pass1",y:140,v:15,o:220,dir:-1}],now),
+  ...standersProps([{n:"pr_crowd1",x:270,y:112,flip:1}]), ...taubenProps("tauben2",[[220,126,1],[230,128,0],[240,125,1],[250,129,0],[258,127,1]],now)]; },
+ enter:async()=>{ if(ST.flags.quaiIntro) return; ST.flags.quaiIntro=1;
+  await narr("Die grünen Kästen der Bouquinisten entlang der Seine. Bücher, Stiche, alte Karten – und ein alter Mann, der so aussieht, als hätte er sie alle gelesen."); }};
+ACT.quai={
+ "use:weiter":()=>stadtplan(),
+ "look:bank":()=>say(ME(),"Eine nasse Bank. Darauf liegt eine aufgeschlagene Zeitung, die niemand liest."), "use:bank":()=>say(ME(),"Ich setze mich nicht. Das Wasser würde ich noch bis Saint-Cloud spüren."),
+ "look:kisten":()=>say(ME(),"Vergilbte Romane, Heiligenbildchen, Stiche von Kathedralen. Und eine ganze Kiste nur mit Theaterzetteln. Einer mit gelbem Rand fehlt – man sieht noch den hellen Abdruck."),
+ "look:kisten2":()=>say(ME(),"Landkarten von Ländern, die es nicht mehr gibt. Eine zeigt einen See, den ich nicht kenne. Hali, steht in winziger Schrift daneben."),
+ "take:kisten":()=>say(ME(),"„Pas toucher sans acheter!“, sagt der Alte, ohne aufzusehen."), "take:kisten2":()=>ACT.quai["take:kisten"](),
+ "look:notre":()=>say(ME(),"Notre-Dame im Nebel. Die Türme sehen aus der Ferne höher aus, als sie sind. Oder sie sind höher, als sie aussehen."),
+ "look:seine":()=>say(ME(),"Die Seine, grau und schnell. Ein Lastkahn mit Kohlen treibt vorbei. Auf dem Wasser treibt ein Blatt Papier, auf dem nichts steht."),
+ "look:baum":()=>say(ME(),"Eine Platane mit gelbem Laub. Es fällt Blatt für Blatt, als zähle jemand mit."),
+ "look:laterne":()=>say(ME(),"Eine gusseiserne Laterne. Ein Plakat klebt daran: „Théâtre de l'Œuvre – Wiederaufnahme der verbotenen Stücke. Bald.“"),
+ "look:tauben":()=>say(ME(),"Tauben am Kai. Sie picken an einem nassen Croissant, das größer ist als sie selbst."),
+ "push:tauben":()=>taubenScheuchen("tauben2"), "use:tauben":()=>taubenScheuchen("tauben2"), "take:tauben":()=>taubenScheuchen("tauben2"),
+ "look:gaspard":()=>say(ME(),"Ein alter Bouquinist mit Baskenmütze und Fingerhandschuhen. Er liest in seinem eigenen Angebot."),
+ "talk:gaspard":()=>talkGaspard(), "give:gaspard:matin":()=>say("gaspard","„Ich lese keine Zeitungen. Bücher lügen langsamer.“")};
+async function talkGaspard(){ const F=ST.flags;
+ if(!F.gasp1){ F.gasp1=1; await say("gaspard","„Bonjour. Sie suchen etwas Bestimmtes. Das sieht man. Wer nur schaut, schaut anders.“"); }
+ while(true){ const o=[{t:"Kennen Sie Monsieur Février, den Buchhändler?",k:"feb"},{t:"Was wissen Sie über „Le Roi en Jaune“?",k:"roi"},{t:"Haben Sie einen Rat für mich?",k:"rat"},{t:"Au revoir.",k:"bye"}];
+  const k=await choose(o);
+  if(k==="feb"){ await say("gaspard","„Février? Wir kaufen seit vierzig Jahren einander die Bücher weg. Ein Pedant. Alles muss bei ihm in Ordnung stehen – und seine Schlüssel versteckt er seit jeher bei Katzen. Unter, in, hinter Katzen.“"); note("Der Bouquinist Gaspard: Février versteckt seine Schlüssel „seit jeher bei Katzen“."); }
+  else if(k==="roi"){ await say("gaspard","„Ein Drama in zwei Akten. Im Dezember 1895 sollte es im Théâtre de l'Œuvre Premiere haben. Der erste Akt wurde gespielt. Dann hat die Präfektur das Haus geräumt.“");
+   await say("gaspard","„Man sagt, der zweite Akt sei nie geprobt worden, nur gelesen. Von denen, die ihn gelesen haben, hat keiner geprobt. Und keiner ist geblieben, wer er war.“"); note("Gaspard: „Le Roi en Jaune“ – zwei Akte, verboten im Dezember 1895, Théâtre de l'Œuvre."); }
+  else if(k==="rat"){ await say("gaspard","„Ein Rat? Lesen Sie immer zuerst das Ende. Dann wissen Sie, ob sich der Anfang lohnt.“ Er lächelt nicht dabei."); }
+  else return; } }
+
+ROOMS.theater={bg:"theater",music:"laden",musvol:0.6,name:"Vor dem Théâtre de l'Œuvre",
+ walk:[[4,143],[316,143],[316,108],[4,108]], scale:[108,0.62,144,0.84],
+ actors:{portier:{spr:"portier",x:240,y:112,face:"front",name:"Portier",col:"#c0d0f0"}},
+ hot:[
+  {id:"saeule",n:"Litfaßsäule",r:[14,6,48,112],walk:[56,116],face:"left"},
+  {id:"eingang",n:"Theatereingang",r:[100,26,168,104],walk:[134,112],face:"back"},
+  {id:"buehnentuer",n:"Bühneneingang",r:[203,44,231,102],walk:[217,112],face:"back"},
+  {id:"cafe",n:"Café-Terrasse",r:[268,22,320,106],walk:[286,116],face:"right"},
+  {id:"weiter",n:"Zum Stadtplan",r:[0,112,8,144],walk:[6,130],face:"left",exit:true},
+  {id:"portier",n:"Portier",actor:"portier",walk:[212,126],face:"right"}],
+ props(now){ return [...walkersProps([{n:"pr_pass1",y:134,v:14,o:90,dir:1}],now), ...standersProps([{n:"pr_crowd2",x:292,y:110,flip:1}])]; },
+ enter:async()=>{ if(ST.flags.theaterIntro) return; ST.flags.theaterIntro=1;
+  await narr("Ein schmaler Bau mit Glasdach über dem Eingang. Die Türen sind geschlossen. Am Bühneneingang steht ein Portier und tut so, als bewache er etwas."); }};
+ACT.theater={
+ "use:weiter":()=>stadtplan(),
+ "look:saeule":()=>say(ME(),"Plakate über Plakaten. Ganz unten, halb abgerissen, eine alte Ecke in Gelb: „…EN JAUNE … 13 DÉC. 1895“."),
+ "take:saeule":()=>say(ME(),"Ich ziehe an der gelben Ecke. Sie reißt ab, und darunter ist – noch mehr Gelb."),
+ "look:eingang":()=>say(ME(),"Das Théâtre de l'Œuvre. Hier wollten sie das Stück spielen. Hier haben sie es verboten. Hinter dem Glas: Staub und ein leeres Foyer."),
+ "open:eingang":()=>say(ME(),"Verschlossen. Natürlich."), "use:eingang":()=>say(ME(),"Verschlossen. Natürlich."),
+ "look:buehnentuer":()=>say(ME(),"Der Bühneneingang. Im kleinen Fenster der Portiersloge brennt eine Lampe."),
+ "open:buehnentuer":()=>say("portier","„Halt, halt! Heute keine Proben, keine Besucher, kein gar nichts.“"), "use:buehnentuer":()=>ACT.theater["open:buehnentuer"](),
+ "look:cafe":()=>say(ME(),"Ein Café mit zwei leeren Tischen. Auf einem steht eine Tasse, noch warm. Niemand sitzt davor."),
+ "look:portier":()=>say(ME(),"Ein alter Portier mit Walrossbart und einem Schlüsselbund, das schwerer aussieht als er selbst."),
+ "talk:portier":()=>talkPortier(), "give:portier:theaterzettel":()=>say("portier","Er sieht den Zettel und wird blass. „Wo haben Sie den her? Werfen Sie ihn in die Seine. Mit einem Stein.“")};
+async function talkPortier(){ const F=ST.flags;
+ if(!F.port1){ F.port1=1; await say("portier","„Wir haben geschlossen, Monsieur. Und wenn Sie wegen des Stücks kommen: Das wird hier nicht gespielt. Nie wieder.“"); }
+ while(true){ const o=[{t:"Welches Stück meinen Sie?",k:"stueck"},{t:"Waren Sie 1895 schon hier?",k:"1895"}]; if(!ST.inv.includes("theaterzettel")&&!F.theaterz) o.push({t:"Haben Sie noch einen alten Theaterzettel davon?",k:"zettel"}); o.push({t:"Danke. Ich gehe schon.",k:"bye"});
+  const k=await choose(o);
+  if(k==="stueck"){ await say("portier","„Sie wissen schon. Das gelbe. Jedes Jahr kommen ein paar und fragen. Studenten, Dichter, Engländer.“ Er mustert mich. „Letzte Woche einer mit einem Telegramm aus London.“"); }
+  else if(k==="1895"){ await say("portier","„Ich war Laufbursche, vierzehn Jahre alt. Der erste Akt war wunderschön. In der Pause kam die Polizei. Der Autor ist in der Nacht aus dem Fenster gesprungen. Der Regisseur hat nie wieder ein Wort gesagt.“"); await sanity(1); note("Der Portier: Die Premiere am 13.12.1895 wurde nach dem ersten Akt von der Polizei abgebrochen."); }
+  else if(k==="zettel"){ F.theaterz=1; addItem("theaterzettel"); await say("portier","Er seufzt und zieht aus der Loge eine zerknitterte Rolle. „Hier. Ich habe ihn dreißig Jahre aufgehoben, weil ich ihn nicht wegwerfen konnte. Vielleicht können Sie es.“"); }
+  else return; } }
+
 /* ---------- Start des Pariser Kapitels ---------- */
-async function parisStart(){ await chapterCard("Prolog","Paris · Le Chat Noir"); await gotoRoom("mouffetard",[24,134],"right"); }
+async function parisStart(){ await chapterCard("Prolog","Paris · Le Chat Noir"); await gotoRoom("gare",[300,132],"left"); }
 
 /* ---------- Galerie: Tuch von der Staffelei ziehen (Animation) ---------- */
 if(ROOMS.galerie){ const R=ROOMS.galerie; const prevUnder=R.under;
@@ -2224,7 +2368,7 @@ async function tuchZiehen(){ await walkTo(238,124); setFace("me","back"); const 
  await narr("Ich greife in den schweren Stoff und ziehe. Das schwarze Tuch rutscht von der Staffelei und sackt zu einem Haufen auf dem Parkett zusammen."); }
 
 // Grafiken vorladen
-["auffahrt","halle","salon","club","ashcombe","speise","cine_london","cine_brief","cine_faehre","cine_zug","cine_zug_leer","titelbild","cine_meer","fx_schiff","fx_wellen","cine_bahn","fx_zug","zug","galerie","bibliothek","arbeitszimmer","wintergarten","fx_flamme_s","fx_flamme_l","cine_clubaussen","cine_lesezimmer","cine_ashcombe","cine_buch","cine_carcosa","mouffetard","mouffetard_offen","laden","laden_luke","hinterzimmer","keller","galerie_offen","galerie_halb","pr_katze","pr_katze_sprung","pr_leiter","puz_regal","puz_schloss","puz_tresor","puz_buch0","puz_buch1","puz_buch2","puz_buch3","puz_buch4","puz_buch5"].forEach(img); ["fevrier","picard","hale_act","marchand_act","morrow_act","albers_act","albers_L","albers_actL","albers_put","ashby_act","hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs","colette"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
+["auffahrt","halle","salon","club","ashcombe","speise","cine_london","cine_brief","cine_faehre","cine_zug","cine_zug_leer","titelbild","cine_meer","fx_schiff","fx_wellen","cine_bahn","fx_zug","zug","galerie","bibliothek","arbeitszimmer","wintergarten","fx_flamme_s","fx_flamme_l","cine_clubaussen","cine_lesezimmer","cine_ashcombe","cine_buch","cine_carcosa","mouffetard","mouffetard_offen","laden","laden_luke","hinterzimmer","keller","galerie_offen","galerie_halb","pr_katze","pr_katze_sprung","pr_leiter","puz_regal","puz_schloss","puz_tresor","puz_buch0","puz_buch1","puz_buch2","puz_buch3","puz_buch4","puz_buch5","gare","quai","theater","puz_stadtplan","pr_pass1_a","pr_pass1_b","pr_pass2_a","pr_pass2_b","pr_crowd0","pr_crowd1","pr_crowd2","pr_crowd3","pr_taube0","pr_taube1","pr_taube2","pr_taube3","pr_taube4","pr_tflug0","pr_tflug1","pr_tflug2","pr_tflug3"].forEach(img); ["fevrier","picard","junge","gaspard","portier","hale_act","marchand_act","morrow_act","albers_act","albers_L","albers_actL","albers_put","ashby_act","hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs","colette"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
 Object.entries(ITEMS).forEach(([k,I])=>img("it_"+(I.icon||k)));
 document.fonts&&document.fonts.load(`${8*S}px Px`);
 requestAnimationFrame(loop);
