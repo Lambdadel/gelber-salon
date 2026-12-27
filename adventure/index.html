@@ -1327,7 +1327,7 @@ function ambStop(){ if(!AMB.on) return; AMB.on=false; clearInterval(AMB.timer); 
 function ambDuck(k){ AMB.duck=k; if(AMB.on&&AMB.g&&MUS.ctx){ const t=MUS.ctx.currentTime; AMB.g.gain.cancelScheduledValues(t); AMB.g.gain.setValueAtTime(AMB.g.gain.value,t); AMB.g.gain.linearRampToValueAtTime(ambLevel()*0.06,t+1.5); } }
 function ambRoom(){ const R=ROOMS[ST.room]; const on=R&&(typeof R.amb==="function"?R.amb():R.amb); if(on) ambStart(); else ambStop(); }
 const MOUTH={};
-const MOUTHPOS={"adler":{"10":[0.4911,0.1026],"8":[0.5804,0.1154]},"albers":{"10":[0.5093,0.1154],"8":[0.6204,0.1154],"L8":[0.3426,0.1154]},"ashby":{"10":[0.5089,0.1154],"8":[0.5804,0.1154]},"brun":{"10":[0.5227,0.1538],"8":[0.6288,0.1558]},"castel":{"10":[0.5089,0.1282],"8":[0.6339,0.1184]},"chauffeur":{"10":[0.5083,0.1923],"8":[0.6583,0.1948]},"colette":{"10":[0.5071,0.1538],"8":[0.5929,0.1558]},"diener":{"10":[0.4919,0.1282],"8":[0.5887,0.1154]},"duclos":{"10":[0.5076,0.1795],"8":[0.6742,0.1558]},"ellery":{"10":[0.5089,0.141],"8":[0.5804,0.1558]},"hale":{"10":[0.5078,0.1154],"8":[0.5859,0.1282]},"hobbs":{"10":[0.5081,0.1667],"8":[0.6532,0.1688]},"leib":{"10":[0.4932,0.141],"8":[0.6554,0.1299]},"marchand":{"10":[0.5081,0.1154],"8":[0.5726,0.1282]},"morrow":{"10":[0.5074,0.1282],"8":[0.5809,0.1282]},"oberle":{"10":[0.5083,0.141],"8":[0.6583,0.1333]},"orlow":{"10":[0.525,0.1282],"8":[0.675,0.1169]},"pembroke":{"10":[0.5081,0.141],"8":[0.7177,0.1169]},"riedel":{"10":[0.4891,0.1026],"8":[0.6196,0.1154]},"riviere":{"10":[0.5086,0.1282],"8":[0.5948,0.1429]},"summer":{"10":[0.5083,0.1282],"8":[0.575,0.1282]},"vautrin":{"10":[0.5089,0.1154],"8":[0.5982,0.1154]}};
+const MOUTHPOS={"adler":{"10":[0.4911,0.1026],"8":[0.5804,0.1154]},"albers":{"10":[0.5093,0.1154],"8":[0.6204,0.1154],"L8":[0.3426,0.1154]},"ashby":{"10":[0.5089,0.1154],"8":[0.5804,0.1154]},"brun":{"10":[0.5227,0.1538],"8":[0.6288,0.1558]},"castel":{"10":[0.5089,0.1282],"8":[0.6339,0.1184]},"chauffeur":{"10":[0.5083,0.1923],"8":[0.6583,0.1948]},"colette":{"10":[0.4929,0.1282],"8":[0.5071,0.1282]},"diener":{"10":[0.4919,0.1282],"8":[0.5887,0.1154]},"duclos":{"10":[0.5076,0.1795],"8":[0.6742,0.1558]},"ellery":{"10":[0.5089,0.1282],"8":[0.5268,0.1282]},"hale":{"10":[0.5078,0.1154],"8":[0.5859,0.1282]},"hobbs":{"10":[0.5081,0.1667],"8":[0.6532,0.1688]},"leib":{"10":[0.4932,0.141],"8":[0.6554,0.1299]},"marchand":{"10":[0.5081,0.1154],"8":[0.5726,0.1282]},"morrow":{"10":[0.5074,0.1282],"8":[0.5809,0.1282]},"oberle":{"10":[0.5083,0.1154],"8":[0.575,0.1154]},"orlow":{"10":[0.525,0.1282],"8":[0.675,0.1169]},"pembroke":{"10":[0.5081,0.141],"8":[0.7177,0.1169]},"riedel":{"10":[0.4891,0.1026],"8":[0.6196,0.1154]},"riviere":{"10":[0.5086,0.1282],"8":[0.5948,0.1429]},"summer":{"10":[0.5083,0.1282],"8":[0.575,0.1282]},"vautrin":{"10":[0.5089,0.1154],"8":[0.5982,0.1154]}};
 function mouthOf(sp,key,fr,FW,FH,spr,LS){ const k=key+":"+fr; if(k in MOUTH) return MOUTH[k]; const P=MOUTHPOS[spr]&&MOUTHPOS[spr][(LS?"L":"")+fr]; if(!P) return MOUTH[k]=null;
  try{ const c=document.createElement("canvas"); c.width=FW; c.height=FH; const x=c.getContext("2d"); x.drawImage(sp,fr*FW,0,FW,FH,0,0,FW,FH); const d=x.getImageData(0,0,FW,FH).data;
   let y0=-1,y1=-1; for(let yy=0;yy<FH;yy++){ let any=false; for(let xx=0;xx<FW;xx++) if(d[(yy*FW+xx)*4+3]>0){ any=true; break; } if(any){ if(y0<0) y0=yy; y1=yy; } }
@@ -1932,6 +1932,7 @@ ROOMS.mouffetard={get bg(){ return ST&&ST.flags.ladenOffen?"mouffetard_offen":"m
   {id:"bogen",n:"Torbogen zum Hof",r:[230,34,288,108],walk:[258,119],face:"back"},
   {id:"laterne",n:"Gaslaterne",r:[292,14,308,115],walk:[290,126],face:"right"},
   {id:"picard",n:"Madame Picard",actor:"picard",walk:[84,126],face:"left"}],
+ under(now){ if(!ST.flags.laterneAus){ const fl=0.10+0.04*Math.sin(now/170)+0.03*Math.random(); g.fillStyle=`rgba(255,210,120,${fl})`; g.beginPath(); g.ellipse(300,28,16,14,0,0,7); g.fill(); g.fillStyle=`rgba(255,200,110,${fl*0.6})`; g.fillRect(286,120,30,20); } else { g.fillStyle="rgba(10,14,30,.5)"; g.fillRect(292,18,16,20); } },
  props(now){ const o=[]; const K=ST.flags; if(!K.katzeWeg&&!K._katzeSpringt) o.push({y:96,f:()=>prop("pr_katze",213,97)}); return o; },
  enter:async()=>{ if(ST.flags.parisIntro) return; ST.flags.parisIntro=1;
   await narr("Paris, Samstag, 17. Oktober 1925. Rue Mouffetard, kurz nach zehn Uhr morgens. Es nieselt.");
@@ -1958,7 +1959,8 @@ ACT.mouffetard={
  "take:stand":()=>say(ME(),"Ich stehle keiner Pariser Fischhändlerin den Fisch. Ich hänge an meinen Fingern."),
  "look:bogen":()=>say(ME(),"Ein Torbogen in einen engen Hof. Wäscheleinen, eine Pumpe, Pfützen. Kein Mensch."),
  "use:bogen":()=>say(ME(),ST.flags.katzeWeg?"Dort ist die Katze verschwunden. Ich habe hier draußen mehr zu tun als sie.":"Im Hof ist nichts als Regen."),
- "look:laterne":()=>say(ME(),"Eine Gaslaterne, die jemand vergessen hat auszuschalten. Sie brennt am helllichten Vormittag."),
+ "look:laterne":()=>say(ME(),ST.flags.laterneAus?"Die Laterne ist aus. Jetzt sieht die Straße ehrlicher aus.":"Eine Gaslaterne, die jemand vergessen hat auszuschalten. Sie brennt am helllichten Vormittag."),
+ "use:laterne":async()=>{ await walkTo(290,126); setFace("me","right"); const m=actors.me; m.act={k:0}; await sleep(500); m.act=null; sfx("klick"); ST.flags.laterneAus=ST.flags.laterneAus?0:1; await say(ME(),ST.flags.laterneAus?"Ich drehe den Hahn am Mast zu. Die Flamme zieht sich zurück, als wäre sie erleichtert.":"Ich drehe den Hahn wieder auf. Mit einem leisen Plopp ist sie zurück."); }, "push:laterne":()=>ACT.mouffetard["use:laterne"](), "pull:laterne":()=>ACT.mouffetard["use:laterne"](),
  "look:picard":()=>say(ME(),"Eine kräftige Frau mit roten Händen und einer Schürze, die schon viele Fische überlebt hat."),
  "talk:picard":()=>talkPicard(),
  "give:picard:brief":()=>say("picard","„Févriers Krakelei. Die kenn ich. Dann sind Sie wohl der Engländer, auf den er gewartet hat. Oder einer davon.“")};
@@ -2012,7 +2014,9 @@ ROOMS.laden={get bg(){ return ST&&ST.flags.teppich?"laden_luke":"laden"; },music
   {id:"vorhang",n:"Vorhang",r:[248,18,278,106],walk:[262,110],face:"back",get exit(){ return !!(ST&&ST.flags.hzOffen); }},
   {id:"plakat",n:"Plakat",r:[294,0,318,66],walk:[292,114],face:"back"},
   {id:"tuer",n:"Ladentür",r:[4,12,40,108],walk:[24,124],face:"left",exit:true}],
- under(now){ const F=ST.flags; if(F.lukeOffen){ g.fillStyle="#070503"; g.fillRect(132,121,52,22); for(let i=0;i<4;i++){ g.fillStyle=`rgba(${120+i*25},${80+i*18},${40+i*8},${0.35+i*0.12})`; g.fillRect(138+i*2,125+i*4,40-i*4,2); } const fl=0.08+0.04*Math.sin(now/180)+0.02*Math.random(); g.fillStyle=`rgba(255,180,80,${fl})`; g.fillRect(134,123,48,19); g.fillStyle="#3a2412"; g.fillRect(130,119,56,2); } },
+ under(now){ const F=ST.flags; if(F.uhrLaeuft){ const a=Math.sin(now/520)*0.38; g.strokeStyle="#c8a050"; g.lineWidth=1; g.beginPath(); g.moveTo(142,30); g.lineTo(142+Math.sin(a)*9,30+Math.cos(a)*9); g.stroke(); g.fillStyle="#e0b860"; g.fillRect(Math.round(142+Math.sin(a)*9)-1,Math.round(30+Math.cos(a)*9)-1,3,3); if(Math.floor(now/520)!==F._tk){ F._tk=Math.floor(now/520); sfx("tick"); } }
+  if(F.ladenLampeAus){ g.fillStyle="rgba(0,0,8,.42)"; g.fillRect(0,0,320,144); } else { const fl=0.06+0.015*Math.sin(now/300); g.fillStyle=`rgba(255,230,140,${fl})`; g.beginPath(); g.ellipse(173,70,40,22,0,0,7); g.fill(); }
+  if(F.lukeOffen){ g.fillStyle="#070503"; g.fillRect(132,121,52,22); for(let i=0;i<4;i++){ g.fillStyle=`rgba(${120+i*25},${80+i*18},${40+i*8},${0.35+i*0.12})`; g.fillRect(138+i*2,125+i*4,40-i*4,2); } const fl=0.08+0.04*Math.sin(now/180)+0.02*Math.random(); g.fillStyle=`rgba(255,180,80,${fl})`; g.fillRect(134,123,48,19); g.fillStyle="#3a2412"; g.fillRect(130,119,56,2); } },
  props(now){ const o=[]; if(!ST.flags._leiterAnim) o.push({y:104,f:()=>prop("pr_leiter",ST.flags.leiterR?200:72,104)}); return o; },
  enter:async()=>{ if(ST.flags.ladenIntro) return; ST.flags.ladenIntro=1;
   await narr("Drinnen ist es still wie in einer Kirche, in der niemand mehr betet. Regale bis unter die Decke, eine Theke, eine stehen gebliebene Uhr.");
@@ -2028,8 +2032,10 @@ ACT.laden={
  "look:kasse":()=>say(ME(),"Eine Registrierkasse aus Messing, so verschnörkelt wie ein Altar. Auf der Anzeige: 0 Francs 00."),
  "open:kasse":()=>say(ME(),"Die Lade springt auf: drei Francs, ein Hosenknopf und ein Zettel mit nur einem Wort: „Assez.“ – Genug. Ich schiebe sie wieder zu."),
  "use:kasse":()=>{ sfx("klack"); return say(ME(),"Ich drücke eine Taste. Pling. Die Anzeige springt auf 18. Ich habe keine 18 gedrückt."); },
- "look:lampe":()=>say(ME(),"Eine grüne Bankierslampe. Sie brennt. Jemand hat sie angelassen – oder angemacht, kurz bevor ich kam."),
- "look:uhr":()=>say(ME(),"Die Wanduhr steht auf zehn nach drei. Das Pendel hängt still, als hätte es Angst, sich zu bewegen."),
+ "look:lampe":()=>say(ME(),ST.flags.ladenLampeAus?"Die grüne Bankierslampe ist aus. Der Laden wirkt gleich doppelt so alt.":"Eine grüne Bankierslampe. Sie brennt. Jemand hat sie angelassen – oder angemacht, kurz bevor ich kam."),
+ "use:lampe":async()=>{ sfx("klick"); ST.flags.ladenLampeAus=ST.flags.ladenLampeAus?0:1; await say(ME(),ST.flags.ladenLampeAus?"Klick. Dunkel. Zwischen den Regalen raschelt etwas, das kein Papier ist.":"Klick. Das grüne Licht kommt zurück, und mit ihm die Ordnung."); },
+ "push:uhr":()=>uhrAnstossen(), "use:uhr":()=>uhrAnstossen(), "pull:uhr":()=>uhrAnstossen(),
+ "look:uhr":()=>say(ME(),ST.flags.uhrLaeuft?"Die Uhr tickt wieder. Die Zeiger stehen trotzdem auf zehn nach drei. Sie bewegen sich nicht. Nur das Pendel.":"Die Wanduhr steht auf zehn nach drei. Das Pendel hängt still, als hätte es Angst, sich zu bewegen."),
  "look:regal":()=>say(ME(),line({hale:"Poe, Baudelaire, Bierce, Nerval, Chambers … die Bibliothek eines Mannes, der wusste, wonach er sucht. Und es gefunden hat.",default:"Tausende Bücher, eng an eng. Die meisten französisch, einige englisch, ein paar in einer Schrift, die ich nicht kenne."})),
  "take:regal":()=>say(ME(),"Irgendein Buch? Nein. Février hat mir gesagt, welche. Ich muss nur zuhören."),
  "look:luecke":()=>say(ME(),"Auf einem Brett stehen sechs Bände lose durcheinander, als hätte jemand sie absichtlich falsch eingeräumt."),
@@ -2052,6 +2058,8 @@ ACT.laden={
  "open:vorhang":()=>ST.flags.hzOffen?gotoRoom("hinterzimmer",[292,130],"left"):schlossBenutzen(), "use:vorhang":()=>ST.flags.hzOffen?gotoRoom("hinterzimmer",[292,130],"left"):schlossBenutzen(),
  "look:plakat":()=>say(ME(),"Le Chat Noir, das alte Kabarettplakat: die schwarze Katze vor gelbem Grund. Unter ihren Pfoten hat jemand mit Bleistift eine Krone gezeichnet."),
  "use:zettel_x":()=>0};
+async function uhrAnstossen(){ if(ST.flags.uhrLaeuft) return say(ME(),"Ich halte das Pendel lieber nicht noch einmal an."); await walkTo(142,110); setFace("me","back"); const m=actors.me; m.act={k:0}; await sleep(500); m.act=null; ST.flags.uhrLaeuft=1;
+ await say(ME(),"Ich stoße das Pendel an. Es schwingt. Tick. Tack. Die Zeiger rühren sich nicht."); }
 async function zettelNehmen(){ if(ST.flags.zettel) return; ST.flags.zettel=1; addItem("zettel");
  await narr("Im Umschlag: ein Blatt in Févriers Schrift. Fünf nummerierte Sätze über Bücher und Farben.");
  await say(ME(),line({hale:"„Für M. A., der die Ordnung kennt.“ Er hat Henry ein Rätsel hinterlassen. Natürlich hat er das.",default:"„Für M. A., der die Ordnung kennt.“ Ein Rätsel. Für einen Toten. Jetzt für mich."})); }
@@ -2093,13 +2101,15 @@ ROOMS.hinterzimmer={bg:"hinterzimmer",music:"laden",musvol:0.7,name:"Févriers H
   {id:"karte",n:"Karte am Kaminsims",r:[0,58,52,66],walk:[60,136],face:"left"},
   {id:"kamin",n:"Kamin",r:[0,66,52,135],walk:[60,136],face:"left"},
   {id:"korb",n:"Katzenkorb",r:[33,100,77,125],walk:[62,136],face:"left"},
+  {id:"hzlampe",n:"Schreibtischlampe",r:[98,48,118,72],walk:[120,136],face:"back"},
   {id:"maschine",n:"Schreibmaschine",r:[118,58,146,80],walk:[150,136],face:"back"},
   {id:"tresor",n:"Tresor",r:[122,6,180,58],walk:[150,136],face:"back"},
   {id:"tisch",n:"Schreibtisch",r:[82,76,196,126],walk:[150,136],face:"back"},
   {id:"fenster",n:"Fenster",r:[196,0,238,72],walk:[218,112],face:"back"},
   {id:"kalender",n:"Kalender",r:[246,14,264,50],walk:[256,112],face:"back"},
   {id:"vorhang",n:"Zum Laden",r:[278,8,314,118],walk:[294,124],face:"right",exit:true}],
- under(now){ const F=ST.flags; if(F.tresorOffen){ g.fillStyle="#070605"; g.fillRect(126,10,50,46); g.fillStyle="#2a2018"; g.fillRect(126,34,50,2); }
+ under(now){ const F=ST.flags; if(F.hzLampeAus){ g.fillStyle="rgba(0,0,8,.45)"; g.fillRect(0,0,320,144); const e=0.6+0.4*Math.sin(now/400); g.fillStyle=`rgba(255,230,90,${e})`; g.fillRect(34,46,1,1); g.fillRect(37,46,1,1); } else { const fl=0.07+0.02*Math.sin(now/260); g.fillStyle=`rgba(255,220,130,${fl})`; g.beginPath(); g.ellipse(108,66,34,20,0,0,7); g.fill(); }
+  if(F.tresorOffen){ g.fillStyle="#070605"; g.fillRect(126,10,50,46); g.fillStyle="#2a2018"; g.fillRect(126,34,50,2); }
   if(F._mannImFenster){ g.save(); g.beginPath(); g.rect(198,2,38,66); g.clip(); sprFrame("summer",28,10,217,66); g.restore(); } },
  enter:async()=>{ if(ST.flags.hzIntro) return; ST.flags.hzIntro=1;
   await narr("Ein kleines Zimmer, vollgestopft mit Papier. Ein Schreibtisch, eine Schreibmaschine, ein Tresor in der Wand. Auf dem Kaminsims drei Porzellankatzen.");
@@ -2114,6 +2124,7 @@ ACT.hinterzimmer={
  "use:maschine":()=>sanity(1,"Ich tippe eine Taste. Das Farbband ist gelb. Ich habe noch nie ein gelbes Farbband gesehen."),
  "look:tresor":()=>say(ME(),ST.flags.tresorOffen?"Der Tresor steht offen und ist leer.":"Ein schwarzer Wandtresor mit drei Zahlenscheiben von 00 bis 99 und einem Messinggriff."),
  "open:tresor":()=>tresorBenutzen(), "use:tresor":()=>tresorBenutzen(), "pull:tresor":()=>tresorBenutzen(),
+ "look:hzlampe":()=>say(ME(),"Eine grüne Schreibtischlampe, das Messing abgegriffen."), "use:hzlampe":async()=>{ sfx("klick"); ST.flags.hzLampeAus=ST.flags.hzLampeAus?0:1; await say(ME(),ST.flags.hzLampeAus?"Klick. Im Dunkeln leuchten die Augen der gelben Porzellankatze. Nur die der gelben.":"Klick. Licht. Die Katzen sind wieder nur Porzellan."); },
  "look:tisch":()=>say(ME(),"Manuskriptstapel, Korrekturfahnen, ein vertrockneter Croissant. Alles auf Französisch, alles in derselben Typografie. Février druckt etwas. Viel."),
  "open:tisch":()=>say(ME(),"Die Schublade: Bleistifte, Rechnungen, eine Fotografie – Février und ein Mädchen mit kurzem Haar und gesprungener Brille. Auf der Rückseite: „Colette, 1923“."),
  "look:fenster":()=>say(ME(),ST.flags.mannGesehen?"Der Hof ist leer. Natürlich ist er leer.":"Der Hinterhof. Wäsche, Pfützen, die Pumpe. Unten am Boden, halb in der Mauer: das vergitterte Kellerfenster."),
