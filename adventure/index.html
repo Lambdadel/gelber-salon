@@ -1402,7 +1402,7 @@ function endScreen(o){ return new Promise(r=>{ ambStop(); musPlay("titel"); endi
 
 /* ---------------- Spiel starten ---------------- */
 let startAt="prolog";
-const CHAPS=[["prolog","Prolog · London","Reform Club, Ashcombes Wohnung, die Reise"],["zug","Prolog · Die Reise","Fähre und Zug durch die Bretagne"],["k1","Kapitel 1 · Die Auffahrt","Ankunft an der Villa Vautrin"],["k2","Kapitel 2 · Der Empfang","Eingangshalle und Salon, 20:00 Uhr"],["k3","Kapitel 3 · Das Diner","Speisesaal, 21:00 Uhr"],["k4","Kapitel 4 · Die Villa erkunden","Galerie, Bibliothek, Arbeitszimmer, Wintergarten · 21:45"]];
+const CHAPS=[["prolog","Prolog · London","Reform Club, Ashcombes Wohnung, die Reise"],["zug","Prolog · Die Reise","Fähre und Zug durch die Bretagne"],["paris","Prolog · Paris","Le Chat Noir, Rue Mouffetard"],["k1","Kapitel 1 · Die Auffahrt","Ankunft an der Villa Vautrin"],["k2","Kapitel 2 · Der Empfang","Eingangshalle und Salon, 20:00 Uhr"],["k3","Kapitel 3 · Das Diner","Speisesaal, 21:00 Uhr"],["k4","Kapitel 4 · Die Villa erkunden","Galerie, Bibliothek, Arbeitszimmer, Wintergarten · 21:45"]];
 let chapBoxes=[];
 function drawChap(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); txt("Kapitel wählen",160,10,"#e8c44a","center",11,true); chapBoxes=[];
  CHAPS.forEach(([k,t,d],i)=>{ const y=22+i*22; const hl=mouse.y>=y&&mouse.y<y+20&&mouse.x>40&&mouse.x<280; chapBoxes.push([k,y]); g.fillStyle=hl?"#2a2440":"#17141f"; g.fillRect(px(40),px(y),px(240),px(20)); txt(t,160,y+1,hl?"#ffe060":"#e8e0c8","center",9,true); txt(d,160,y+11,"#a89a80","center",7,false); });
@@ -1411,6 +1411,7 @@ function chapClick(){ if(mouse.y>=182&&mouse.y<194){ mode="title"; return; } con
 async function startGame(ch){
  ST=JSON.parse(JSON.stringify(G0)); ST.endings=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]");
  ST.char=ch; ST.inv=CHARS[ch].start.slice(); ST.sta=CHARS[ch].sta; ST.flags={};
+ if(startAt==="paris"){ ST.inv=ST.inv.filter(k=>k!=="einladung"&&k!=="schluessel"); ST.flags.clubIntro=1; await parisStart(); return; }
  if(startAt==="zug"){ ST.inv=ST.inv.filter(k=>k!=="einladung"); ST.flags.clubIntro=1; await travel(); return; }
  if(startAt==="k1"){ await gotoRoom("auffahrt",[160,140],"back"); return; }
  if(startAt==="k4"){ Object.assign(ST.flags,{intro:1,halleIntro:1,salonIntro:1,adlerDa:1,gong:1,dinerIntro:1,dinerEnde:1,salonQuiet:1}); ST.inv.push("maske","programm"); await k4Start(); return; }
@@ -1436,13 +1437,13 @@ cv.addEventListener("mousemove",e=>{ [mouse.x,mouse.y]=toLogic(e); });
 cv.addEventListener("contextmenu",e=>e.preventDefault());
 cv.addEventListener("mousedown",e=>{ [mouse.x,mouse.y]=toLogic(e); unlock(); click(e.button===2); });
 addEventListener("wheel",e=>{ if(dlg&&dlg.opts.length>5){ dlg.off=Math.max(0,Math.min(dlg.opts.length-5,(dlg.off||0)+(e.deltaY>0?1:-1))); } },{passive:true});
-addEventListener("keydown",e=>{ if((e.key===" "||e.key==="Escape")&&mode==="cine"){ endCine(); return; } if(e.key===" "||e.key==="Escape"||e.key==="."){ if(sayResolve) sayResolve(); } if(e.key==="+"||e.key==="="){ setUserVol(MUS.user+0.1); } if(e.key==="-"||e.key==="_"){ setUserVol(MUS.user-0.1); } if(e.key==="m"||e.key==="M"){ MUS.on=!MUS.on; if(!MUS.on) musStop(); else musPlay(mode==="play"?ROOMS[ST.room].music:"titel"); toastTxt=MUS.on?"Musik an":"Musik aus"; toastUntil=performance.now()+1500; }
+addEventListener("keydown",e=>{ if(e.key==="Escape"&&mode==="puz"){ closePuz(false); return; } if((e.key===" "||e.key==="Escape")&&mode==="cine"){ endCine(); return; } if(e.key===" "||e.key==="Escape"||e.key==="."){ if(sayResolve) sayResolve(); } if(e.key==="+"||e.key==="="){ setUserVol(MUS.user+0.1); } if(e.key==="-"||e.key==="_"){ setUserVol(MUS.user-0.1); } if(e.key==="m"||e.key==="M"){ MUS.on=!MUS.on; if(!MUS.on) musStop(); else musPlay(mode==="play"?ROOMS[ST.room].music:"titel"); toastTxt=MUS.on?"Musik an":"Musik aus"; toastUntil=performance.now()+1500; }
  if(e.key==="F5"&&mode==="play"){ e.preventDefault(); save(); toastTxt="Gespeichert"; toastUntil=performance.now()+1500; } });
 let unlocked=false; function unlock(){ if(unlocked) return; unlocked=true; try{ new Audio().play().catch(()=>{}); }catch(_){} if(mode==="title"||mode==="select") musPlay("titel"); }
 
 function hotAt(x,y){ if(y>=SCN_H) return null; const R=ROOMS[ST.room];
- for(let i=R.hot.length-1;i>=0;i--){ const h=R.hot[i]; if(h.actor){ const a=actors[h.actor]; if(!a) continue; const s=a.sc||roomScale(a.y); const w=10*s, hh=78*s; if(x>a.x-w&&x<a.x+w&&y>a.y-hh&&y<Math.min(a.y,a.clip??999)) return h; } }
- for(const h of R.hot){ if(h.r&&x>=h.r[0]&&x<=h.r[2]&&y>=h.r[1]&&y<=h.r[3]) return h; }
+ for(let i=R.hot.length-1;i>=0;i--){ const h=R.hot[i]; if(h.when&&!h.when()) continue; if(h.actor){ const a=actors[h.actor]; if(!a) continue; const s=a.sc||roomScale(a.y); const w=10*s, hh=78*s; if(x>a.x-w&&x<a.x+w&&y>a.y-hh&&y<Math.min(a.y,a.clip??999)) return h; } }
+ for(const h of R.hot){ if(h.when&&!h.when()) continue; if(h.r&&x>=h.r[0]&&x<=h.r[2]&&y>=h.r[1]&&y<=h.r[3]) return h; }
  const ex=(EXTRAS[R.extras]||[]).slice().sort((a,b)=>b.y-a.y).find(e=>{ const s=e.sc||roomScale(e.y); return x>e.x-9*s&&x<e.x+9*s&&y>e.y-76*s&&y<Math.min(e.y,e.clip??999); });
  if(ex) return {id:"gaeste",n:"Gäste",walk:[Math.max(4,Math.min(316,ex.x+(ex.x<160?16:-16))),Math.min(142,ex.y+4)],face:ex.x<160?"left":"right"};
  return null; }
@@ -1454,6 +1455,7 @@ async function click(right){
  if(mode==="select"){ selectClick(); return; }
  if(mode==="cine"){ endCine(); return; }
  if(mode==="chap"){ chapClick(); return; }
+ if(mode==="puz"){ if(PUZ) PUZ.click(mouse.x,mouse.y,right); return; }
  if(mode==="ending"){ if(performance.now()-endingShow.start>1200){ const r=endingShow.resolve; endingShow=null; if(curAudio){ curAudio.pause(); curAudio=null; } mode="title"; r&&r(); } return; }
  if(sayResolve){ if(performance.now()-talkText.start>250) sayResolve(); return; }
  if(mode==="play"&&mouse.y<11&&mouse.x>228&&mouse.x<272){ setUserVol(MUS.user+(mouse.x<250?-0.1:0.1)); return; }
@@ -1579,10 +1581,12 @@ function drawScene(now){
  let ox=0; if(now-shake<500){ ox=Math.sin(now/20)*2*(1-(now-shake)/500); }
  const G0=g; g=gs; S=1; g.clearRect(0,0,W,SCN_H); g.save();
  if(bg.complete) g.drawImage(bg,0,0,W,SCN_H);
+ if(R.under) R.under(now); runAnims(now);
  // Flackern der Fenster
  if(ST.room==="auffahrt"&&Math.random()<0.02){ g.fillStyle="rgba(255,200,80,.05)"; g.fillRect(px(124),px(36),px(76),px(45)); }
  const list=Object.entries(actors).map(([id,a])=>({y:a.y,f:()=>drawActor(a,id,now)}));
  (EXTRAS[R.extras]||[]).forEach(e=>list.push({y:e.y,f:()=>drawExtra(e)}));
+ if(R.props) R.props(now).forEach(o=>list.push(o));
  list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  if(R.fg){ const f=img(R.fg); if(f.complete) g.drawImage(f,0,0,W,SCN_H); }
  g.restore(); g=G0; S=4; g.imageSmoothingEnabled=false; g.drawImage(scv,px(ox),0,px(W),px(SCN_H));
@@ -1715,9 +1719,9 @@ async function travel(){
  await playCine("abfahrt",[{t0:0.6,t1:8.4,text:"Freitag früh, Saint-Malo. Der Zug nach Paris setzt sich in Bewegung.",y:152,size:8}],9,"zug");
  removeItem("schluessel"); await gotoRoom("zug",[118,134],"right"); }
 async function zugAnkunft(){ zugSumm(false);
- await playCine("chartres",[{t0:1.2,t1:7,text:"In Chartres steht der Bahnsteig leer. Niemand ist ausgestiegen. Und doch ist er fort.",y:150,size:8},{t0:7.5,t1:14,text:"Paris. Février, Colette, eine Einladung auf den Namen „M. Lambert“. Samstagabend, Saint-Cloud.",y:150,size:8,col:"#e8c44a"}],15,"zug");
- note("Im Zug summte ein hagerer Mann – und verschwand in Chartres vom leeren Bahnsteig."); addItem("einladung"); ST.flags.prolog=1;
- await chapterCard("Kapitel 1","Die Auffahrt"); await gotoRoom("auffahrt",[160,140],"back"); }
+ await playCine("chartres",[{t0:1.2,t1:7,text:"In Chartres steht der Bahnsteig leer. Niemand ist ausgestiegen. Und doch ist er fort.",y:150,size:8},{t0:7.5,t1:13,text:"Paris, Gare Montparnasse. Févriers Laden liegt nur ein paar Straßen entfernt.",y:150,size:8,col:"#e8c44a"}],14,"zug");
+ note("Im Zug summte ein hagerer Mann – und verschwand in Chartres vom leeren Bahnsteig.");
+ await parisStart(); }
 async function chapterCard(a,b){ await playCine("karte",[{t0:0.2,t1:3.6,text:a,y:78,size:9,col:"#a89a80"},{t0:0.6,t1:3.6,text:b,y:94,size:16,col:"#e8c44a"}],4,null); }
 
 /* ---------------- Titel & Figurenwahl ---------------- */
@@ -1777,6 +1781,7 @@ function loop(now){
  else if(mode==="ending") drawEnding(now);
  else if(mode==="cine"&&cine) drawCine(now);
  else if(mode==="chap") drawChap(now);
+ else if(mode==="puz"&&PUZ) PUZ.draw(now);
  else {
   // Bewegung
   for(const id in actors){ const m=actors[id]; if(!m.walking) continue; const dx=m.tx-m.x, dy=m.ty-m.y, d=Math.hypot(dx,dy); const sp=0.05*dt*(0.45+roomScale(m.y)*0.9);
@@ -1792,8 +1797,419 @@ function loop(now){
  drawCursor();
  requestAnimationFrame(loop);
 }
+/* =====================================================================
+   Prolog · Paris – Le Chat Noir  (Rue Mouffetard, Buchladen, Hinterzimmer, Keller)
+   + Rätsel-Bildschirme (Regal, Buchstabenschloss, Tresor) und Kulissen-Animationen
+   ===================================================================== */
+/* ---------- Animationen auf der Kulisse ---------- */
+let ANIMS=[];
+function anim(dur,draw){ return new Promise(r=>{ ANIMS.push({t0:performance.now(),dur,draw,r}); }); }
+function runAnims(now){ ANIMS=ANIMS.filter(a=>{ const p=Math.min(1,(now-a.t0)/a.dur); try{ a.draw(p,now); }catch(e){} if(p>=1){ a.r(); return false; } return true; }); }
+// Kulissen-Ausschnitt eines anderen Bildes einblenden: dir = right | left | down | up | fade
+function wipe(name,rect,dir,dur){ img(name); return anim(dur,p=>{ const im=img(name); if(!im.complete) return; const [x,y,w,h]=rect; const e=p<0.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+  if(dir==="fade"){ g.globalAlpha=e; g.drawImage(im,x,y,w,h,x,y,w,h); g.globalAlpha=1; return; }
+  let cx=x,cy=y,cw=w,ch=h; if(dir==="right") cw=Math.max(1,Math.round(w*e)); else if(dir==="left"){ cw=Math.max(1,Math.round(w*e)); cx=x+w-cw; } else if(dir==="down") ch=Math.max(1,Math.round(h*e)); else if(dir==="up"){ ch=Math.max(1,Math.round(h*e)); cy=y+h-ch; }
+  g.drawImage(im,cx,cy,cw,ch,cx,cy,cw,ch); }); }
+function patch(name,rect){ const im=img(name); if(!im.complete) return; const [x,y,w,h]=rect; g.drawImage(im,x,y,w,h,x,y,w,h); }
+function prop(name,x,y,o={}){ const im=img(name); if(!im.complete||!im.width) return; const w=im.width*(o.s||1), h=im.height*(o.s||1); g.save(); g.imageSmoothingEnabled=false; if(o.a!=null) g.globalAlpha=o.a;
+  if(o.flip){ g.translate(Math.round(x+w/2),0); g.scale(-1,1); g.drawImage(im,0,Math.round(y-h),w,h); } else g.drawImage(im,Math.round(x-w/2),Math.round(y-h),w,h); g.restore(); }
+function sprFrame(spr,L,fr,x,y){ const im=img("spr_"+spr+"@"+L); if(!im.complete||!im.width) return; const FW=Math.round(im.width/25); g.drawImage(im,fr*FW,0,FW,im.height,Math.round(x-FW/2),Math.round(y-im.height),FW,im.height); }
+function sfx(kind){ if(!MUS.ctx||!MUS.on) return; const C=MUS.ctx, t=C.currentTime, o=C.createOscillator(), v=C.createGain(); o.connect(v); v.connect(C.destination);
+  const P={klick:[1800,0.05,0.12,"square"],klack:[420,0.09,0.18,"square"],tick:[2600,0.02,0.05,"square"],ok:[660,0.25,0.12,"triangle"],nein:[140,0.2,0.12,"sawtooth"],fauch:[300,0.35,0.06,"sawtooth"],knarr:[90,0.5,0.1,"sawtooth"]}[kind]||[440,0.1,0.1,"sine"];
+  o.type=P[3]; o.frequency.setValueAtTime(P[0],t); if(kind==="ok") o.frequency.setValueAtTime(P[0]*1.5,t+0.12); if(kind==="knarr"||kind==="fauch") o.frequency.exponentialRampToValueAtTime(P[0]*0.6,t+P[1]);
+  v.gain.setValueAtTime(P[2]*MUS.user,t); v.gain.exponentialRampToValueAtTime(0.0001,t+P[1]); o.start(t); o.stop(t+P[1]+0.02); }
+
+/* ---------- Rätsel-Bildschirme ---------- */
+let PUZ=null;
+function openPuz(p){ return new Promise(r=>{ PUZ=Object.assign(p,{resolve:r,t0:performance.now(),msg:p.msg||""}); mode="puz"; }); }
+function closePuz(v){ if(!PUZ) return; const r=PUZ.resolve; PUZ=null; mode="play"; r&&r(v); }
+function pimg(n,x,y,w,h){ const im=img(n); if(!im.complete||!im.width) return; g.imageSmoothingEnabled=false; g.drawImage(im,px(x),px(y),px(w??im.width),px(h??im.height)); }
+function puzFrame(title){ g.fillStyle="#08070c"; g.fillRect(0,0,px(W),px(H)); }
+function puzFoot(){ g.fillStyle="#000"; g.fillRect(0,px(180),px(W),px(20)); if(PUZ.msg) txt(PUZ.msg,8,184,"#e8e0c8","left",7,false);
+  const hl=mouse.y>=182&&mouse.x>=270; txt("Zurück",312,184,hl?"#ffe060":"#9ad0ff","right",8,false); }
+function puzBack(x,y){ if(y>=182&&x>=270){ closePuz(false); return true; } return false; }
+
+// 1) Regal: sechs Bände in die richtige Reihenfolge bringen
+const BOOKS=[{k:"bierce",n:"BIERCE",img:"puz_buch0",col:"blau",L:"H"},{k:"baudelaire",n:"BAUDELAIRE",img:"puz_buch1",col:"rot",L:"A"},{k:"poe",n:"POE",img:"puz_buch2",col:"schwarz",L:"S"},
+ {k:"chambers",n:"CHAMBERS",img:"puz_buch3",col:"gelb",L:"T"},{k:"nerval",n:"NERVAL",img:"puz_buch4",col:"grün",L:"U"},{k:"hugo",n:"HUGO",img:"puz_buch5",col:"braun",L:"R"}];
+const REGAL_HINT=["Für M. A., der die Ordnung kennt:","1. Der blaue Band beginnt die Reihe ganz links.","2. Der rote steht unmittelbar neben dem blauen.","3. Chambers folgt direkt rechts auf Poe.","4. Nerval steht irgendwo rechts von Chambers.","5. Der braune Band lehnt an einer der Seitenwände.","Dann sprechen die Rücken. – F."];
+function regalPuz(){ ST.regal=ST.regal||[5,2,0,4,1,3]; let sel=-1, solvedAt=0, showHint=false;
+ const X=i=>34+i*44, ok=()=>ST.regal.every((b,i)=>b===i);
+ return openPuz({msg:"Klick auf zwei Bände, um sie zu tauschen.",
+  draw(now){ puzFrame(); pimg("puz_regal",0,0,320,180);
+   ST.regal.forEach((b,i)=>{ const B=BOOKS[b], up=(i===sel?7:0); pimg(B.img,X(i),146-100-up,28,100);
+    g.save(); g.translate(px(X(i)+14),px(98-up)); g.rotate(-Math.PI/2); g.font=`${6*S}px Px, monospace`; g.textAlign="center"; g.textBaseline="middle"; g.lineWidth=S; g.strokeStyle="#000"; g.strokeText(B.n,0,0); g.fillStyle="#e8c870"; g.fillText(B.n,0,0); g.restore();
+    if(solvedAt){ const a=Math.min(1,(now-solvedAt)/900); g.globalAlpha=a; txt(B.L,X(i)+14,54,"#ffe68a","center",11,true); g.globalAlpha=1; } });
+   if(!solvedAt){ const hl=mouse.y>=182&&mouse.x<120&&ST.inv.includes("zettel"); if(ST.inv.includes("zettel")) txt("Zettel lesen",120,184,hl?"#ffe060":"#9ad0ff","left",8,false); }
+   if(showHint){ g.fillStyle="rgba(228,216,188,.96)"; g.fillRect(px(30),px(12),px(260),px(100)); REGAL_HINT.forEach((l,i)=>txt(l,40,18+i*13,"#2a1c10","left",7,false)); }
+   puzFoot(); if(solvedAt&&now-solvedAt>2600) closePuz(true); },
+  click(x,y){ if(solvedAt) return; if(showHint){ showHint=false; return; } if(puzBack(x,y)) return;
+   if(y>=182&&x>=120&&x<200&&ST.inv.includes("zettel")){ showHint=true; return; }
+   const i=Math.floor((x-30)/44); if(y<40||y>150||i<0||i>5||x<X(i)-2||x>X(i)+30) return;
+   if(sel<0){ sel=i; sfx("tick"); return; } if(sel===i){ sel=-1; return; }
+   const t=ST.regal[sel]; ST.regal[sel]=ST.regal[i]; ST.regal[i]=t; sel=-1; sfx("klack");
+   if(ok()){ solvedAt=performance.now(); PUZ.msg="Auf den Rücken glimmen goldene Buchstaben auf."; sfx("ok"); } } }); }
+
+// 2) Buchstabenschloss mit sechs Walzen
+function schlossPuz(){ ST.lock=ST.lock||[0,0,0,0,0,0]; const AB="ABCDEFGHIJKLMNOPQRSTUVWXYZ", WX=[107,128,149,170,191,212]; let done=0;
+ return openPuz({msg:"Oben klicken: vorwärts · unten: rückwärts.",
+  draw(now){ puzFrame(); pimg("puz_schloss",0,0,320,180);
+   WX.forEach((x,i)=>{ const hl=Math.abs(mouse.x-x)<9&&mouse.y>56&&mouse.y<104; g.fillStyle=hl?"rgba(255,240,180,.18)":"rgba(0,0,0,0)"; g.fillRect(px(x-8),px(60),px(16),px(40));
+    const c=ST.lock[i]; txt(AB[(c+25)%26],x,63,"rgba(60,40,20,.45)","center",7,false); txt(AB[c],x,74,"#2a1808","center",12,false); txt(AB[(c+1)%26],x,91,"rgba(60,40,20,.45)","center",7,false); });
+   puzFoot(); if(done&&now-done>1200) closePuz(true); },
+  click(x,y){ if(done) return; if(puzBack(x,y)) return; const i=WX.findIndex(wx=>Math.abs(x-wx)<9); if(i<0||y<52||y>108) return;
+   ST.lock[i]=(ST.lock[i]+(y<80?1:25))%26; sfx("tick");
+   if(ST.lock.map(c=>AB[c]).join("")==="HASTUR"){ done=performance.now(); sfx("klick"); PUZ.msg="Klick. Der Bügel springt auf."; } } }); }
+
+// 3) Tresor mit drei Zahlenscheiben
+function tresorPuz(){ ST.safe=ST.safe||[0,0,0]; const DX=[75,134,195]; let done=0, shake=0;
+ return openPuz({msg:"Scheibe links/rechts anklicken: −1/+1 · Rechtsklick: ±10 · dann den Griff.",
+  draw(now){ puzFrame(); pimg("puz_tresor",0,0,320,180);
+   DX.forEach((x,i)=>{ const v=ST.safe[i]; g.save(); g.translate(px(x),px(75)); g.rotate(v/100*Math.PI*2); g.fillStyle="#3a2a10"; g.fillRect(px(-1),px(-21),px(2),px(6)); g.restore();
+    g.fillStyle="#120e08"; g.fillRect(px(x-11),px(101),px(22),px(11)); txt(String(v).padStart(2,"0"),x,102,"#f0d890","center",9,false);
+    const hl=Math.hypot(mouse.x-x,mouse.y-75)<24; if(hl) txt(mouse.x<x?"−":"+",mouse.x<x?x-30:x+30,70,"#ffe060","center",10,true); });
+   const hh=mouse.x>244&&mouse.x<270&&mouse.y>70&&mouse.y<100; txt("Griff",257,112,hh?"#ffe060":"#9ad0ff","center",7,true);
+   puzFoot(); if(done&&now-done>1300) closePuz(true); },
+  click(x,y,right){ if(done) return; if(puzBack(x,y)) return;
+   const i=DX.findIndex(dx=>Math.hypot(x-dx,y-75)<24); if(i>=0){ const d=(right?10:1)*(x<DX[i]?-1:1); ST.safe[i]=(ST.safe[i]+d+100)%100; sfx("tick"); return; }
+   if(x>244&&x<270&&y>70&&y<100){ if(ST.safe.join("-")==="95-14-2"){ done=performance.now(); sfx("klack"); PUZ.msg="Schwer, langsam schwingt die Tür auf."; } else { sfx("nein"); PUZ.msg="Der Griff rührt sich keinen Millimeter."; } } } }); }
+
+/* ---------- Gegenstände ---------- */
+Object.assign(ITEMS,{
+ sardine:{n:"Sardine",icon:"sardine",look:"Eine silbrige Sardine, noch kalt vom Eis. Madame Picard meint, sie sei für Mephisto. Ich hoffe, sie meint die Katze."},
+ ladenschluessel:{n:"Ladenschlüssel",icon:"ladenschluessel",look:"Ein Messingschlüssel, der Griff ist ein Katzenkopf. Er lag unter dem Blumentopf – wie jeder in der Straße weiß."},
+ zettel:{n:"Févriers Zettel",icon:"zettel",look:"„Für M. A., der die Ordnung kennt: 1. Der blaue Band beginnt die Reihe ganz links. 2. Der rote steht unmittelbar neben dem blauen. 3. Chambers folgt direkt rechts auf Poe. 4. Nerval steht irgendwo rechts von Chambers. 5. Der braune Band lehnt an einer der Seitenwände. Dann sprechen die Rücken. – F.“"},
+ theaterzettel:{n:"Theaterzettel",icon:"theaterzettel",look:"THÉÂTRE DE L'ŒUVRE · Uraufführung: LE ROI EN JAUNE · Drame en deux actes · 13 décembre 1895. Quer darüber gestempelt: INTERDIT – verboten."},
+ eisenschluessel:{n:"Eisenschlüssel",icon:"eisenschluessel",look:"Ein kleiner, schwarzer Schlüssel. Er steckte im Bauch der schwarzen Porzellankatze."}});
+
+/* ---------- Musik ---------- */
+Object.assign(SONGS,{
+ // Paris: Musette-Walzer, Akkordeon über Gitarren-Bass – ein bisschen zu langsam, ein bisschen zu traurig
+ paris:{bpm:92,steps:12,parts:[
+  {wave:"tri",v:0.26,r:0.04,pat:P(`A2 . . . E3C4 . . . E3C4 . . .  E2 . . . E3B3 . . . E3B3 . . .  A2 . . . E3C4 . . . E3C4 . . .  D3 . . . F3A3 . . . F3A3 . . .
+                    G2 . . . D3B3 . . . D3B3 . . .  C3 . . . E3G3 . . . E3G3 . . .  F2 . . . C3A3 . . . C3A3 . . .  E2 . . . B2G#3 . . . E3B3 . . .`)},
+  {wave:"p25",v:0.10,vib:1,echo:1,pat:P(`E5 - - - A5 - - - C6 - B5 A5  G#5 - - - B5 - - - E5 - - -  A5 - - - C6 - - - E6 - D6 C6  D6 - - - - - - - . . . .
+                    D6 - - - B5 - G5 - B5 - A5 G5  E5 - - - G5 - - - C6 - B5 A5  A5 - - - F5 - - - A5 - G5 F5  E5 - - - - - - - G#5 - - -`)},
+  {wave:"p12",v:0.035,echo:1,pat:P(`. . . . C5 . . . C5 . . .  . . . . B4 . . . B4 . . .  . . . . C5 . . . C5 . . .  . . . . A4 . . . A4 . . .
+                    . . . . B4 . . . B4 . . .  . . . . G4 . . . G4 . . .  . . . . A4 . . . A4 . . .  . . . . G#4 . . . B4 . . .`)}]},
+ // Buchladen: Spieluhr zwischen den Regalen, Staub im Licht
+ laden:{bpm:66,steps:12,parts:[
+  {wave:"tri",v:0.22,r:0.06,pat:P(`D3 . . . . . A2 . . . . .  Bb2 . . . . . F2 . . . . .  G2 . . . . . D3 . . . . .  A2 . . . . . E2 . . . . .`)},
+  {wave:"sine",v:0.11,echo:1,r:0.3,pat:P(`F5 . A5 . D6 . A5 . F5 . E5 .  D5 . F5 . Bb5 . F5 . D5 . C5 .  Bb4 . D5 . G5 . D5 . Bb4 . A4 .  C#5 . E5 . A5 . E5 . C#5 . E5 .`)}]},
+ // Keller: Tropfen, ein tiefer Ton, der nicht aufhört
+ keller:{bpm:52,steps:16,parts:[
+  {wave:"saw",v:0.05,lp:420,a:1.2,r:1.5,sus:1,pat:P(`D2 - - - - - - - - - - - - - - -  D2 - - - - - - - - - - - - - - -  Eb2 - - - - - - - - - - - - - - -  D2 - - - - - - - - - - - - - - -`)},
+  {wave:"sine",v:0.07,echo:1,pat:P(`. . . . . . . . . . A5 . . . . .  . . . . . F5 . . . . . . . . . .  . . . . . . . . . . . . Bb5 . . .  . . A5 . . . . . . . . . . . . .`)}]},
+ // Arbeitszimmer: langsames Pendel, zwei Töne, die sich nicht einigen können
+ arbeit:{bpm:60,steps:16,parts:[
+  {drum:1,pat:P(`h . . . . . . . h . . . . . . .`)},
+  {wave:"tri",v:0.24,r:0.08,pat:P(`C3 . . . . . . . G2 . . . . . . .  Ab2 . . . . . . . Eb3 . . . . . . .  F2 . . . . . . . C3 . . . . . . .  G2 . . . . . . . B2 . . . . . . .`)},
+  {wave:"p25",v:0.07,vib:1,echo:1,pat:P(`. . . . Eb5 - - - D5 - - - . . . .  . . . . C5 - - - Eb5 - - - . . . .  . . . . Ab4 - - - G4 - - - . . . .  . . . . F4 - - - G4 - - - - - - -`)}]},
+ // Bibliothek: Pizzicato zwischen hohen Regalen
+ biblio:{bpm:84,steps:16,parts:[
+  {wave:"tri",v:0.22,r:0.05,pat:P(`E2 . . . B2 . . . E2 . . . B2 . . .  C2 . . . G2 . . . C2 . . . G2 . . .  A1 . . . E2 . . . A1 . . . E2 . . .  B1 . . . F#2 . . . B1 . . . D#2 . . .`)},
+  {wave:"p12",v:0.05,r:0.02,echo:1,pat:P(`. . G4 . . . B4 . . . E5 . . . B4 .  . . G4 . . . C5 . . . E5 . . . C5 .  . . E4 . . . A4 . . . C5 . . . A4 .  . . F#4 . . . B4 . . . D#5 . . . F#5 .`)}]},
+ // Wintergarten: feuchte Wärme, Harfe, Grillen
+ winter:{bpm:70,steps:12,parts:[
+  {wave:"sine",v:0.09,echo:1,r:0.5,pat:P(`Ab4 C5 Eb5 G5 Eb5 C5 Ab4 C5 Eb5 G5 Eb5 C5  F4 Ab4 C5 Eb5 C5 Ab4 F4 Ab4 C5 Eb5 C5 Ab4  Db4 F4 Ab4 C5 Ab4 F4 Db4 F4 Ab4 C5 Ab4 F4  Eb4 G4 Bb4 Db5 Bb4 G4 Eb4 G4 Bb4 Db5 Bb4 G4`)},
+  {wave:"tri",v:0.2,r:0.1,pat:P(`Ab2 . . . . . . . . . . .  F2 . . . . . . . . . . .  Db2 . . . . . . . . . . .  Eb2 . . . . . . . . . . .`)}]}});
+if(ROOMS.arbeitszimmer&&!ROOMS.arbeitszimmer.music){ ROOMS.arbeitszimmer.music="arbeit"; }
+if(ROOMS.bibliothek) ROOMS.bibliothek.music="biblio";
+if(ROOMS.wintergarten) ROOMS.wintergarten.music="winter";
+
+/* ---------- Räume ---------- */
+ROOMS.mouffetard={get bg(){ return ST&&ST.flags.ladenOffen?"mouffetard_offen":"mouffetard"; },music:"paris",musvol:0.9,name:"Rue Mouffetard",
+ walk:[[4,143],[316,143],[316,117],[4,117]], scale:[117,0.68,144,0.82],
+ actors:{picard:{spr:"picard",x:60,y:123,face:"front",name:"Madame Picard",col:"#f0c8a0"}},
+ hot:[
+  {id:"katze",n:"Schwarze Katze",r:[205,68,219,86],walk:[212,120],face:"back",when:()=>!ST.flags.katzeWeg},
+  {id:"topf",n:"Blumentopf",r:[203,80,223,110],walk:[212,120],face:"back"},
+  {id:"fermé",n:"Schild an der Tür",r:[183,62,194,72],walk:[187,119],face:"back"},
+  {id:"tuer",n:"Ladentür",r:[172,38,202,108],walk:[187,119],face:"back",get exit(){ return !!(ST&&ST.flags.ladenOffen); }},
+  {id:"schaufenster",n:"Schaufenster",r:[100,38,166,86],walk:[132,120],face:"back"},
+  {id:"schild",n:"Ladenschild",r:[90,22,216,36],walk:[150,121],face:"back"},
+  {id:"stand",n:"Fischstand",r:[0,72,76,110],walk:[84,124],face:"left"},
+  {id:"bogen",n:"Torbogen zum Hof",r:[230,34,288,108],walk:[258,119],face:"back"},
+  {id:"laterne",n:"Gaslaterne",r:[292,14,308,115],walk:[290,126],face:"right"},
+  {id:"picard",n:"Madame Picard",actor:"picard",walk:[84,126],face:"left"}],
+ props(now){ const o=[]; const K=ST.flags; if(!K.katzeWeg&&!K._katzeSpringt) o.push({y:84,f:()=>prop("pr_katze",212,85)}); return o; },
+ enter:async()=>{ if(ST.flags.parisIntro) return; ST.flags.parisIntro=1;
+  await narr("Paris, Samstag, 17. Oktober 1925. Rue Mouffetard, kurz nach zehn Uhr morgens. Es nieselt.");
+  await say(ME(),line({hale:"Le Chat Noir. Févriers Laden. Er sieht aus, als hätte ihn seit Tagen niemand mehr geöffnet.",marchand:"Die Mouffe. Hier habe ich mit sechzehn gesungen, für Kleingeld und Kastanien. Der Buchladen war damals schon alt.",morrow:"Rollläden halb unten, kein Licht. Sieht nicht nach einem Laden aus, der Kunden erwartet.",albers:"Der Absender des Briefes. Wenn Février noch lebt, ist er der einzige, der weiß, was Henry gelesen hat.",ashby:"Was für eine Fassade. Das Grün ist genau die Farbe von altem Kupfer, kurz bevor es zu Gift wird."}));
+  note("Paris: Févriers Buchladen „Le Chat Noir“ in der Rue Mouffetard ist verschlossen."); }};
+
+ACT.mouffetard={
+ "look:katze":()=>say(ME(),"Eine schwarze Katze thront im Blumentopf neben der Tür, als hätte sie ihn gekauft. Sie sieht mich an, ohne zu blinzeln."),
+ "take:katze":()=>katzeFaucht(), "push:katze":()=>katzeFaucht(), "pull:katze":()=>katzeFaucht(), "use:katze":()=>katzeFaucht(),
+ "talk:katze":()=>say(ME(),line({marchand:"„Minou, minou …“ Sie gähnt mich an. Ein Publikum, das ich nicht erreiche.",default:"„Na, Kleine?“ Sie legt die Ohren an. Ein Gespräch unter Fremden."})),
+ "give:katze:sardine":()=>katzeFuettern(), "use:sardine:katze":()=>katzeFuettern(), "use:katze:sardine":()=>katzeFuettern(),
+ "look:topf":()=>say(ME(),ST.flags.katzeWeg?(ST.flags.ladenSchl?"Ein Topf mit welken Geranien. Darunter nur noch ein Abdruck im Dreck.":"Ein Topf mit welken Geranien. Jetzt, wo die Katze fort ist, sehe ich: Er steht nicht ganz gerade."):"Ein Topf mit welken Geranien. Die Katze sitzt mitten darin."),
+ "take:topf":()=>topfHeben(), "push:topf":()=>topfHeben(), "pull:topf":()=>topfHeben(), "use:topf":()=>topfHeben(),
+ "look:fermé":()=>say(ME(),"„FERMÉ“. Darunter, mit zittriger Hand: „Pour M. A. – vous savez où.“ – Für M. A. – Sie wissen, wo."),
+ "take:fermé":()=>say(ME(),"Das Schild lasse ich hängen. Es ist für Henry. Vielleicht ist es jetzt für mich."),
+ "look:tuer":()=>say(ME(),ST.flags.ladenOffen?"Die Tür steht offen. Drinnen riecht es nach Papier, Staub und kaltem Tabak.":"Eine grün gestrichene Glastür. Abgeschlossen. Hinter dem Glas ist alles dunkel."),
+ "open:tuer":()=>ST.flags.ladenOffen?gotoRoom("laden",[30,126],"right"):say(ME(),"Abgeschlossen."),
+ "use:tuer":()=>ST.flags.ladenOffen?gotoRoom("laden",[30,126],"right"):say(ME(),"Abgeschlossen. Ich bräuchte einen Schlüssel."),
+ "push:tuer":()=>say(ME(),"Ich drücke dagegen. Das Schloss hält, das Glas zittert."),
+ "use:tuer:ladenschluessel":()=>ladenAuf(), "use:ladenschluessel:tuer":()=>ladenAuf(),
+ "look:schaufenster":()=>say(ME(),"Bücher, vergilbte Stiche, ein ausgestopfter Rabe. Ganz hinten, im Halbdunkel, steht ein aufgeschlagenes Buch auf einem Ständer. Die Seiten wirken leer – oder gelb."),
+ "look:schild":()=>say(ME(),"LE CHAT NOIR · LIBRAIRIE. Eine goldene Katze im Schild. Sie sitzt genauso da wie die echte."),
+ "look:stand":()=>say(ME(),"Sardinen und Makrelen auf Eis, daneben Lauch, Zwiebeln und späte Tomaten. Madame Picards Reich."),
+ "take:stand":()=>say(ME(),"Ich stehle keiner Pariser Fischhändlerin den Fisch. Ich hänge an meinen Fingern."),
+ "look:bogen":()=>say(ME(),"Ein Torbogen in einen engen Hof. Wäscheleinen, eine Pumpe, Pfützen. Kein Mensch."),
+ "use:bogen":()=>say(ME(),ST.flags.katzeWeg?"Dort ist die Katze verschwunden. Ich habe hier draußen mehr zu tun als sie.":"Im Hof ist nichts als Regen."),
+ "look:laterne":()=>say(ME(),"Eine Gaslaterne, die jemand vergessen hat auszuschalten. Sie brennt am helllichten Vormittag."),
+ "look:picard":()=>say(ME(),"Eine kräftige Frau mit roten Händen und einer Schürze, die schon viele Fische überlebt hat."),
+ "talk:picard":()=>talkPicard(),
+ "give:picard:brief":()=>say("picard","„Févriers Krakelei. Die kenn ich. Dann sind Sie wohl der Engländer, auf den er gewartet hat. Oder einer davon.“")};
+async function katzeFaucht(){ if(ST.flags.katzeWeg) return; sfx("fauch"); await narr("Die Katze faucht. Eine Pfote schnellt vor – die Krallen sind schneller als meine Hand."); await say(ME(),line({morrow:"Schon gut, schon gut. Ich hab im Krieg gelernt, wann man sich zurückzieht.",default:"Schon gut. Ich habe verstanden."})); }
+async function katzeFuettern(){ if(ST.flags.katzeWeg) return say(ME(),"Die Katze ist fort."); removeItem("sardine");
+ await narr("Ich lege die Sardine auf das Pflaster vor den Topf. Die Katze sieht erst mich an, dann den Fisch. Dann springt sie.");
+ ST.flags._katzeSpringt=1; sfx("tick");
+ await anim(1300,p=>{ let x,y,n="pr_katze_sprung",fl=true,a=1; if(p<0.45){ const q=p/0.45; x=212+q*12; y=85+q*q*30-Math.sin(q*Math.PI)*10; } else if(p<0.65){ x=224; y=115; n="pr_katze"; fl=false; } else { const q=(p-0.65)/0.35; x=224+q*36; y=115-q*6; a=1-q; }
+  prop(n,x,y,{flip:fl,a}); });
+ delete ST.flags._katzeSpringt; ST.flags.katzeWeg=1;
+ await narr("Sie packt den Fisch mit den Zähnen und verschwindet mit hochgestelltem Schwanz im Torbogen.");
+ if(ST.char==="ashby") await say(ME(),"Was für ein Abgang. Wenn ich das malen könnte, würde ich nie wieder Menschen malen."); }
+async function topfHeben(){ if(!ST.flags.katzeWeg) return katzeFaucht(); if(ST.flags.ladenSchl) return say(ME(),"Unter dem Topf liegt nichts mehr.");
+ ST.flags.ladenSchl=1; addItem("ladenschluessel"); await narr("Ich kippe den Topf an. Darunter, in einer Mulde aus nasser Erde: ein Messingschlüssel mit einem Katzenkopf als Griff.");
+ await say(ME(),"„Sie wissen, wo.“ Ja. Jetzt weiß ich es."); }
+async function ladenAuf(){ if(ST.flags.ladenOffen) return say(ME(),"Die Tür ist schon offen."); await walkTo(187,119); setFace("me","back");
+ sfx("klick"); await sleep(250); sfx("knarr"); await wipe("mouffetard_offen",[168,36,38,74],"left",900); ST.flags.ladenOffen=1; removeItem("ladenschluessel");
+ await narr("Der Schlüssel dreht sich schwer. Eine Glocke über der Tür bimmelt – viel zu laut in der stillen Straße."); }
+async function talkPicard(){ const F=ST.flags;
+ if(!F.picard1){ F.picard1=1; await say("picard","„Sie stehen jetzt seit fünf Minuten vor Févriers Laden. Kaufen werden Sie da heute nichts. Der Alte hat seit zwei Tagen zu.“"); }
+ while(true){ const o=[{t:"Kennen Sie Monsieur Février gut?",k:"wer"},{t:"Gibt es einen Zweitschlüssel?",k:"schl"}];
+  if(F.picSchl&&!F.picFisch&&!F.katzeWeg) o.push({t:"Könnte ich einen Fisch für die Katze bekommen?",k:"fisch"});
+  o.push({t:"Ist Ihnen in den letzten Nächten etwas aufgefallen?",k:"nacht"},{t:"Danke, Madame.",k:"bye"});
+  const k=await choose(o);
+  if(k==="wer"){ await say("picard","„Seit dreißig Jahren verkauft er Bücher, die keiner liest, an Leute, die keiner kennt. Er grüßt immer. Seit Dienstag grüßt er nicht mehr. Und er hat seine Katze nicht gefüttert. Das hat er noch nie vergessen.“"); }
+  else if(k==="schl"){ F.picSchl=1; await say("picard","„Unter dem Blumentopf, wie jeder in der Straße weiß.“ Sie lacht kurz. „Aber Mephisto sitzt drauf. Wer dem zu nahe kommt, blutet. Die Bestie hat Hunger.“"); note("Madame Picard: Der Zweitschlüssel liegt unter dem Blumentopf – aber die Katze Mephisto sitzt darauf und hat Hunger."); }
+  else if(k==="fisch"){ F.picFisch=1; addItem("sardine"); await say("picard","„Für Mephisto?“ Sie wischt sich die Hände an der Schürze ab und reicht mir eine Sardine. „Geschenkt. Aber wenn Sie den Alten finden, sagen Sie ihm, er schuldet mir zwei.“"); }
+  else if(k==="nacht"){ await say("picard","„Donnerstagnacht.“ Sie senkt die Stimme. „Ein Mann in Grau, mit Melone. Stand unter der Laterne und summte. Stundenlang, dieselben vier Töne. Als ich die Läden aufmachte, war er weg.“");
+   await say("picard","„Seitdem macht Février kein Licht mehr. Nur unten, im Kellerfenster zum Hof, flackert manchmal was.“"); note("Madame Picard: Donnerstagnacht summte ein Mann mit Melone vor dem Laden. Seitdem brennt nur im Keller Licht.");
+   if(ST.flags.prologSumm!==0) await say(ME(),line({hale:"Ein Mann in Grau, der summt. Ich habe ihn im Zug gesehen. Und dann nicht mehr.",default:"Ein Mann mit Melone, der summt. Den kenne ich aus dem Zug."})); }
+  else return; } }
+
+ROOMS.laden={get bg(){ return ST&&ST.flags.teppich?"laden_luke":"laden"; },music:"laden",musvol:0.9,name:"Le Chat Noir · Buchladen",
+ walk:[[14,143],[306,143],[298,108],[22,108]], scale:[108,0.84,144,1.0],
+ hot:[
+  {id:"luke",n:"Falltür",r:[124,118,192,144],walk:[158,116],face:"front",when:()=>ST.flags.teppich},
+  {id:"teppich",n:"Teppich",r:[30,110,290,144],walk:[150,124],face:"front",when:()=>!ST.flags.teppich},
+  {id:"teppich2",n:"Zusammengerollter Teppich",r:[246,118,318,144],walk:[262,122],face:"right",when:()=>ST.flags.teppich},
+  {id:"leiter",n:"Bibliotheksleiter",r:[61,6,84,104],walk:[76,110],face:"back",when:()=>!ST.flags.leiterR},
+  {id:"leiter",n:"Bibliotheksleiter",r:[189,6,212,104],walk:[204,110],face:"back",when:()=>ST.flags.leiterR},
+  {id:"zettel",n:"Umschlag",r:[140,66,160,74],walk:[150,110],face:"back",when:()=>!ST.flags.zettel},
+  {id:"kassenbuch",n:"Kassenbuch",r:[138,66,162,74],walk:[150,110],face:"back"},
+  {id:"kasse",n:"Registrierkasse",r:[114,48,136,72],walk:[126,110],face:"back"},
+  {id:"lampe",n:"Tischlampe",r:[164,52,182,72],walk:[172,110],face:"back"},
+  {id:"uhr",n:"Wanduhr",r:[136,8,148,30],walk:[142,110],face:"back"},
+  {id:"luecke",n:"Lücke im Regal",r:[204,36,236,52],walk:[218,110],face:"back"},
+  {id:"oben",n:"Oberstes Regalbrett",r:[160,4,236,16],walk:[204,110],face:"back"},
+  {id:"regal",n:"Bücherregal",r:[54,4,236,100],walk:[120,110],face:"back"},
+  {id:"theke",n:"Ladentheke",r:[100,72,204,110],walk:[150,112],face:"back"},
+  {id:"schloss",n:"Buchstabenschloss",r:[276,56,287,72],walk:[268,112],face:"back"},
+  {id:"vorhang",n:"Vorhang",r:[248,18,278,106],walk:[262,110],face:"back",get exit(){ return !!(ST&&ST.flags.hzOffen); }},
+  {id:"plakat",n:"Plakat",r:[294,0,318,66],walk:[292,114],face:"back"},
+  {id:"tuer",n:"Ladentür",r:[4,12,40,108],walk:[24,124],face:"left",exit:true}],
+ under(now){ const F=ST.flags; if(F.lukeOffen){ g.fillStyle="rgba(6,4,2,.92)"; g.fillRect(132,121,52,22); g.fillStyle="rgba(255,190,90,.10)"; g.fillRect(136,124,44,18); } },
+ props(now){ const o=[]; if(!ST.flags._leiterAnim) o.push({y:104,f:()=>prop("pr_leiter",ST.flags.leiterR?200:72,104)}); return o; },
+ enter:async()=>{ if(ST.flags.ladenIntro) return; ST.flags.ladenIntro=1;
+  await narr("Drinnen ist es still wie in einer Kirche, in der niemand mehr betet. Regale bis unter die Decke, eine Theke, eine stehen gebliebene Uhr.");
+  await say(ME(),line({hale:"Ein Chambers in Erstausgabe, ein Nerval mit Widmung … Février hat einen ausgezeichneten Geschmack. Und einen furchtbaren.",albers:"Kein Staub auf der Theke. Jemand war vor kurzem noch hier.",default:"Monsieur Février? … Niemand antwortet."})); }};
+
+ACT.laden={
+ "look:tuer":()=>say(ME(),"Die Ladentür. Draußen hängt der Regen in der Luft wie ein Vorhang."),
+ "use:tuer":()=>gotoRoom("mouffetard",[187,122],"front"), "open:tuer":()=>gotoRoom("mouffetard",[187,122],"front"),
+ "look:zettel":()=>say(ME(),"Auf der Theke liegt ein Umschlag. „Pour M. Ashcombe“, in derselben zittrigen Schrift wie an der Tür."),
+ "take:zettel":()=>zettelNehmen(), "open:zettel":()=>zettelNehmen(), "use:zettel":()=>zettelNehmen(),
+ "look:kassenbuch":()=>kassenbuch(), "open:kassenbuch":()=>kassenbuch(), "use:kassenbuch":()=>kassenbuch(),
+ "take:kassenbuch":()=>say(ME(),"Das Kassenbuch gehört hierher. Ich lese, ich nehme nicht."),
+ "look:kasse":()=>say(ME(),"Eine Registrierkasse aus Messing, so verschnörkelt wie ein Altar. Auf der Anzeige: 0 Francs 00."),
+ "open:kasse":()=>say(ME(),"Die Lade springt auf: drei Francs, ein Hosenknopf und ein Zettel mit nur einem Wort: „Assez.“ – Genug. Ich schiebe sie wieder zu."),
+ "use:kasse":()=>{ sfx("klack"); return say(ME(),"Ich drücke eine Taste. Pling. Die Anzeige springt auf 18. Ich habe keine 18 gedrückt."); },
+ "look:lampe":()=>say(ME(),"Eine grüne Bankierslampe. Sie brennt. Jemand hat sie angelassen – oder angemacht, kurz bevor ich kam."),
+ "look:uhr":()=>say(ME(),"Die Wanduhr steht auf zehn nach drei. Das Pendel hängt still, als hätte es Angst, sich zu bewegen."),
+ "look:regal":()=>say(ME(),line({hale:"Poe, Baudelaire, Bierce, Nerval, Chambers … die Bibliothek eines Mannes, der wusste, wonach er sucht. Und es gefunden hat.",default:"Tausende Bücher, eng an eng. Die meisten französisch, einige englisch, ein paar in einer Schrift, die ich nicht kenne."})),
+ "take:regal":()=>say(ME(),"Irgendein Buch? Nein. Février hat mir gesagt, welche. Ich muss nur zuhören."),
+ "look:luecke":()=>say(ME(),"Auf einem Brett stehen sechs Bände lose durcheinander, als hätte jemand sie absichtlich falsch eingeräumt."),
+ "use:luecke":()=>regalOeffnen(), "take:luecke":()=>regalOeffnen(), "push:luecke":()=>regalOeffnen(), "pull:luecke":()=>regalOeffnen(), "open:luecke":()=>regalOeffnen(),
+ "look:oben":()=>say(ME(),"Das oberste Brett, gut vier Meter hoch. Ohne Leiter komme ich da nicht hin."),
+ "take:oben":()=>obenGreifen(), "use:oben":()=>obenGreifen(),
+ "look:leiter":()=>say(ME(),"Eine Bibliotheksleiter auf einer Messingschiene. Sie lässt sich an den Regalen entlang schieben."),
+ "push:leiter":()=>leiterSchieben(), "pull:leiter":()=>leiterSchieben(),
+ "use:leiter":()=>leiterSteigen(), "take:leiter":()=>say(ME(),"Die Leiter hängt in der Schiene. Ich kann sie schieben, nicht mitnehmen."),
+ "look:theke":()=>say(ME(),"Eine schwere Eichentheke. Darauf: die Kasse, die Lampe, das Kassenbuch."),
+ "look:teppich":()=>say(ME(),"Ein abgetretener Perserteppich. In der Mitte wölbt er sich ein wenig – wie über einer Kante."),
+ "pull:teppich":()=>teppichWeg(), "push:teppich":()=>teppichWeg(), "take:teppich":()=>teppichWeg(), "open:teppich":()=>teppichWeg(), "use:teppich":()=>teppichWeg(),
+ "look:teppich2":()=>say(ME(),"Der zusammengerollte Teppich. Er riecht nach Mottenkugeln und nach etwas Süßem, das nicht hierher gehört."),
+ "look:luke":()=>say(ME(),ST.flags.lukeOffen?"Die Falltür steht offen. Eine steile Treppe führt in den Keller. Unten flackert Licht.":"Eine Falltür mit Eisenring, gesichert mit einem kleinen Vorhängeschloss. Von unten kommt ein kaum hörbares Geräusch. Papier?"),
+ "open:luke":()=>lukeBenutzen(), "use:luke":()=>lukeBenutzen(), "pull:luke":()=>lukeBenutzen(),
+ "use:luke:eisenschluessel":()=>lukeAuf(), "use:eisenschluessel:luke":()=>lukeAuf(),
+ "look:schloss":()=>say(ME(),"Ein Messingschloss mit sechs Buchstabenwalzen. Sechs Buchstaben trennen mich von Févriers Hinterzimmer."),
+ "use:schloss":()=>schlossBenutzen(), "open:schloss":()=>schlossBenutzen(), "push:schloss":()=>schlossBenutzen(),
+ "look:vorhang":()=>say(ME(),ST.flags.hzOffen?"Hinter dem Vorhang: die Tür zum Hinterzimmer, jetzt offen.":"Ein schwerer roter Vorhang. Dahinter eine Tür, gesichert mit einem Buchstabenschloss."),
+ "open:vorhang":()=>ST.flags.hzOffen?gotoRoom("hinterzimmer",[292,130],"left"):schlossBenutzen(), "use:vorhang":()=>ST.flags.hzOffen?gotoRoom("hinterzimmer",[292,130],"left"):schlossBenutzen(),
+ "look:plakat":()=>say(ME(),"Le Chat Noir, das alte Kabarettplakat: die schwarze Katze vor gelbem Grund. Unter ihren Pfoten hat jemand mit Bleistift eine Krone gezeichnet."),
+ "use:zettel_x":()=>0};
+async function zettelNehmen(){ if(ST.flags.zettel) return; ST.flags.zettel=1; addItem("zettel");
+ await narr("Im Umschlag: ein Blatt in Févriers Schrift. Fünf nummerierte Sätze über Bücher und Farben.");
+ await say(ME(),line({hale:"„Für M. A., der die Ordnung kennt.“ Er hat Henry ein Rätsel hinterlassen. Natürlich hat er das.",default:"„Für M. A., der die Ordnung kennt.“ Ein Rätsel. Für einen Toten. Jetzt für mich."})); }
+async function kassenbuch(){ await narr("Die letzten Einträge, immer kürzer:");
+ await say(ME(),"„14. Okt.: 1 × Nerval, 1 × Baudelaire. – 15. Okt.: Für M. A. zurückgelegt – er wird die Ordnung kennen. – 16. Okt.: nichts. Es summt. – 17. Okt.:“ Leer.");
+ note("Kassenbuch: Février hat für „M. A.“ etwas zurückgelegt – „er wird die Ordnung kennen“."); }
+async function regalOeffnen(){ if(ST.flags.regalOk) return say(ME(),"Die sechs Bände stehen in Ordnung. HASTUR. Ich will sie nicht noch einmal ansehen.");
+ const ok=await regalPuz(); if(!ok) return; ST.flags.regalOk=1;
+ await say(ME(),"H … A … S … T … U … R."); await sanity(1,line({hale:"Hastur. Chambers hat den Namen von Bierce geliehen. Und Bierce von … niemandem.",default:"Hastur. Ich habe das Wort noch nie gehört, und mein Mund kennt es trotzdem."}));
+ note("Regal in Févriers Laden: Die Buchrücken ergeben das Wort HASTUR."); }
+async function schlossBenutzen(){ if(ST.flags.hzOffen) return gotoRoom("hinterzimmer",[292,130],"left");
+ await walkTo(268,112); setFace("me","back"); const ok=await schlossPuz(); if(!ok) return;
+ ST.flags.hzOffen=1; sfx("knarr"); await narr("Der Bügel springt auf. Hinter dem Vorhang knarrt eine Tür, als hätte sie lange darauf gewartet."); }
+async function leiterSchieben(){ const toR=!ST.flags.leiterR; ST.flags._leiterAnim=1; sfx("knarr");
+ await anim(1400,p=>{ const e=p<0.5?2*p*p:1-Math.pow(-2*p+2,2)/2; const x=toR?72+128*e:200-128*e; prop("pr_leiter",x,104); });
+ delete ST.flags._leiterAnim; ST.flags.leiterR=toR?1:0;
+ await say(ME(),toR?"Die Leiter rollt quietschend nach rechts, bis unter das oberste Brett über der Lücke.":"Ich schiebe die Leiter wieder zurück."); }
+async function leiterSteigen(){ if(!ST.flags.leiterR) return say(ME(),"Hier oben gibt es nur Staub und Balzac. Ich schiebe die Leiter besser woandershin."); return obenGreifen(true); }
+async function obenGreifen(viaLeiter){ if(!ST.flags.leiterR) return say(ME(),"Viel zu hoch. Dafür ist die Leiter da – aber sie steht am anderen Ende."); if(ST.flags.theaterz) return say(ME(),"Dort oben ist nichts mehr, was ich brauche.");
+ await walkTo(204,110); setFace("me","back"); const m=actors.me; m.act={k:0}; await sleep(700); m.act=null;
+ ST.flags.theaterz=1; addItem("theaterzettel");
+ await narr("Ich steige drei Sprossen hinauf. Ganz oben liegt, quer über den Büchern, eine zusammengerollte Papierrolle mit einer Schnur.");
+ await say(ME(),"Ein Theaterzettel. „Le Roi en Jaune“, Théâtre de l'Œuvre, 13. Dezember 1895. Quer darüber: INTERDIT."); note("Theaterzettel: „Le Roi en Jaune“, Drama in zwei Akten, Uraufführung am 13.12.1895 – verboten."); }
+async function teppichWeg(){ if(ST.flags.teppich) return; await walkTo(40,124); setFace("me","right"); const m=actors.me; m.act={k:1}; await sleep(500); m.act=null;
+ await wipe("laden_luke",[0,104,320,40],"right",1300); ST.flags.teppich=1; sfx("klack");
+ await narr("Ich rolle den Teppich zur Seite. Darunter: eine Falltür mit Eisenring und einem kleinen Vorhängeschloss."); }
+async function lukeBenutzen(){ if(ST.flags.lukeOffen) return kellerRunter(); return say(ME(),"Das Vorhängeschloss ist zu. Ich brauche einen kleinen Schlüssel."); }
+async function lukeAuf(){ if(ST.flags.lukeOffen) return kellerRunter(); await walkTo(158,116); setFace("me","front"); sfx("klick"); await sleep(300); sfx("knarr");
+ await anim(800,p=>{ g.fillStyle=`rgba(6,4,2,${0.92*p})`; g.fillRect(132,121,52,22); }); ST.flags.lukeOffen=1; removeItem("eisenschluessel");
+ await narr("Das Schloss fällt. Ich ziehe am Eisenring, und die Falltür klappt auf. Unten: eine Treppe, ein warmer Lichtschein, das Rascheln von Papier."); }
+async function kellerRunter(){ await walkTo(158,118); await fadeOut(); await gotoRoom("keller",[66,128],"right"); }
+
+ROOMS.hinterzimmer={bg:"hinterzimmer",music:"laden",musvol:0.7,name:"Févriers Hinterzimmer",
+ walk:[[52,143],[316,143],[316,112],[204,110],[200,134],[60,134]], scale:[110,0.86,144,1.0],
+ hot:[
+  {id:"katzeS",n:"Schwarze Porzellankatze",r:[6,43,19,59],walk:[60,136],face:"left"},
+  {id:"katzeW",n:"Weiße Porzellankatze",r:[20,43,30,59],walk:[60,136],face:"left"},
+  {id:"katzeG",n:"Gelbe Porzellankatze",r:[31,43,41,59],walk:[60,136],face:"left"},
+  {id:"karte",n:"Karte am Kaminsims",r:[0,58,52,66],walk:[60,136],face:"left"},
+  {id:"kamin",n:"Kamin",r:[0,66,52,135],walk:[60,136],face:"left"},
+  {id:"korb",n:"Katzenkorb",r:[33,100,77,125],walk:[62,136],face:"left"},
+  {id:"maschine",n:"Schreibmaschine",r:[118,58,146,80],walk:[150,136],face:"back"},
+  {id:"tresor",n:"Tresor",r:[122,6,180,58],walk:[150,136],face:"back"},
+  {id:"tisch",n:"Schreibtisch",r:[82,76,196,126],walk:[150,136],face:"back"},
+  {id:"fenster",n:"Fenster",r:[196,0,238,72],walk:[218,112],face:"back"},
+  {id:"kalender",n:"Kalender",r:[246,14,264,50],walk:[256,112],face:"back"},
+  {id:"vorhang",n:"Zum Laden",r:[278,8,314,118],walk:[294,124],face:"right",exit:true}],
+ under(now){ const F=ST.flags; if(F.tresorOffen){ g.fillStyle="#070605"; g.fillRect(126,10,50,46); g.fillStyle="#2a2018"; g.fillRect(126,34,50,2); }
+  if(F._mannImFenster){ g.save(); g.beginPath(); g.rect(198,2,38,66); g.clip(); sprFrame("summer",28,10,217,66); g.restore(); } },
+ enter:async()=>{ if(ST.flags.hzIntro) return; ST.flags.hzIntro=1;
+  await narr("Ein kleines Zimmer, vollgestopft mit Papier. Ein Schreibtisch, eine Schreibmaschine, ein Tresor in der Wand. Auf dem Kaminsims drei Porzellankatzen.");
+  if(ST.char==="albers") await say(ME(),"Das Bett im Korb ist kalt. Die Katze hat hier seit Tagen nicht geschlafen. Ihr Herr vermutlich auch nicht."); }};
+const KATZEN={katzeS:["schwarze","„Der Schlüssel ist nicht in mir.“"],katzeW:["weiße","„Der Schlüssel ist in der gelben Katze.“"],katzeG:["gelbe","„Der Schlüssel ist nicht in mir.“"]};
+ACT.hinterzimmer={
+ "look:karte":()=>katzenKarte(), "take:karte":()=>katzenKarte(),
+ "look:kamin":()=>say(ME(),"Asche, kalt. Darin die Reste verbrannter Seiten. Auf einem Fetzen lese ich noch: „…ne pas lire le second…“"),
+ "look:korb":()=>say(ME(),"Der Korb der Katze. Ein rotes Kissen mit Haaren darauf. Und darunter ein Kratzer im Boden, immer wieder derselbe Bogen."),
+ "look:maschine":()=>say(ME(),"In der Schreibmaschine steckt ein Blatt. Eine einzige Zeile, wieder und wieder, bis zum unteren Rand: „Il ne faut pas lire le second acte.“ – Man darf den zweiten Akt nicht lesen."),
+ "take:maschine":()=>say(ME(),"Ich ziehe das Blatt nicht heraus. Ich will nicht wissen, ob auf der Rückseite weitergeschrieben wurde."),
+ "use:maschine":()=>sanity(1,"Ich tippe eine Taste. Das Farbband ist gelb. Ich habe noch nie ein gelbes Farbband gesehen."),
+ "look:tresor":()=>say(ME(),ST.flags.tresorOffen?"Der Tresor steht offen und ist leer.":"Ein schwarzer Wandtresor mit drei Zahlenscheiben von 00 bis 99 und einem Messinggriff."),
+ "open:tresor":()=>tresorBenutzen(), "use:tresor":()=>tresorBenutzen(), "pull:tresor":()=>tresorBenutzen(),
+ "look:tisch":()=>say(ME(),"Manuskriptstapel, Korrekturfahnen, ein vertrockneter Croissant. Alles auf Französisch, alles in derselben Typografie. Février druckt etwas. Viel."),
+ "open:tisch":()=>say(ME(),"Die Schublade: Bleistifte, Rechnungen, eine Fotografie – Février und ein Mädchen mit kurzem Haar und gesprungener Brille. Auf der Rückseite: „Colette, 1923“."),
+ "look:fenster":()=>say(ME(),ST.flags.mannGesehen?"Der Hof ist leer. Natürlich ist er leer.":"Der Hinterhof. Wäsche, Pfützen, die Pumpe. Unten am Boden, halb in der Mauer: das vergitterte Kellerfenster."),
+ "look:kalender":()=>say(ME(),"Oktober 1925. Der 17. ist eingekreist: „Saint-Cloud, 23 h“. Darunter, so oft nachgezogen, dass das Papier gerissen ist: „N'Y VA PAS“ – Geh nicht hin."),
+ "use:vorhang":()=>gotoRoom("laden",[262,114],"front"), "open:vorhang":()=>gotoRoom("laden",[262,114],"front")};
+for(const k in KATZEN){ ACT.hinterzimmer["look:"+k]=()=>say(ME(),`Die ${KATZEN[k][0]} Katze. Auf dem Sockel eingraviert: ${KATZEN[k][1]}`);
+ ["take","open","use","pull","push"].forEach(v=>ACT.hinterzimmer[v+":"+k]=()=>katzeOeffnen(k)); }
+async function katzenKarte(){ ST.flags.karte=1; await say(ME(),"Eine Karte, an die Uhr gelehnt: „Eine meiner drei Katzen sagt immer die Wahrheit. Die beiden anderen lügen immer. In einer von ihnen wartet, was nach unten führt. Zerbrich keine. – F.“"); note("Hinterzimmer: Nur eine Porzellankatze sagt die Wahrheit, zwei lügen. In einer steckt, „was nach unten führt“."); }
+async function katzeOeffnen(k){ if(ST.flags.katzeLoesung) return say(ME(),"Ich habe gefunden, was ich brauchte. Die Katzen dürfen stehen bleiben.");
+ await walkTo(60,136); setFace("me","left"); const m=actors.me; m.act={k:0}; await sleep(500); m.act=null;
+ if(k!=="katzeS"){ ST.flags.katzeFehl=(ST.flags.katzeFehl||0)+1; sfx("nein"); await narr(`Ich hebe die ${KATZEN[k][0]} Katze an und drehe sie um. Hohl, leer. Ganz innen ein Wort, mit Tinte: „Menteuse.“ – Lügnerin.`);
+  if(ST.flags.katzeFehl>=2) await say(ME(),line({hale:"Logisch denken. Wenn genau eine die Wahrheit sagt … dann probiere ich jede Möglichkeit durch.",default:"Moment. Wenn nur eine die Wahrheit sagt, muss ich prüfen, wo der Schlüssel sein kann, damit genau eine Aussage stimmt."})); return; }
+ ST.flags.katzeLoesung=1; addItem("eisenschluessel"); sfx("ok");
+ await narr("Ich hebe die schwarze Katze an. Im Boden ist ein Korken. Darunter, in Watte: ein kleiner schwarzer Eisenschlüssel.");
+ await say(ME(),line({hale:"Die schwarze lügt, die weiße lügt – und die gelbe sagt die Wahrheit, gerade weil sie leer ist. Février mag gelbe Wahrheiten.",default:"Die gelbe sagt die Wahrheit: Sie ist leer. Also lügen die anderen beiden – und die schwarze hat ihn."})); }
+async function tresorBenutzen(){ if(ST.flags.tresorOffen) return say(ME(),"Leer."); await walkTo(150,136); setFace("me","back");
+ const ok=await tresorPuz(); if(!ok) return; ST.flags.tresorOffen=1; sfx("knarr"); await tresorFinale(); }
+async function tresorFinale(){
+ await narr("Im Tresor liegt nur ein gelber Umschlag. Darin: eine Einladung auf schwerem Papier. „Monsieur Vautrin bittet M. Lambert … Samstag, 17. Oktober, 20 Uhr, Villa Vautrin, Saint-Cloud.“");
+ addItem("einladung"); note("Févriers Tresor: eine Einladung für „M. Lambert“ – heute Abend, 20 Uhr, Villa Vautrin in Saint-Cloud.");
+ await say(ME(),line({hale:"Lambert. Ein Name ohne Gesicht. Dann wird es heute Abend meins sein.",marchand:"M. Lambert. Eine Rolle, die ich noch nie gespielt habe. Ich werde sie lernen müssen, bevor der Vorhang aufgeht.",morrow:"Eine Eintrittskarte. Ich bin schon in schlimmere Häuser gegangen. Nicht viele.",albers:"Février hat sich nicht getraut, selbst hinzugehen. Ich verstehe ihn. Ich gehe trotzdem.",ashby:"Gelbes Papier. Natürlich ist es gelb."}));
+ await sleep(400); ST.flags._mannImFenster=1; sfx("knarr");
+ await narr("Etwas bewegt sich am Rand meines Blicks. Draußen, im Hof, unter der Wäscheleine, steht ein Mann in Grau. Melone. Er sieht nicht herein. Er summt.");
+ zugSumm&&zugSumm(true); await sanity(1); await sleep(1600); ST.flags._mannImFenster=0; ST.flags.mannGesehen=1; zugSumm&&zugSumm(false);
+ await narr("Ich blinzle. Der Hof ist leer. Nur die Wäsche bewegt sich, obwohl kein Wind geht.");
+ if(!ST.flags.febGesprochen) await say(ME(),"Ich sollte Février finden, bevor ich gehe. Wenn er noch lebt, ist er irgendwo hier. Unten vielleicht."); else await parisEnde(); }
+async function parisEnde(){ if(ST.flags.parisEnde) return; ST.flags.parisEnde=1; ST.flags.prolog=1;
+ await narr("Ich stecke die Einladung ein. Févriers Nichte Colette wird heute Abend in der Villa servieren. Ich werde sie nicht ansprechen. Sie wird mich finden.");
+ await fadeOut(); await playCine("chartres",[{t0:0.6,t1:7.5,text:"Samstagabend. Ein gemieteter Wagen bringt mich nach Saint-Cloud. Auf der Einladung steht „M. Lambert“.",y:150,size:8,col:"#e8c44a"}],8,"zug");
+ await chapterCard("Kapitel 1","Die Auffahrt"); await gotoRoom("auffahrt",[160,140],"back"); }
+
+ROOMS.keller={bg:"keller",music:"keller",musvol:1,name:"Keller unter dem Laden",
+ walk:[[58,143],[300,143],[292,120],[70,120]], scale:[120,0.86,144,1.0],
+ actors:{fevrier:{spr:"fevrier",x:178,y:122,face:"front",name:"Février",col:"#e0d8c0"}},
+ hot:[
+  {id:"treppe",n:"Treppe nach oben",r:[4,4,62,126],walk:[66,128],face:"left",exit:true},
+  {id:"lampe",n:"Öllampe",r:[60,58,74,84],walk:[78,124],face:"back"},
+  {id:"presse",n:"Druckerpresse",r:[106,44,172,124],walk:[140,128],face:"back"},
+  {id:"boegen",n:"Bögen auf der Leine",r:[96,24,196,56],walk:[150,126],face:"back"},
+  {id:"kisten",n:"Bücherkisten",r:[186,80,226,122],walk:[206,126],face:"back"},
+  {id:"schacht",n:"Kohlenschacht",r:[248,4,280,60],walk:[262,124],face:"back"},
+  {id:"wein",n:"Weinregal",r:[284,28,320,132],walk:[290,130],face:"right"},
+  {id:"fevrier",n:"Février",actor:"fevrier",walk:[150,128],face:"right"}],
+ enter:async()=>{ if(ST.flags.kellerIntro) return; ST.flags.kellerIntro=1;
+  await narr("Der Keller riecht nach Druckerschwärze und Kerzenwachs. Auf einer Leine trocknen bedruckte Bögen. Hinter der Presse, in einer Nische: ein alter Mann mit wirrem weißen Haar.");
+  await say("fevrier","„Bleiben Sie stehen! Summen Sie? Sagen Sie mir, dass Sie nicht summen!“"); }};
+ACT.keller={
+ "look:treppe":()=>say(ME(),"Die steile Treppe zurück in den Laden."),
+ "use:treppe":()=>kellerHoch(), "open:treppe":()=>kellerHoch(),
+ "look:lampe":()=>say(ME(),"Eine Öllampe, fast leer. Er hat sie brennen lassen, Tag und Nacht. Licht als Mauer."),
+ "take:lampe":()=>say(ME(),"Ich nehme einem Mann im Dunkeln nicht seine einzige Lampe weg."),
+ "look:presse":()=>say(ME(),"Eine Handpresse, noch warm vom Gebrauch. In der Form steckt ein Satz Lettern. Spiegelverkehrt lese ich: „ACTE II“."),
+ "use:presse":()=>say(ME(),"Nein. Was immer diese Presse druckt – ich werde es nicht vermehren."),
+ "look:boegen":()=>boegen(), "take:boegen":()=>boegen(),
+ "look:kisten":()=>say(ME(),"Kisten voller frisch gebundener Bücher. Gelbe Umschläge. Kein Titel, kein Verlag. Hunderte."),
+ "open:kisten":()=>sanity(1,"Ich schlage eines auf. Die erste Seite ist leer. Die zweite auch. Auf der dritten steht mein Name."),
+ "look:schacht":()=>say(ME(),"Das vergitterte Kellerfenster zum Hof. Kohlenstaub. Draußen grauer Tag."),
+ "look:wein":()=>say(ME(),"Leere Flaschen, sorgfältig zurückgelegt. Février trinkt nicht. Er sammelt Gefäße."),
+ "look:fevrier":()=>say(ME(),"Monsieur Février. Tintenflecken bis zu den Ellbogen, Augen, die seit Tagen nicht geschlafen haben. Er hält einen Winkelhaken umklammert wie ein Kruzifix."),
+ "talk:fevrier":()=>talkFevrier(),
+ "give:fevrier:brief":()=>febBrief(), "give:fevrier:theaterzettel":()=>say("fevrier","„Behalten Sie es! Ich habe es dort oben versteckt, damit ich es nicht mehr sehe.“"),
+ "give:fevrier:sardine":()=>say("fevrier","„Für Mephisto? Er lebt? Gut. Gut. Einer von uns muss essen.“")};
+async function kellerHoch(){ await fadeOut(); await gotoRoom("laden",[158,120],"front"); }
+async function boegen(){ await narr("Ich trete an die Leine. Jeder Bogen trägt denselben Kopf: LE ROI EN JAUNE · ACTE II.");
+ if(!await skillOnce("febBoegen","Stabilität",ST.sta)) await sanity(2,"Meine Augen lesen die erste Zeile, bevor ich sie daran hindern kann. Sie ist schön. Sie ist so schön."); else await say(ME(),"Ich sehe weg, bevor meine Augen die erste Zeile finden."); }
+async function febBrief(){ if(ST.flags.febVertraut) return say("fevrier","„Ja, ja. Mein Brief. Ich wünschte, ich hätte ihn nie geschrieben.“"); ST.flags.febVertraut=1;
+ await say("fevrier","Er reißt mir den Brief beinahe aus der Hand und hält ihn ans Licht. „Meine Schrift. Henrys Adresse. Sie kommen aus London.“ Seine Schultern sinken. „Dann ist er tot. Nicht wahr? Henry ist tot.“"); return talkFevrier(); }
+async function talkFevrier(){ const F=ST.flags;
+ if(!F.febVertraut){ const k=await choose([{t:"Ich summe nicht. Professor Pembroke schickt mich – wegen Henry Ashcombe.",k:"pem"},...(ST.inv.includes("brief")?[{t:"(Févriers Brief zeigen)",k:"brief",silent:1}]:[]),{t:"Beruhigen Sie sich, Monsieur. Ich will Ihnen helfen.",k:"ruhig"}]);
+  if(k==="brief") return febBrief(); if(k==="ruhig"){ await say("fevrier","„Helfen! Das hat Henry auch gesagt. Und dann hat er gelesen.“ Er drückt sich tiefer in die Nische."); }
+  F.febVertraut=1; await say("fevrier","„Pembroke …“ Er lässt den Winkelhaken sinken. „Dann ist Henry tot. Ich wusste es. Ich habe es gedruckt, bevor ich es wusste.“"); }
+ F.febGesprochen=1;
+ while(true){ const o=[{t:"Was ist mit Henry passiert?",k:"henry"},{t:"Was drucken Sie hier unten?",k:"druck"},{t:"Wer ist M. Lambert?",k:"lambert"},{t:"Wer ist der Mann, der summt?",k:"summ"}];
+  if(!F.tresorOffen) o.push({t:"Wie öffne ich Ihren Tresor?",k:"tresor"}); o.push({t:"Kommen Sie mit nach oben.",k:"mit"},{t:"Ich lasse Sie jetzt.",k:"bye"});
+  const k=await choose(o);
+  if(k==="henry"){ await say("fevrier","„Ich habe ihm eine Seite geschickt. Eine einzige. Aus dem ersten Akt – der erste ist harmlos, verstehen Sie, der erste ist schön.“ Er lacht, ohne Laut. „Aber Henry war Übersetzer. Er hat nachgeschlagen, was danach kommt.“"); }
+  else if(k==="druck"){ await say("fevrier","„Ich drucke nicht. Es druckt sich.“ Er sieht auf seine schwarzen Hände. „Jede Nacht setze ich die Lettern zurück in den Kasten. Jeden Morgen steht der zweite Akt wieder in der Form.“"); await sanity(1); }
+  else if(k==="lambert"){ await say("fevrier","„Ein Kunde. Er hat Vautrin das Manuskript verkauft – durch mich. Die Einladung kam für ihn, hierher, in meinen Laden.“ Er schluckt. „Lambert ist im März gestorben. Vautrin weiß es nicht. Oder es ist ihm gleich, wer kommt.“"); note("Février: Der echte M. Lambert ist im März gestorben; seine Einladung kam in Févriers Laden."); }
+  else if(k==="summ"){ await say("fevrier","„Er steht vor Häusern, in denen jemand das Stück gelesen hat. Er wartet, bis der zweite Akt fertig ist.“ Er flüstert jetzt. „Im Zug war er auch? Dann wartet er auf Sie.“"); }
+  else if(k==="tresor"){ F.febCode=1; await say("fevrier","„Ich sage die Zahlen nicht laut. Wer zuhört, darf sie nicht hören.“ Er beugt sich vor, so nah, dass ich die Tinte rieche:");
+   await say("fevrier","„Erstens: das Jahr, in dem man das Stück verbot – nur die letzten zwei Ziffern. Zweitens: die Hausnummer der Tür, hinter der Henry starb. Drittens: wie viele Akte es hat. Mehr als einer ist schon zu viel.“");
+   note("Février – Tresor-Code: (1) Jahr des Verbots, letzte zwei Ziffern · (2) Hausnummer von Henrys Wohnung · (3) Anzahl der Akte des Stücks.");
+   if(!ST.inv.includes("theaterzettel")) await say(ME(),"Das Jahr des Verbots … das müsste irgendwo stehen. Ein Theaterzettel, ein Plakat."); }
+  else if(k==="mit"){ await say("fevrier","„Nach oben? Wo die Fenster sind?“ Er schüttelt heftig den Kopf. „Gehen Sie. Nehmen Sie die Einladung. Und bei Gott – lesen Sie nichts, was man Ihnen dort reicht. Meine Nichte Colette serviert heute Abend in der Villa. Sprechen Sie sie nicht an. Sie wird Sie finden.“"); note("Février: Seine Nichte Colette serviert heute Abend in der Villa – nicht ansprechen, sie findet mich."); F.febColette=1; }
+  else { if(F.tresorOffen) await parisEnde(); return; } } }
+
+/* ---------- Start des Pariser Kapitels ---------- */
+async function parisStart(){ await chapterCard("Prolog","Paris · Le Chat Noir"); await gotoRoom("mouffetard",[24,134],"right"); }
+
+/* ---------- Galerie: Tuch von der Staffelei ziehen (Animation) ---------- */
+if(ROOMS.galerie){ const R=ROOMS.galerie; const prevUnder=R.under;
+ R.under=function(now){ prevUnder&&prevUnder(now); if(ST.flags.f6&&!ST.flags._tuchAnim) patch("galerie_offen",TUCH_RECT); }; }
+const TUCH_RECT=[240,30,52,100];
+
 // Grafiken vorladen
-["auffahrt","halle","salon","club","ashcombe","speise","cine_london","cine_brief","cine_faehre","cine_zug","cine_zug_leer","titelbild","cine_meer","fx_schiff","fx_wellen","cine_bahn","fx_zug","zug","galerie","bibliothek","arbeitszimmer","wintergarten","fx_flamme_s","fx_flamme_l","cine_clubaussen","cine_lesezimmer","cine_ashcombe","cine_buch","cine_carcosa"].forEach(img); ["hale_act","marchand_act","morrow_act","albers_act","albers_L","albers_actL","albers_put","ashby_act","hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs","colette"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
+["auffahrt","halle","salon","club","ashcombe","speise","cine_london","cine_brief","cine_faehre","cine_zug","cine_zug_leer","titelbild","cine_meer","fx_schiff","fx_wellen","cine_bahn","fx_zug","zug","galerie","bibliothek","arbeitszimmer","wintergarten","fx_flamme_s","fx_flamme_l","cine_clubaussen","cine_lesezimmer","cine_ashcombe","cine_buch","cine_carcosa","mouffetard","mouffetard_offen","laden","laden_luke","hinterzimmer","keller","galerie_offen","pr_katze","pr_katze_sprung","pr_leiter","puz_regal","puz_schloss","puz_tresor","puz_buch0","puz_buch1","puz_buch2","puz_buch3","puz_buch4","puz_buch5"].forEach(img); ["fevrier","picard","hale_act","marchand_act","morrow_act","albers_act","albers_L","albers_actL","albers_put","ashby_act","hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs","colette"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
 Object.entries(ITEMS).forEach(([k,I])=>img("it_"+(I.icon||k)));
 document.fonts&&document.fonts.load(`${8*S}px Px`);
 requestAnimationFrame(loop);
