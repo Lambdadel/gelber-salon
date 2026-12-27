@@ -1529,7 +1529,7 @@ async function click(right){
  return run(vv,null,{hot:h});
 }
 
-const ACTSPR={hale:1,marchand:1,morrow:1,albers:1,ashby:1}, FBN={hale:4,marchand:4,morrow:4,albers:4,ashby:4,vautrin:4,summer:4,riedel:4,diener:4,adler:4,oberle:4,colette:4,ellery:4}, LEFTSET={albers:1};
+const ACTSPR={hale:1,marchand:1,morrow:1,albers:1,ashby:1}, FBN={hale:4,marchand:4,morrow:4,albers:4,ashby:4,vautrin:4,summer:9.2,riedel:4,diener:4,adler:4,oberle:4,colette:4,ellery:4}, LEFTSET={albers:1};
 async function gesture(t){ const m=actors.me; if(!m||!ACTSPR[m.spr]||!t.r) return;
  const low=t.r[1]>=m.y-14*roomScale(m.y); const put=PUTSPR[m.spr]&&(m.face==="left"||m.face==="right");
  if(put){ m.act={put:1}; await sleep(260); } m.act={k:low?1:0}; await sleep(low?650:520); if(put){ m.act={put:1}; await sleep(260); } m.act=null; await sleep(120); }
@@ -1571,7 +1571,7 @@ function txt(t,x,y,col,align="center",size=8,outline=true){ g.font=`${size*S}px 
 function wrap(t,maxw,size=8){ g.font=`${size*S}px Px, monospace`; const words=t.split(" "); const lines=[]; let cur=""; for(const w of words){ const tt=cur?cur+" "+w:w; if(g.measureText(tt).width/S>maxw&&cur){ lines.push(cur); cur=w; } else cur=tt; } if(cur) lines.push(cur); return lines; }
 const FW=40, FH=80;
 // Schrittweite je Figur (aus der Fußspanne der Laufbilder): verhindert Rutschen/Ruckeln beim Seitwärtslaufen
-const SIDESTEP={adler:9.2,albers:9.2,ashby:9.2,brun:5,chauffeur:5,colette:9.2,diener:9.2,ellery:9.2,hale:9.2,leib:5,marchand:9.2,morrow:9.2,oberle:9.2,orlow:5,pembroke:5,riedel:9.2,riviere:5,summer:4,vautrin:9.2};
+const SIDESTEP={adler:9.2,albers:9.2,ashby:9.2,brun:5,chauffeur:5,colette:9.2,diener:9.2,ellery:9.2,hale:9.2,leib:5,marchand:9.2,morrow:9.2,oberle:9.2,orlow:5,pembroke:5,riedel:9.2,riviere:5,summer:9.2,vautrin:9.2};
 function frameOf(a,now){
  const side=a.face==="left"||a.face==="right";
  if(a.walking){ const st=Math.floor((a.dist||0)/(SIDESTEP[a.spr]||6.2)); if(side) return st%8; const nfb=FBN[a.spr]||6, s6=Math.floor((a.dist||0)/(nfb===4?6.2:4.6))%nfb; if(a.face==="back") return 19+s6; return 13+s6; }
