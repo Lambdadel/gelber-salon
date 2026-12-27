@@ -1,0 +1,181 @@
+# Komplettlösung „Der Gelbe Salon“ als PDF – bei jeder Spieländerung mit aktualisieren
+# Aufruf: python3 tools/komplettloesung.py  ->  adventure/Komplettloesung.pdf
+from reportlab.lib.pagesizes import A4
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak, Image, Table, TableStyle, KeepTogether
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib import colors
+from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+import os, datetime
+F='/usr/share/fonts/truetype/google-fonts/ofl/crimsontext/'
+pdfmetrics.registerFont(TTFont('Crimson',F+'CrimsonText-Regular.ttf'))
+pdfmetrics.registerFont(TTFont('CrimsonB',F+'CrimsonText-Bold.ttf'))
+pdfmetrics.registerFont(TTFont('CrimsonI',F+'CrimsonText-Italic.ttf'))
+from reportlab.lib.fonts import addMapping
+addMapping('Crimson',0,0,'Crimson'); addMapping('Crimson',1,0,'CrimsonB'); addMapping('Crimson',0,1,'CrimsonI'); addMapping('Crimson',1,1,'CrimsonB')
+GOLD=colors.HexColor('#8a6a1c'); DARK=colors.HexColor('#2a1c10')
+H1=ParagraphStyle('h1',fontName='CrimsonB',fontSize=20,leading=24,textColor=GOLD,spaceBefore=6,spaceAfter=8)
+H2=ParagraphStyle('h2',fontName='CrimsonB',fontSize=14,leading=17,textColor=DARK,spaceBefore=10,spaceAfter=4)
+H3=ParagraphStyle('h3',fontName='CrimsonB',fontSize=11.5,leading=14,textColor=GOLD,spaceBefore=6,spaceAfter=2)
+P=ParagraphStyle('p',fontName='Crimson',fontSize=10.5,leading=13.6,textColor=DARK,spaceAfter=3)
+B=ParagraphStyle('b',parent=P,leftIndent=12,bulletIndent=2)
+NOTE=ParagraphStyle('n',parent=P,fontName='CrimsonI',textColor=colors.HexColor('#5a4a3a'))
+BOX=ParagraphStyle('box',parent=P,backColor=colors.HexColor('#f3ead6'),borderColor=GOLD,borderWidth=0.6,borderPadding=6,spaceBefore=6,spaceAfter=10)
+S=[]
+def h1(t): S.append(Paragraph(t,H1))
+def h2(t): S.append(Paragraph(t,H2))
+def h3(t): S.append(Paragraph(t,H3))
+def p(t): S.append(Paragraph(t,P))
+def n(t): S.append(Paragraph(t,NOTE))
+def box(t): S.append(Paragraph(t,BOX))
+def steps(lst):
+    for i,t in enumerate(lst,1): S.append(Paragraph(t,B,bulletText=f'{i}.'))
+def bullets(lst):
+    for t in lst: S.append(Paragraph(t,B,bulletText='•'))
+def table(rows,w):
+    t=Table([[Paragraph(c,P) for c in r] for r in rows],colWidths=w)
+    t.setStyle(TableStyle([('GRID',(0,0),(-1,-1),0.4,GOLD),('BACKGROUND',(0,0),(-1,0),colors.HexColor('#efe2c4')),('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),4),('RIGHTPADDING',(0,0),(-1,-1),4)]))
+    S.append(t); S.append(Spacer(1,6))
+
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+tb=os.path.join(ROOT,'adventure/gfx/titelbild.png')
+S.append(Spacer(1,30))
+S.append(Paragraph('Der Gelbe Salon',ParagraphStyle('t',fontName='CrimsonB',fontSize=34,leading=40,alignment=1,textColor=GOLD)))
+S.append(Paragraph('Komplettlösung zum Point-&amp;-Click-Adventure',ParagraphStyle('t2',fontName='CrimsonI',fontSize=15,leading=19,alignment=1,textColor=DARK)))
+S.append(Spacer(1,14))
+if os.path.exists(tb): S.append(Image(tb,width=160*mm,height=100*mm))
+S.append(Spacer(1,14))
+S.append(Paragraph(f'Stand: {datetime.date.today().strftime("%d.%m.%Y")} · enthält London, Paris, Villa Kapitel 1–6 und alle 7 Enden',ParagraphStyle('t3',parent=P,alignment=1)))
+S.append(PageBreak())
+
+h1('Bedienung')
+table([['Aktion','So geht es'],
+ ['Laufen / Ausgang','Linksklick. Über Ausgängen erscheint ein Pfeil. Doppelklick auf einen Ausgang wechselt sofort den Raum.'],
+ ['Verben','Unten ein Verb wählen (Gib, Öffne, Nimm, Schau an, Rede mit, Benutze, Drücke, Ziehe), dann auf Objekt oder Person klicken. Rechtsklick führt die Standardaktion aus.'],
+ ['Gegenstände kombinieren','„Benutze“ oder „Gib“, Gegenstand im Inventar, dann Ziel.'],
+ ['Hervorheben','H oder Tab gedrückt halten: alle benutzbaren Objekte und Ausgänge werden beschriftet.'],
+ ['Hinweismappe','Taste N oder „Mappe“ oben in der Leiste: alle gefundenen Hinweise.'],
+ ['Optionen','„Optionen“ oben in der Leiste: Musik, Lautstärke, Sprachausgabe, Textgeschwindigkeit, Speichern.'],
+ ['Text weiter','Klick oder Leertaste.']],[45*mm,120*mm])
+p('Viele Handlungen hängen von Fertigkeitswürfen ab (oben im Bild eingeblendet). Misslingt ein Wurf, gibt es fast immer einen zweiten Weg; die Lösung nennt beide. Die fünf Figuren haben unterschiedliche Stärken: <b>Hale</b> (Bibliotheksnutzung, Latein), <b>Marchand</b> (Gesang, Charme), <b>Morrow</b> (Mechanik, Faustkampf, Feuerzeug), <b>Albers</b> (Medizin, Psychologie) und <b>Ashby</b> (Malerei, Verborgenes erkennen).')
+
+h1('Prolog · London')
+h2('Reform Club')
+steps(['Mit <b>Pembroke</b> reden: „Wie ist er gestorben?“, „Woran hat Henry gearbeitet?“ und <b>„Was soll ich für Sie tun?“</b> – erst dann kann man gehen. Man bekommt den Schlüssel zu Henrys Wohnung.',
+ 'Optional: die Übersetzung lesen (Stabilität), Psychologie auf Pembroke (er gibt sich die Schuld).',
+ 'Durch die Tür verlassen: Der <b>Stadtplan von London</b> öffnet sich.'])
+h2('Drei Tage in London')
+p('Von Montagnachmittag bis Donnerstagabend hat man elf Tagesabschnitte. Jeder Ort kostet einen Abschnitt, Oxford zwei. Abends sind Scotland Yard, Verlag, Museum und Leichenhalle geschlossen. Die Leichenhalle ist nur bis Dienstag offen, die Beerdigung in Highgate nur am <b>Mittwochvormittag</b>. Am Donnerstagabend fährt automatisch der Nachtzug; über „Victoria“ kann man jederzeit früher abreisen. Kein Ort in London ist Pflicht, außer dem Brief aus Gordon Square.')
+h3('Gordon Square 14 – Henrys Wohnung (Pflicht)')
+bullets(['<b>Brief aus Paris</b> auf dem Schreibtisch nehmen (Pflicht: Kontakt zu Février, Le Chat Noir).',
+ 'Löschpapier ansehen (Verborgenes erkennen): das Gelbe Zeichen spiegelverkehrt.',
+ 'Papierkorb: zerrissene Entwürfe (Stabilität). Grammophon: Henrys Platte.',
+ 'Mrs. Hobbs fragen: an jenem Abend / Besuch (ein Deutscher fragte nach ihm).',
+ 'Kalender, Fensterbrett, Loch in der Wand ansehen. <b>Wichtig für Paris:</b> Die Hausnummer ist <b>14</b>.'])
+h3('Scotland Yard – Inspector Barlow')
+steps(['„Es geht um Henry Ashcombe“: Selbstmord, eindeutig – nur das Lachen gefällt ihm nicht.',
+ '„Dürfen wir die Akte sehen?“ – gelingt sofort, wenn man den Brief aus Paris hat (sonst Überzeugen). Man erhält das <b>Polizeifoto</b> und den Hinweis auf Dr. Ainsworth und die Beerdigung.',
+ '„Können Sie uns in Paris helfen?“ – mit Polizeifoto und Brief (oder dem Tinten-Fund aus der Leichenhalle) leichter: <b>Empfehlung an Inspecteur Lavergne</b>.'])
+h3('St Pancras Mortuary – Dr. Ainsworth (Rätsel: die Lupe)')
+steps(['Ainsworth nach der Todesursache fragen.','Den Toten ansehen: Unter den Nägeln ist etwas Gelbes, mit bloßem Auge nicht erkennbar (Albers schafft es mit Medizin direkt).',
+ 'Ainsworth um den <b>Bericht</b> bitten – er geht zu den Kühlfächern und sucht.','Jetzt die <b>Lupe vom Instrumentenwagen</b> nehmen und auf Henry benutzen: das Gelbe Zeichen in der Handfläche. Die Lupe wird zurückgelegt.'])
+h3('Oxford – Magdalen College (zwei Abschnitte)')
+steps(['Mit <b>Mr. Pike</b> über den Professor reden (Überreden): Pembroke schläft nicht und summt.','Danach Pike fragen, was im Kamin verbrannt wurde.',
+ 'Den <b>Kamin</b> untersuchen (nach Pikes Hinweis leichter): <b>halb verbrannte Seiten</b> – Pembroke hat die Übersetzung selbst gelesen.','Briefbündel lesen (17 Jahre Briefe mit Février).',
+ 'Zurück im Reform Club Pembroke die Seiten zeigen: Er gesteht und will das Manuskript für sich.'])
+h3('Halloran &amp; Price, Fleet Street – Archiv-Rätsel')
+p('Mr. Price fragen, woran Henry arbeitete, dann nach Interessenten (Charme). Alternativ den <b>Archivschrank</b> öffnen. Lösung: Der Brief kam, „als der Drucker streikte“; der Streik war „zwei Monate vor der Sommerpause“, die Sommerpause ist im August → <b>Schublade Juni</b>. Inhalt: Adler wollte eine englische Fassung des Stücks für Filmzwischentitel.')
+h3('British Museum')
+p('Die gebundenen Zeitungen vorn links lesen (Bibliotheksnutzung): Das Stück wurde 1895 nach einer Vorstellung verboten, drei Zuschauer kamen nach Charenton.')
+h3('Highgate – Beerdigung (nur Mittwochvormittag)')
+steps(['Mrs. Hobbs ansprechen – sie summt die Melodie.','Den <b>Mann in Grau</b> anklicken: Er zieht den Hut und verschwindet.','Die Stelle, wo er stand, untersuchen: <b>Manschettenknopf</b>. Im Zug kann man ihn dem summenden Mann zeigen.'])
+
+h1('Prolog · Die Reise')
+p('Fähre und Nachtzug. Im Abteil sitzt der summende Mann. Mit ihm reden; Psychologie verrät, dass er jeden im Zug beobachtet. Nach Chartres liegt auf dem Tischchen die gelbe <b>Theaterkarte (Reihe 9, Platz 9)</b> – mitnehmen, sie öffnet später die Villa. Hat man den Manschettenknopf, ihn dem Mann geben.')
+
+h1('Prolog · Paris – Le Chat Noir')
+h2('Rue Mouffetard: in den Laden kommen')
+steps(['Mit <b>Madame Picard</b> (Fischstand) reden: „Gibt es einen Zweitschlüssel?“ – unter dem Blumentopf, aber die Katze Mephisto sitzt daneben.',
+ 'Picard nach einem <b>Fisch für die Katze</b> fragen: Sardine.','Die Sardine der Katze geben – sie springt herunter und verschwindet.',
+ 'Den <b>Blumentopf</b> anheben: Ladenschlüssel. Ladentür benutzen.'])
+p('Über den Stadtplan erreicht man außerdem: Gare Montparnasse (Zeitungsjunge: Le Matin), Quai der Bouquinisten und das Théâtre de l\'Œuvre (Portier).')
+h2('Buchladen: das Regal-Rätsel (HASTUR)')
+steps(['Auf der Theke den <b>Umschlag</b> nehmen: Févriers Zettel mit sechs Regeln.','Die <b>Lücke im Regal</b> benutzen: sechs Bände, je zwei anklicken zum Tauschen. Unten „Zettel lesen“ zeigt die Regeln.'])
+box('<b>Herleitung:</b> (1) Der blaue Band (Bierce) steht ganz links → Platz 1. (2) Der rote (Baudelaire) direkt daneben → Platz 2. (5) Der braune (Hugo) lehnt an einer Seitenwand – links ist besetzt, also <b>Platz 6</b>. Übrig sind Platz 3–5 für Poe, Chambers, Nerval. (3) Chambers folgt direkt auf Poe und (4) Nerval steht rechts von Chambers → Poe 3, Chambers 4, Nerval 5.<br/><b>Reihenfolge: Bierce · Baudelaire · Poe · Chambers · Nerval · Hugo</b>. Auf den Rücken leuchten die Buchstaben <b>H A S T U R</b>.')
+steps(['Das <b>Buchstabenschloss</b> am Vorhang benutzen und <b>HASTUR</b> einstellen (oben klicken = vorwärts, unten = rückwärts). Der Durchgang zum Hinterzimmer ist offen.'])
+h2('Hinterzimmer: die drei Porzellankatzen')
+p('Die Karte an der Uhr lesen: Eine Katze sagt immer die Wahrheit, zwei lügen; in einer liegt der Schlüssel.')
+box('Schwarz: „Der Schlüssel ist nicht in mir.“ · Weiß: „Der Schlüssel ist in der gelben Katze.“ · Gelb: „Der Schlüssel ist nicht in mir.“<br/>Läge der Schlüssel in der gelben, sagten Weiß <i>und</i> Schwarz die Wahrheit – zu viele. Läge er in der weißen, sagten Schwarz und Gelb die Wahrheit – zu viele. Nur wenn er in der <b>schwarzen</b> liegt, ist genau eine Aussage wahr (Gelb). → <b>Schwarze Katze</b> nehmen: Eisenschlüssel.')
+h2('Keller und Février')
+steps(['Zurück in den Laden, den <b>Teppich</b> ziehen: Falltür. Den <b>Eisenschlüssel</b> auf die Falltür benutzen und hinabsteigen.',
+ 'Mit <b>Février</b> reden (an der Druckerpresse). Wichtig: nach dem <b>Tresor</b> fragen – er nennt drei Rätsel statt Zahlen – und nach Colette (seine Nichte serviert heute in der Villa).'])
+h2('Der Tresor-Code 95 – 14 – 2')
+box('Février: (1) „das Jahr, in dem man das Stück verbot – nur die letzten zwei Ziffern“ · (2) „die Hausnummer der Tür, hinter der Henry starb“ · (3) „wie viele Akte es hat“.<br/>'
+    '<b>(1) 95:</b> Der Theaterzettel trägt die Uraufführung am <b>13. Dezember 1895</b> mit dem Stempel „INTERDIT“. Den Zettel bekommt man im Buchladen (Bibliotheksleiter nach rechts schieben, hinaufsteigen, oberstes Brett) oder vom Portier am Théâtre de l\'Œuvre. Auch die gelbe Plakatecke an der Litfaßsäule zeigt „13 DÉC. 1895“.<br/>'
+    '<b>(2) 14:</b> Henry wohnte in <b>Gordon Square 14</b> (London, Mrs. Hobbs’ Haus).<br/>'
+    '<b>(3) 2:</b> „Le Roi en Jaune“ hat <b>zwei Akte</b> („Drame en deux actes“ auf dem Theaterzettel). → Tresor im Hinterzimmer: Scheiben auf <b>95, 14, 2</b> drehen (Klick links/rechts ±1, Rechtsklick ±10), dann den Griff.')
+p('Im Tresor: die <b>Einladung für „M. Lambert“</b>. Danach erscheint der graue Mann im Hof. Das Kapitel endet mit der Fahrt nach Saint-Cloud.')
+
+h1('Kapitel 1 · Die Auffahrt')
+bullets(['Am Portal fragt der Butler (Riedel) nach der Einladung. Möglichkeiten: <b>Lamberts Einladung</b> geben; besser: die Einladung über eine Flamme halten (Feuerzeug oder Streichhölzer des Chauffeurs), dann erscheint das Zeichen – diese Karte öffnet sofort; oder die <b>Theaterkarte 9/9</b> aus dem Zug geben.',
+ 'Der <b>Chauffeur</b> gibt Feuer (Streichhölzer) und verrät nach einem Gespräch (Morrow: Fachgespräch, sonst Charme) die <b>Hintertür durch die Küche</b>.'])
+h1('Kapitel 2 · Der Empfang (ab 20:00)')
+bullets(['Vautrin kommt die Treppe herab und begrüßt dich. Verborgenes erkennen: sein <b>Ring mit dem gelben Stein</b>.',
+ 'Im Salon das <b>Porträt Hélènes</b> mehrmals ansehen; mit Gästen reden (Brun, Rivière, Orlow, Ellery, Duclos, Castel).',
+ 'Um 20:45 kommen <b>Adler und Oberle</b>. In den Mänteln an der Garderobe steckt Adlers <b>Telegramm</b>. Wer es Adler vorhält, bekommt seinen Handel: <b>freies Geleit</b> gegen den Film (wichtig für Kapitel 5/6).',
+ 'Um 21:00 ruft der Gong zum Diner.'])
+h1('Kapitel 3 · Das Diner (21:00–21:45)')
+bullets(['<b>Programmheft</b> nehmen, den <b>Sitzplan</b> lesen (Verborgenes erkennen), die acht leeren Plätze der Schauspieler bemerken.',
+ 'Die Kellnerin ansprechen: <b>Colette</b> flüstert „Halb zwölf. Keller.“ – um halb zwölf nicht im Theater sein.',
+ 'Wer den Tisch verlässt, fällt auf (Aufmerksamkeit).'])
+h1('Kapitel 4 · Die Villa erkunden (21:45–22:30)')
+p('Jeder Raumwechsel kostet Zeit. Um 22:30 hält Vautrin im Salon seine Rede; dann folgt Kapitel 5.')
+table([['Ort','Was es dort gibt'],
+ ['Galerie','Bild mit zwei Sonnen (Tuch vom Staffelei-Bild ziehen), Ikone, Zimmermannsbleistift „L. G.“ auf den Kisten.'],
+ ['Bibliothek','Schublade: <b>Haarnadel</b>. Kaminsims: <b>Kerze</b>. Hélènes <b>Tagebuch</b> (Bibliotheksnutzung beschleunigt).'],
+ ['Arbeitszimmer','Tür mit der <b>Haarnadel</b> öffnen (Schließtechnik). Schreibtisch: <b>Brieföffner</b> und <b>Notizblock</b>. Sekretär: mit Schließtechnik oder Brieföffner (laut!) öffnen → <b>Telegramm</b> und <b>Probenplan</b>. Schublade: Grammophonnadel und Platte ohne Etikett → Nadel und Platte ins Grammophon: Hélène singt Cassildas Lied.'],
+ ['Notizblock + Bleistift','Kombinieren: <b>Durchreibung</b> – „Textbuch bleibt im Souffleurkasten … Schlüssel zur Theatertür: Henri, linke Brusttasche“.'],
+ ['Kerze + Streichhölzer','<b>Brennende Kerze</b>. Im Wintergarten über den <b>Teich</b> halten: Auf dem Grund glänzt der <b>Ehering</b>. In den Teich waten und ihn herausholen („S. à H. 1901“).'],
+ ['Salon','Vautrin den Ehering zeigen (er verliert kurz die Fassung); Hélènes Tagebuch ist in Kapitel 6 der Schlüssel zum Ende „Hélène“.']],[38*mm,127*mm])
+h1('Kapitel 5 · Der Wintergarten (22:40–23:00)')
+bullets(['Madame Duclos steht im Teich und wird herausgeholt. Mit ihr reden: Um 23:50 erscheint der Fremde, und der <b>Souffleur lässt das Buch nur los, wenn das Licht ausgeht</b>.',
+ 'Adler (falls in Kapitel 2 der Handel steht) verrät den Fluchtweg und lässt dich später in die <b>Loge</b>.',
+ '<b>Garderobe</b> (über den Theatergang hinter der Halle): Halbmaske, <b>Seidentuch</b> (Augenbinde), <b>Schminkschere</b> am Schminktisch. Im neunten Spiegel steht der Narr.',
+ '<b>Unterbühne</b> (Wendeltreppe im Gang): Hat man im Diner mit Colette gesprochen, trifft man sie hier an der Bombe – „Ich halte mich raus“ macht sie zur Verbündeten. Den <b>Zettel am Balken</b> (Sicherungsplan von L. G.) nehmen. Die Kiste ist die Bombe (Zündung 23:35).',
+ '<b>Weinkeller</b> (Eisentür): Das Rollregal wegschieben → <b>Schmugglertunnel</b> zur Seine.',
+ 'Henri an der Theatertür: mit der Durchreibung und Überreden bekommt man den <b>Theaterschlüssel</b> (Ausgang nach 23:30).'])
+h1('Kapitel 6 · Die Aufführung (23:00–24:00)')
+p('Stufen: 23:00 erster Akt · 23:30 Türen verriegelt, zweiter Akt (See, zwei Sonnen) · 23:50 der Fremde · 24:00 Demaskierung = Ende 4. Mit dem Seidentuch (Benutzen) verliert man weniger Stabilität.')
+h2('Die Bombe entschärfen (sonst um 23:35 Ende 2)')
+steps(['Ab 23:15 bewacht <b>Petit Louis</b> die Kiste: „Colette will nicht, dass du hier stirbst. Geh.“ (Überreden; leichter, wenn Colette dir vertraut) oder als Morrow „Gib mir das Messer.“',
+ 'Kiste öffnen, die <b>Karte im Deckel</b> nehmen, mit der <b>Schminkschere</b> die Drähte schneiden.'])
+box('Karte: „Nie zuerst den roten. Der schwarze kommt immer zuletzt. Grün vor Gelb. Rot gleich nach Gelb.“ → Schwarz ist Nummer 4. Rot kann nicht 1 sein, Gelb auch nicht (Grün muss davor). Also <b>Grün 1</b>, dann Gelb, direkt danach Rot: <b>Grün – Gelb – Rot – Schwarz</b>. Jeder Fehler stellt den Wecker 10 Minuten vor.')
+h2('Das beste Ende: Licht aus, Manuskript verbrennen')
+steps(['Den Theatersaal betreten, die Halbmaske <b>aufsetzen</b> und im ersten Akt die Bühne benutzen: Mit Maske gleitet man unbemerkt durch die Falltür in die Unterbühne (oder gleich unten bleiben).',
+ 'Ein Feuer bereithalten (Feuerzeug, Streichhölzer oder brennende Kerze).',
+ 'Den <b>Sicherungskasten</b> öffnen und, sobald das Stück läuft, die Bühnensicherung herausdrehen.',
+ 'Sofort <b>„Hinter die Kulissenwände“</b> wählen: Der Souffleur kommt herunter, findet die Sicherung nicht.',
+ 'Die <b>Leiter</b> hinauf: Im dunklen Souffleurkasten liegt das Manuskript → <b>Verbrennen</b>. Dann fliehen (Tunnel oder Adlers Wagen).'])
+box('Sicherungen, von links: (1) Halle ganz links → 1. (2) Bühne und Saal nebeneinander, Bühne links. (4) Küche direkt links neben der Garage. (5) Garage nicht ganz rechts. (3) Obergeschoss nicht neben Bühne oder Saal. (6) Küche höher als Bühne.<br/>Probiert man Bühne/Saal auf 2/3, bleiben 4–6: Küche 4, Garage 5, Obergeschoss 6 – alles erfüllt. Andere Lagen scheitern an (3), (5) oder (6). → <b>1 Halle · 2 Bühne · 3 Saal · 4 Küche · 5 Garage · 6 Obergeschoss</b>. Die Bühnensicherung ist die <b>zweite</b>. Der Hauptschalter ist verplombt.')
+h2('Weitere Möglichkeiten im Saal')
+bullets(['<b>Kamera anzünden</b> (Feuer auf die Kamera, Glück): Der Nitrofilm brennt, das Stück stockt 15 Minuten, die Wachen verlassen die Loge.',
+ '<b>Gegenlied</b>: Cassilda ansprechen und singen (Marchand am besten) – verzögert das Stück, höchstens zweimal.',
+ '<b>Loge</b>: nur über Adlers Fürsprache oder nach dem Kamerabrand. Vautrin erst den <b>Ehering</b>, dann <b>Hélènes Tagebuch</b> zeigen → er lässt selbst den Vorhang fallen (Ende 3).',
+ 'Saal verlassen: bis 23:30 frei; danach nur mit Henris Schlüssel, als Morrow mit Gewalt oder durch die Falltür.'])
+h1('Alle Enden')
+table([['Nr.','Titel','So erreicht man es'],
+ ['1','Der Vorhang fällt','Licht aus, verstecken, Manuskript im Souffleurkasten <b>verbrennen</b>.'],
+ ['2','Asche und Ruinen','Die Bombe nicht entschärfen; um 23:35 explodiert sie. Wer im Weinkeller ist, überlebt.'],
+ ['3','Hélène','In der Loge Vautrin Ehering und Tagebuch zeigen.'],
+ ['4','Der zweite Akt','Nichts tun bis Mitternacht – oder das Manuskript im Dunkeln aufschlagen und dem Sog erliegen.'],
+ ['5','Flucht nach Paris','Vor dem Finale durch den Schmugglertunnel fliehen (oder früher mit dem Wagen).'],
+ ['6','Dunkelheit','Licht aus, aber vom Souffleur erwischt werden – das Manuskript verschwindet.'],
+ ['7','Nach London','Im Souffleurkasten das Manuskript <b>mitnehmen</b> statt verbrennen.']],[12*mm,38*mm,115*mm])
+n('Der Nachspann hängt davon ab, wie man flieht (Tunnel: Colette wartet am Pont de Sèvres, wenn sie dir vertraut und du die Bombe nicht entschärft hast; Wagen: Adler), ob Oberles Film verbrannt ist und was mit der Bombe geschah.')
+
+out=os.path.join(ROOT,'adventure/Komplettloesung.pdf')
+def deco(c,d):
+    c.saveState(); c.setFont('Crimson',8.5); c.setFillColor(GOLD); c.drawString(18*mm,10*mm,'Der Gelbe Salon · Komplettlösung'); c.drawRightString(192*mm,10*mm,str(d.page)); c.restoreState()
+SimpleDocTemplate(out,pagesize=A4,leftMargin=20*mm,rightMargin=20*mm,topMargin=18*mm,bottomMargin=18*mm,title='Der Gelbe Salon – Komplettlösung',author='Der Gelbe Salon').build(S,onFirstPage=deco,onLaterPages=deco)
+print('ok',out)
