@@ -1671,7 +1671,14 @@ function drawLondon(t){
  // Nebel
  for(let i=0;i<4;i++){ const x=((t*6*(i+1))%480)-160; px1(x,120+i*10,200,8,"rgba(120,130,150,.07)"); }
  drawRain(t); }
-function drawRainPanes(t,z){ const P=[[29,1,73,23],[113,1,118,23],[242,1,50,23]]; g.save(); g.beginPath(); P.forEach(([x,y,w,h])=>{ g.rect(px((x-160)*z+160),px((y-100)*z+100),px(w*z),px(h*z)); }); g.clip(); g.fillStyle="rgba(160,190,230,.35)"; RAIN.slice(0,60).forEach(d=>{ const y=((d.y*0.2+t*14*d.v)%30)-4; g.fillRect(px(Math.round(d.x)),px(Math.round(y)),px(1),px(Math.round(d.l))); }); g.restore(); }
+function drawRainPanes(t,z){ const P=[[29,1,73,23],[113,1,118,23],[242,1,50,23]], T=(x,y)=>[px((x-160)*z+160),px((y-100)*z+100)];
+ g.save(); g.beginPath(); P.forEach(([x,y,w,h])=>{ const [a,b]=T(x,y); g.rect(a,b,px(w*z),px(h*z)); });
+ // Lampenschirm ausnehmen: der Regen läuft nur auf der Scheibe, nicht über die Lampe davor
+ const [la,lb]=T(22,0); g.rect(la,lb,px(76*z),px(62*z)); g.clip("evenodd");
+ // Tropfen rinnen langsam an der Scheibe herab, statt durchs Zimmer zu fallen
+ RAIN.slice(0,46).forEach((d,i)=>{ const sp=0.6+d.v*0.9, y=((d.y*0.13+t*3.2*sp)%30)-4, x=d.x+Math.sin(t*0.8+i)*0.6; const [a,b]=T(x,y);
+  g.fillStyle="rgba(170,200,235,.42)"; g.fillRect(a,b,px(1),px(1.4)); g.fillStyle="rgba(170,200,235,.16)"; g.fillRect(a,b-px(3),px(1),px(3)); });
+ g.restore(); }
 function drawRainWin(t){ g.fillStyle="rgba(160,190,230,.35)"; RAIN.slice(0,40).forEach(d=>{ const y=((d.y*0.2+t*14*d.v)%40), x=d.x; g.fillRect(px(Math.round(x)),px(Math.round(y)),px(1),px(Math.round(d.l))); }); }
 function drawRain(t){ g.fillStyle="rgba(170,190,220,.45)"; RAIN.forEach(d=>{ const y=(d.y+t*60*d.v)%210-10, x=(d.x-t*12*d.v+640)%320; g.fillRect(px(Math.round(x)),px(Math.round(y)),px(1),px(Math.round(d.l))); }); }
 function drawLetter(t){ px1(0,0,320,200,"#0d0b09"); px1(60,14,200,170,"#e4d8bc"); px1(60,14,200,3,"#cbbd9c"); for(let i=0;i<40;i++) px1(60+(i*53)%200,14+(i*29)%170,2,2,"rgba(140,110,70,.25)"); }
@@ -2683,25 +2690,31 @@ async function leiterHoch(){ const F=ST.flags;
  return say(ME(),"Über mir der zweite Akt. Durch die Ritzen weht Wind, der nach Salz riecht. Wenn ich jetzt hinaufsteige, laufe ich den Blassen in die Arme. Nicht bei Licht."); }
 
 /* ---------- Weinkeller (K6) ---------- */
-ROOMS.weinkeller={get bg(){ return ST.flags.tunnelOffen?"weinkeller":"weinkeller_zu"; }, music:"keller", musvol:0.7, name:"Weinkeller",
- walk:[[60,116],[318,116],[318,143],[2,143],[2,132]], scale:[116,0.86,144,1.04],
+ROOMS.weinkeller={bg:"weinkeller2", music:"keller", musvol:0.7, name:"Weinkeller",
+ walk:[[2,106],[318,106],[318,143],[2,143]], scale:[106,0.86,144,1.04],
  hot:[
-  {id:"faesser",n:"Fässer",r:[0,20,62,128],walk:[56,130],face:"left"},
-  {id:"regal",n:"Weinregal",r:[84,36,212,112],walk:[150,118],face:"back"},
-  {id:"regal2",n:"Regal mit Rollen",r:[262,36,318,114],walk:[262,120],face:"right",when:()=>!ST.flags.tunnelOffen},
-  {id:"tunnel",n:"Tunnel",r:[262,36,318,114],walk:[290,120],face:"right",when:()=>ST.flags.tunnelOffen},
-  {id:"zurueck",n:"Zur Unterbühne",r:[0,132,8,144],walk:[6,138],face:"left",exit:true}],
+  {id:"faesser",n:"Fässer",r:[0,40,58,100],walk:[40,116],face:"left"},
+  {id:"regal",n:"Weinregal",r:[50,30,100,98],walk:[76,112],face:"back"},
+  {id:"regal2",n:"Regal mit Rollen",r:[155,28,217,102],walk:[146,114],face:"right",when:()=>!ST.flags.tunnelOffen},
+  {id:"tunnel",n:"Tunnel",r:[156,36,214,100],walk:[186,110],face:"back",when:()=>ST.flags.tunnelOffen},
+  {id:"regal3",n:"Regal mit Rollen",r:[234,28,298,102],walk:[266,112],face:"back",when:()=>ST.flags.tunnelOffen},
+  {id:"zurueck",n:"Zur Unterbühne",r:[0,104,8,144],walk:[6,128],face:"left",exit:true}],
+ props(){ return ST.flags._regalAnim?[]:[{y:102,f:()=>prop("pr_rollregal",ST.flags.tunnelOffen?266:186,102)}]; },
  enter:async()=>{ if(!ST.flags.wkIntro){ ST.flags.wkIntro=1; await narr("Ein Gewölbe voller Fässer und Flaschen. Es tropft. Irgendwo hinter den Wänden rauscht Wasser – die Seine ist nicht weit."); } await k5Raum(); }};
 ACT.weinkeller={
  "use:zurueck":async()=>{ await walkTo(6,138); await fadeOut(); await gotoRoom("unterbuehne",[278,114],"left"); },
  "look:faesser":()=>say(ME(),"Château Vautrin 1922. Das Jahr, in dem Hélène verschwand. Er hat einen ganzen Jahrgang danach benannt."),
  "look:regal":()=>say(ME(),"Hunderte Flaschen, alle mit Staub. Außer einer Reihe ganz unten – dort sind Fingerabdrücke."),
- "look:regal2":()=>say(ME(),"Ein zweites Regal, schief an die Wand geschoben. Am Boden Schleifspuren in einem Halbkreis. Es hat Rollen."),
+ "look:regal2":()=>say(ME(),"Ein Regal auf eisernen Rollen, mitten vor der Wand. Dahinter zieht es kalt. Am Boden führen zwei blanke Schleifspuren nach rechts."),
+ "look:regal3":()=>say(ME(),"Das Rollregal, zur Seite geschoben. Die Flaschen darin klirren noch nach."), "push:regal3":()=>say(ME(),"Ich lasse es, wo es ist. Der Weg soll offen bleiben."),
  "push:regal2":()=>tunnelAuf(), "pull:regal2":()=>tunnelAuf(), "use:regal2":()=>tunnelAuf(), "open:regal2":()=>tunnelAuf(),
  "look:tunnel":()=>say(ME(),"Ein niedriger, gemauerter Gang. Es riecht nach Fluss. Schmuggler, Revolutionäre, Liebespaare – alle sind schon hier hindurch."),
  "use:tunnel":()=>tunnelFlucht()};
-async function tunnelAuf(){ if(ST.flags.tunnelOffen) return; await walkTo(262,120); setFace("me","right"); sfx("knarr");
- await wipe("weinkeller",[262,36,58,78],"left",1200); ST.flags.tunnelOffen=1; await say(ME(),"Das Regal rollt zur Seite. Dahinter: ein Loch in der Mauer, ein Gang, kalte Luft. Der Schmugglertunnel."); note("Im Weinkeller: Schmugglertunnel zur Seine hinter dem Rollregal."); }
+async function tunnelAuf(){ if(ST.flags.tunnelOffen) return; await walkTo(146,114); setFace("me","right"); ST.flags._regalAnim=1; sfx("knarr");
+ const me=actors.me; const w=walkActor("me",226,114,"right");
+ await anim(2200,p=>{ const e=p<0.15?p*p/0.15*0.5:p; const x=186+80*Math.min(1,e); const wob=Math.sin(p*40)*0.6*(1-p); prop("pr_rollregal",x+wob,102); if(Math.random()<0.15){ g.fillStyle="rgba(190,180,150,.5)"; g.fillRect(x-28+Math.random()*56,101,1,1); } });
+ await w; delete ST.flags._regalAnim; ST.flags.tunnelOffen=1; sfx("klack"); setFace("me","left");
+ await say(ME(),"Ich stemme mich dagegen. Die Rollen kreischen, die Flaschen klirren – und das Regal gleitet zur Seite. Dahinter: ein gemauerter Bogen, ein Gang, kalte Luft. Der Schmugglertunnel."); note("Im Weinkeller: Schmugglertunnel zur Seine hinter dem Rollregal."); }
 async function tunnelFlucht(){ const F=ST.flags;
  if(F.spielEnde) return finaleFlucht("tunnel");
  const k=await choose([{t:"Jetzt fliehen. Allein. Was im Theater geschieht, geht mich nichts mehr an.",k:"go"},{t:"Noch nicht.",k:"no"}]);
