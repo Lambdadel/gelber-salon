@@ -1568,9 +1568,11 @@ function px(n){ return Math.round(n*S); }
 function txt(t,x,y,col,align="center",size=8,outline=true){ g.font=`${size*S}px Px, monospace`; g.textAlign=align; g.textBaseline="top"; if(outline){ g.lineWidth=S*1.2; g.strokeStyle="#000"; g.lineJoin="round"; g.strokeText(t,px(x),px(y)); } g.fillStyle=col; g.fillText(t,px(x),px(y)); }
 function wrap(t,maxw,size=8){ g.font=`${size*S}px Px, monospace`; const words=t.split(" "); const lines=[]; let cur=""; for(const w of words){ const tt=cur?cur+" "+w:w; if(g.measureText(tt).width/S>maxw&&cur){ lines.push(cur); cur=w; } else cur=tt; } if(cur) lines.push(cur); return lines; }
 const FW=40, FH=80;
+// Schrittweite je Figur (aus der Fußspanne der Laufbilder): verhindert Rutschen/Ruckeln beim Seitwärtslaufen
+const SIDESTEP={adler:7,albers:6,ashby:3.8,brun:5,chauffeur:5,colette:6.5,diener:7,ellery:5.8,hale:9.2,leib:5,marchand:6.2,morrow:7,oberle:6.8,orlow:5,pembroke:5,riedel:6.5,riviere:5,summer:4,vautrin:4};
 function frameOf(a,now){
  const side=a.face==="left"||a.face==="right";
- if(a.walking){ const st=Math.floor((a.dist||0)/6.2); if(side) return st%8; const nfb=FBN[a.spr]||6, s6=Math.floor((a.dist||0)/(nfb===4?6.2:4.6))%nfb; if(a.face==="back") return 19+s6; return 13+s6; }
+ if(a.walking){ const st=Math.floor((a.dist||0)/(SIDESTEP[a.spr]||6.2)); if(side) return st%8; const nfb=FBN[a.spr]||6, s6=Math.floor((a.dist||0)/(nfb===4?6.2:4.6))%nfb; if(a.face==="back") return 19+s6; return 13+s6; }
  const t=a.talk&&Math.floor(now/150)%2;
  if(side&&a.spr!=="hobbs") return 8; if(a.face==="back") return 12; return 10; }
 const SPR_LV=[28,31,34,37,40,43,46,49,52,55,58,61,64,67,70,73,76,82,88,94,100], NFR=25, BIGSPR={hale:1,marchand:1,morrow:1,albers:1,ashby:1,summer:1};
