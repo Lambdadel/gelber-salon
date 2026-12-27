@@ -308,11 +308,16 @@ ROOMS.halle={bg:"halle",music:"halle",musvol:1,name:"Eingangshalle",
 
 ACT.halle={
  "look:buch":async()=>{ await say(ME(),"Das Gästebuch. Minister, Bankiers, eine Madame Duclos, ein Konrad Adler aus Berlin …");
-  if(tried("buch")){ if(ST.rolls.buch) await say(ME(),"Und bei jedem Namen dieser gelbe Punkt. Bei meinem auch."); else await say(ME(),"Der Diener hat das Buch zugeklappt. Mehr bekomme ich nicht zu sehen."); return; }
-  if(await skillOnce("buch","Verborgenes erkennen",SPOT[ST.char])){ await say(ME(),"Neben jedem Namen ein winziger gelber Punkt. Wie ein Haken auf einer Liste."); await say(ME(),"Und ganz unten, in frischer Tinte, in einer Handschrift, die ich nicht kenne: mein eigener Name. Mit Punkt."); await sanity(1); note("Im Gästebuch hat jeder Gast einen gelben Punkt – auch ich."); }
+  ST.rolls=ST.rolls||{};
+  if(ST.rolls.buch) return say(ME(),"Und bei jedem Namen dieser gelbe Punkt. Bei meinem auch.");
+  if(!actors.diener){   // Diener weg: in Ruhe lesen, ganz ohne Probe
+   await say(ME(),tried("buch")?"Jetzt, wo der Diener weg ist, kann ich in Ruhe nachsehen.":"Der Diener ist weg. Ich kann in Ruhe blättern.");
+   ST.rolls.buch=true; await buchFund(); return tick(5); }
+  if(tried("buch")) return say(ME(),"Der Diener steht direkt daneben und lässt das Buch nicht aus den Augen. Vielleicht, wenn er einmal kurz weg ist …");
+  if(await skillOnce("buch","Verborgenes erkennen",SPOT[ST.char])) await buchFund();
   else { await say(ME(),"Nur Namen. Bevor ich genauer hinsehen kann, klappt der Diener das Buch höflich zu."); await say("diener","„Verzeihung. Die Liste ist vollständig.“"); }
   await tick(5); },
- "take:buch":()=>say("diener","„Das Buch bleibt hier, Monsieur. Es bleibt immer hier.“"),
+ "take:buch":()=>actors.diener?say("diener","„Das Buch bleibt hier, Monsieur. Es bleibt immer hier.“"):say(ME(),"Mitnehmen? Dann merkt jeder sofort, dass es fehlt. Ich lese lieber nur darin."),
  "look:garderobe":()=>say(ME(),"Pelze, Paletots, ein grauer Mantel mit Berliner Etikett. Die Taschen sind ausgebeult."),
  "open:garderobe":()=>pockets(), "take:garderobe":()=>pockets(), "use:garderobe":()=>pockets(),
  "look:glocke":()=>say(ME(),"Ein Kerzenleuchter. Die Flamme steht vollkommen still."),
@@ -322,7 +327,7 @@ ACT.halle={
  "look:treppe":()=>say(ME(),"Eine breite Treppe ins Obergeschoss, mit rotem Läufer. Am Fuß steht einer von Vautrins Männern."),
  "use:treppe":()=>stairs(), "open:treppe":()=>stairs(),
  "look:speise":()=>say(ME(),"Die Tür zum Speisesaal. Dahinter klappert Silber."),
- "open:speise":()=>say("diener","„Das Diner wird um neun Uhr serviert. Ich läute dann den Gong.“"),
+ "open:speise":()=>actors.diener?say("diener","„Das Diner wird um neun Uhr serviert. Ich läute dann den Gong.“"):say(ME(),"Verschlossen. Um neun wird geöffnet, hat der Diener gesagt."),
  "look:salon":()=>say(ME(),"Der Große Salon. Licht, Stimmen, ein Streichquartett. Über der Tür eine Maske aus Gips."),
  "use:salon":()=>toSalon(), "open:salon":()=>toSalon(),
  "look:gang":()=>say(ME(),"Eine schmale Tür, mit einer gelben Kordel abgesperrt. Dahinter riecht es nach frischem Holz und Farbe."),
@@ -341,6 +346,7 @@ ACT.halle={
  "use:maske":()=>say(ME(),"Noch nicht. Ich will sehen, wer hier wer ist, bevor ich selbst niemand bin."),
 };
 async function toSalon(){ await walkTo(250,106); await fadeOut(); await gotoRoom("salon",[14,128],"right"); }
+async function buchFund(){ await say(ME(),"Neben jedem Namen ein winziger gelber Punkt. Wie ein Haken auf einer Liste."); await say(ME(),"Und ganz unten, in frischer Tinte, in einer Handschrift, die ich nicht kenne: mein eigener Name. Mit Punkt."); await sanity(1); note("Im Gästebuch hat jeder Gast einen gelben Punkt – auch ich."); }
 async function pockets(){
  if(ST.flags.taschen) return say(ME(),"Ich habe schon genug Glück herausgefordert.");
  if(ST.flags.dienerWach) return say("diener","„Monsieur sucht etwas? Ich bringe es Ihnen gern.“ Er lässt mich nicht mehr aus den Augen.");
