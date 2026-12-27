@@ -257,6 +257,7 @@ ROOMS.ashcombe={bg:"ashcombe",music:"london",musvol:0.6,name:"Henry Ashcombes Ar
  enter:async()=>{
   if(!ST.flags.ashIntro){ ST.flags.ashIntro=1;
    await narr("Bloomsbury, Gordon Square 14, zweiter Stock. Die Tür wurde aufgebrochen; der Riegel hängt noch am Rahmen.");
+   note("Henry Ashcombe wohnte in Bloomsbury, Gordon Square 14.");
    await say("hobbs","„Sie sind die Freunde vom Professor? Gehen Sie nur hinein. Ich habe nichts angerührt. Ich bringe es nicht fertig.“");
   } }};
 
@@ -1295,7 +1296,7 @@ ACT.zug={
 async function talkSummer(){ const a=actors.summer; if(!a) return; a.face=actors.me.x<a.x?"left":"right";
  if(ST.flags.summerTalk){ zugSumm(false); await say("summer","Er lächelt nur. Dann dreht er sich wieder zum Fenster."); a.face="back"; zugSumm(true); return; }
  ST.flags.summerTalk=1; await say(ME(),line({marchand:"Pardon, Monsieur. Diese Melodie – woher kennen Sie sie?",default:"Verzeihung. Darf ich fragen, was Sie da summen?"}));
- zugSumm(false); await narr("Er hört auf zu summen. Zum ersten Mal seit Saint-Malo ist es still im Abteil. Er dreht sich um und lächelt.");
+ zugSumm(false); await narr("Er hört auf zu summen. Zum ersten Mal seit Saint-Malo ist es still im Abteil. Er dreht sich zu mir um, lächelt – und lüftet den Hut."); await summerHut(1500);
  zugSumm(false); await say("summer","„Sie gehen doch auch ins Theater?“",{voice:"zug_mann"});
  const k=await choose([{t:"Welches Theater?",k:"wo"},{t:"(Psychologie) Ich sehe ihm in die Augen.",k:"psy",silent:1},{t:"Nein. Ich fahre nur nach Paris.",k:"nein"}]);
  if(k==="wo") await narr("Er antwortet nicht. Er lächelt nur, als hätte ich etwas sehr Kindliches gefragt.");
@@ -1306,7 +1307,7 @@ async function zugSitzen(){ if(ST.flags.chartres) return say(ME(),"Paris ist nic
  await walkTo(actors.me.x<160?96:208,124); await narr("Ich setze mich. Das Summen und das Rattern der Schienen werden eins. Ich schließe die Augen …"); await zugChartres(); }
 async function zugChartres(){ ST.flags.chartres=1; await fadeOut(); await sleep(600);
  await narr("… ein Ruck. Der Zug steht. Draußen ein Schild im Nebel: CHARTRES."); fade=0; fadeTarget=0;
- const a=actors.summer; if(a){ zugSumm(false); await say("summer","Der Mann nimmt seinen Hut ab, verbeugt sich vor dem leeren Abteil und geht zur Tür."); await walkActor("summer",300,124,"right"); delete actors.summer; }
+ const a=actors.summer; if(a){ zugSumm(false); a.pose="hut"; a.poseFlip=false; await say("summer","Der Mann nimmt seinen Hut ab, verbeugt sich vor dem leeren Abteil und geht zur Tür."); a.pose=null; await walkActor("summer",300,124,"right"); delete actors.summer; }
  await narr("Die Tür fällt ins Schloss. Auf dem Tischchen liegt etwas, das vorhin nicht dort lag."); }
 async function zugTuer(){ if(!ST.flags.chartres){ if(!ST.flags.summerTalk) return say(ME(),"Draußen im Gang drängen sich Reisende. Und mir ist, als sollte ich dieses Abteil nicht verlassen, bevor ich ihn angesprochen habe."); return say(ME(),"Der Gang ist voll. Ich setze mich lieber und warte, bis wir da sind."); }
  if(!ST.inv.includes("zugkarte")&&!ST.flags.karteHinweis){ ST.flags.karteHinweis=1; return say(ME(),"Moment. Auf dem Tischchen liegt etwas."); }
@@ -1575,6 +1576,7 @@ function frameOf(a,now){
 const SPR_LV=[28,31,34,37,40,43,46,49,52,55,58,61,64,67,70,73,76,82,88,94,100], NFR=25, BIGSPR={hale:1,marchand:1,morrow:1,albers:1,ashby:1,summer:1};
 function drawActor(a,id,now){
  const s0=a.sc||(a.stairs&&a.y<102?Math.max(0.28,0.47-(102-a.y)*0.0042):roomScale(a.y)); const want=76*s0; let L=SPR_LV[0]; for(const v of SPR_LV) if((v<=76||BIGSPR[a.spr])&&Math.abs(v-want)<Math.abs(L-want)) L=v;
+ if(a.pose){ const ps=img("spr_"+a.spr+"_"+a.pose+"@"+L); if(ps.complete&&ps.width){ const x=Math.round(a.x-ps.width/2), y=Math.round(a.y-ps.height+2); g.save(); g.imageSmoothingEnabled=false; if(a.alpha!=null) g.globalAlpha=a.alpha; g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); if(a.poseFlip){ g.translate(x+ps.width,0); g.scale(-1,1); g.drawImage(ps,0,y); } else g.drawImage(ps,x,y); g.restore(); return; } }
  let sp=img("spr_"+a.spr+"@"+L); if(!sp.complete||!sp.width) return;
  if(a.clap&&!a.walking){ const cside=a.face==="left"||a.face==="right"; const cs=img("spr_"+a.spr+(a.face==="back"?"_clapb@":cside?"_claps@":"_clap@")+L); if(cs.complete&&cs.width){ const FW=Math.round(cs.width/4), FH=cs.height; const fr=Math.floor((now+(a.x*37)%400)/170)%4; const x=Math.round(a.x-FW/2), y=Math.round(a.y-FH+2); g.save(); g.imageSmoothingEnabled=false; if(a.clip!=null){ g.beginPath(); g.rect(0,0,W,a.clip); g.clip(); } else { g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); } if(a.face==="left"){ g.translate(x+FW,0); g.scale(-1,1); g.drawImage(cs,fr*FW,0,FW,FH,0,y,FW,FH); } else g.drawImage(cs,fr*FW,0,FW,FH,x,y,FW,FH); g.restore(); return; } }
  if(a.act&&a.act.put&&!a.walking){ const as=img("spr_"+a.spr+"_put@"+L); if(as.complete&&as.width){ const AW=Math.round(as.width/2), FH=as.height, x=Math.round(a.x-AW/2), y=Math.round(a.y-FH+2); g.save(); g.imageSmoothingEnabled=false; g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); g.drawImage(as,(a.face==="left"?1:0)*AW,0,AW,FH,x,y,AW,FH); g.restore(); return; } }
@@ -1935,8 +1937,10 @@ function tresorPuz(){ ST.safe=ST.safe||[0,0,0]; const DX=[75,134,195]; let done=
     g.fillStyle="#120e08"; g.fillRect(px(x-11),px(101),px(22),px(11)); txt(String(v).padStart(2,"0"),x,102,"#f0d890","center",9,false);
     const hl=Math.hypot(mouse.x-x,mouse.y-75)<24; if(hl) txt(mouse.x<x?"−":"+",mouse.x<x?x-30:x+30,70,"#ffe060","center",10,true); });
    const hh=mouse.x>244&&mouse.x<270&&mouse.y>70&&mouse.y<100; txt("Griff",257,112,hh?"#ffe060":"#9ad0ff","center",7,true);
+   if(ST.flags.febCode){ const hr=mouse.y>=182&&mouse.x>=120&&mouse.x<200; txt("Févriers Rätsel",120,184,hr?"#ffe060":"#9ad0ff","left",8,false); }
+   if(PUZ.hint){ g.fillStyle="rgba(228,216,188,.97)"; g.fillRect(px(20),px(14),px(280),px(96)); ["Février, geflüstert:","1. Das Jahr, in dem man das Stück verbot – nur die letzten zwei Ziffern.","2. Die Hausnummer der Tür, hinter der Henry starb.","3. Wie viele Akte das Stück hat. Mehr als einer ist schon zu viel.","","Tipp: Theaterzettel ansehen · Hinweismappe (N) öffnen."].forEach((l,i)=>txt(l,28,20+i*13,"#2a1c10","left",7,false)); }
    puzFoot(); if(done&&now-done>1300) closePuz(true); },
-  click(x,y,right){ if(done) return; if(puzBack(x,y)) return;
+  click(x,y,right){ if(done) return; if(PUZ.hint){ PUZ.hint=false; return; } if(y>=182&&x>=120&&x<200&&ST.flags.febCode){ PUZ.hint=true; return; } if(puzBack(x,y)) return;
    const i=DX.findIndex(dx=>Math.hypot(x-dx,y-75)<24); if(i>=0){ const d=(right?10:1)*(x<DX[i]?-1:1); ST.safe[i]=(ST.safe[i]+d+100)%100; sfx("tick"); return; }
    if(x>244&&x<270&&y>70&&y<100){ if(ST.safe.join("-")==="95-14-2"){ done=performance.now(); sfx("klack"); PUZ.msg="Schwer, langsam schwingt die Tür auf."; } else { sfx("nein"); PUZ.msg="Der Griff rührt sich keinen Millimeter."; } } } }); }
 
@@ -2664,7 +2668,7 @@ ACT.unterbuehne={
  "look:louis":()=>say(ME(),"Ein Junge, kaum zwanzig, mit Schiebermütze und einer Öllampe. Er sitzt auf der Kiste, als könnte er sie mit seinem Gewicht festhalten."),
  "talk:louis":()=>talkLouis()};
 async function colUnten(){ const F=ST.flags; F.colUnten=1;
- mkActor("colette",{spr:"colette",x:120,y:116,face:"left",name:"Colette",col:"#f0b0b0"});
+ mkActor("colette",{spr:"colette",x:120,y:116,face:"front",name:"Colette",col:"#f0b0b0",pose:"waffe"});
  await narr("Vor der Kiste kniet die Kellnerin aus dem Speisesaal. Sie fährt herum, ein kleiner Revolver in der Hand.");
  await say("colette","„Sie.“ Sie lässt die Waffe sinken, aber nicht ganz. „Ich habe Ihnen gesagt: halb zwölf. Was tun Sie hier unten?“");
  while(true){ const o=[{t:"Was ist in der Kiste?",k:"kiste"},{t:"Warum tun Sie das?",k:"warum"}]; if(F.febColette) o.push({t:"Février schickt mich nicht – aber er hat von Ihnen gesprochen.",k:"feb"}); o.push({t:"Ich halte mich raus. Versprochen.",k:"ok"});
@@ -2672,8 +2676,8 @@ async function colUnten(){ const F=ST.flags; F.colUnten=1;
   if(k==="kiste"){ await say("colette","„Eine Antwort.“ Sie klopft auf den Deckel. „Um fünf nach halb zwölf. Dann sitzen zwei Minister, ein Bankier und dieser Mann in der Loge genau über uns.“"); note("Colette: In der Kiste unter der Bühne liegt eine Bombe – Zündung um 23:35."); ST.bombAt=215; F.bombeBekannt=1; }
   else if(k==="warum"){ await say("colette","„Als er das Theater gebaut hat, hat er Arbeiter gebraucht. Mein Bruder. Meine Cousins. Leute aus meiner Straße.“ Ihre Stimme wird ganz flach. „Sie haben die Bühne fertig gebaut. Dann waren sie weg. Alle.“"); await say("colette","„Die Zeitungen werden sagen: Anarchisten. Gut. Dann wissen sie in den Fabriken, dass man sich wehren kann.“"); note("Colettes Motiv: Vautrin ließ beim Theaterbau ihre Familie und andere Arbeiter verschwinden. Die Bombe soll die Minister treffen und die Arbeiter aufrütteln."); }
   else if(k==="feb"){ await say("colette","„Mon oncle.“ Zum ersten Mal sieht sie unsicher aus. „Er hat das hier gebaut. Er schämt sich. Er schämt sich für alles.“"); F.colVertraut=1; }
-  else { F.colTrust=1; await say("colette","„Gut.“ Sie steht auf. „Petit Louis kommt um Viertel nach elf und passt auf. Ich warte am Pont de Sèvres. Wenn Sie lebend herauskommen – nehme ich Sie mit.“"); note("Colette wartet nach der Aufführung am Pont de Sèvres. Petit Louis bewacht ab 23:15 die Kiste."); break; } }
- await walkActor("colette",290,112); delete actors.colette; await tick(3); }
+  else { F.colTrust=1; if(actors.colette) actors.colette.pose=null; await say("colette","„Gut.“ Sie steckt den Revolver in die Schürze und steht auf. „Petit Louis kommt um Viertel nach elf und passt auf. Ich warte am Pont de Sèvres. Wenn Sie lebend herauskommen – nehme ich Sie mit.“"); note("Colette wartet nach der Aufführung am Pont de Sèvres. Petit Louis bewacht ab 23:15 die Kiste."); break; } }
+ if(actors.colette) actors.colette.pose=null; await walkActor("colette",290,112); delete actors.colette; await tick(3); }
 async function louisKommt(){ ST.flags.louisGesehen=1; if(!actors.louis) mkActor("louis",{spr:"louis",x:122,y:118,face:"left",name:"Petit Louis",col:"#f0c890"});
  await narr("Auf der Kiste sitzt jetzt ein Junge mit Schiebermütze, eine Öllampe zwischen den Knien. Als er mich sieht, zieht er ein Messer."); await say("louis","„Bleiben Sie weg! Weg von der Kiste!“"); }
 async function talkLouis(){ const F=ST.flags; if(F.louisWeg) return;
@@ -3050,6 +3054,18 @@ async function duclosRetten(){ const d=actors.duclos, dn=actors.diener; teichWat
  setFace("duclos","right"); setFace("diener","left"); teichWatch=false; d.clip=null; dn.clip=null; ST.flags._tropf=1;
  await narr("Er setzt sie auf die Steinbank und legt ihr eine Decke um. Von ihrem Kleid tropft es auf die Fliesen, und das Wasser läuft über die Fugen zurück zum Teich.");
  await walkActor("diener",80,124,"left"); }
+
+/* ---------- Zug: fahrende Landschaft im Fenster, Bahnsteig beim Halt ---------- */
+ROOMS.zug.under=function(now){ const t=now/1000; g.save(); g.beginPath(); const X=101,Y=6,Wd=99,Hd=57; if(g.roundRect) g.roundRect(X,Y,Wd,Hd,6); else g.rect(X,Y,Wd,Hd); g.clip();
+ if(!ST.flags.chartres){ const im=img("fx_landschaft"); if(im.complete&&im.width){ const sw=im.width, off=(t*14)%sw; for(let k=-1;k<2;k++) g.drawImage(im,Math.round(X-off+k*sw),Y-1+Math.round(Math.sin(t*9)*0.6)); }
+  // nahe Telegrafenmasten und Büsche rauschen vorbei
+  for(let i=0;i<3;i++){ const px2=X+Wd+20-((t*95+i*70)%(Wd+60)); g.fillStyle="rgba(8,10,16,.85)"; g.fillRect(Math.round(px2),Y+8,2,Hd); g.fillRect(Math.round(px2)-5,Y+12,12,1); }
+  for(let i=0;i<5;i++){ const bx=X+Wd+30-((t*60+i*53)%(Wd+80)); g.fillStyle="rgba(6,12,10,.9)"; g.beginPath(); g.ellipse(bx,Y+Hd-2,9+(i%3)*3,6,0,0,7); g.fill(); }
+  if(Math.random()<0.004) g.fillStyle="rgba(255,240,200,.08)", g.fillRect(X,Y,Wd,Hd);
+ } else { const im=img("fx_bahnsteig"); if(im.complete&&im.width) g.drawImage(im,X,Y-1); g.fillStyle="rgba(170,180,200,.18)"; g.fillRect(X,Y,Wd,Hd); }
+ g.restore(); };
+// Der summende Mann sieht zu mir herüber und zieht den Hut
+async function summerHut(ms){ const a=actors.summer, m=actors.me; if(!a) return; a.pose="hut"; a.poseFlip=m&&m.x>a.x; await sleep(ms||1400); if(actors.summer) actors.summer.pose=null; }
 /* ---------- Zwischenszenen: über beide Ränder verlassen ---------- */
 ["mouffetard","gare","quai","theater"].forEach(rn=>{ const R=ROOMS[rn]; if(!R) return; const w=R.hot.find(h=>h.id==="weiter"); if(!w) return; const left=w.walk[0]<160;
  R.hot.push({id:"weiter2",n:w.n,r:left?[312,104,320,144]:[0,104,8,144],walk:left?[314,130]:[6,130],face:left?"right":"left",exit:true});
@@ -3383,7 +3399,7 @@ ACT.highgate={ "use:tuer":async()=>{ zugSumm&&zugSumm(false); return londonPlan(
  "talk:hobbs":async()=>{ ST.flags.hobbsSumm=1; await say("hobbs","„Er war ein guter Mieter. Hat nie laut Musik gemacht. Nur an dem Abend.“ Sie summt, ganz leise, ohne es zu merken – drei Töne, die mir bekannt vorkommen."); }};
 async function grauerMann(){ const F=ST.flags; if(F.grauWeg) return; F.grauWeg=1;
  await walkTo(240,116); await narr("Ich gehe zwischen den Gräbern auf ihn zu. Er hört auf zu summen, hebt den Hut ein wenig – und ist hinter einem Grabstein, bevor ich ihn erreiche.");
- await actorFade("summer",0,900); delete actors.summer; zugSumm&&zugSumm(false); note("Bei Henrys Beerdigung stand ein Mann in Grau abseits und summte."); }
+ if(actors.summer){ actors.summer.pose="hut"; actors.summer.poseFlip=actors.me.x>actors.summer.x; } await sleep(900); await actorFade("summer",0,900); delete actors.summer; zugSumm&&zugSumm(false); note("Bei Henrys Beerdigung stand ein Mann in Grau abseits und summte."); }
 async function knopfFinden(){ if(ST.inv.includes("knopf")) return; if(!await skillOnce("knopfSpot","Verborgenes erkennen",SPOT[ST.char]+10)) return say(ME(),"Nasses Gras, ein abgebrochener Zweig. Sonst nichts.");
  addItem("knopf"); await say(ME(),"Im Gras, wo er stand: ein Manschettenknopf. Mattes Silber, eine Spirale ohne Ende."); await sanity(1); note("Highgate: Der Mann in Grau verlor einen Manschettenknopf mit einer Spirale."); }
 // Im Zug: den Manschettenknopf wiedererkennen
@@ -3393,7 +3409,7 @@ applySongFx();
 // Grafiken vorladen
 ["auffahrt","halle","salon","club","ashcombe","speise","cine_london","cine_brief","cine_faehre","cine_zug","cine_zug_leer","titelbild","cine_meer","fx_schiff","fx_wellen","cine_bahn","fx_zug","zug","galerie","bibliothek","arbeitszimmer","wintergarten","fx_flamme_s","fx_flamme_l","cine_clubaussen","cine_lesezimmer","cine_ashcombe","cine_buch","cine_carcosa","mouffetard","mouffetard_offen","laden","laden_luke","hinterzimmer","keller","galerie_offen","galerie_halb","pr_katze","pr_katze_sprung","pr_leiter","puz_regal","puz_schloss","puz_tresor","puz_buch0","puz_buch1","puz_buch2","puz_buch3","puz_buch4","puz_buch5","gare","quai","theater","puz_stadtplan","pr_pass1_a","pr_pass1_b","pr_pass2_a","pr_pass2_b","pr_crowd0","pr_crowd1","pr_crowd2","pr_crowd3","pr_taube0","pr_taube1","pr_taube2","pr_taube3","pr_taube4","pr_tflug0","pr_tflug1","pr_tflug2","pr_tflug3"].forEach(img); ["fevrier","picard","junge","gaspard","portier","hale_act","marchand_act","morrow_act","albers_act","albers_L","albers_actL","albers_put","ashby_act","hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs","colette"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
 Object.entries(ITEMS).forEach(([k,I])=>img("it_"+(I.icon||k)));
-["yard","leichenhalle","oxford","verlag","museum","highgate","puz_london","weinkeller2","pr_rollregal","theatergang","garderobe","unterbuehne","unterbuehne_dunkel","weinkeller","weinkeller_zu","vtheater","vtheater_akt1","vtheater_akt2","vtheater_dunkel","puz_sicherung","puz_bombe","puz_souffleur"].forEach(n=>img(n));
+["fx_landschaft","fx_bahnsteig","yard","leichenhalle","oxford","verlag","museum","highgate","puz_london","weinkeller2","pr_rollregal","theatergang","garderobe","unterbuehne","unterbuehne_dunkel","weinkeller","weinkeller_zu","vtheater","vtheater_akt1","vtheater_akt2","vtheater_dunkel","puz_sicherung","puz_bombe","puz_souffleur"].forEach(n=>img(n));
 document.fonts&&document.fonts.load(`${8*S}px Px`);
 requestAnimationFrame(loop);
 </script>
