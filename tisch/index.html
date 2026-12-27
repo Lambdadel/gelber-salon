@@ -89,6 +89,7 @@ h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
 #drawBar button:hover{border-color:var(--gold)}
 #drawBar button.on{background:var(--gold);color:#16130f;border-color:var(--gold)}
 #fog,#look{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#objTip{position:fixed;z-index:70;pointer-events:none;background:#0d0b09ee;border:1px solid var(--gold);color:var(--gold2);padding:4px 9px;border-radius:4px;font-size:14px;max-width:260px;box-shadow:0 4px 14px #000a}
 #fogVis.on{background:var(--gold);color:#1a140c}
 .tok .dir{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
 .tok .dir i{position:absolute;left:14px;top:-5px;border-left:9px solid #f3ead2;border-top:5px solid transparent;border-bottom:5px solid transparent;filter:drop-shadow(0 1px 1px #000)}
@@ -404,8 +405,8 @@ body:not(.inroom) #mnav{display:none!important}
    <div id="stageEmpty"><div class="k">❦</div><div>Noch liegt nichts auf dem Tisch.</div><div class="muted" style="margin-top:6px;font-size:14px" id="stageHint">Die Spielleitung legt hier Karten, Handouts und Bilder für alle aus.</div></div>
    <div id="stageCap" class="hide"></div><div id="stageTabs" class="hide"></div>
    <div id="stageTools" class="hide"><button class="btn small" id="stageBig">Vergrößern</button><button class="btn small slonly" id="stageClear">Vom Tisch nehmen</button></div>
-   <div id="drawBar" class="hide"><button data-tool="ping" class="on" title="Zeigen: kurz auf eine Stelle deuten">👆 Zeigen</button><button data-tool="tok" title="Eigene Figur hinsetzen – Figuren lassen sich jederzeit ziehen">● Figur</button><button data-tool="look" title="Blickrichtung der eigenen Figur: auf die Karte klicken, wohin sie schaut. Auf die Figur klicken = Blick aus.">👁 Blick</button><button data-tool="pen" title="Frei zeichnen">✎ Stift</button><button data-tool="x" title="Kreuz setzen">✕ Markieren</button><button data-tool="erase" title="Eigene Striche oder Figuren anklicken zum Löschen">⌫ Radieren</button><button id="clrMine" title="Alle eigenen Zeichnungen auf dieser Karte löschen">Meine löschen</button><span class="slonly hide fogtools"><button id="fogOn" title="Nebel über diese Karte legen oder wegnehmen">🌫 Nebel</button><button data-tool="fog" title="Mit gedrückter Maus Bereiche aufdecken">◐ Aufdecken</button><button data-tool="fogx" title="Mit gedrückter Maus wieder verdecken">● Verdecken</button><select id="fogSize" title="Pinselgröße"><option value="0.04">klein</option><option value="0.07" selected>mittel</option><option value="0.12">groß</option></select><button id="fogAll" title="Alles aufdecken">Alles zeigen</button><button id="fogVis" title="NSC-Figuren sehen die Spieler nur im Blickfeld ihrer Figuren (in freigeschalteten Bereichen)">👁 Sichtkegel</button></span><button id="legBtn" title="Legende der Kartensymbole">🗺 Legende</button><select id="nscTok" class="slonly hide" style="padding:2px 6px;font-size:13px;background:#0f0d0ad9"><option value="">NSC-Figur setzen …</option></select><button id="clrAll" class="slonly hide" title="Alle Zeichnungen auf dieser Karte löschen">Alle Striche löschen</button><button id="clrTok" class="slonly hide" title="Alle Figuren von dieser Karte nehmen">Alle Figuren weg</button></div>
-   <div id="stageWrap" class="hide"><div id="stageInner"><img id="stageImg" alt="" draggable="false"><svg id="look" xmlns="http://www.w3.org/2000/svg"></svg><svg id="ann" xmlns="http://www.w3.org/2000/svg"></svg><svg id="fog" xmlns="http://www.w3.org/2000/svg"></svg><div id="toks"></div></div></div>
+   <div id="drawBar" class="hide"><button data-tool="ping" class="on" title="Zeigen: kurz auf eine Stelle deuten">👆 Zeigen</button><button data-tool="tok" title="Eigene Figur hinsetzen – Figuren lassen sich jederzeit ziehen">● Figur</button><button data-tool="look" title="Blickrichtung der eigenen Figur: auf die Karte klicken, wohin sie schaut. Auf die Figur klicken = Blick aus.">👁 Blick</button><button data-tool="pen" title="Frei zeichnen">✎ Stift</button><button data-tool="x" title="Kreuz setzen">✕ Markieren</button><button data-tool="erase" title="Eigene Striche oder Figuren anklicken zum Löschen">⌫ Radieren</button><button id="clrMine" title="Alle eigenen Zeichnungen auf dieser Karte löschen">Meine löschen</button><span class="slonly hide fogtools"><button id="fogOn" title="Nebel über diese Karte legen oder wegnehmen">🌫 Nebel</button><button data-tool="fog" title="Mit gedrückter Maus Bereiche aufdecken">◐ Aufdecken</button><button data-tool="fogx" title="Mit gedrückter Maus wieder verdecken">● Verdecken</button><select id="fogSize" title="Pinselgröße"><option value="0.04">klein</option><option value="0.07" selected>mittel</option><option value="0.12">groß</option></select><button id="fogAll" title="Alles aufdecken">Alles zeigen</button><button id="fogForget" title="Vergessen, was die Figuren auf dieser Karte schon gesehen haben">↺ Gesehenes</button><button id="fogVis" title="NSC-Figuren sehen die Spieler nur im Blickfeld ihrer Figuren (in freigeschalteten Bereichen)">👁 Sichtkegel</button></span><button id="legBtn" title="Legende der Kartensymbole">🗺 Legende</button><select id="nscTok" class="slonly hide" style="padding:2px 6px;font-size:13px;background:#0f0d0ad9"><option value="">NSC-Figur setzen …</option></select><button id="clrAll" class="slonly hide" title="Alle Zeichnungen auf dieser Karte löschen">Alle Striche löschen</button><button id="clrTok" class="slonly hide" title="Alle Figuren von dieser Karte nehmen">Alle Figuren weg</button></div>
+   <div id="objTip" class="hide"></div><div id="stageWrap" class="hide"><div id="stageInner"><img id="stageImg" alt="" draggable="false"><svg id="look" xmlns="http://www.w3.org/2000/svg"></svg><svg id="ann" xmlns="http://www.w3.org/2000/svg"></svg><svg id="fog" xmlns="http://www.w3.org/2000/svg"></svg><div id="toks"></div></div></div>
   </div>
   <div id="mappe">
    <div class="hd"><h3 style="margin:0" id="mappeTitle">Deine Mappe</h3><span class="muted" style="font-size:13px" id="mappeHint">Alles, was du bekommen hast. Anklicken zum Ansehen.</span></div>
@@ -821,28 +822,50 @@ function annApply(who,o,local){
  const f=v=>Math.max(0,Math.min(1,Math.round((+v||0)*1000)/1000));
  if(o.op==="tok"){ const key=String(o.key||""); if(!isSL&&key!==who) return; if(!isSL&&key.startsWith("n:")) return; A.tokens[key]=Object.assign({},A.tokens[key]||{},{x:f(o.x),y:f(o.y)}); }
  else if(o.op==="look"){ const key=String(o.key||""); if(!isSL&&key!==who) return; const t=A.tokens[key]; if(!t) return; if(o.a==null) delete t.dir; else t.dir=Math.round((+o.a||0)*100)/100; }
+ else if(o.op==="forget"){ if(!isSL) return; A.seen=[]; }
  else if(o.op==="untok"){ const key=String(o.key||""); if(!isSL&&key!==who) return; delete A.tokens[key]; }
  else if(o.op==="stroke"){ const st=o.s||{}; const pts=(Array.isArray(st.pts)?st.pts:[]).slice(0,600).map(p=>[f(p[0]),f(p[1])]); if(!pts.length) return; if(A.strokes.length>400) A.strokes.shift(); A.strokes.push({sid:String(st.sid||rid()).slice(0,12),who,kind:st.kind==="x"?"x":"pen",pts}); }
  else if(o.op==="erase"){ A.strokes=A.strokes.filter(x=>!(x.sid===o.sid&&(isSL||x.who===who))); }
  else if(o.op==="cleartok"){ if(!isSL) return; A.tokens={}; }
  else if(o.op==="clear"){ A.strokes=(o.mine||!isSL)?A.strokes.filter(x=>x.who!==who):[]; }
  else return;
+ // Gesehenes merken (nur beim Gastgeber, nur Spielerfiguren mit Blick)
+ if(!local&&ME.role==="sl"&&(o.op==="look"||o.op==="tok")){ const key=String(o.key||""); const t=A.tokens[key]; if(t&&t.dir!=null&&!key.startsWith("n:")){ const P=conePoly({x:t.x,y:t.y,a:t.dir},o.id).filter((_,i)=>i%2===0).map(([x,y])=>[Math.round(x*1000)/1000,Math.round(y*1000)/1000]); A.seen=A.seen||[]; A.seen.push(P); if(A.seen.length>120) A.seen.shift(); } }
  if(local) renderAnn(); else changed();
 }
-const CONE_A=0.62, CONE_R=0.26;   // halber Öffnungswinkel (rad), Reichweite (Anteil der Kartenbreite)
-function cones(){ const A=annOf(); return Object.entries(A.tokens).filter(([k,t])=>t.dir!=null&&!k.startsWith("n:")).map(([k,t])=>({k,x:t.x,y:t.y,a:t.dir})); }
-function inCone(x,y){ const asp=aspect(); return cones().some(c=>{ const dx=x-c.x, dy=(y-c.y)*asp, d=Math.hypot(dx,dy); if(d>CONE_R) return false; if(d<0.03) return true; let da=Math.atan2(dy,dx)-c.a; da=Math.atan2(Math.sin(da),Math.cos(da)); return Math.abs(da)<=CONE_A; }); }
-function conePath(c,W,H){ const asp=H/W; const X=c.x*W, Y=c.y*H, R=CONE_R*W; let d=`M${X.toFixed(1)},${Y.toFixed(1)}`; for(let i=0;i<=16;i++){ const a=c.a-CONE_A+2*CONE_A*i/16; d+=`L${(X+Math.cos(a)*R).toFixed(1)},${(Y+Math.sin(a)*R).toFixed(1)}`; } return d+"Z"; }
+const CONE_A=0.55, CONE_R=0.20;   // halber Öffnungswinkel (rad), Reichweite (Anteil der Kartenbreite)
+// Sichtmasken: weiß = begehbar/durchsichtig, schwarz = Wand. Der Blick endet an der ersten Wand.
+const SIGHT={"k:Karte3b_Keller_Spieler":"Karte3b_Keller_Sicht"}; const SM={};
+function sightMask(id){ const k=SIGHT[id]; if(!k) return null; if(SM[k]) return SM[k].ok?SM[k]:null;
+ const im=new Image(); SM[k]={ok:false}; im.onload=()=>{ const c=document.createElement("canvas"); c.width=im.width; c.height=im.height; const x=c.getContext("2d"); x.drawImage(im,0,0); const d=x.getImageData(0,0,im.width,im.height).data; const a=new Uint8Array(im.width*im.height); for(let i=0;i<a.length;i++) a[i]=d[i*4]>127?1:0; SM[k]={ok:true,w:im.width,h:im.height,a}; renderAnn(); }; im.src="../img/"+k+".png"; return null; }
+function conePoly(c,id){ const M=sightMask(id||curId()); const N=40, pts=[[c.x,c.y]];
+ for(let i=0;i<=N;i++){ const a=c.a-CONE_A+2*CONE_A*i/N; const ca=Math.cos(a), sa=Math.sin(a);
+  if(!M){ pts.push([c.x+ca*CONE_R, c.y+sa*CONE_R/aspect()]); continue; }
+  let x=c.x*M.w, y=c.y*M.h, len=0, max=CONE_R*M.w;
+  while(len<max){ x+=ca*0.5; y+=sa*0.5; len+=0.5; const xi=x|0, yi=y|0; if(xi<0||yi<0||xi>=M.w||yi>=M.h||!M.a[yi*M.w+xi]) break; }
+  pts.push([x/M.w, y/M.h]); }
+ return pts; }
+function cones(){ const A=annOf(); return Object.entries(A.tokens).filter(([k,t])=>t.dir!=null&&!k.startsWith("n:")).map(([k,t])=>{ const c={k,x:t.x,y:t.y,a:t.dir}; c.poly=conePoly(c); return c; }); }
+function inPolyN(x,y,P){ let r=false; for(let i=0,j=P.length-1;i<P.length;j=i++){ const [xi,yi]=P[i],[xj,yj]=P[j]; if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi)) r=!r; } return r; }
+function inCone(x,y){ return cones().some(c=>inPolyN(x,y,c.poly)); }
+const OBJ={"k:Karte3b_Keller_Spieler":[[0.064,0.163,0.114,0.229,"Eiserne Wendeltreppe"],[0.099,0.040,0.142,0.141,"Treppe hinauf zur Küche"],[0.270,0.194,0.334,0.227,"Sicherungskasten – hier lässt sich das Licht im Theater abschalten"],[0.245,0.308,0.276,0.345,"Holzkiste"],[0.330,0.308,0.361,0.345,"Holzkiste"],[0.234,0.198,0.266,0.229,"Kabelstränge"],[0.462,0.264,0.522,0.324,"Zwei tote Bühnenarbeiter, an die Wand gelehnt"],[0.462,0.194,0.632,0.264,"Gemalte Kulissen und Prospekte"],[0.462,0.359,0.524,0.403,"Kisten mit Requisiten"],[0.595,0.350,0.629,0.401,"Etwas unter einem Tuch"],[0.213,0.533,0.268,0.568,"Zwei Tischchen mit Textbüchern"],[0.096,0.515,0.142,0.621,"Roter Vorhang und Kulissenwände"],[0.117,0.603,0.259,0.691,"Halbrunde Probebühne"],[0.483,0.794,0.517,0.826,"Eine Bierkiste. Aus ihr tickt es leise."],[0.435,0.702,0.463,0.738,"Leiter hinauf zur Bühnenluke"],[0.398,0.726,0.568,0.889,"Hölzerne Stützpfeiler der Bühne"],[0.893,0.533,0.929,0.579,"Ein dunkler Tunnel – er führt Richtung Seine"],[0.879,0.493,0.939,0.530,"Weinfässer"],[0.861,0.414,0.879,0.539,"Weinregal"],[0.932,0.414,0.953,0.539,"Weinregal"]]};
+function seenAt(x,y){ return (annOf().seen||[]).some(P=>inPolyN(x,y,P)); }
+function objAt(x,y){ const L=OBJ[curId()]; if(!L) return null; const o=L.find(([x0,y0,x1,y1])=>x>=x0&&x<=x1&&y>=y0&&y<=y1); if(!o) return null;
+ if(ME.role==="sl") return o[4]; if(inFog(x,y)) return null; return (inCone(x,y)||seenAt(x,y))?o[4]:null; }
+function polyPath(P,W,H){ return "M"+P.map(([x,y])=>(x*W).toFixed(1)+","+(y*H).toFixed(1)).join("L")+"Z"; }
+function conePath(c,W,H){ return polyPath(c.poly||conePoly(c),W,H); }
 function renderLook(){
- const svg=$("#look"); if(!svg) return; const id=curId(); const C=cones(); if(!id||!C.length){ svg.innerHTML=""; return; }
+ const svg=$("#look"); if(!svg) return; const id=curId(); const C=cones(); const SEEN=(annOf().seen||[]); if(!id||(!C.length&&!SEEN.length)){ svg.innerHTML=""; return; }
  const W=1000,H=Math.round(1000*aspect()); svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.setAttribute("preserveAspectRatio","none");
- const F=fogOf(); const det=DETAIL[id]; const paths=C.map(c=>`<path d="${conePath(c,W,H)}"/>`).join("");
+ const F=fogOf(); const det=DETAIL[id]; const paths=C.map(c=>`<path d="${conePath(c,W,H)}"/>`).join(""); const seenP=SEEN.map(P=>`<path d="${polyPath(P,W,H)}"/>`).join("");
+ const useLock=F&&F.on&&ME.role!=="sl";
  const unlock=F&&F.on?`<mask id="lm" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#000"/><g filter="url(#lb)">${F.rv.map(([x,y,r])=>`<circle cx="${(x*W).toFixed(1)}" cy="${(y*H).toFixed(1)}" r="${(r*W).toFixed(1)}" fill="#fff"/>`).join("")}</g></mask>`:"";
  const glow=C.map(c=>`<radialGradient id="lg_${esc(c.k).replace(/[^a-z0-9]/gi,"")}" gradientUnits="userSpaceOnUse" cx="${(c.x*W).toFixed(1)}" cy="${(c.y*H).toFixed(1)}" r="${(CONE_R*W).toFixed(1)}"><stop offset="0" stop-color="#ffe6a0" stop-opacity=".30"/><stop offset="1" stop-color="#ffe6a0" stop-opacity="0"/></radialGradient>`).join("");
  svg.innerHTML=`<defs><filter id="lb"><feGaussianBlur stdDeviation="${W*0.008}"/></filter><clipPath id="lc">${paths}</clipPath>${unlock}${glow}</defs>
  <mask id="lo" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/><g filter="url(#lb)">${C.map(c=>`<path d="${conePath(c,W,H)}" fill="#000"/>`).join("")}</g></mask>
- <rect width="${W}" height="${H}" fill="#000" opacity=".45" mask="url(#lo)"/>
- <g ${F&&F.on?'mask="url(#lm)"':""}>${det?`<image href="${IMG(det)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" clip-path="url(#lc)"/>`:""}
+ ${C.length?`<rect width="${W}" height="${H}" fill="#000" opacity=".4" mask="url(#lo)"/>`:""}
+ <clipPath id="ls">${seenP}</clipPath>
+ <g ${useLock?'mask="url(#lm)"':""}>${det&&seenP?`<image href="${IMG(det)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" clip-path="url(#ls)" opacity=".62"/>`:""}${det?`<image href="${IMG(det)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" clip-path="url(#lc)"/>`:""}
  ${C.map(c=>`<path d="${conePath(c,W,H)}" fill="url(#lg_${esc(c.k).replace(/[^a-z0-9]/gi,"")})" stroke="#ffe6a033" stroke-width="2"/>`).join("")}</g>`;
 }
 function fogOf(id){ id=id||curId(); return (S.fog&&id&&S.fog[id])||null; }
@@ -860,6 +883,7 @@ function renderFog(){
  <rect width="${W}" height="${H}" fill="url(#fp)" mask="url(#fm)" opacity="${sl?0.6:1}"/>`;
 }
 $("#fogOn").onclick=()=>fogEdit(F=>{ F.on=!F.on; toast(F.on?"Nebel liegt über der Karte – mit „Aufdecken“ freimalen":"Nebel entfernt"); });
+$("#fogForget").onclick=()=>{ if(confirm("Alles vergessen, was die Figuren auf dieser Karte schon gesehen haben?")) annSend({op:"forget"}); };
 $("#fogVis").onclick=()=>fogEdit(F=>{ F.vision=!F.vision; toast(F.vision?"NSC sehen die Spieler jetzt nur im Blickfeld ihrer Figuren":"NSC wieder überall sichtbar, wo aufgedeckt ist"); });
 $("#legBtn").onclick=()=>{ const m=document.createElement("div"); m.id="legModal"; m.innerHTML=`<img src="${IMG("Kartenlegende")}" alt="Legende der Kartensymbole">`; m.onclick=()=>m.remove(); document.body.appendChild(m); };
 $("#fogAll").onclick=()=>fogEdit(F=>{ if(confirm("Ganze Karte aufdecken (Nebel aus)?")) { F.on=false; F.rv=[]; } });
@@ -906,6 +930,8 @@ SI.addEventListener("pointerdown",e=>{
  if((tool==="fog"||tool==="fogx")&&ME.role==="sl"){ e.preventDefault(); SI.setPointerCapture(e.pointerId); fogDrag=true; const F=fogOf(); if(!F||!F.on) fogEdit(F=>F.on=true); fogBrush(x,y,tool==="fogx"); return; }
  if(tool==="pen"){ e.preventDefault(); SI.setPointerCapture(e.pointerId); drawing={sid:rid(),who:myKey(),kind:"pen",pts:[[x,y]]}; renderAnn(); }
 });
+SI.addEventListener("pointermove",e=>{ const tip=$("#objTip"); if(tip&&!drawing&&!fogDrag&&!dragTok){ const [x,y]=relXY(e); const t=objAt(x,y); if(t){ tip.textContent=t; tip.style.left=e.clientX+14+"px"; tip.style.top=e.clientY+12+"px"; tip.classList.remove("hide"); } else tip.classList.add("hide"); } });
+SI.addEventListener("pointerleave",()=>{ const tip=$("#objTip"); if(tip) tip.classList.add("hide"); });
 SI.addEventListener("pointermove",e=>{ if(fogDrag){ const [x,y]=relXY(e); fogBrush(x,y,tool==="fogx"); return; } if(!drawing) return; const [x,y]=relXY(e); const l=drawing.pts[drawing.pts.length-1]; if(Math.hypot(x-l[0],(y-l[1])*aspect())>0.004){ drawing.pts.push([x,y]); renderAnn(); } });
 SI.addEventListener("pointerup",e=>{ if(fogDrag){ fogDrag=false; clearTimeout(fogT); changed(); return; } if(!drawing) return; const st=drawing; drawing=null; if(st.pts.length===1) st.pts.push([st.pts[0][0]+0.002,st.pts[0][1]]); annSend({op:"stroke",s:st}); });
 SI.addEventListener("click",e=>{
