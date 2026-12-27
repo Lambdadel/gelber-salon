@@ -1188,7 +1188,7 @@ async function rede(){ busy=true; await narr("Halb elf. Irgendwo im Haus klingt 
 let lookAt=null, idleNext=0;
 function faceTo(a,t){ const dx=t.x-a.x, dy=t.y-a.y; if(dy<-10&&Math.abs(dx)<Math.abs(dy)*1.6) a.face="back"; else a.face=dx<0?"left":"right"; }
 function idleLook(now){ const R=ROOMS[ST.room]; if(!R) return;
- if(lookAt&&actors[lookAt]){ const t=actors[lookAt]; for(const id in actors){ const a=actors[id]; if(id===lookAt||a.walking||a.talk) continue; faceTo(a,t); } return; }
+ if(lookAt&&actors[lookAt]){ const t=actors[lookAt]; for(const id in actors){ const a=actors[id]; if(id===lookAt||a.walking||a.talk) continue; if(a.noTurn){ a.face="front"; continue; } faceTo(a,t); } return; }
  if(!R.idleTurn||now<idleNext) return; idleNext=now+900+Math.random()*1800;
  const ids=Object.keys(actors).filter(k=>k!=="me"&&!actors[k].walking&&!actors[k].talk&&!actors[k].noTurn); if(!ids.length) return;
  const a=actors[ids[Math.floor(Math.random()*ids.length)]];
