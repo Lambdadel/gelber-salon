@@ -590,8 +590,9 @@ async function empfang(){ if(ST.flags.salonIntro) return; ST.flags.salonIntro=1;
  musPlay("vautrin"); ambDuck(0.15); lookAt="vautrin";
  { const m=actors.me; const wv=walkActor("vautrin",160,106,"front"); if(Math.abs(m.x-160)<36) await walkTo(m.x<160?112:208,134); await wv; }
  await say("vautrin","„Sébastien Vautrin. Willkommen in meinem Haus. Ich hoffe, Sie sind bereit, heute Abend etwas Wahres zu sehen.“",{voice:"vautrin_begruessung"});
- await narr("Höflicher Applaus. An seiner rechten Hand blitzt ein Ring mit einem gelben Stein. Dann kommt er die letzten Schritte direkt auf dich zu.");
- lookAt=null; ambDuck(1);
+ lookAt=null; await applaus(3200);
+ await narr("An seiner rechten Hand blitzt ein Ring mit einem gelben Stein. Dann kommt er die letzten Schritte direkt auf dich zu.");
+ ambDuck(1);
  const me=actors.me; const tx=Math.max(40,Math.min(280,me.x+(me.x<160?26:-26))); const wv=walkActor("vautrin",tx,me.y,me.x<tx?"left":"right"); setFace(ME(),me.x<tx?"right":"left"); await wv;
  await narr("Er gibt dir die Hand. Sein Händedruck ist kühl und trocken, wie Papier.");
  if(await skillOnce("ring","Verborgenes erkennen",SPOT[ST.char])) await ringSeen(); else await say(ME(),"Irgendetwas an seiner Hand … aber er hat sie schon zurückgezogen.");
@@ -1178,7 +1179,7 @@ async function rede(){ busy=true; await narr("Halb elf. Irgendwo im Haus klingt 
  const p1="„Meine Freunde. Diese Stadt feiert seit Monaten das Neue. Glas, Chrom, Licht. Aber wir alle tragen noch Masken: das Lächeln, den Titel, den Namen.“",
        p2="„Heute Nacht legen wir sie ab. Heute Nacht sehen Sie die Wahrheit hinter der Maske. Und danach wird niemand von uns mehr Angst haben müssen.“";
  if(audioOn) await say("vautrin",p1,{voice:"vautrin_rede",parts:[[0,p1],[14.2,p2]]}); else { await say("vautrin",p1); await say("vautrin",p2); }
- await narr("Applaus. Adler klatscht als Letzter.");
+ { const pa=applaus(3000); await narr("Applaus. Adler klatscht als Letzter."); await pa; }
  if(await skillOnce("redePsy","Psychologie",PSY[ST.char])){ await say(ME(),"Er meint jedes Wort wörtlich. Jedes einzelne."); note("Vautrins Rede: Er meint jedes Wort wörtlich."); }
  if(actors.duclos) await say(ME(),"Madame Duclos’ Lippen bewegen sich. Sie spricht jeden Satz lautlos mit – bevor er ihn ausspricht.");
  busy=false; await fadeOut(); await chapterEnd(4); }
@@ -1216,6 +1217,13 @@ function ambTick(){ if(!AMB.on||!MUS.ctx) return; const C=MUS.ctx, t=C.currentTi
 function ambStop(){ if(!AMB.on) return; AMB.on=false; clearInterval(AMB.timer); if(AMB.g&&MUS.ctx){ const t=MUS.ctx.currentTime; AMB.g.gain.cancelScheduledValues(t); AMB.g.gain.setValueAtTime(AMB.g.gain.value,t); AMB.g.gain.linearRampToValueAtTime(0,t+1.2); } }
 function ambDuck(k){ AMB.duck=k; if(AMB.on&&AMB.g&&MUS.ctx){ const t=MUS.ctx.currentTime; AMB.g.gain.cancelScheduledValues(t); AMB.g.gain.setValueAtTime(AMB.g.gain.value,t); AMB.g.gain.linearRampToValueAtTime(ambLevel()*0.06,t+1.5); } }
 function ambRoom(){ const R=ROOMS[ST.room]; const on=R&&(typeof R.amb==="function"?R.amb():R.amb); if(on) ambStart(); else ambStop(); }
+const CLAPPERS=["castel","duclos","brun","riviere","orlow","ellery","adler","oberle"];
+async function applaus(ms){ for(const id of CLAPPERS){ const a=actors[id]; if(a){ a.clap=true; a.face="front"; } } applausSound(ms); await sleep(ms); for(const id of CLAPPERS){ if(actors[id]) actors[id].clap=false; } }
+function applausSound(ms){ if(!MUS.on) return; musInit(); const C=MUS.ctx; const t0=C.currentTime; const n=Math.round(ms/1000*55);
+ if(!AMB.cbuf){ const len=Math.floor(C.sampleRate*0.05), b=C.createBuffer(1,len,C.sampleRate), d=b.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.exp(-i/(len*0.12)); AMB.cbuf=b; }
+ for(let i=0;i<n;i++){ const t=t0+Math.random()*ms/1000; const env=Math.min(1,(t-t0)/0.4,(t0+ms/1000-t)/0.9); if(env<=0) continue;
+  const src=C.createBufferSource(); src.buffer=AMB.cbuf; src.playbackRate.value=0.8+Math.random()*0.6; const f=C.createBiquadFilter(); f.type="bandpass"; f.frequency.value=900+Math.random()*1800; f.Q.value=0.8; const gn=C.createGain(); gn.gain.value=0.5*MUS.user*env*(0.4+Math.random()*0.6);
+  const pan=C.createStereoPanner?C.createStereoPanner():null; src.connect(f); f.connect(gn); if(pan){ pan.pan.value=Math.random()*1.6-0.8; gn.connect(pan); pan.connect(C.destination); } else gn.connect(C.destination); src.start(t); } }
 /* ---------------- Enden ---------------- */
 const ENDINGS={
  1:{t:"Der Vorhang bleibt unten",x:"…"},
@@ -1388,6 +1396,7 @@ const SPR_LV=[28,31,34,37,40,43,46,49,52,55,58,61,64,67,70,73,76], NFR=25;
 function drawActor(a,id,now){
  const s0=a.sc||roomScale(a.y); const want=76*s0; let L=SPR_LV[0]; for(const v of SPR_LV) if(Math.abs(v-want)<Math.abs(L-want)) L=v;
  let sp=img("spr_"+a.spr+"@"+L); if(!sp.complete||!sp.width) return;
+ if(a.clap&&!a.walking){ const cs=img("spr_"+a.spr+"_clap@"+L); if(cs.complete&&cs.width){ const FW=Math.round(cs.width/4), FH=cs.height; const fr=Math.floor((now+(a.x*37)%400)/170)%4; const x=Math.round(a.x-FW/2), y=Math.round(a.y-FH+2); g.save(); g.imageSmoothingEnabled=false; if(a.clip!=null){ g.beginPath(); g.rect(0,0,W,a.clip); g.clip(); } else { g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); } g.drawImage(cs,fr*FW,0,FW,FH,x,y,FW,FH); g.restore(); return; } }
  const fr=frameOf(a,now), flip=a.face==="left"&&(a.walking||a.spr!=="hobbs"); const FW=Math.round(sp.width/NFR), FH=sp.height;
  const w=FW, h=FH;   // immer in nativer Größe zeichnen: kein Verzerren der Pixel beim Laufen
  const x=Math.round(a.x-w/2), y=Math.round(a.y-h+2);
