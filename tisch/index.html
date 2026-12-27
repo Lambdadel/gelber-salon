@@ -88,7 +88,12 @@ h3{font-size:12px;letter-spacing:2.5px;margin:14px 0 8px}
 #drawBar button{background:#0f0d0ad9;border:1px solid var(--line);border-radius:5px;padding:3px 8px;font-size:13px;color:var(--ink)}
 #drawBar button:hover{border-color:var(--gold)}
 #drawBar button.on{background:var(--gold);color:#16130f;border-color:var(--gold)}
-#fog{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fog,#look{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fogVis.on{background:var(--gold);color:#1a140c}
+.tok .dir{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+.tok .dir i{position:absolute;left:14px;top:-5px;border-left:9px solid #f3ead2;border-top:5px solid transparent;border-bottom:5px solid transparent;filter:drop-shadow(0 1px 1px #000)}
+#legModal{position:fixed;inset:0;background:#000c;z-index:80;display:flex;align-items:center;justify-content:center;cursor:zoom-out}
+#legModal img{max-width:92vw;max-height:92vh;border:1px solid var(--line);box-shadow:0 8px 40px #000}
 .fogtools{display:inline-flex;gap:4px;padding-left:6px;border-left:1px solid var(--line)}
 .fogtools select{padding:2px 4px;font-size:12.5px;background:#0f0d0ad9}
 #ann{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
@@ -399,8 +404,8 @@ body:not(.inroom) #mnav{display:none!important}
    <div id="stageEmpty"><div class="k">❦</div><div>Noch liegt nichts auf dem Tisch.</div><div class="muted" style="margin-top:6px;font-size:14px" id="stageHint">Die Spielleitung legt hier Karten, Handouts und Bilder für alle aus.</div></div>
    <div id="stageCap" class="hide"></div><div id="stageTabs" class="hide"></div>
    <div id="stageTools" class="hide"><button class="btn small" id="stageBig">Vergrößern</button><button class="btn small slonly" id="stageClear">Vom Tisch nehmen</button></div>
-   <div id="drawBar" class="hide"><button data-tool="ping" class="on" title="Zeigen: kurz auf eine Stelle deuten">👆 Zeigen</button><button data-tool="tok" title="Eigene Figur hinsetzen – Figuren lassen sich jederzeit ziehen">● Figur</button><button data-tool="pen" title="Frei zeichnen">✎ Stift</button><button data-tool="x" title="Kreuz setzen">✕ Markieren</button><button data-tool="erase" title="Eigene Striche oder Figuren anklicken zum Löschen">⌫ Radieren</button><button id="clrMine" title="Alle eigenen Zeichnungen auf dieser Karte löschen">Meine löschen</button><span class="slonly hide fogtools"><button id="fogOn" title="Nebel über diese Karte legen oder wegnehmen">🌫 Nebel</button><button data-tool="fog" title="Mit gedrückter Maus Bereiche aufdecken">◐ Aufdecken</button><button data-tool="fogx" title="Mit gedrückter Maus wieder verdecken">● Verdecken</button><select id="fogSize" title="Pinselgröße"><option value="0.04">klein</option><option value="0.07" selected>mittel</option><option value="0.12">groß</option></select><button id="fogAll" title="Alles aufdecken">Alles zeigen</button></span><select id="nscTok" class="slonly hide" style="padding:2px 6px;font-size:13px;background:#0f0d0ad9"><option value="">NSC-Figur setzen …</option></select><button id="clrAll" class="slonly hide" title="Alle Zeichnungen auf dieser Karte löschen">Alle Striche löschen</button><button id="clrTok" class="slonly hide" title="Alle Figuren von dieser Karte nehmen">Alle Figuren weg</button></div>
-   <div id="stageWrap" class="hide"><div id="stageInner"><img id="stageImg" alt="" draggable="false"><svg id="ann" xmlns="http://www.w3.org/2000/svg"></svg><svg id="fog" xmlns="http://www.w3.org/2000/svg"></svg><div id="toks"></div></div></div>
+   <div id="drawBar" class="hide"><button data-tool="ping" class="on" title="Zeigen: kurz auf eine Stelle deuten">👆 Zeigen</button><button data-tool="tok" title="Eigene Figur hinsetzen – Figuren lassen sich jederzeit ziehen">● Figur</button><button data-tool="look" title="Blickrichtung der eigenen Figur: auf die Karte klicken, wohin sie schaut. Auf die Figur klicken = Blick aus.">👁 Blick</button><button data-tool="pen" title="Frei zeichnen">✎ Stift</button><button data-tool="x" title="Kreuz setzen">✕ Markieren</button><button data-tool="erase" title="Eigene Striche oder Figuren anklicken zum Löschen">⌫ Radieren</button><button id="clrMine" title="Alle eigenen Zeichnungen auf dieser Karte löschen">Meine löschen</button><span class="slonly hide fogtools"><button id="fogOn" title="Nebel über diese Karte legen oder wegnehmen">🌫 Nebel</button><button data-tool="fog" title="Mit gedrückter Maus Bereiche aufdecken">◐ Aufdecken</button><button data-tool="fogx" title="Mit gedrückter Maus wieder verdecken">● Verdecken</button><select id="fogSize" title="Pinselgröße"><option value="0.04">klein</option><option value="0.07" selected>mittel</option><option value="0.12">groß</option></select><button id="fogAll" title="Alles aufdecken">Alles zeigen</button><button id="fogVis" title="NSC-Figuren sehen die Spieler nur im Blickfeld ihrer Figuren (in freigeschalteten Bereichen)">👁 Sichtkegel</button></span><button id="legBtn" title="Legende der Kartensymbole">🗺 Legende</button><select id="nscTok" class="slonly hide" style="padding:2px 6px;font-size:13px;background:#0f0d0ad9"><option value="">NSC-Figur setzen …</option></select><button id="clrAll" class="slonly hide" title="Alle Zeichnungen auf dieser Karte löschen">Alle Striche löschen</button><button id="clrTok" class="slonly hide" title="Alle Figuren von dieser Karte nehmen">Alle Figuren weg</button></div>
+   <div id="stageWrap" class="hide"><div id="stageInner"><img id="stageImg" alt="" draggable="false"><svg id="look" xmlns="http://www.w3.org/2000/svg"></svg><svg id="ann" xmlns="http://www.w3.org/2000/svg"></svg><svg id="fog" xmlns="http://www.w3.org/2000/svg"></svg><div id="toks"></div></div></div>
   </div>
   <div id="mappe">
    <div class="hd"><h3 style="margin:0" id="mappeTitle">Deine Mappe</h3><span class="muted" style="font-size:13px" id="mappeHint">Alles, was du bekommen hast. Anklicken zum Ansehen.</span></div>
@@ -547,6 +552,8 @@ for(let n=31;n<=36;n++) CAT.push({id:"e:"+n,t:"Einladung Nr. "+n+" (Lambert)",im
 [["2000","Empfang"],["2045",""],["2100","Diner"],["2145",""],["2230","Rede des Gastgebers"],["2300","Der Vorhang"],["2330","Zweiter Akt"],["2400",""]].forEach(([u,t])=>CAT.push({id:"u:"+u,t:"Uhr "+u.slice(0,2)+":"+u.slice(2)+(t?" · "+t:""),img:"uhr_"+u,cat:"Uhr"}));
 CAT.push({id:"b:villa",t:"Villa Vautrin · Auffahrt",img:"villa_auffahrt",cat:"Bilder"});
 [["Karte1_Paris_Spieler","Karte 1 · Paris und Umgebung"],["Karte2_Villa_Spieler","Karte 2 · Villa, Erdgeschoss (Colettes Skizze)"],["Karte2b_Obergeschoss_Spieler","Karte 2b · Villa, Obergeschoss"],["Karte3a_Theater_Spieler","Karte 3a · Privattheater"],["Karte3b_Keller_Spieler","Karte 3b · Keller"],["Karte4a_Ashcombe_Spieler","Karte 4a · Ashcombes Wohnung"],["Karte4b_Pembroke_Spieler","Karte 4b · Pembrokes Räume"],["Karte4c_Lutetia_Spieler","Karte 4c · Hôtel Lutetia"]].forEach(([f,t])=>CAT.push({id:"k:"+f,t,img:f,cat:"Karten"}));
+// unter jeder Spielerkarte liegt die „richtige“ Karte; sie erscheint nur im Blickfeld der Figuren
+const DETAIL={"k:Karte1_Paris_Spieler":"Karte1_Paris_1925","k:Karte2_Villa_Spieler":"Karte2_Villa_Spielleitung","k:Karte2b_Obergeschoss_Spieler":"Karte2b_Obergeschoss_Spielleitung","k:Karte3a_Theater_Spieler":"Karte3a_Theater","k:Karte3b_Keller_Spieler":"Karte3b_Keller","k:Karte4a_Ashcombe_Spieler":"Karte4a_Ashcombe_Spielleitung","k:Karte4b_Pembroke_Spieler":"Karte4b_Pembroke_Spielleitung","k:Karte4c_Lutetia_Spieler":"Karte4c_Lutetia_Spielleitung"};
 const FACES=["pembroke","fevrier","colette","louis","vautrin","adler","oberle","riedel","duclos","leib","blasse"];
 FACES.forEach(k=>CAT.push({id:"n:"+k,t:NSC[k].n.replace(/ \(.*\)$/,""),img:"face_"+k,cat:"Gesichter",sub:NSC[k].s}));
 SHEETS.forEach(t=>t.pages.forEach((pg,i)=>CAT.push({id:"s:"+pg,t:"Charakterbogen · "+t.name+" ("+(i+1)+"/2)",img:pg,cat:"Bögen"})));
@@ -794,7 +801,7 @@ function renderStage(){ setTimeout(()=>{ fitStage(); renderFog(); },0);
  renderAnn();
 }
 /* ---------- Zeichnen und Figuren ---------- */
-let tool="ping", drawing=null, dragTok=null;
+let tool="ping", drawing=null, dragTok=null, lookSel=null;
 const myKey=()=>ME.role==="sl"?"Spielleitung":ME.name;
 function annOf(){ const id=curId(); return (S.ann&&id&&S.ann[id])||{tokens:{},strokes:[]}; }
 function relXY(e){ const r=$("#stageImg").getBoundingClientRect(); return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]; }
@@ -812,7 +819,8 @@ function annApply(who,o,local){
  const isSL=who==="Spielleitung";
  S.ann=S.ann||{}; const A=S.ann[o.id]||(S.ann[o.id]={tokens:{},strokes:[]});
  const f=v=>Math.max(0,Math.min(1,Math.round((+v||0)*1000)/1000));
- if(o.op==="tok"){ const key=String(o.key||""); if(!isSL&&key!==who) return; if(!isSL&&key.startsWith("n:")) return; A.tokens[key]={x:f(o.x),y:f(o.y)}; }
+ if(o.op==="tok"){ const key=String(o.key||""); if(!isSL&&key!==who) return; if(!isSL&&key.startsWith("n:")) return; A.tokens[key]=Object.assign({},A.tokens[key]||{},{x:f(o.x),y:f(o.y)}); }
+ else if(o.op==="look"){ const key=String(o.key||""); if(!isSL&&key!==who) return; const t=A.tokens[key]; if(!t) return; if(o.a==null) delete t.dir; else t.dir=Math.round((+o.a||0)*100)/100; }
  else if(o.op==="untok"){ const key=String(o.key||""); if(!isSL&&key!==who) return; delete A.tokens[key]; }
  else if(o.op==="stroke"){ const st=o.s||{}; const pts=(Array.isArray(st.pts)?st.pts:[]).slice(0,600).map(p=>[f(p[0]),f(p[1])]); if(!pts.length) return; if(A.strokes.length>400) A.strokes.shift(); A.strokes.push({sid:String(st.sid||rid()).slice(0,12),who,kind:st.kind==="x"?"x":"pen",pts}); }
  else if(o.op==="erase"){ A.strokes=A.strokes.filter(x=>!(x.sid===o.sid&&(isSL||x.who===who))); }
@@ -821,13 +829,27 @@ function annApply(who,o,local){
  else return;
  if(local) renderAnn(); else changed();
 }
+const CONE_A=0.62, CONE_R=0.26;   // halber Öffnungswinkel (rad), Reichweite (Anteil der Kartenbreite)
+function cones(){ const A=annOf(); return Object.entries(A.tokens).filter(([k,t])=>t.dir!=null&&!k.startsWith("n:")&&k!=="Spielleitung").map(([k,t])=>({k,x:t.x,y:t.y,a:t.dir})); }
+function inCone(x,y){ const asp=aspect(); return cones().some(c=>{ const dx=x-c.x, dy=(y-c.y)*asp, d=Math.hypot(dx,dy); if(d>CONE_R) return false; if(d<0.03) return true; let da=Math.atan2(dy,dx)-c.a; da=Math.atan2(Math.sin(da),Math.cos(da)); return Math.abs(da)<=CONE_A; }); }
+function conePath(c,W,H){ const asp=H/W; const X=c.x*W, Y=c.y*H, R=CONE_R*W; let d=`M${X.toFixed(1)},${Y.toFixed(1)}`; for(let i=0;i<=16;i++){ const a=c.a-CONE_A+2*CONE_A*i/16; d+=`L${(X+Math.cos(a)*R).toFixed(1)},${(Y+Math.sin(a)*R).toFixed(1)}`; } return d+"Z"; }
+function renderLook(){
+ const svg=$("#look"); if(!svg) return; const id=curId(); const C=cones(); if(!id||!C.length){ svg.innerHTML=""; return; }
+ const W=1000,H=Math.round(1000*aspect()); svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.setAttribute("preserveAspectRatio","none");
+ const F=fogOf(); const det=DETAIL[id]; const paths=C.map(c=>`<path d="${conePath(c,W,H)}"/>`).join("");
+ const unlock=F&&F.on?`<mask id="lm" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#000"/><g filter="url(#lb)">${F.rv.map(([x,y,r])=>`<circle cx="${(x*W).toFixed(1)}" cy="${(y*H).toFixed(1)}" r="${(r*W).toFixed(1)}" fill="#fff"/>`).join("")}</g></mask>`:"";
+ const glow=C.map(c=>`<radialGradient id="lg_${esc(c.k).replace(/[^a-z0-9]/gi,"")}" gradientUnits="userSpaceOnUse" cx="${(c.x*W).toFixed(1)}" cy="${(c.y*H).toFixed(1)}" r="${(CONE_R*W).toFixed(1)}"><stop offset="0" stop-color="#ffe6a0" stop-opacity=".22"/><stop offset="1" stop-color="#ffe6a0" stop-opacity="0"/></radialGradient>`).join("");
+ svg.innerHTML=`<defs><filter id="lb"><feGaussianBlur stdDeviation="${W*0.008}"/></filter><clipPath id="lc">${paths}</clipPath>${unlock}${glow}</defs>
+ <g ${F&&F.on?'mask="url(#lm)"':""}>${det?`<image href="${IMG(det)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" clip-path="url(#lc)"/>`:""}
+ ${C.map(c=>`<path d="${conePath(c,W,H)}" fill="url(#lg_${esc(c.k).replace(/[^a-z0-9]/gi,"")})" stroke="#ffe6a033" stroke-width="2"/>`).join("")}</g>`;
+}
 function fogOf(id){ id=id||curId(); return (S.fog&&id&&S.fog[id])||null; }
 function inFog(x,y){ const F=fogOf(); if(!F||!F.on) return false; const asp=aspect(); return !F.rv.some(([cx,cy,r])=>Math.hypot(x-cx,(y-cy)*asp)<r*0.9); }
 let fogT=null;
 function fogEdit(fn){ const id=curId(); if(!id) return; S.fog=S.fog||{}; const F=S.fog[id]||(S.fog[id]={on:false,rv:[]}); fn(F); renderFog(); renderAnn(); clearTimeout(fogT); fogT=setTimeout(changed,160); }
 function renderFog(){
  const svg=$("#fog"); if(!svg) return; const F=fogOf(); const W=1000,H=Math.round(1000*aspect());
- $("#fogOn")&&$("#fogOn").classList.toggle("on",!!(F&&F.on));
+ $("#fogOn")&&$("#fogOn").classList.toggle("on",!!(F&&F.on)); $("#fogVis")&&$("#fogVis").classList.toggle("on",!!(F&&F.vision));
  if(!F||!F.on){ svg.innerHTML=""; return; }
  svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.setAttribute("preserveAspectRatio","none");
  const sl=ME.role==="sl";
@@ -836,6 +858,8 @@ function renderFog(){
  <rect width="${W}" height="${H}" fill="url(#fp)" mask="url(#fm)" opacity="${sl?0.6:1}"/>`;
 }
 $("#fogOn").onclick=()=>fogEdit(F=>{ F.on=!F.on; toast(F.on?"Nebel liegt über der Karte – mit „Aufdecken“ freimalen":"Nebel entfernt"); });
+$("#fogVis").onclick=()=>fogEdit(F=>{ F.vision=!F.vision; toast(F.vision?"NSC sehen die Spieler jetzt nur im Blickfeld ihrer Figuren":"NSC wieder überall sichtbar, wo aufgedeckt ist"); });
+$("#legBtn").onclick=()=>{ const m=document.createElement("div"); m.id="legModal"; m.innerHTML=`<img src="${IMG("Kartenlegende")}" alt="Legende der Kartensymbole">`; m.onclick=()=>m.remove(); document.body.appendChild(m); };
 $("#fogAll").onclick=()=>fogEdit(F=>{ if(confirm("Ganze Karte aufdecken (Nebel aus)?")) { F.on=false; F.rv=[]; } });
 function fogBrush(x,y,cover){ const r=+$("#fogSize").value; fogEdit(F=>{ const asp=aspect(); if(cover){ F.rv=F.rv.filter(([cx,cy])=>Math.hypot(x-cx,(y-cy)*asp)>r); } else { if(!F.rv.some(([cx,cy,cr])=>Math.hypot(x-cx,(y-cy)*asp)<Math.min(r,cr)*0.35)) F.rv.push([Math.round(x*1000)/1000,Math.round(y*1000)/1000,r]); if(F.rv.length>1500) F.rv.shift(); } }); }
 let fogDrag=false;
@@ -849,7 +873,8 @@ function renderAnn(){
  svg.innerHTML=h;
  const T=$("#toks"); const keep=dragTok&&dragTok.key; 
  [...T.children].forEach(el=>{ if(el.dataset.k!==keep) el.remove(); });
- Object.entries(A.tokens).forEach(([key,pos])=>{ if(key===keep) return; if(ME.role!=="sl"&&key.startsWith("n:")&&inFog(pos.x,pos.y)) return; T.appendChild(tokEl(key,pos)); });
+ Object.entries(A.tokens).forEach(([key,pos])=>{ if(key===keep) return; if(ME.role!=="sl"&&key.startsWith("n:")){ if(inFog(pos.x,pos.y)) return; const F=fogOf(); if(F&&F.vision&&!inCone(pos.x,pos.y)) return; } T.appendChild(tokEl(key,pos)); });
+ renderLook();
 }
 function tokInfo(key){
  if(key.startsWith("n:")){ const k=key.slice(2); const label=NSC[k]?NSC[k].n.replace(/ \(.*\)$/,"").replace(/[„“]/g,""):k; return {label,img:FACES.includes(k)?IMG("face_"+k):null,col:"#5a4a35",ini:label.replace(/^(Dr\.|Prof\.|Minister|Fürst|Madame|M\.)\s*/,"").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase()}; }
@@ -861,6 +886,7 @@ function tokEl(key,pos){
  const can=ME.role==="sl"||key===ME.name; if(key===myKey()) d.classList.add("mine"); if(!can) d.classList.add("lock");
  d.style.left=pos.x*100+"%"; d.style.top=pos.y*100+"%";
  if(inf.img){ d.style.backgroundImage=`url(${inf.img})`; d.style.backgroundColor="#222"; } else { d.style.background=inf.col; d.textContent=inf.ini; }
+ if(pos.dir!=null){ const dr=document.createElement("span"); dr.className="dir"; dr.style.transform=`rotate(${pos.dir}rad)`; dr.innerHTML="<i></i>"; d.appendChild(dr); }
  const lab=document.createElement("small"); lab.textContent=inf.label; d.appendChild(lab); d.title=inf.label+(can?" – ziehen zum Bewegen, ✕ oder Radierer entfernt":"");
  if(can){
   const rm=document.createElement("span"); rm.className="rm"; rm.textContent="✕"; rm.title="Figur entfernen"; d.appendChild(rm);
@@ -884,6 +910,11 @@ SI.addEventListener("click",e=>{
  if(e.target.closest(".tok")||!curId()) return; const [x,y]=relXY(e);
  if(tool==="ping"){ const id=curId(); if(ME.role==="sl"){ broadcast({t:"ping",x,y,who:"Spielleitung",id}); showPing(x,y,"Spielleitung",id); } else if(NET.host) NET.host.send({t:"ping",x,y,id}); }
  else if(tool==="tok"){ annSend({op:"tok",key:myKey(),x,y}); }
+ else if(tool==="look"){ const A=annOf(); const asp=aspect();
+  if(ME.role==="sl"&&!lookSel){ let best=null,bd=0.06; Object.entries(A.tokens).forEach(([k,t])=>{ if(k.startsWith("n:")||k==="Spielleitung") return; const d=Math.hypot(t.x-x,(t.y-y)*asp); if(d<bd){bd=d;best=k;} }); if(best){ lookSel=best; toast("Blickrichtung für "+tokInfo(best).label+": jetzt auf das Ziel klicken"); } else toast("Erst eine Spielerfigur anklicken"); return; }
+  const key=ME.role==="sl"?lookSel:ME.name; lookSel=null; const t=A.tokens[key]; if(!t){ toast("Setz zuerst deine Figur auf die Karte"); return; }
+  const dx=x-t.x, dy=(y-t.y)*asp; if(Math.hypot(dx,dy)<0.025){ annSend({op:"look",key,a:null}); toast("Blick aus"); return; }
+  annSend({op:"look",key,a:Math.atan2(dy,dx)}); }
  else if(tool==="x"){ annSend({op:"stroke",s:{sid:rid(),kind:"x",pts:[[x,y]]}}); }
  else if(tool==="erase"){ const A=annOf(); const asp=aspect(); let best=null,bd=0.025;
   A.strokes.forEach(st=>{ if(ME.role!=="sl"&&st.who!==ME.name) return; st.pts.forEach(p=>{ const d=Math.hypot(p[0]-x,(p[1]-y)*asp); if(d<bd){bd=d;best=st;} }); });
