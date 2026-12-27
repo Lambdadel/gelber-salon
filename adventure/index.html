@@ -3320,14 +3320,14 @@ async function talkPrice(){ const F=ST.flags;
 async function archivFund(gesagt){ const F=ST.flags; if(F.adlerBrief) return; F.adlerBrief=1; if(!gesagt) await narr("In der Schublade „Juni“, zwischen Rechnungen: ein Brief auf schwerem Papier. Konrad Adler, Berlin. Er bietet viel Geld für eine englische Fassung des „Roi en Jaune“ – für die Zwischentitel eines Films.");
  note("Verlag: Konrad Adler (Berlin) wollte im Juni eine englische Fassung des Stücks – für die Zwischentitel eines Films."); }
 // Rätsel: Archivschublade über die Kalenderhinweise finden
-function archivPuz(){ const M=["Jan.","Feb.","März","April","Mai","Juni","Juli","Aug.","Sept."]; let sel=-1, done=0, res=false;
+function archivPuz(){ const M=["Jan.","Feb.","März","April","Mai","Juni","Juli","Aug.","Sept."]; let done=0, res=false; const AX=i=>14+(i%3)*64, AY=i=>16+Math.floor(i/3)*52;
  const HINT=["Price murmelt, ohne aufzusehen:","„Berlin? Das war, als der Drucker streikte.“","Am Türrahmen: „Druckerstreik – zwei Monate vor der Sommerpause“.","Neben dem Telefon: „Sommerpause: August“."];
  return openPuz({msg:"Welche Schublade? (Klick auf eine Schublade)",
-  draw(now){ puzFrame(); g.fillStyle="#2a1c10"; g.fillRect(0,0,px(320),px(180)); g.fillStyle="#3c2a18"; g.fillRect(px(60),px(10),px(200),px(160));
-   M.forEach((m,i)=>{ const x=70+(i%3)*62, y=20+Math.floor(i/3)*50, hl=mouse.x>=x&&mouse.x<x+56&&mouse.y>=y&&mouse.y<y+40; g.fillStyle=hl?"#6a4c2c":"#4e3820"; g.fillRect(px(x),px(y),px(56),px(40)); g.fillStyle="#c8a86a"; g.fillRect(px(x+14),px(y+8),px(28),px(10)); txt("1925 · "+m,x+28,y+9,"#2a1808","center",6,false); g.fillStyle="#8a6a3a"; g.fillRect(px(x+22),px(y+26),px(12),px(3)); });
-   HINT.forEach((l,i)=>txt(l,268,24+i*14,"#e8d8b0","left",5,false));
+  draw(now){ puzFrame(); g.fillStyle="#3c2a18"; g.fillRect(0,0,px(320),px(180)); g.fillStyle="#2a1c10"; g.fillRect(px(8),px(10),px(200),px(162));
+   M.forEach((m,i)=>{ const X=AX(i), Y=AY(i), hl=mouse.x>=X&&mouse.x<X+60&&mouse.y>=Y&&mouse.y<Y+44; g.fillStyle=hl?"#6a4c2c":"#4e3820"; g.fillRect(px(X),px(Y),px(60),px(44)); g.fillStyle="#d8b878"; g.fillRect(px(X+6),px(Y+8),px(48),px(11)); txt("1925 · "+m,X+30,Y+10,"#2a1808","center",7,false); g.fillStyle="#8a6a3a"; g.fillRect(px(X+24),px(Y+30),px(12),px(4)); });
+   g.fillStyle="rgba(228,216,188,.95)"; g.fillRect(px(214),px(12),px(100),px(116)); let yy=16; HINT.forEach(l=>{ wrap(l,92,6).forEach(w=>{ txt(w,218,yy,"#2a1c10","left",6,false); yy+=8; }); yy+=3; });
    puzFoot(); if(done&&now-done>900) closePuz(res); },
-  click(x,y){ if(done) return; if(puzBack(x,y)) return; const i=M.findIndex((m,i)=>{ const X=70+(i%3)*62, Y=20+Math.floor(i/3)*50; return x>=X&&x<X+56&&y>=Y&&y<Y+40; }); if(i<0) return;
+  click(x,y){ if(done) return; if(puzBack(x,y)) return; const i=M.findIndex((m,i)=>{ const X=AX(i), Y=AY(i); return x>=X&&x<X+60&&y>=Y&&y<Y+44; }); if(i<0) return;
    if(i===5){ sfx("ok"); PUZ.msg="Juni. Zwischen Rechnungen: ein Brief mit Berliner Absender."; done=performance.now(); res=true; } else { sfx("klack"); PUZ.msg="„1925 · "+M[i]+"“: Rechnungen, Absagen, ein Gedicht über Tauben. Nichts aus Berlin."; } } }); }
 
 /* ---------- British Museum · Lesesaal ---------- */
