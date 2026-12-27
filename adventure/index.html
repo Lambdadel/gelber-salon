@@ -545,9 +545,9 @@ async function dinerEnde(){ colRun++; await narr("Viertel vor zehn. Stühle rüc
 ROOMS.halle={bg:"halle",music:"halle",musvol:1,name:"Eingangshalle",idleTurn:true,amb:()=>!ST.flags.k4&&(ST.time||0)<60,
  walk:[[2,144],[318,144],[318,114],[300,108],[272,104],[196,104],[124,104],[86,102],[40,113],[2,124]],
  scale:[102,0.47,144,1.0],
- actors:{diener:{spr:"diener",x:46,y:120,face:"front",name:"Diener",col:"#b8e0c8"},leib:{spr:"leib",x:118,y:107,face:"front",name:"Leibwächter",col:"#c8c8d8"},
+ actors:{diener:{spr:"diener",x:46,y:120,face:"front",name:"Diener",col:"#b8e0c8"},leib:{spr:"leib",x:128,y:106,face:"front",name:"Leibwächter",col:"#c8c8d8",noTurn:1},leib2:{spr:"leib",x:192,y:106,face:"front",name:"Leibwächter",col:"#c8c8d8",noTurn:1},
   vautrin:{spr:"vautrin",x:160,y:106,face:"front",name:"Vautrin",col:"#e8c44a"},castel:{spr:"castel",x:92,y:118,face:"right",name:"Minister",col:"#c8c8e8"},duclos:{spr:"duclos",x:262,y:116,face:"left",name:"Madame Duclos",col:"#d0b0e8"},
-  brun:{spr:"brun",x:140,y:118,face:"front",name:"Anatole Brun",col:"#ff9a80"},riviere:{spr:"riviere",x:222,y:126,face:"left",name:"Marthe Rivière",col:"#a8e0a0"},
+  brun:{spr:"brun",x:100,y:122,face:"front",name:"Anatole Brun",col:"#ff9a80"},riviere:{spr:"riviere",x:222,y:126,face:"left",name:"Marthe Rivière",col:"#a8e0a0"},
   orlow:{spr:"orlow",x:62,y:130,face:"right",name:"Fürst Orlow",col:"#d8c0a0"},ellery:{spr:"ellery",x:288,y:132,face:"left",name:"Ruth Ellery",col:"#e0e0ff"}},
  extras:"empfang",
  hot:[
@@ -563,19 +563,19 @@ ROOMS.halle={bg:"halle",music:"halle",musvol:1,name:"Eingangshalle",idleTurn:tru
   {id:"buste",n:"Büste",r:[304,54,319,108],walk:[300,114],face:"right"},
   {id:"portal",n:"Portal",r:[60,138,260,144],walk:[160,141],face:"front",exit:true},
   {id:"diener",n:"Diener",actor:"diener",walk:[66,124],face:"left"},
-  {id:"leib",n:"Leibwächter",actor:"leib",walk:[136,112],face:"left"},
+  {id:"leib",n:"Leibwächter",actor:"leib",walk:[118,118],face:"right"},{id:"leib2",n:"Leibwächter",actor:"leib2",walk:[202,118],face:"left"},
   {id:"vautrin",n:"Vautrin",actor:"vautrin",walk:[160,120],face:"back"},
   {id:"castel",n:"Minister",actor:"castel",walk:[110,124],face:"left"},
   {id:"duclos",n:"Madame Duclos",actor:"duclos",walk:[238,128],face:"right"},
   {id:"adler",n:"Adler",actor:"adler",walk:[172,134],face:"right"},
   {id:"oberle",n:"Kameramann",actor:"oberle",walk:[218,140],face:"left"},
-  {id:"brun",n:"Maler",actor:"brun",walk:[156,124],face:"left"},
+  {id:"brun",n:"Maler",actor:"brun",walk:[116,128],face:"left"},
   {id:"riviere",n:"Journalistin",actor:"riviere",walk:[206,130],face:"right"},
   {id:"orlow",n:"Alter Herr mit Stock",actor:"orlow",walk:[80,134],face:"left"},
   {id:"ellery",n:"Amerikanerin",actor:"ellery",walk:[270,136],face:"right"}],
  enter:async()=>{
   if(ST.time==null) ST.time=0;
-  if(ST.flags.adlerDa){ mkActor("adler",{spr:"adler",x:188,y:128,face:"left",name:"Adler",col:"#e0d0a0"}); mkActor("oberle",{spr:"oberle",x:204,y:132,face:"left",name:"Oberle",col:"#d8c8a0"}); }
+  if(ST.flags.adlerDa){ mkActor("adler",{spr:"adler",x:212,y:130,face:"left",name:"Adler",col:"#e0d0a0"}); mkActor("oberle",{spr:"oberle",x:226,y:134,face:"left",name:"Oberle",col:"#d8c8a0"}); }
   if(ST.flags.elleryGeht) delete actors.ellery;
   if(!ST.flags.halleIntro){ ST.flags.halleIntro=1;
    await narr(ST.flags.kueche?"Durch die Küche, vorbei an einer Köchin, die nicht aufsieht, und durch den leeren Speisesaal: die Eingangshalle.":"Die Eingangshalle. Schwarzer und weißer Marmor wie ein Schachbrett.");
@@ -632,7 +632,7 @@ ACT.halle={
  "look:diener":()=>say(ME(),actors.diener?"Ein Diener in grüner Livree. Er bewegt sich lautlos, als hätte er Angst, etwas zu wecken.":"Der Diener ist gerade nicht da."),
  "talk:diener":()=>talkDiener(),
  "give:diener:maske":()=>say("diener","„Nein, nein. Die gehört Ihnen. Für später.“"),
- "look:leib":()=>say(ME(),"Breite Schultern, ruhige Augen. Er sieht nicht mich an, sondern die Leute hinter mir."),
+ "look:leib":()=>say(ME(),"Breite Schultern, ruhige Augen. Er sieht nicht mich an, sondern die Leute hinter mir."), "look:leib2":()=>say(ME(),"Der zweite Leibwächter, das Spiegelbild des ersten. Zusammen bewachen sie die Treppe."), "talk:leib2":async()=>{ await say(ME(),"Guten Abend."); await say("leib2","„Das Obergeschoss ist privat, Monsieur.“"); },
  "talk:leib":async()=>{ await say(ME(),"Guten Abend."); await say("leib","„Der Salon ist rechts, Monsieur.“"); },
  "look:maske":()=>say(ME(),"Eine glatte weiße Maske ohne Gesicht. Innen ist sie warm."),
  "use:maske":()=>say(ME(),"Noch nicht. Ich will sehen, wer hier wer ist, bevor ich selbst niemand bin."),
@@ -857,7 +857,7 @@ async function talkDuclos(){
 async function adlerKommt(){ if(ST.flags.adlerDa) return; ST.flags.adlerDa=1;
  mkActor("adler",{spr:"adler",x:160,y:143,face:"back",name:"Adler",col:"#e0d0a0"}); mkActor("oberle",{spr:"oberle",x:176,y:144,face:"back",name:"Oberle",col:"#d8c8a0"});
  await narr("Viertel vor neun. Das Portal öffnet sich, ein Moment Stille, dann höfliches Klatschen: Konrad Adler aus Berlin, hinter ihm ein Mann mit Kamerakoffer.");
- const wo=walkActor("oberle",204,132,"left"); await walkActor("adler",188,128,"left"); await wo; }
+ const wo=walkActor("oberle",226,134,"left"); await walkActor("adler",212,130,"left"); await wo; }
 async function talkAdler(withTel){
  if(ST.flags.adlerDeal) return say("adler","„Wir haben eine Abmachung. Fragen Sie mich um Mitternacht wieder.“");
  if(!withTel){ await say(ME(),"Herr Adler?"); await say("adler","„Adler, ja. Ein Kunstfreund, nichts weiter. Ich liebe das Theater.“");
@@ -1402,7 +1402,7 @@ function drawActor(a,id,now){
 }
 // Statisten: stehende Gäste ohne Gesprächsfunktion (Einzelbilder ex_<name>@<Höhe>.png)
 const EXTRAS={
- empfang:[["ga2",88,104],["gb6",102,103,1],["ga1",118,104,1],["ga9",198,104],["gb1",210,105,1],["ga5",226,106,1],["gb4",274,107,1],["gb2",250,104,1],["ga7",238,109],
+ empfang:[["ga2",62,104],["gb6",78,103,1],["ga1",94,105,1],["ga9",224,104],["gb1",238,105,1],["ga5",254,106,1],["gb4",286,107,1],["gb2",270,104,1],["ga7",246,110],
   ["gb9",76,112],["ga3",112,111],["gb5",302,118,1],["ga0",290,112,1],
   ["gb3",14,134],["ga8",26,142],["ga6",308,140,1],["gb8",318,128,1]].map(([n,x,y,f])=>({n,x,y,flip:!!f})),
  speise:[["ga1",49,93],["gb3",66,93],["ga7",138,93],["gb6",210,93],["ga3",263,93],["gb2",281,93]].map(([n,x,y])=>({n,x,y,sc:0.52,clip:73})),
