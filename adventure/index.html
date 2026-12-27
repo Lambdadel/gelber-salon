@@ -656,13 +656,13 @@ function wrap(t,maxw,size=8){ g.font=`${size*S}px Px, monospace`; const words=t.
 const FW=40, FH=80;
 function frameOf(a,now){
  const side=a.face==="left"||a.face==="right";
- if(a.walking){ if(side) return Math.floor(now/95)%8; if(a.face==="back") return 17+Math.floor(now/150)%4; return 13+Math.floor(now/150)%4; }
+ if(a.walking){ if(side) return Math.floor(now/110)%8; if(a.face==="back") return 17+Math.floor(now/150)%4; return 13+Math.floor(now/150)%4; }
  const t=a.talk&&Math.floor(now/150)%2;
  if(side) return t?9:8; if(a.face==="back") return 12; return t?11:10; }
 function drawActor(a,id,now){
  const s0=roomScale(a.y); const sp=img("spr_"+a.spr); if(!sp.complete||!sp.width) return;
- const fr=frameOf(a,now), flip=a.face==="left";
- const s=s0; const w=40*s, h=80*s;
+ const fr=frameOf(a,now), flip=a.face==="left"; const FW=Math.round(sp.width/21);
+ const s=s0; const w=FW*s, h=80*s;
  g.save(); g.imageSmoothingEnabled=false;
  g.fillStyle="rgba(0,0,0,.32)"; g.beginPath(); g.ellipse(px(a.x),px(a.y-0.3),px(9*s),px(2.4*s),0,0,7); g.fill();
  if(flip){ g.translate(px(a.x),0); g.scale(-1,1); g.drawImage(sp,fr*FW,0,FW,FH,px(-w/2),px(a.y-h+2*s),px(w),px(h)); }
@@ -734,7 +734,7 @@ function drawSelect(now){
  const keys=Object.keys(CHARS); selBoxes=[];
  keys.forEach((k,i)=>{ const x=8+i*62, y=26; const hl=mouse.x>=x&&mouse.x<x+58&&mouse.y>=y&&mouse.y<y+100; selBoxes.push([k,x,y]);
   g.fillStyle=hl?"#2a2440":"#17141f"; g.fillRect(px(x),px(y),px(58),px(100)); g.strokeStyle=hl?"#e8c44a":"#3a3450"; g.lineWidth=S; g.strokeRect(px(x)+S/2,px(y)+S/2,px(58)-S,px(100)-S);
-  const sp=img("spr_"+k); if(sp.complete){ const fr=hl?(Math.floor(now/95)%8):10; g.drawImage(sp,fr*FW,0,FW,FH,px(x+9),px(y+8),px(40),px(80)); }
+  const sp=img("spr_"+k); if(sp.complete&&sp.width){ const fw=Math.round(sp.width/21); const fr=hl?(Math.floor(now/110)%8):10; g.drawImage(sp,fr*fw,0,fw,FH,px(x+29-fw/2),px(y+8),px(fw),px(80)); }
  });
  const hk=selBoxes.find(([k,x,y])=>mouse.x>=x&&mouse.x<x+58&&mouse.y>=y&&mouse.y<y+100);
  if(hk){ const C=CHARS[hk[0]]; txt(C.n,160,132,C.col,"center",10,true); txt(C.d+" · "+C.skill,160,146,"#c8c0a8","center",7,true); wrap(C.txt,290,7).forEach((l,i)=>txt(l,160,158+i*9,"#e8e0c8","center",7,true)); txt("Stabilität "+C.sta,160,186,"#a89a80","center",7,true); }
