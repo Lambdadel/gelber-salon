@@ -677,12 +677,12 @@ function frameOf(a,now){
  if(a.walking){ const st=Math.floor((a.dist||0)/4.2); if(side) return st%8; const s6=Math.floor((a.dist||0)/3.6)%6; if(a.face==="back") return 19+s6; return 13+s6; }
  const t=a.talk&&Math.floor(now/150)%2;
  if(side) return t?9:8; if(a.face==="back") return 12; return t?11:10; }
-const SPR_LV=[34,40,46,52,58,64,70,76], NFR=25;
+const SPR_LV=[28,31,34,37,40,43,46,49,52,55,58,61,64,67,70,73,76], NFR=25;
 function drawActor(a,id,now){
  const s0=roomScale(a.y); const want=76*s0; let L=SPR_LV[0]; for(const v of SPR_LV) if(Math.abs(v-want)<Math.abs(L-want)) L=v;
  let sp=img("spr_"+a.spr+"@"+L); if(!sp.complete||!sp.width) return;
  const fr=frameOf(a,now), flip=a.face==="left"; const FW=Math.round(sp.width/NFR), FH=sp.height;
- const k=want/L; const w=Math.round(FW*k), h=Math.round(FH*k);   // kleine Restskalierung, damit die Größe stufenlos wirkt
+ const w=FW, h=FH;   // immer in nativer Größe zeichnen: kein Verzerren der Pixel beim Laufen
  const x=Math.round(a.x-w/2), y=Math.round(a.y-h+2);
  g.save(); g.imageSmoothingEnabled=false;
  g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill();
