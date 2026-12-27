@@ -263,6 +263,11 @@ body.shake #app{animation:shake .8s}
 /* SL */
 .tabs{display:flex;gap:4px;margin:2px 0 10px}
 .tabs .btn{flex:1 1 0;min-width:0;font-family:var(--caps);font-size:10.5px;letter-spacing:.8px;padding:6px 1px;overflow:hidden;text-overflow:ellipsis}
+.sheet .portrait{display:flex;gap:10px;align-items:flex-end;margin-bottom:6px}
+.sheet .portrait img,.sheet .portrait .ph{width:84px;height:112px;object-fit:cover;border:1px solid var(--line);border-radius:4px;box-shadow:0 2px 8px #0008;filter:sepia(.25)}
+.sheet .portrait .ph{display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:12px;background:var(--panel2)}
+.sheet .portrait .pbtn{display:flex;flex-direction:column;gap:4px}
+.pcard .pthumb{float:right;width:40px;height:53px;object-fit:cover;border-radius:3px;margin:0 0 4px 8px;border:1px solid var(--line)}
 .pcard{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--pc,#888);border-radius:6px;padding:8px 10px;margin-bottom:8px}
 .pcard .h{display:flex;justify-content:space-between;align-items:baseline}
 .pcard .h b{font-size:16px}
@@ -635,7 +640,15 @@ function hostRecv(c,m){
 function cleanSheet(s){ if(!s||typeof s!=="object")return null; const n=v=>Math.max(-9,Math.min(999,parseInt(v)||0));
  return {tp:n(s.tp),tpmax:n(s.tpmax),sta:n(s.sta),stamax:n(s.stamax),mp:n(s.mp),mpmax:n(s.mpmax),gl:n(s.gl),glmax:n(s.glmax),occ:String(s.occ||"").slice(0,60),
   attr:Object.fromEntries(ATTR.filter(a=>s.attr&&s.attr[a]!=null).map(a=>[a,n(s.attr[a])])),bio:String(s.bio||"").slice(0,4000),
+  img:(typeof s.img==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(s.img)&&s.img.length<60000)?s.img:"",
   skills:(Array.isArray(s.skills)?s.skills:[]).slice(0,80).map(x=>x.length>2&&x[2]!=null?[String(x[0]||"").slice(0,40),n(x[1]),n(x[2])]:[String(x[0]||"").slice(0,40),n(x[1])])}; }
+// Porträt aus einer Bilddatei: zuschneiden (3:4), verkleinern, als JPEG speichern
+function pickPortrait(cb){ const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*";
+ inp.onchange=()=>{ const f=inp.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ const im=new Image(); im.onload=()=>{
+  const W=150,H=200,c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d");
+  const k=Math.max(W/im.width,H/im.height), w=im.width*k, h=im.height*k; x.drawImage(im,(W-w)/2,Math.min(0,(H-h)*0.25),w,h);
+  cb(c.toDataURL("image/jpeg",0.82)); }; im.src=rd.result; }; rd.readAsDataURL(f); }; inp.click(); }
+function portraitOf(name){ if(name===ME.name&&sheet&&sheet.img) return sheet.img; const p=S.players&&S.players[name]; return (p&&(p.img||(p.sheet&&p.sheet.img)))||""; }
 function checkRoll(r,who){ if(!r||typeof r!=="object")return null; r.who=who; r.id=String(r.id||rid()).slice(0,12); r.hidden=false; r.label=String(r.label||"").slice(0,60); if(!["reg","sch","ext"].includes(r.diff)) delete r.diff;
  delete r.luck; delete r.orig; r.pushed=!!r.pushed; if(r.pushOf) r.pushOf=String(r.pushOf).slice(0,12);
  if(r.ask){ const a=(S.asks||{})[r.ask]; if(a&&a.to.includes(who)&&!a.done[who]){ a.done[who]=1; r.hidden=!!a.hidden; if(a.loss) r.loss=a.loss; } else delete r.ask; }
@@ -643,7 +656,7 @@ function checkRoll(r,who){ if(!r||typeof r!=="object")return null; r.who=who; r.
 
 function viewFor(name){ // gefilterte Sicht für einen Spieler
  const v={players:{},stage:S.stage,table:S.table||[],banner:S.banner,slName:"Spielleitung"};
- for(const [k,p] of Object.entries(S.players)) v.players[k]={name:p.name,char:p.char,col:p.col,color:p.color,online:p.online,sheet:p.sheet?{tp:p.sheet.tp,tpmax:p.sheet.tpmax,sta:p.sheet.sta,stamax:p.sheet.stamax,mp:p.sheet.mp,mpmax:p.sheet.mpmax,gl:p.sheet.gl,glmax:p.sheet.glmax}:null};
+ for(const [k,p] of Object.entries(S.players)) v.players[k]={name:p.name,char:p.char,col:p.col,color:p.color,online:p.online,img:(p.sheet&&p.sheet.img)||"",sheet:p.sheet?{tp:p.sheet.tp,tpmax:p.sheet.tpmax,sta:p.sheet.sta,stamax:p.sheet.stamax,mp:p.sheet.mp,mpmax:p.sheet.mpmax,gl:p.sheet.gl,glmax:p.sheet.glmax}:null};
  v.shared=S.shared.filter(x=>x.to==="*"||x.to.includes(name)).map(x=>({id:x.id,ts:x.ts,all:x.to==="*"}));
  v.log=S.log.filter(r=>!r.hidden).slice(-80);
  v.wh=(S.wh&&S.wh[name])||[]; v.combat=S.combat||null; v.dark=!!S.dark;
@@ -841,7 +854,7 @@ function renderAnn(){
 function tokInfo(key){
  if(key.startsWith("n:")){ const k=key.slice(2); const label=NSC[k]?NSC[k].n.replace(/ \(.*\)$/,"").replace(/[„“]/g,""):k; return {label,img:FACES.includes(k)?IMG("face_"+k):null,col:"#5a4a35",ini:label.replace(/^(Dr\.|Prof\.|Minister|Fürst|Madame|M\.)\s*/,"").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase()}; }
  if(key==="Spielleitung") return {label:"Spielleitung",col:"#e5c66a",ini:"SL"};
- const p=S.players[key]; const nm=(p&&p.char)||key; return {label:nm,col:colorOf(key),ini:nm.replace(/^(Dr\.|Prof\.)\s*/,"").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase()};
+ const p=S.players[key]; const nm=(p&&p.char)||key; return {label:nm,col:colorOf(key),img:portraitOf(key)||null,ini:nm.replace(/^(Dr\.|Prof\.)\s*/,"").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase()};
 }
 function tokEl(key,pos){
  const inf=tokInfo(key); const d=document.createElement("div"); d.className="tok"; d.dataset.k=key;
@@ -913,7 +926,7 @@ function renderSheet(){
  const L=$("#left"); if(L.contains(document.activeElement)&&["INPUT","TEXTAREA"].includes(document.activeElement.tagName)&&!editRerender){ renderOthers(); const mi=$("#myInv"); if(mi){ mi.innerHTML=invHtml(myInv()); bindInv(mi,ME.name); } return; }
  editRerender=false;
  L.className="sheet"+(editMode?" editing":"");
- L.innerHTML=`<div class="name">${esc(ME.char||ME.name)}</div><div class="occ">${editMode?`<input id="occ" value="${esc(sheet.occ)}" placeholder="Beruf" style="width:100%">`:esc(sheet.occ||ME.name)}</div>
+ L.innerHTML=`<div class="portrait">${sheet.img?`<img src="${sheet.img}" alt="Porträt">`:`<div class="ph">kein Bild</div>`}<div class="pbtn"><button class="btn small" id="pImg">📷 ${sheet.img?"Bild ändern":"Bild hinzufügen"}</button>${sheet.img?`<button class="btn small" id="pDel" title="Bild entfernen">✕</button>`:""}</div></div><div class="name">${esc(ME.char||ME.name)}</div><div class="occ">${editMode?`<input id="occ" value="${esc(sheet.occ)}" placeholder="Beruf" style="width:100%">`:esc(sheet.occ||ME.name)}</div>
  ${ATTR.some(a=>sheet.attr[a]!=null)||editMode?`<div class="attrs">${ATTR.map(a=>editMode?`<div><span class="lab" style="font-family:var(--caps);font-size:10.5px;color:var(--dim)">${a}</span><input data-at="${a}" type="number" value="${sheet.attr[a]??""}" style="width:100%;padding:2px 4px;text-align:center"></div>`:`<button data-ar="${a}" title="${a}-Probe"><span>${a}</span><b>${sheet.attr[a]??"–"}</b></button>`).join("")}</div>`:""}
  ${bar("","TP","tp","tpmax")}${bar("sta","STA","sta","stamax")}${bar("mp","MP","mp","mpmax")}${bar("gl","Glück","gl","glmax")}
  <h3 style="display:flex;justify-content:space-between;align-items:center">Fertigkeiten <button class="btn small" id="editB">${editMode?"Fertig":"Bearbeiten"}</button></h3>
@@ -944,6 +957,8 @@ function renderSheet(){
  L.querySelectorAll("[data-at]").forEach(i=>i.oninput=()=>{ const v=parseInt(i.value); if(isNaN(v)) delete sheet.attr[i.dataset.at]; else sheet.attr[i.dataset.at]=Math.max(0,Math.min(99,v)); saveSheet(); });
  L.querySelectorAll("[data-roll]").forEach(b=>b.onclick=()=>{ const s=sheet.skills[+b.dataset.roll]; doPct(s[1],s[0]); });
  L.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{ const k=b.dataset.ch; doPct(sheet[k], k==="gl"?"Glück":"Stabilität"); });
+ $("#pImg").onclick=()=>pickPortrait(d=>{ sheet.img=d; saveSheet(); renderSheet(); render(); });
+ if($("#pDel")) $("#pDel").onclick=()=>{ sheet.img=""; saveSheet(); renderSheet(); render(); };
  $("#notes").oninput=e=>{ sheet.notes=e.target.value; localStorage.setItem("gs-sheet",JSON.stringify(sheet)); };
  renderOthers();
 }
@@ -952,7 +967,7 @@ function renderOthers(){ const O=$("#others"); if(!O) return; O.innerHTML="";
  const list=Object.values(S.players).filter(p=>p.name!==ME.name);
  if(!list.length){O.innerHTML='<div class="muted" style="font-size:14px">Noch niemand sonst am Tisch.</div>';return;}
  list.forEach(p=>{ const s=p.sheet||{}; const d=document.createElement("div"); d.className="pcard"+(p.online?"":" off"); d.style.setProperty("--pc",pcol(p));
-  d.innerHTML=`<div class="h"><b>${esc(p.char||p.name)}</b><span class="muted" style="font-size:13px">${esc(p.name)}</span></div><div class="mini"><span>TP ${s.tp??"–"}/${s.tpmax??"–"}</span><span>STA ${s.sta??"–"}</span><span>MP ${s.mp??"–"}</span></div>${(S.deck&&S.deck.inv[p.name]||[]).length?`<div class="sks">🎒 ${S.deck.inv[p.name].map(c=>esc(CATBY[c]?CATBY[c].t:"")).join(" · ")}</div>`:""}`; O.appendChild(d); });
+  d.innerHTML=`${portraitOf(p.name)?`<img class="pthumb" src="${portraitOf(p.name)}">`:""}<div class="h"><b>${esc(p.char||p.name)}</b><span class="muted" style="font-size:13px">${esc(p.name)}</span></div><div class="mini"><span>TP ${s.tp??"–"}/${s.tpmax??"–"}</span><span>STA ${s.sta??"–"}</span><span>MP ${s.mp??"–"}</span></div>${(S.deck&&S.deck.inv[p.name]||[]).length?`<div class="sks">🎒 ${S.deck.inv[p.name].map(c=>esc(CATBY[c]?CATBY[c].t:"")).join(" · ")}</div>`:""}`; O.appendChild(d); });
 }
 function saveSheet(send=true){ localStorage.setItem("gs-sheet",JSON.stringify(sheet)); if(send&&NET.host){ clearTimeout(saveSheet._t); saveSheet._t=setTimeout(()=>NET.host.send({t:"sheet",sheet}),250);} }
 
@@ -977,12 +992,13 @@ function renderSL(){
   if(!list.length) PL.innerHTML='<div class="muted">Noch niemand da. Schick den Spielern den Link oder den Code <b style="color:var(--gold2);letter-spacing:2px">'+ME.code+'</b>.</div>';
   list.forEach(p=>{ const s=p.sheet||{}; const d=document.createElement("div"); d.className="pcard"+(p.online?"":" off"); d.style.setProperty("--pc",pcol(p));
    const f=(k,lab)=>`<span>${lab} <b class="ed" data-p="${esc(p.name)}" data-k="${k}" style="cursor:pointer;border-bottom:1px dotted var(--dim)">${s[k]??"–"}</b>${k==="sta"||k==="gl"?"":"/"+(s[k+"max"]??"–")}</span>`;
-   d.innerHTML=`<div class="h"><b>${esc(p.char||"–")}</b><span class="muted" style="font-size:13px">${esc(p.name)}${p.online?"":" · weg"}</span></div><div class="mini">${f("tp","TP")}${f("sta","STA")}${f("mp","MP")}${f("gl","Glück")}</div>
+   d.innerHTML=`${s.img?`<img class="pthumb" src="${s.img}">`:""}<div class="h"><b>${esc(p.char||"–")}</b><span class="muted" style="font-size:13px">${esc(p.name)}${p.online?"":" · weg"} <button class="btn small pimg" data-pi="${esc(p.name)}" title="Porträt für diese Figur festlegen">📷</button></span></div><div class="mini">${f("tp","TP")}${f("sta","STA")}${f("mp","MP")}${f("gl","Glück")}</div>
    <div class="sks">${(s.skills||[]).filter(x=>!(x.length>2&&x[1]<=x[2])).map(x=>esc(x[0])+" "+x[1]).join(" · ")}</div>
    <div class="r" style="display:flex;gap:6px;margin-top:6px"><select data-as="${esc(p.name)}" style="flex:1;min-width:0;padding:3px 6px;font-size:13.5px"><option value="">Bogen zuweisen …</option>${allTpl().map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("")}</select><button class="btn small" data-sv="${esc(p.name)}" title="Diesen Bogen als Vorlage speichern">Als Vorlage</button><button class="btn small" data-kick="${esc(p.name)}" title="Vom Tisch entfernen" style="color:#e07a64">✕</button></div>`;
    PL.appendChild(d); });
   PL.querySelectorAll("[data-as]").forEach(sel=>sel.onchange=()=>{ const t=allTpl().find(x=>x.id===sel.value); if(t) assign(sel.dataset.as,t); sel.value=""; });
   PL.querySelectorAll("[data-kick]").forEach(b=>b.onclick=()=>{ const n=b.dataset.kick; if(confirm(n+" vom Tisch entfernen?\n\nSeine Mappe, sein Bogen und seine Figuren werden gelöscht. Mit dem Raum-Code kann er später neu beitreten.")) kick(n); });
+  PL.querySelectorAll("[data-pi]").forEach(b=>b.onclick=()=>{ const name=b.dataset.pi; const p=S.players[name]; if(!p) return; pickPortrait(d=>{ p.sheet=p.sheet||cleanSheet({}); p.sheet.img=d; sendTo(name,{t:"setsheet",patch:{img:d}}); changed(); toast("Porträt für "+(p.char||name)+" gesetzt"); }); });
   PL.querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>{ const p=S.players[b.dataset.sv]; if(!p||!p.sheet) return; const t=Object.assign(JSON.parse(JSON.stringify(p.sheet)),{id:"c"+rid(),name:p.char||p.name,custom:1}); S.templates=S.templates||[]; S.templates.push(t); changed(); toast("Als Vorlage gespeichert: "+t.name); });
   PL.querySelectorAll(".ed").forEach(e=>e.onclick=()=>{ const name=e.dataset.p,k=e.dataset.k; const p=S.players[name]; const v=prompt((p.char||name)+" · "+k.toUpperCase()+" neu:",p.sheet?p.sheet[k]:""); if(v===null) return; const n=parseInt(v); if(isNaN(n)) return; p.sheet[k]=n; sendTo(name,{t:"setsheet",patch:{[k]:n}}); changed(); });
  }
