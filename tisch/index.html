@@ -546,7 +546,7 @@ const SHEETS=[{"id": "hale", "name": "Dr. Thomas Hale", "occ": "Literaturwissens
 "use strict";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const BUILD="1798369887"; const IMG=k=>String(k).startsWith("data:")?k:"../img/"+k+".jpg?v="+BUILD;
+const BUILD="1798370161"; const IMG=k=>String(k).startsWith("data:")?k:"../img/"+k+".jpg?v="+BUILD;
 const PICK=["#5f9bd6","#c4635a","#7cb36a","#b07ad0","#d68b45","#5bbfb0","#d877a8","#9fb4c8","#8a6a4a","#e0e0e0"];
 const COLORS=["#5f9bd6","#c4635a","#7cb36a","#b07ad0","#d68b45","#5bbfb0","#d877a8","#9fb4c8"];
 const params=new URLSearchParams(location.search);
@@ -899,7 +899,7 @@ function annApply(who,o,local){
  if(!local&&ME.role==="sl"&&(o.op==="look"||o.op==="tok")){ const key=String(o.key||""); const t=A.tokens[key]; if(t&&t.dir!=null&&!key.startsWith("n:")&&(!SIGHT[o.id]||sightMask(o.id))){ const P=conePoly({x:t.x,y:t.y,a:t.dir},o.id).filter((_,i)=>i%2===0).map(([x,y])=>[Math.round(x*1000)/1000,Math.round(y*1000)/1000]); if(A.seenV!==2){ A.seen=[]; A.seenV=2; } if(darkMap(o.id)) sgAdd(A,P); else { A.seen.push(P); if(A.seen.length>400) A.seen.shift(); } } }
  if(local) renderAnn(); else changed();
 }
-const CONE_A=0.48, CONE_R=0.13;   // halber Öffnungswinkel (rad), Reichweite (Anteil der Kartenbreite)
+const CONE_A=0.52, CONE_R=0.2;   // halber Öffnungswinkel (rad), Reichweite (Anteil der Kartenbreite)
 // Sichtmasken: weiß = begehbar/durchsichtig, schwarz = Wand. Der Blick endet an der ersten Wand.
 const SIGHT={"k:Karte6e_FevrierWohnung":"Karte6e_FevrierWohnung_Sicht","k:Karte6a_ChatNoir":"Karte6a_ChatNoir_Sicht","k:Karte6b_RueGaite":"Karte6b_RueGaite_Sicht","k:Karte6c_GareDuNord":"Karte6c_GareDuNord_Sicht","k:Karte6d_HotelLondon":"Karte6d_HotelLondon_Sicht","k:Karte0a_Nachtzug":"Karte0a_Nachtzug_Sicht","k:Karte0b_Faehre":"Karte0b_Faehre_Sicht","k:Karte5a_Seineufer":"Karte5a_Seineufer_Sicht","k:Karte5b_Villa_aussen":"Karte5b_Villa_aussen_Sicht","k:Karte5c_Rotonde":"Karte5c_Rotonde_Sicht","k:Karte5d_Prefecture":"Karte5d_Prefecture_Sicht","k:Karte5e_Bibliotheque":"Karte5e_Bibliotheque_Sicht","k:Karte5f_Charenton":"Karte5f_Charenton_Sicht","k:Karte3b_Keller_Spieler":"Karte3b_Keller_Sicht","k:Karte2_Villa_Spieler":"Karte2_Villa_Sicht","k:Karte2b_Obergeschoss_Spieler":"Karte2b_Obergeschoss_Sicht","k:Karte3a_Theater_Spieler":"Karte3a_Theater_Sicht","k:Karte4a_Ashcombe_Spieler":"Karte4a_Ashcombe_Sicht","k:Karte4b_Pembroke_Spieler":"Karte4b_Pembroke_Sicht","k:Karte4c_Lutetia_Spieler":"Karte4c_Lutetia_Sicht"}; const SM={};
 function sightMask(id){ const k=SIGHT[id]; if(!k) return null; if(SM[k]) return SM[k].ok?SM[k]:null;
