@@ -265,24 +265,24 @@ function attention(n,txt){ ST.att=(ST.att||0)+n; toastTxt="Aufmerksamkeit +"+n+(
 async function skillOnce(key,name,val){ ST.rolls=ST.rolls||{}; if(key in ST.rolls) return ST.rolls[key]; const ok=await skill(name,val); ST.rolls[key]=ok; return ok; }
 const tried=k=>ST.rolls&&(k in ST.rolls);
 
-ROOMS.halle={bg:"halle",fg:"halle_fg",music:"salon",musvol:0.35,name:"Eingangshalle",
- walk:[[14,144],[306,144],[302,108],[214,103],[200,103],[120,103],[96,102],[86,108],[14,110]],
- scale:[100,0.42,144,0.92],
- actors:{diener:{spr:"diener",x:46,y:112,face:"front",name:"Diener",col:"#b8e0c8"},leib:{spr:"leib",x:110,y:105,face:"front",name:"Leibwächter",col:"#c8c8d8"}},
+ROOMS.halle={bg:"halle",music:"salon",musvol:0.35,name:"Eingangshalle",
+ walk:[[2,144],[318,144],[318,114],[300,108],[272,104],[196,104],[124,104],[86,102],[40,113],[2,124]],
+ scale:[102,0.47,144,1.0],
+ actors:{diener:{spr:"diener",x:46,y:120,face:"front",name:"Diener",col:"#b8e0c8"},leib:{spr:"leib",x:118,y:107,face:"front",name:"Leibwächter",col:"#c8c8d8"}},
  hot:[
-  {id:"buch",n:"Gästebuch",r:[55,75,78,83],walk:[66,112],face:"back"},
-  {id:"garderobe",n:"Mäntel der Gäste",r:[4,40,68,72],walk:[30,112],face:"back"},
-  {id:"glocke",n:"Tischglocke",r:[28,70,36,80],walk:[32,112],face:"back"},
-  {id:"leuchter",n:"Kronleuchter",r:[144,0,176,16]},
-  {id:"fenster",n:"Bleiglasfenster",r:[138,19,182,52],walk:[160,106],face:"back"},
-  {id:"treppe",n:"Treppe",r:[112,53,208,101],walk:[150,106],face:"back"},
-  {id:"speise",n:"Tür zum Speisesaal",def:"open",r:[91,41,115,96],walk:[100,106],face:"back"},
-  {id:"salon",n:"Großer Salon",r:[203,32,243,101],walk:[223,104],face:"back",exit:true},
-  {id:"gang",n:"Tür mit Kordel",def:"open",r:[250,50,274,96],walk:[262,106],face:"back"},
-  {id:"buste",n:"Büste",r:[286,50,304,96],walk:[288,110],face:"back"},
-  {id:"portal",n:"Portal",r:[60,136,260,144],walk:[160,141],face:"front",exit:true},
-  {id:"diener",n:"Diener",actor:"diener",walk:[66,116],face:"left"},
-  {id:"leib",n:"Leibwächter",actor:"leib",walk:[128,110],face:"left"}],
+  {id:"buch",n:"Gästebuch",r:[6,78,22,86],walk:[30,122],face:"left"},
+  {id:"glocke",n:"Kerzenleuchter",r:[2,68,8,84],walk:[30,122],face:"left"},
+  {id:"garderobe",n:"Mäntel der Gäste",r:[22,46,40,100],walk:[40,116],face:"back"},
+  {id:"leuchter",n:"Kronleuchter",r:[137,0,180,23]},
+  {id:"fenster",n:"Bleiglasfenster",r:[142,20,174,52],walk:[158,108],face:"back"},
+  {id:"treppe",n:"Treppe",r:[126,56,192,103],walk:[158,108],face:"back"},
+  {id:"speise",n:"Tür zum Speisesaal",def:"open",r:[57,46,83,99],walk:[70,108],face:"back"},
+  {id:"salon",n:"Großer Salon",r:[231,31,269,101],walk:[250,106],face:"back",exit:true},
+  {id:"gang",n:"Tür mit Kordel",def:"open",r:[278,46,303,101],walk:[290,110],face:"back"},
+  {id:"buste",n:"Büste",r:[304,54,319,108],walk:[300,114],face:"right"},
+  {id:"portal",n:"Portal",r:[60,138,260,144],walk:[160,141],face:"front",exit:true},
+  {id:"diener",n:"Diener",actor:"diener",walk:[66,124],face:"left"},
+  {id:"leib",n:"Leibwächter",actor:"leib",walk:[136,112],face:"left"}],
  enter:async()=>{
   if(ST.time==null) ST.time=0;
   if(!ST.flags.halleIntro){ ST.flags.halleIntro=1;
@@ -300,8 +300,8 @@ ACT.halle={
  "take:buch":()=>say("diener","„Das Buch bleibt hier, Monsieur. Es bleibt immer hier.“"),
  "look:garderobe":()=>say(ME(),"Pelze, Paletots, ein grauer Mantel mit Berliner Etikett. Die Taschen sind ausgebeult."),
  "open:garderobe":()=>pockets(), "take:garderobe":()=>pockets(), "use:garderobe":()=>pockets(),
- "look:glocke":()=>say(ME(),"Eine kleine Messingglocke für den Diener."),
- "use:glocke":async()=>{ if(actors.diener) await say("diener","„Monsieur? Ich stehe direkt vor Ihnen.“"); else await say(ME(),"Ich lasse sie lieber still. Der Diener soll ruhig noch ein wenig wegbleiben."); },
+ "look:glocke":()=>say(ME(),"Ein Kerzenleuchter. Die Flamme steht vollkommen still."),
+ "use:glocke":()=>say(ME(),"Ich könnte damit das Gästebuch anzünden. Ich könnte. Ich tue es nicht."),
  "look:leuchter":()=>say(ME(),"Ein Kronleuchter mit echten Kerzen. Sie flackern alle gleichzeitig in dieselbe Richtung, obwohl kein Luftzug geht."),
  "look:fenster":async()=>{ await say(ME(),"Bleiglas in Gelb und Ocker. In der Mitte ein Muster, das wie eine Spirale aussieht, wenn man nicht hinsieht."); if(ST.char==="ashby"&&!ST.flags.fensterA){ ST.flags.fensterA=1; await sanity(1,"Es ist keine Spirale. Es ist ein Weg. Und er führt nach unten."); } },
  "look:treppe":()=>say(ME(),"Eine breite Treppe ins Obergeschoss, mit rotem Läufer. Am Fuß steht einer von Vautrins Männern."),
@@ -313,7 +313,7 @@ ACT.halle={
  "look:gang":()=>say(ME(),"Eine schmale Tür, mit einer gelben Kordel abgesperrt. Dahinter riecht es nach frischem Holz und Farbe."),
  "open:gang":()=>say("leib","„Das Theater öffnet um elf, Monsieur. Nicht früher.“"), "use:gang":()=>say("leib","„Das Theater öffnet um elf, Monsieur. Nicht früher.“"),
  "pull:gang":()=>say("leib","„Lassen Sie die Kordel. Bitte.“"),
- "look:buste":()=>say(ME(),"Ein Marmorkopf. Vautrin, jünger. Die Augen sind nicht ausgemeißelt, sondern aufgemalt. Gelb."),
+ "look:buste":()=>say(ME(),"Eine Marmorbüste. Ein junger Mann mit Lorbeer. Die Augen sind nicht ausgemeißelt, sondern aufgemalt. Gelb."),
  "use:buste":()=>eavesdrop(), "push:buste":()=>say(ME(),"Die steht fest. Aber hinter ihr ist man ziemlich gut versteckt …"),
  "look:portal":()=>say(ME(),"Das Portal. Hinter mir zugefallen, ohne dass es jemand geschlossen hat."),
  "use:portal":()=>leaveHouse(), "open:portal":()=>leaveHouse(),
@@ -325,7 +325,7 @@ ACT.halle={
  "look:maske":()=>say(ME(),"Eine glatte weiße Maske ohne Gesicht. Innen ist sie warm."),
  "use:maske":()=>say(ME(),"Noch nicht. Ich will sehen, wer hier wer ist, bevor ich selbst niemand bin."),
 };
-async function toSalon(){ await walkTo(223,103); await fadeOut(); await gotoRoom("salon",[18,128],"right"); }
+async function toSalon(){ await walkTo(250,106); await fadeOut(); await gotoRoom("salon",[14,128],"right"); }
 async function pockets(){
  if(ST.flags.taschen) return say(ME(),"Ich habe schon genug Glück herausgefordert.");
  if(ST.flags.dienerWach) return say("diener","„Monsieur sucht etwas? Ich bringe es Ihnen gern.“ Er lässt mich nicht mehr aus den Augen.");
@@ -364,7 +364,7 @@ async function stairs(){
  await narr("Auf jedem Foto steht eine unscharfe Gestalt mehr auf der Bühne, als es Schauspieler gibt.");
  await fadeIn(); await sanity(1,"Auf dem letzten Foto ist die Bühne voll. Und im Zuschauerraum sitzt niemand mehr."); note("Auf Vautrins Probenfotos steht jedes Mal eine Gestalt mehr auf der Bühne."); await tick(15); }
 async function eavesdrop(){
- await walkTo(284,110); setFace(ME(),"back"); await say(ME(),"Ich tue so, als bewunderte ich die Büste.");
+ await walkTo(300,114); setFace(ME(),"right"); await say(ME(),"Ich tue so, als bewunderte ich die Büste.");
  if(ST.flags.belauscht) return say(ME(),"Die beiden reden nicht mehr.");
  if(ST.time<40){ await narr("Nur das Quartett und Stimmengewirr aus dem Salon. Vielleicht später."); return tick(10); }
  ST.flags.belauscht=1; await narr("Zwei Leibwächter, ganz in der Nähe, leise:");
@@ -375,36 +375,36 @@ async function leaveHouse(){
  const k=await choose([{t:"(Gehen) Ich fahre zurück nach Paris.",k:"go"},{t:"(Bleiben) Ich habe es mir anders überlegt.",k:"stay"}]);
  if(k==="stay") return; await fadeOut(); await ending(5); }
 
-ROOMS.salon={bg:"salon",fg:"salon_fg",music:"salon",musvol:1,name:"Großer Salon",
- walk:[[14,144],[268,144],[270,124],[250,104],[196,102],[130,102],[126,100],[60,102],[22,108],[8,118]],
- scale:[100,0.42,144,0.92],
- actors:{vautrin:{spr:"vautrin",x:160,y:104,face:"front",name:"Vautrin",col:"#e8c44a"},castel:{spr:"castel",x:96,y:112,face:"right",name:"Minister",col:"#c8c8e8"},duclos:{spr:"duclos",x:236,y:108,face:"left",name:"Madame Duclos",col:"#d0b0e8"}},
+ROOMS.salon={bg:"salon",music:"salon",musvol:1,name:"Großer Salon",
+ walk:[[2,144],[318,144],[318,124],[252,114],[250,100],[190,97],[126,97],[70,97],[12,100],[2,106]],
+ scale:[97,0.6,144,1.05],
+ actors:{vautrin:{spr:"vautrin",x:157,y:101,face:"front",name:"Vautrin",col:"#e8c44a"},castel:{spr:"castel",x:96,y:106,face:"right",name:"Minister",col:"#c8c8e8"},duclos:{spr:"duclos",x:214,y:105,face:"left",name:"Madame Duclos",col:"#d0b0e8"}},
  hot:[
-  {id:"portrait",n:"Porträt",r:[140,18,180,54],walk:[160,112],face:"back"},
-  {id:"kamin",n:"Kamin",r:[122,56,198,96],walk:[148,110],face:"back"},
-  {id:"leuchter",n:"Kronleuchter",r:[140,0,180,18]},
-  {id:"fenster",n:"Fenster",r:[16,16,76,96],walk:[44,110],face:"back"},
-  {id:"sofa",n:"Sofa",r:[72,80,126,100],walk:[100,104],face:"back"},
-  {id:"sofa2",n:"Sofa",r:[196,80,244,100],walk:[220,104],face:"back"},
-  {id:"glas",n:"Gläser",r:[150,110,170,118],walk:[160,124],face:"back"},
-  {id:"tisch",n:"Beistelltisch",r:[146,114,174,128],walk:[160,124],face:"back"},
-  {id:"wgarten",n:"Glastür",def:"open",r:[248,30,270,96],walk:[256,104],face:"back"},
-  {id:"quartett",n:"Streichquartett",r:[274,88,320,144],walk:[262,124],face:"right"},
-  {id:"halle",n:"Eingangshalle",r:[0,96,12,144],walk:[12,124],face:"left",exit:true},
-  {id:"vautrin",n:"Vautrin",actor:"vautrin",walk:[160,112],face:"back"},
-  {id:"castel",n:"Minister",actor:"castel",walk:[112,114],face:"left"},
-  {id:"duclos",n:"Madame Duclos",actor:"duclos",walk:[220,112],face:"right"},
-  {id:"adler",n:"Adler",actor:"adler",walk:[74,120],face:"left"}],
+  {id:"portrait",n:"Porträt",r:[137,13,178,55],walk:[157,110],face:"back"},
+  {id:"kamin",n:"Kamin",r:[127,56,188,94],walk:[145,104],face:"back"},
+  {id:"leuchter",n:"Kronleuchter",r:[140,0,176,12]},
+  {id:"fenster",n:"Fenster",r:[12,4,72,91],walk:[42,104],face:"back"},
+  {id:"sofa",n:"Sofa",r:[73,68,123,92],walk:[98,100],face:"back"},
+  {id:"sofa2",n:"Sofa",r:[190,68,229,92],walk:[210,100],face:"back"},
+  {id:"glas",n:"Gläser",r:[230,66,248,79],walk:[238,104],face:"back"},
+  {id:"tisch",n:"Beistelltisch",r:[230,79,248,97],walk:[238,104],face:"back"},
+  {id:"wgarten",n:"Fenster zum Wintergarten",def:"open",r:[255,8,298,71],walk:[262,110],face:"back"},
+  {id:"quartett",n:"Stühle des Quartetts",r:[252,71,320,118],walk:[244,124],face:"right"},
+  {id:"halle",n:"Eingangshalle",r:[0,100,8,144],walk:[8,126],face:"left",exit:true},
+  {id:"vautrin",n:"Vautrin",actor:"vautrin",walk:[157,112],face:"back"},
+  {id:"castel",n:"Minister",actor:"castel",walk:[114,110],face:"left"},
+  {id:"duclos",n:"Madame Duclos",actor:"duclos",walk:[196,110],face:"right"},
+  {id:"adler",n:"Adler",actor:"adler",walk:[60,120],face:"left"}],
  enter:async()=>{
-  if(ST.flags.adlerDa) mkActor("adler",{spr:"adler",x:56,y:118,face:"right",name:"Adler",col:"#e0d0a0"});
+  if(ST.flags.adlerDa) mkActor("adler",{spr:"adler",x:40,y:118,face:"right",name:"Adler",col:"#e0d0a0"});
   if(!ST.flags.salonIntro){ ST.flags.salonIntro=1;
    await narr("Kristalllüster, ein Streichquartett, vierzig Gäste. Stimmengewirr auf Französisch, Englisch und Russisch.");
    await narr("Ein schlanker Mann mit silbernem Haar kommt auf dich zu. An der rechten Hand ein Ring mit einem gelben Stein.");
-   actors.vautrin.x=120; actors.vautrin.y=118; actors.vautrin.face="left"; await walkTo(70,122); setFace(ME(),"right");
+   actors.vautrin.x=104; actors.vautrin.y=124; actors.vautrin.face="left"; await walkTo(60,126); setFace(ME(),"right");
    await say("vautrin","„Sébastien Vautrin. Willkommen in meinem Haus. Ich hoffe, Sie sind bereit, heute Abend etwas Wahres zu sehen.“",{voice:"vautrin_begruessung"});
    await narr("Er gibt dir die Hand. Sein Händedruck ist kühl und trocken, wie Papier.");
    if(await skillOnce("ring","Verborgenes erkennen",SPOT[ST.char])) await ringSeen(); else await say(ME(),"Irgendetwas an seiner Hand … aber er hat sie schon zurückgezogen.");
-   await say("vautrin","„Fühlen Sie sich wie zu Hause. Das Diner ist um neun.“"); actors.vautrin.x=160; actors.vautrin.y=104; actors.vautrin.face="front";
+   await say("vautrin","„Fühlen Sie sich wie zu Hause. Das Diner ist um neun.“"); actors.vautrin.x=157; actors.vautrin.y=101; actors.vautrin.face="front";
    await tick(5); }
   else if(ST.time>=45&&!ST.flags.adlerDa) await adlerKommt(); }};
 async function ringSeen(){ ST.flags.ring=1; await say(ME(),"Der Ring. Im gelben Stein ist eine Gravur: dasselbe verschlungene Zeichen wie auf meiner Einladung."); await sanity(1); note("Vautrins Ring trägt das Zeichen."); }
@@ -421,9 +421,9 @@ ACT.salon={
  "look:glas":()=>say(ME(),"Champagner. Volle Gläser, ordentlich aufgereiht."),"look:tisch":()=>ACT.salon["look:glas"](),
  "take:glas":async()=>{ if(ST.inv.includes("champagner")) return say(ME(),"Eins reicht."); addItem("champagner"); await say(ME(),"Ich nehme ein Glas. Der Champagner ist eiskalt, und die Bläschen sinken nach unten."); },"take:tisch":()=>ACT.salon["take:glas"](),
  "use:champagner":async()=>{ if(ST.char==="albers") return say(ME(),"Ich trinke nichts, dessen Bläschen sinken. Das ist Wissenschaft."); removeItem("champagner"); await say(ME(),"Ich trinke. Er schmeckt nach nichts. Danach höre ich das Quartett ein wenig deutlicher – und darunter eine fünfte Stimme."); },
- "look:wgarten":()=>say(ME(),"Eine Glastür zum Wintergarten. Palmen, Feuchtigkeit – und irgendwo dahinter Wasser, das sich bewegt, ohne dass jemand darin ist."),
+ "look:wgarten":()=>say(ME(),"Eine Fenstertür zum Wintergarten. Palmwedel drücken sich von innen gegen das Glas, als wollten sie hinaus."),
  "open:wgarten":()=>say(ME(),"Abgeschlossen. Ein Schild in feiner Schrift: „Erst nach der Rede.“"),
- "look:quartett":()=>say(ME(),"Vier Musiker spielen einen Walzer. Die Notenständer vor ihnen sind leer."),
+ "look:quartett":()=>say(ME(),"Vier leere Stühle, vier Notenständer, ein Cello. Und trotzdem spielt ein Streichquartett. Ich höre es ganz deutlich."),
  "talk:quartett":()=>quartet(),"use:quartett":()=>quartet(),
  "use:halle":()=>toHalle(),"open:halle":()=>toHalle(),
  "look:vautrin":async()=>{ await say(ME(),"Sébastien Vautrin. Ruhig. Viel zu ruhig für einen Mann, der gleich vierzig Gäste unterhalten muss."); if(!ST.flags.ring&&!tried("ring2")){ if(await skillOnce("ring2","Verborgenes erkennen",SPOT[ST.char])) await ringSeen(); } },
@@ -439,7 +439,7 @@ ACT.salon={
  "talk:adler":()=>talkAdler(),
  "give:adler:telegramm":()=>talkAdler(true),
 };
-async function toHalle(){ await walkTo(12,124); await fadeOut(); await gotoRoom("halle",[214,106],"front"); }
+async function toHalle(){ await walkTo(8,126); await fadeOut(); await gotoRoom("halle",[250,108],"front"); }
 async function portrait(){
  ST.flags.port=(ST.flags.port||0)+1; const n=ST.flags.port;
  if(n===1){ await say(ME(),"Eine junge Frau in einem hellen Kleid, Margeriten im Arm. Sie lächelt nicht ganz.");
@@ -451,10 +451,10 @@ async function portrait(){
 }
 async function quartet(){
  if(ST.char==="marchand"&&!ST.flags.gesang){ const k=await choose([{t:"(Singen) Ich kenne diese Melodie. Ich singe mit.",k:"sing",silent:1},{t:"Lieber nicht.",k:"no"}]);
-  if(k==="sing"){ ST.flags.gesang=1; await say(ME(),"„Am Ufer brechen Wolkenwellen, die Zwillingssonnen sinken tief …“"); await narr("Das Quartett hört auf zu spielen. Vierzig Gäste drehen sich gleichzeitig um.");
+  if(k==="sing"){ ST.flags.gesang=1; await say(ME(),"„Am Ufer brechen Wolkenwellen, die Zwillingssonnen sinken tief …“"); await narr("Die Musik bricht ab, mitten im Takt. Vierzig Gäste drehen sich gleichzeitig um.");
    await say("vautrin","Vautrin steht plötzlich neben dir. Seine Stimme ist ganz leise. „Woher kennen Sie das Lied? Nur eine Frau hat es je so gesungen.“");
    await say("vautrin","„Meine Frau. Hélène. Sie singt es noch immer. Nachts. Vom Wasser her.“"); note("Vautrin glaubt, dass Hélène noch lebt – und nachts singt."); attention(1,"Alle haben dich gehört"); await tick(10); return; } return; }
- await say(ME(),"Ich spreche den Primgeiger an. Er spielt weiter und sieht durch mich hindurch, als wäre ich schon gegangen.");
+ await say(ME(),"Ich spreche ins Leere. Die Musik spielt einfach weiter. Eine Saite des Cellos schwingt, ohne dass jemand sie berührt.");
 }
 async function talkVautrin(){
  const opts=[{t:"Was wird heute Abend gespielt?",k:"stueck"}];
@@ -492,7 +492,7 @@ async function talkDuclos(){
 async function adlerKommt(){ if(ST.flags.adlerDa) return; ST.flags.adlerDa=1;
  mkActor("adler",{spr:"adler",x:16,y:124,face:"right",name:"Adler",col:"#e0d0a0"});
  await narr("Viertel vor neun. Ein Moment Stille, dann höfliches Klatschen: Konrad Adler aus Berlin betritt den Salon, hinter ihm ein Mann mit Kamerakoffer.");
- actors.adler.x=56; actors.adler.y=118; }
+ actors.adler.x=40; actors.adler.y=118; }
 async function talkAdler(withTel){
  if(ST.flags.adlerDeal) return say("adler","„Wir haben eine Abmachung. Fragen Sie mich um Mitternacht wieder.“");
  if(!withTel){ await say(ME(),"Herr Adler?"); await say("adler","„Adler, ja. Ein Kunstfreund, nichts weiter. Ich liebe das Theater.“");
@@ -774,7 +774,7 @@ function loop(now){
  requestAnimationFrame(loop);
 }
 // Grafiken vorladen
-["auffahrt","halle","halle_fg","salon","salon_fg"].forEach(img); ["hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler"].forEach(k=>{ img("spr_"+k); });
+["auffahrt","halle","salon"].forEach(img); ["hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler"].forEach(k=>{ img("spr_"+k); });
 Object.entries(ITEMS).forEach(([k,I])=>img("it_"+(I.icon||k)));
 document.fonts&&document.fonts.load(`${8*S}px Px`);
 requestAnimationFrame(loop);
