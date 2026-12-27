@@ -274,7 +274,7 @@ const SNEAK={hale:20,marchand:35,morrow:45,albers:25,ashby:30};
 const PSY={hale:35,marchand:50,morrow:30,albers:60,ashby:40};
 function clockTxt(){ const t=ST.time||0, h=20+Math.floor(t/60), m=t%60; return h+":"+String(m).padStart(2,"0"); }
 async function tick(min){ if(ST.time==null) return; ST._ticked=1; const before=ST.time; ST.time=Math.min(60,ST.time+min);
- if(before<45&&ST.time>=45&&ST.room==="salon") await adlerKommt();
+ if(before<45&&ST.time>=45&&ST.room==="halle") await adlerKommt();
  if(ST.time>=60&&!ST.flags.gong){ ST.flags.gong=1; await gong(); } }
 function attention(n,txt){ ST.att=(ST.att||0)+n; toastTxt="Aufmerksamkeit +"+n+(txt?" · "+txt:""); toastUntil=performance.now()+2400; }
 async function skillOnce(key,name,val){ ST.rolls=ST.rolls||{}; if(key in ST.rolls) return ST.rolls[key]; const ok=await skill(name,val); ST.rolls[key]=ok; return ok; }
@@ -283,7 +283,9 @@ const tried=k=>ST.rolls&&(k in ST.rolls);
 ROOMS.halle={bg:"halle",music:"halle",musvol:1,name:"Eingangshalle",
  walk:[[2,144],[318,144],[318,114],[300,108],[272,104],[196,104],[124,104],[86,102],[40,113],[2,124]],
  scale:[102,0.47,144,1.0],
- actors:{diener:{spr:"diener",x:46,y:120,face:"front",name:"Diener",col:"#b8e0c8"},leib:{spr:"leib",x:118,y:107,face:"front",name:"Leibwächter",col:"#c8c8d8"}},
+ actors:{diener:{spr:"diener",x:46,y:120,face:"front",name:"Diener",col:"#b8e0c8"},leib:{spr:"leib",x:118,y:107,face:"front",name:"Leibwächter",col:"#c8c8d8"},
+  vautrin:{spr:"vautrin",x:200,y:110,face:"front",name:"Vautrin",col:"#e8c44a"},castel:{spr:"castel",x:92,y:118,face:"right",name:"Minister",col:"#c8c8e8"},duclos:{spr:"duclos",x:262,y:116,face:"left",name:"Madame Duclos",col:"#d0b0e8"}},
+ extras:"empfang",
  hot:[
   {id:"buch",n:"Gästebuch",r:[6,78,22,86],walk:[30,122],face:"left"},
   {id:"glocke",n:"Kerzenleuchter",r:[2,68,8,84],walk:[30,122],face:"left"},
@@ -297,14 +299,29 @@ ROOMS.halle={bg:"halle",music:"halle",musvol:1,name:"Eingangshalle",
   {id:"buste",n:"Büste",r:[304,54,319,108],walk:[300,114],face:"right"},
   {id:"portal",n:"Portal",r:[60,138,260,144],walk:[160,141],face:"front",exit:true},
   {id:"diener",n:"Diener",actor:"diener",walk:[66,124],face:"left"},
-  {id:"leib",n:"Leibwächter",actor:"leib",walk:[136,112],face:"left"}],
+  {id:"leib",n:"Leibwächter",actor:"leib",walk:[136,112],face:"left"},
+  {id:"vautrin",n:"Vautrin",actor:"vautrin",walk:[200,122],face:"back"},
+  {id:"castel",n:"Minister",actor:"castel",walk:[110,124],face:"left"},
+  {id:"duclos",n:"Madame Duclos",actor:"duclos",walk:[238,128],face:"right"},
+  {id:"adler",n:"Adler",actor:"adler",walk:[178,134],face:"left"}],
  enter:async()=>{
   if(ST.time==null) ST.time=0;
+  if(ST.flags.adlerDa) mkActor("adler",{spr:"adler",x:160,y:132,face:"right",name:"Adler",col:"#e0d0a0"});
   if(!ST.flags.halleIntro){ ST.flags.halleIntro=1;
    await narr(ST.flags.kueche?"Durch die Küche, vorbei an einer Köchin, die nicht aufsieht, und durch den leeren Speisesaal: die Eingangshalle.":"Die Eingangshalle. Schwarzer und weißer Marmor wie ein Schachbrett.");
    await say(ME(),line({hale:"Ein Schachbrett. Und wir sind die Bauern, nehme ich an.",marchand:"Vierzig Gäste, und keiner lacht. In Paris lacht man auf jeder Treppe.",morrow:"Ein Mann an der Treppe, einer am Portal. Die Jacken sitzen links zu eng. Pistolen.",albers:"Warm hier. Zu warm für Oktober. Und alle Uhren stehen.",ashby:"Das Fenster über der Treppe … es dreht sich. Nein. Es dreht sich nicht. Es dreht sich doch."}));
    if(!ST.inv.includes("maske")){ await say("diener","„Monsieur Vautrin bittet darum, dass Sie sie tragen.“",{voice:"diener_masken"}); addItem("maske"); await narr("Der Diener reicht dir eine weiße Maske ohne Gesicht. Er hat dich nicht kommen sehen – und wusste trotzdem, wann er sich umdrehen musste."); }
-  } }};
+   await empfang();
+  } else if(ST.time>=45&&!ST.flags.adlerDa) await adlerKommt(); }};
+async function empfang(){ if(ST.flags.salonIntro) return; ST.flags.salonIntro=1;
+ await narr("Der Empfang. Vierzig Gäste stehen in der Halle, Gläser in der Hand, ein Streichquartett spielt aus dem Salon herüber. Stimmengewirr auf Französisch, Englisch und Russisch.");
+ await narr("Ein schlanker Mann mit silbernem Haar löst sich aus der Menge. An der rechten Hand ein Ring mit einem gelben Stein.");
+ musPlay("vautrin"); const me=actors.me; const tx=Math.max(40,Math.min(280,me.x+(me.x<160?26:-26))); const wv=walkActor("vautrin",tx,me.y,me.x<tx?"left":"right"); setFace(ME(),me.x<tx?"right":"left"); await wv;
+ await say("vautrin","„Sébastien Vautrin. Willkommen in meinem Haus. Ich hoffe, Sie sind bereit, heute Abend etwas Wahres zu sehen.“",{voice:"vautrin_begruessung"});
+ await narr("Er gibt dir die Hand. Sein Händedruck ist kühl und trocken, wie Papier.");
+ if(await skillOnce("ring","Verborgenes erkennen",SPOT[ST.char])) await ringSeen(); else await say(ME(),"Irgendetwas an seiner Hand … aber er hat sie schon zurückgezogen.");
+ await say("vautrin","„Fühlen Sie sich wie zu Hause. Das Diner ist um neun.“"); musPlay(ROOMS[ST.room].music); await walkActor("vautrin",200,110,"front");
+ await tick(5); }
 
 ACT.halle={
  "look:buch":async()=>{ await say(ME(),"Das Gästebuch. Minister, Bankiers, eine Madame Duclos, ein Konrad Adler aus Berlin …");
@@ -345,6 +362,15 @@ ACT.halle={
  "look:maske":()=>say(ME(),"Eine glatte weiße Maske ohne Gesicht. Innen ist sie warm."),
  "use:maske":()=>say(ME(),"Noch nicht. Ich will sehen, wer hier wer ist, bevor ich selbst niemand bin."),
 };
+Object.assign(ACT.halle,{
+ "look:vautrin":()=>ACT.salon["look:vautrin"](), "talk:vautrin":()=>ACT.salon["talk:vautrin"](),
+ "give:vautrin:telegramm":()=>ACT.salon["give:vautrin:telegramm"](), "give:vautrin:champagner":()=>ACT.salon["give:vautrin:champagner"](),
+ "look:castel":()=>ACT.salon["look:castel"](), "talk:castel":()=>talkCastel(),
+ "look:duclos":()=>ACT.salon["look:duclos"](), "talk:duclos":()=>talkDuclos(), "give:duclos:champagner":()=>ACT.salon["give:duclos:champagner"](),
+ "look:adler":()=>ACT.salon["look:adler"](), "talk:adler":()=>talkAdler(), "give:adler:telegramm":()=>talkAdler(true),
+ "look:gaeste":()=>say(ME(),line({hale:"Bankiers, Offiziere, ein paar Maler. Alle lachen eine halbe Sekunde zu spät.",marchand:"Ich kenne die Hälfte aus den Zeitungen. Keiner von ihnen sieht mich an – alle sehen zur Treppe.",morrow:"Vierzig Gäste, sechs Wachen. Und keiner hier hat sein Glas angerührt.",albers:"Erhöhte Temperatur, erweiterte Pupillen. Bei allen. Als hätten sie dasselbe getrunken.",ashby:"So viele Masken in den Händen. Noch trägt sie keiner. Noch."})),
+ "talk:gaeste":()=>say(ME(),"Ich stelle mich vor. Man nickt, lächelt und dreht sich wieder zur Treppe, als würde dort gleich jemand erscheinen."),
+});
 async function toSalon(){ await walkTo(250,106); await fadeOut(); await gotoRoom("salon",[14,128],"right"); }
 async function buchFund(){ await say(ME(),"Neben jedem Namen ein winziger gelber Punkt. Wie ein Haken auf einer Liste."); await say(ME(),"Und ganz unten, in frischer Tinte, in einer Handschrift, die ich nicht kenne: mein eigener Name. Mit Punkt."); await sanity(1); note("Im Gästebuch hat jeder Gast einen gelben Punkt – auch ich."); }
 async function pockets(){
@@ -399,7 +425,7 @@ async function leaveHouse(){
 ROOMS.salon={bg:"salon",music:"salon",musvol:1,name:"Großer Salon",
  walk:[[2,144],[318,144],[318,124],[252,114],[250,100],[190,97],[126,97],[70,97],[12,100],[2,106]],
  scale:[97,0.6,144,1.05],
- actors:{vautrin:{spr:"vautrin",x:157,y:101,face:"front",name:"Vautrin",col:"#e8c44a"},castel:{spr:"castel",x:96,y:106,face:"right",name:"Minister",col:"#c8c8e8"},duclos:{spr:"duclos",x:214,y:105,face:"left",name:"Madame Duclos",col:"#d0b0e8"}},
+ actors:{},
  hot:[
   {id:"portrait",n:"Porträt",r:[137,13,178,55],walk:[157,110],face:"back"},
   {id:"kamin",n:"Kamin",r:[127,56,188,94],walk:[145,104],face:"back"},
@@ -417,17 +443,7 @@ ROOMS.salon={bg:"salon",music:"salon",musvol:1,name:"Großer Salon",
   {id:"duclos",n:"Madame Duclos",actor:"duclos",walk:[196,110],face:"right"},
   {id:"adler",n:"Adler",actor:"adler",walk:[60,120],face:"left"}],
  enter:async()=>{
-  if(ST.flags.adlerDa) mkActor("adler",{spr:"adler",x:40,y:118,face:"right",name:"Adler",col:"#e0d0a0"});
-  if(!ST.flags.salonIntro){ ST.flags.salonIntro=1;
-   await narr("Kristalllüster, ein Streichquartett, vierzig Gäste. Stimmengewirr auf Französisch, Englisch und Russisch.");
-   await narr("Ein schlanker Mann mit silbernem Haar kommt auf dich zu. An der rechten Hand ein Ring mit einem gelben Stein.");
-   musPlay("vautrin"); const wv=walkActor("vautrin",104,124,"left"); await walkTo(60,126); setFace(ME(),"right"); await wv;
-   await say("vautrin","„Sébastien Vautrin. Willkommen in meinem Haus. Ich hoffe, Sie sind bereit, heute Abend etwas Wahres zu sehen.“",{voice:"vautrin_begruessung"});
-   await narr("Er gibt dir die Hand. Sein Händedruck ist kühl und trocken, wie Papier.");
-   if(await skillOnce("ring","Verborgenes erkennen",SPOT[ST.char])) await ringSeen(); else await say(ME(),"Irgendetwas an seiner Hand … aber er hat sie schon zurückgezogen.");
-   await say("vautrin","„Fühlen Sie sich wie zu Hause. Das Diner ist um neun.“"); musPlay("salon"); await walkActor("vautrin",157,101,"front");
-   await tick(5); }
-  else if(ST.time>=45&&!ST.flags.adlerDa) await adlerKommt(); }};
+  if(!ST.flags.salonQuiet){ ST.flags.salonQuiet=1; await narr("Der Große Salon. Hier ist es stiller: ein paar Gäste auf den Sofas, das Streichquartett, das Feuer im Kamin. Der Empfang findet nebenan in der Halle statt."); } }};
 async function ringSeen(){ ST.flags.ring=1; await say(ME(),"Der Ring. Im gelben Stein ist eine Gravur: dasselbe verschlungene Zeichen wie auf meiner Einladung."); await sanity(1); note("Vautrins Ring trägt das Zeichen."); }
 ACT.salon={
  "look:portrait":()=>portrait(),
@@ -511,9 +527,9 @@ async function talkDuclos(){
  else { await say("duclos","„Den zweiten Akt.“ Sie lächelt. „Man kann ihn nicht vergessen, wenn man ihn einmal gehört hat. Seht ihr sie nicht? Seht ihr nicht die beiden Sonnen?“"); await sanity(1); }
  await tick(5); }
 async function adlerKommt(){ if(ST.flags.adlerDa) return; ST.flags.adlerDa=1;
- mkActor("adler",{spr:"adler",x:16,y:124,face:"right",name:"Adler",col:"#e0d0a0"});
- await narr("Viertel vor neun. Ein Moment Stille, dann höfliches Klatschen: Konrad Adler aus Berlin betritt den Salon, hinter ihm ein Mann mit Kamerakoffer.");
- await walkActor("adler",40,118,"right"); }
+ mkActor("adler",{spr:"adler",x:160,y:143,face:"back",name:"Adler",col:"#e0d0a0"});
+ await narr("Viertel vor neun. Das Portal öffnet sich, ein Moment Stille, dann höfliches Klatschen: Konrad Adler aus Berlin, hinter ihm ein Mann mit Kamerakoffer.");
+ await walkActor("adler",160,132,"right"); }
 async function talkAdler(withTel){
  if(ST.flags.adlerDeal) return say("adler","„Wir haben eine Abmachung. Fragen Sie mich um Mitternacht wieder.“");
  if(!withTel){ await say(ME(),"Herr Adler?"); await say("adler","„Adler, ja. Ein Kunstfreund, nichts weiter. Ich liebe das Theater.“");
@@ -696,6 +712,12 @@ function drawActor(a,id,now){
  else g.drawImage(sp,fr*FW,0,FW,FH,x,y,w,h);
  g.restore();
 }
+// Statisten: stehende Gäste ohne Gesprächsfunktion (Einzelbilder ex_<name>@<Höhe>.png)
+const EXTRAS={empfang:[]};
+function drawExtra(e){ const s0=roomScale(e.y); const want=76*s0; let L=SPR_LV[0]; for(const v of SPR_LV) if(Math.abs(v-want)<Math.abs(L-want)) L=v;
+ const sp=img("ex_"+e.n+"@"+L); if(!sp.complete||!sp.width) return; const x=Math.round(e.x-sp.width/2), y=Math.round(e.y-sp.height+2);
+ g.save(); g.imageSmoothingEnabled=false; g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(e.x),Math.round(e.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill();
+ if(e.flip){ g.translate(x+sp.width,0); g.scale(-1,1); g.drawImage(sp,0,y); } else g.drawImage(sp,x,y); g.restore(); }
 function drawCursor(){ const x=mouse.x,y=mouse.y; g.fillStyle=hover||pending?"#ffe060":"#ffffff"; const c=performance.now()/300%2<1?1:0.6; g.globalAlpha=c; [[-6,-1,4,2],[2,-1,4,2],[-1,-6,2,4],[-1,2,2,4]].forEach(([dx,dy,w,h])=>g.fillRect(px(x+dx),px(y+dy),px(w),px(h))); g.globalAlpha=1; }
 
 function sentence(){ const vn=verb==="walk"?"Gehe zu":VERBS.find(v=>v[0]===verb)[1]; let s=vn;
@@ -721,8 +743,9 @@ function drawScene(now){
  if(bg.complete) g.drawImage(bg,0,0,W,SCN_H);
  // Flackern der Fenster
  if(ST.room==="auffahrt"&&Math.random()<0.02){ g.fillStyle="rgba(255,200,80,.05)"; g.fillRect(px(124),px(36),px(76),px(45)); }
- const list=Object.entries(actors).sort((a,b)=>a[1].y-b[1].y);
- list.forEach(([id,a])=>drawActor(a,id,now));
+ const list=Object.entries(actors).map(([id,a])=>({y:a.y,f:()=>drawActor(a,id,now)}));
+ (EXTRAS[R.extras]||[]).forEach(e=>list.push({y:e.y,f:()=>drawExtra(e)}));
+ list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  if(R.fg){ const f=img(R.fg); if(f.complete) g.drawImage(f,0,0,W,SCN_H); }
  g.restore(); g=G0; S=4; g.imageSmoothingEnabled=false; g.drawImage(scv,px(ox),0,px(W),px(SCN_H));
  // Stabilität
