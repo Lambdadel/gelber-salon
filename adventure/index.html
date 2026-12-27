@@ -781,7 +781,7 @@ const EXTRAS={
  empfang:[["ga2",92,104],["gb6",104,103,1],["ga1",124,104,1],["ga9",178,104],["gb1",188,104,1],["ga5",222,106,1],["gb4",274,107,1],["gb2",166,105,1],["ga7",236,108],
   ["gb9",76,112],["ga3",112,111],["gb5",302,118,1],["ga0",290,112,1],
   ["gb3",14,134],["ga8",26,142],["ga6",308,140,1],["gb8",318,128,1]].map(([n,x,y,f])=>({n,x,y,flip:!!f})),
- salon:[["ga0",52,100],["gb6",88,99,1],["ga5",196,100],["gb7",226,102,1],["ga7",120,128,1],["gb1",290,134],["ga2",34,136,1]].map(([n,x,y,f])=>({n,x,y,flip:!!f}))};
+ salon:[["ga0",52,100],["gb6",88,99,1],["ga5",196,100],["gb7",226,102,1],["ga7",120,128,1],["gb1",250,112],["ga2",8,140,1]].map(([n,x,y,f])=>({n,x,y,flip:!!f}))};
 function drawExtra(e){ const s0=roomScale(e.y); const want=76*s0; let L=SPR_LV[0]; for(const v of SPR_LV) if(Math.abs(v-want)<Math.abs(L-want)) L=v;
  const sp=img("ex_"+e.n+"@"+L); if(!sp.complete||!sp.width) return; const x=Math.round(e.x-sp.width/2), y=Math.round(e.y-sp.height+2);
  g.save(); g.imageSmoothingEnabled=false; g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(e.x),Math.round(e.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill();
