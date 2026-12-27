@@ -347,7 +347,7 @@ async function talkDiener(){
  if(k==="holen"){ ST.flags.dHolt=1;
   const ok=ST.char==="marchand"||ST.char==="ashby"||await skillOnce("dHolen","Überreden",ST.char==="hale"?45:40);
   if(!ok){ await say("diener","„Im Salon wird gleich nachgeschenkt, Monsieur. Ich darf die Garderobe nicht verlassen.“"); await tick(5); return; }
-  await say("diener","„Sehr wohl.“ Er verschwindet im Salon."); delete actors.diener; ST.flags.dienerWeg=1; await tick(5); return; }
+  await say("diener","„Sehr wohl.“"); await walkActor("diener",250,105); delete actors.diener; ST.flags.dienerWeg=1; await tick(5); return; }
  if(k==="wer"){ await say("diener","„Monsieur Adler aus Berlin, mit seinem Kameramann. Um Viertel vor neun.“ Er zögert. „Und die Schauspieler. Aber die sind schon da. Die sind immer schon da.“"); await tick(5); return talkDiener(); }
  if(k==="adler"){ ST.flags.dTele=1; await say("diener","„Noch nicht. Sein Mantel ist von gestern, von der Probe.“"); return talkDiener(); }
  await say(ME(),"Danke, das ist alles.");
@@ -400,11 +400,11 @@ ROOMS.salon={bg:"salon",music:"salon",musvol:1,name:"Großer Salon",
   if(!ST.flags.salonIntro){ ST.flags.salonIntro=1;
    await narr("Kristalllüster, ein Streichquartett, vierzig Gäste. Stimmengewirr auf Französisch, Englisch und Russisch.");
    await narr("Ein schlanker Mann mit silbernem Haar kommt auf dich zu. An der rechten Hand ein Ring mit einem gelben Stein.");
-   actors.vautrin.x=104; actors.vautrin.y=124; actors.vautrin.face="left"; await walkTo(60,126); setFace(ME(),"right");
+   const wv=walkActor("vautrin",104,124,"left"); await walkTo(60,126); setFace(ME(),"right"); await wv;
    await say("vautrin","„Sébastien Vautrin. Willkommen in meinem Haus. Ich hoffe, Sie sind bereit, heute Abend etwas Wahres zu sehen.“",{voice:"vautrin_begruessung"});
    await narr("Er gibt dir die Hand. Sein Händedruck ist kühl und trocken, wie Papier.");
    if(await skillOnce("ring","Verborgenes erkennen",SPOT[ST.char])) await ringSeen(); else await say(ME(),"Irgendetwas an seiner Hand … aber er hat sie schon zurückgezogen.");
-   await say("vautrin","„Fühlen Sie sich wie zu Hause. Das Diner ist um neun.“"); actors.vautrin.x=157; actors.vautrin.y=101; actors.vautrin.face="front";
+   await say("vautrin","„Fühlen Sie sich wie zu Hause. Das Diner ist um neun.“"); await walkActor("vautrin",157,101,"front");
    await tick(5); }
   else if(ST.time>=45&&!ST.flags.adlerDa) await adlerKommt(); }};
 async function ringSeen(){ ST.flags.ring=1; await say(ME(),"Der Ring. Im gelben Stein ist eine Gravur: dasselbe verschlungene Zeichen wie auf meiner Einladung."); await sanity(1); note("Vautrins Ring trägt das Zeichen."); }
@@ -492,7 +492,7 @@ async function talkDuclos(){
 async function adlerKommt(){ if(ST.flags.adlerDa) return; ST.flags.adlerDa=1;
  mkActor("adler",{spr:"adler",x:16,y:124,face:"right",name:"Adler",col:"#e0d0a0"});
  await narr("Viertel vor neun. Ein Moment Stille, dann höfliches Klatschen: Konrad Adler aus Berlin betritt den Salon, hinter ihm ein Mann mit Kamerakoffer.");
- actors.adler.x=40; actors.adler.y=118; }
+ await walkActor("adler",40,118,"right"); }
 async function talkAdler(withTel){
  if(ST.flags.adlerDeal) return say("adler","„Wir haben eine Abmachung. Fragen Sie mich um Mitternacht wieder.“");
  if(!withTel){ await say(ME(),"Herr Adler?"); await say("adler","„Adler, ja. Ein Kunstfreund, nichts weiter. Ich liebe das Theater.“");
@@ -541,7 +541,9 @@ function inPoly(x,y,P){ let c=false; for(let i=0,j=P.length-1;i<P.length;j=i++){
 function clampWalk(x,y){ const P=ROOMS[ST.room].walk; if(inPoly(x,y,P)) return [x,y]; let best=[x,y],bd=1e9; for(let i=0;i<P.length;i++){ const a=P[i],b=P[(i+1)%P.length]; const dx=b[0]-a[0],dy=b[1]-a[1]; const t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy))); const px=a[0]+t*dx,py=a[1]+t*dy; const d=(px-x)**2+(py-y)**2; if(d<bd){bd=d;best=[px,py];} } // etwas nach innen
  const cx=P.reduce((s,p)=>s+p[0],0)/P.length, cy=P.reduce((s,p)=>s+p[1],0)/P.length; const dx=cx-best[0],dy=cy-best[1],l=Math.hypot(dx,dy)||1; return [best[0]+dx/l*1.5,best[1]+dy/l*1.5]; }
 let walkResolve=null;
-function walkTo(x,y){ const a=actors.me; const [tx,ty]=clampWalk(x,y); a.tx=tx; a.ty=ty; a.walking=true; return new Promise(r=>{ walkResolve=r; }); }
+function walkTo(x,y){ const a=actors.me; const [tx,ty]=clampWalk(x,y); a.tx=tx; a.ty=ty; a.walking=true; return new Promise(r=>{ walkResolve=r; a.onArrive=null; }); }
+// NPCs laufen genauso wie die Spielfigur
+function walkActor(id,x,y,face){ const a=actors[id]; if(!a) return Promise.resolve(); a.tx=x; a.ty=y; a.walking=true; return new Promise(r=>{ a.onArrive=()=>{ if(face) a.face=face; r(); }; }); }
 
 /* ---------------- Sprechen ---------------- */
 let sayResolve=null, curAudio=null;
@@ -656,17 +658,20 @@ function wrap(t,maxw,size=8){ g.font=`${size*S}px Px, monospace`; const words=t.
 const FW=40, FH=80;
 function frameOf(a,now){
  const side=a.face==="left"||a.face==="right";
- if(a.walking){ if(side) return Math.floor(now/110)%8; if(a.face==="back") return 17+Math.floor(now/150)%4; return 13+Math.floor(now/150)%4; }
+ if(a.walking){ const st=Math.floor((a.dist||0)/4.2); if(side) return st%8; const s6=Math.floor((a.dist||0)/3.6)%6; if(a.face==="back") return 19+s6; return 13+s6; }
  const t=a.talk&&Math.floor(now/150)%2;
  if(side) return t?9:8; if(a.face==="back") return 12; return t?11:10; }
+const SPR_LV=[34,40,46,52,58,64,70,76], NFR=25;
 function drawActor(a,id,now){
- const s0=roomScale(a.y); const sp=img("spr_"+a.spr); if(!sp.complete||!sp.width) return;
- const fr=frameOf(a,now), flip=a.face==="left"; const FW=Math.round(sp.width/21);
- const s=s0; const w=FW*s, h=80*s;
+ const s0=roomScale(a.y); const want=76*s0; let L=SPR_LV[0]; for(const v of SPR_LV) if(Math.abs(v-want)<Math.abs(L-want)) L=v;
+ let sp=img("spr_"+a.spr+"@"+L); if(!sp.complete||!sp.width) return;
+ const fr=frameOf(a,now), flip=a.face==="left"; const FW=Math.round(sp.width/NFR), FH=sp.height;
+ const k=want/L; const w=Math.round(FW*k), h=Math.round(FH*k);   // kleine Restskalierung, damit die Größe stufenlos wirkt
+ const x=Math.round(a.x-w/2), y=Math.round(a.y-h+2);
  g.save(); g.imageSmoothingEnabled=false;
- g.fillStyle="rgba(0,0,0,.32)"; g.beginPath(); g.ellipse(px(a.x),px(a.y-0.3),px(9*s),px(2.4*s),0,0,7); g.fill();
- if(flip){ g.translate(px(a.x),0); g.scale(-1,1); g.drawImage(sp,fr*FW,0,FW,FH,px(-w/2),px(a.y-h+2*s),px(w),px(h)); }
- else g.drawImage(sp,fr*FW,0,FW,FH,px(a.x-w/2),px(a.y-h+2*s),px(w),px(h));
+ g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill();
+ if(flip){ g.translate(x+w,0); g.scale(-1,1); g.drawImage(sp,fr*FW,0,FW,FH,0,y,w,h); }
+ else g.drawImage(sp,fr*FW,0,FW,FH,x,y,w,h);
  g.restore();
 }
 function drawCursor(){ const x=mouse.x,y=mouse.y; g.fillStyle=hover||pending?"#ffe060":"#ffffff"; const c=performance.now()/300%2<1?1:0.6; g.globalAlpha=c; [[-6,-1,4,2],[2,-1,4,2],[-1,-6,2,4],[-1,2,2,4]].forEach(([dx,dy,w,h])=>g.fillRect(px(x+dx),px(y+dy),px(w),px(h))); g.globalAlpha=1; }
@@ -734,7 +739,7 @@ function drawSelect(now){
  const keys=Object.keys(CHARS); selBoxes=[];
  keys.forEach((k,i)=>{ const x=8+i*62, y=26; const hl=mouse.x>=x&&mouse.x<x+58&&mouse.y>=y&&mouse.y<y+100; selBoxes.push([k,x,y]);
   g.fillStyle=hl?"#2a2440":"#17141f"; g.fillRect(px(x),px(y),px(58),px(100)); g.strokeStyle=hl?"#e8c44a":"#3a3450"; g.lineWidth=S; g.strokeRect(px(x)+S/2,px(y)+S/2,px(58)-S,px(100)-S);
-  const sp=img("spr_"+k); if(sp.complete&&sp.width){ const fw=Math.round(sp.width/21); const fr=hl?(Math.floor(now/110)%8):10; g.drawImage(sp,fr*fw,0,fw,FH,px(x+29-fw/2),px(y+8),px(fw),px(80)); }
+  const sp=img("spr_"+k+"@76"); if(sp.complete&&sp.width){ const fw=Math.round(sp.width/NFR); const fr=hl?(Math.floor(now/110)%8):10; g.drawImage(sp,fr*fw,0,fw,sp.height,px(x+29-fw/2),px(y+8),px(fw),px(sp.height)); }
  });
  const hk=selBoxes.find(([k,x,y])=>mouse.x>=x&&mouse.x<x+58&&mouse.y>=y&&mouse.y<y+100);
  if(hk){ const C=CHARS[hk[0]]; txt(C.n,160,132,C.col,"center",10,true); txt(C.d+" · "+C.skill,160,146,"#c8c0a8","center",7,true); wrap(C.txt,290,7).forEach((l,i)=>txt(l,160,158+i*9,"#e8e0c8","center",7,true)); txt("Stabilität "+C.sta,160,186,"#a89a80","center",7,true); }
@@ -761,9 +766,9 @@ function loop(now){
  else if(mode==="ending") drawEnding(now);
  else {
   // Bewegung
-  const m=actors.me; if(m&&m.walking){ const dx=m.tx-m.x, dy=m.ty-m.y, d=Math.hypot(dx,dy); const sp=0.05*dt*(0.45+roomScale(m.y)*0.9);
-   if(d<=sp){ m.x=m.tx; m.y=m.ty; m.walking=false; if(walkResolve){ const r=walkResolve; walkResolve=null; r(); } }
-   else { m.x+=dx/d*sp; m.y+=dy/d*sp*0.8; if(Math.abs(dx)>Math.abs(dy)*0.6) m.face=dx<0?"left":"right"; else m.face=dy<0?"back":"front"; } }
+  for(const id in actors){ const m=actors[id]; if(!m.walking) continue; const dx=m.tx-m.x, dy=m.ty-m.y, d=Math.hypot(dx,dy); const sp=0.05*dt*(0.45+roomScale(m.y)*0.9);
+   if(d<=sp){ m.x=m.tx; m.y=m.ty; m.walking=false; m.dist=0; if(id==="me"&&walkResolve){ const r=walkResolve; walkResolve=null; r(); } if(m.onArrive){ const r=m.onArrive; m.onArrive=null; r(); } }
+   else { const vx=dx/d*sp, vy=dy/d*sp*0.8; m.x+=vx; m.y+=vy; m.dist=(m.dist||0)+Math.hypot(vx,vy)/Math.max(0.3,roomScale(m.y)); if(Math.abs(dx)>Math.abs(dy)*0.6) m.face=dx<0?"left":"right"; else m.face=dy<0?"back":"front"; } }
   // Hover
   const h=(!dlg&&!sayResolve&&mouse.y<SCN_H)?hotAt(mouse.x,mouse.y):null; const iv=(!dlg&&mouse.y>=SCN_H)?invAt(mouse.x,mouse.y):null;
   hover=h?h.n:(iv&&iv.item?ITEMS[iv.item].n:null); hoverHot=h;
@@ -774,7 +779,7 @@ function loop(now){
  requestAnimationFrame(loop);
 }
 // Grafiken vorladen
-["auffahrt","halle","salon"].forEach(img); ["hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler"].forEach(k=>{ img("spr_"+k); });
+["auffahrt","halle","salon"].forEach(img); ["hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
 Object.entries(ITEMS).forEach(([k,I])=>img("it_"+(I.icon||k)));
 document.fonts&&document.fonts.load(`${8*S}px Px`);
 requestAnimationFrame(loop);
