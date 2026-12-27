@@ -551,9 +551,9 @@ Object.entries(H).forEach(([k,h])=>{ if(!SPLIT.has(k)) CAT.push({id:"h:"+k,t:h.t
 for(let n=31;n<=36;n++) CAT.push({id:"e:"+n,t:"Einladung Nr. "+n+" (Lambert)",img:"einl_"+n,cat:"Handouts"});
 [["2000","Empfang"],["2045",""],["2100","Diner"],["2145",""],["2230","Rede des Gastgebers"],["2300","Der Vorhang"],["2330","Zweiter Akt"],["2400",""]].forEach(([u,t])=>CAT.push({id:"u:"+u,t:"Uhr "+u.slice(0,2)+":"+u.slice(2)+(t?" · "+t:""),img:"uhr_"+u,cat:"Uhr"}));
 CAT.push({id:"b:villa",t:"Villa Vautrin · Auffahrt",img:"villa_auffahrt",cat:"Bilder"});
-[["Karte1_Paris_Spieler","Karte 1 · Paris und Umgebung"],["Karte2_Villa_Spieler","Karte 2 · Villa, Erdgeschoss (Colettes Skizze)"],["Karte2b_Obergeschoss_Spieler","Karte 2b · Villa, Obergeschoss"],["Karte3a_Theater_Spieler","Karte 3a · Privattheater"],["Karte3b_Keller_Spieler","Karte 3b · Keller"],["Karte4a_Ashcombe_Spieler","Karte 4a · Ashcombes Wohnung"],["Karte4b_Pembroke_Spieler","Karte 4b · Pembrokes Räume"],["Karte4c_Lutetia_Spieler","Karte 4c · Hôtel Lutetia"]].forEach(([f,t])=>CAT.push({id:"k:"+f,t,img:f,cat:"Karten"}));
+[["Karte1_Paris_Spieler","Karte 1 · Paris und Umgebung"],["Karte2_Villa_Spieler","Karte 2 · Villa, Erdgeschoss (Colettes Skizze)"],["Karte2b_Obergeschoss_Spieler","Karte 2b · Villa, Obergeschoss"],["Karte3a_Theater_Spieler","Karte 3a · Privattheater"],["Karte3b_Keller_Spieler","Karte 3b · Keller","Karte3b_Keller_Nebel"],["Karte4a_Ashcombe_Spieler","Karte 4a · Ashcombes Wohnung"],["Karte4b_Pembroke_Spieler","Karte 4b · Pembrokes Räume"],["Karte4c_Lutetia_Spieler","Karte 4c · Hôtel Lutetia"]].forEach(([f,t,im])=>CAT.push({id:"k:"+f,t,img:im||f,cat:"Karten"}));
 // unter jeder Spielerkarte liegt die „richtige“ Karte; sie erscheint nur im Blickfeld der Figuren
-const DETAIL={"k:Karte1_Paris_Spieler":"Karte1_Paris_1925","k:Karte2_Villa_Spieler":"Karte2_Villa_Spielleitung","k:Karte2b_Obergeschoss_Spieler":"Karte2b_Obergeschoss_Spielleitung","k:Karte3a_Theater_Spieler":"Karte3a_Theater","k:Karte3b_Keller_Spieler":"Karte3b_Keller","k:Karte4a_Ashcombe_Spieler":"Karte4a_Ashcombe_Spielleitung","k:Karte4b_Pembroke_Spieler":"Karte4b_Pembroke_Spielleitung","k:Karte4c_Lutetia_Spieler":"Karte4c_Lutetia_Spielleitung"};
+const DETAIL={"k:Karte1_Paris_Spieler":"Karte1_Paris_1925","k:Karte2_Villa_Spieler":"Karte2_Villa_Spielleitung","k:Karte2b_Obergeschoss_Spieler":"Karte2b_Obergeschoss_Spielleitung","k:Karte3a_Theater_Spieler":"Karte3a_Theater","k:Karte3b_Keller_Spieler":"Karte3b_Keller_Einrichtung","k:Karte4a_Ashcombe_Spieler":"Karte4a_Ashcombe_Spielleitung","k:Karte4b_Pembroke_Spieler":"Karte4b_Pembroke_Spielleitung","k:Karte4c_Lutetia_Spieler":"Karte4c_Lutetia_Spielleitung"};
 const FACES=["pembroke","fevrier","colette","louis","vautrin","adler","oberle","riedel","duclos","leib","blasse"];
 FACES.forEach(k=>CAT.push({id:"n:"+k,t:NSC[k].n.replace(/ \(.*\)$/,""),img:"face_"+k,cat:"Gesichter",sub:NSC[k].s}));
 SHEETS.forEach(t=>t.pages.forEach((pg,i)=>CAT.push({id:"s:"+pg,t:"Charakterbogen · "+t.name+" ("+(i+1)+"/2)",img:pg,cat:"Bögen"})));
@@ -830,7 +830,7 @@ function annApply(who,o,local){
  if(local) renderAnn(); else changed();
 }
 const CONE_A=0.62, CONE_R=0.26;   // halber Öffnungswinkel (rad), Reichweite (Anteil der Kartenbreite)
-function cones(){ const A=annOf(); return Object.entries(A.tokens).filter(([k,t])=>t.dir!=null&&!k.startsWith("n:")&&k!=="Spielleitung").map(([k,t])=>({k,x:t.x,y:t.y,a:t.dir})); }
+function cones(){ const A=annOf(); return Object.entries(A.tokens).filter(([k,t])=>t.dir!=null&&!k.startsWith("n:")).map(([k,t])=>({k,x:t.x,y:t.y,a:t.dir})); }
 function inCone(x,y){ const asp=aspect(); return cones().some(c=>{ const dx=x-c.x, dy=(y-c.y)*asp, d=Math.hypot(dx,dy); if(d>CONE_R) return false; if(d<0.03) return true; let da=Math.atan2(dy,dx)-c.a; da=Math.atan2(Math.sin(da),Math.cos(da)); return Math.abs(da)<=CONE_A; }); }
 function conePath(c,W,H){ const asp=H/W; const X=c.x*W, Y=c.y*H, R=CONE_R*W; let d=`M${X.toFixed(1)},${Y.toFixed(1)}`; for(let i=0;i<=16;i++){ const a=c.a-CONE_A+2*CONE_A*i/16; d+=`L${(X+Math.cos(a)*R).toFixed(1)},${(Y+Math.sin(a)*R).toFixed(1)}`; } return d+"Z"; }
 function renderLook(){
@@ -838,8 +838,10 @@ function renderLook(){
  const W=1000,H=Math.round(1000*aspect()); svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.setAttribute("preserveAspectRatio","none");
  const F=fogOf(); const det=DETAIL[id]; const paths=C.map(c=>`<path d="${conePath(c,W,H)}"/>`).join("");
  const unlock=F&&F.on?`<mask id="lm" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#000"/><g filter="url(#lb)">${F.rv.map(([x,y,r])=>`<circle cx="${(x*W).toFixed(1)}" cy="${(y*H).toFixed(1)}" r="${(r*W).toFixed(1)}" fill="#fff"/>`).join("")}</g></mask>`:"";
- const glow=C.map(c=>`<radialGradient id="lg_${esc(c.k).replace(/[^a-z0-9]/gi,"")}" gradientUnits="userSpaceOnUse" cx="${(c.x*W).toFixed(1)}" cy="${(c.y*H).toFixed(1)}" r="${(CONE_R*W).toFixed(1)}"><stop offset="0" stop-color="#ffe6a0" stop-opacity=".22"/><stop offset="1" stop-color="#ffe6a0" stop-opacity="0"/></radialGradient>`).join("");
+ const glow=C.map(c=>`<radialGradient id="lg_${esc(c.k).replace(/[^a-z0-9]/gi,"")}" gradientUnits="userSpaceOnUse" cx="${(c.x*W).toFixed(1)}" cy="${(c.y*H).toFixed(1)}" r="${(CONE_R*W).toFixed(1)}"><stop offset="0" stop-color="#ffe6a0" stop-opacity=".30"/><stop offset="1" stop-color="#ffe6a0" stop-opacity="0"/></radialGradient>`).join("");
  svg.innerHTML=`<defs><filter id="lb"><feGaussianBlur stdDeviation="${W*0.008}"/></filter><clipPath id="lc">${paths}</clipPath>${unlock}${glow}</defs>
+ <mask id="lo" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/><g filter="url(#lb)">${C.map(c=>`<path d="${conePath(c,W,H)}" fill="#000"/>`).join("")}</g></mask>
+ <rect width="${W}" height="${H}" fill="#000" opacity=".45" mask="url(#lo)"/>
  <g ${F&&F.on?'mask="url(#lm)"':""}>${det?`<image href="${IMG(det)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" clip-path="url(#lc)"/>`:""}
  ${C.map(c=>`<path d="${conePath(c,W,H)}" fill="url(#lg_${esc(c.k).replace(/[^a-z0-9]/gi,"")})" stroke="#ffe6a033" stroke-width="2"/>`).join("")}</g>`;
 }
@@ -911,7 +913,10 @@ SI.addEventListener("click",e=>{
  if(tool==="ping"){ const id=curId(); if(ME.role==="sl"){ broadcast({t:"ping",x,y,who:"Spielleitung",id}); showPing(x,y,"Spielleitung",id); } else if(NET.host) NET.host.send({t:"ping",x,y,id}); }
  else if(tool==="tok"){ annSend({op:"tok",key:myKey(),x,y}); }
  else if(tool==="look"){ const A=annOf(); const asp=aspect();
-  if(ME.role==="sl"&&!lookSel){ let best=null,bd=0.06; Object.entries(A.tokens).forEach(([k,t])=>{ if(k.startsWith("n:")||k==="Spielleitung") return; const d=Math.hypot(t.x-x,(t.y-y)*asp); if(d<bd){bd=d;best=k;} }); if(best){ lookSel=best; toast("Blickrichtung für "+tokInfo(best).label+": jetzt auf das Ziel klicken"); } else toast("Erst eine Spielerfigur anklicken"); return; }
+  if(ME.role==="sl"&&!lookSel){ let best=null,bd=0.06; Object.entries(A.tokens).forEach(([k,t])=>{ if(k.startsWith("n:")) return; const d=Math.hypot(t.x-x,(t.y-y)*asp); if(d<bd){bd=d;best=k;} });
+   if(best&&best!=="Spielleitung"){ lookSel=best; toast("Blickrichtung für "+tokInfo(best).label+": jetzt auf das Ziel klicken"); return; }
+   if(!A.tokens["Spielleitung"]&&!best){ toast("Erst eine Figur anklicken (oder eigene Figur setzen)"); return; }
+   lookSel="Spielleitung"; if(best==="Spielleitung"){ annSend({op:"look",key:"Spielleitung",a:null}); lookSel=null; toast("Blick aus"); return; } }
   const key=ME.role==="sl"?lookSel:ME.name; lookSel=null; const t=A.tokens[key]; if(!t){ toast("Setz zuerst deine Figur auf die Karte"); return; }
   const dx=x-t.x, dy=(y-t.y)*asp; if(Math.hypot(dx,dy)<0.025){ annSend({op:"look",key,a:null}); toast("Blick aus"); return; }
   annSend({op:"look",key,a:Math.atan2(dy,dx)}); }
