@@ -197,7 +197,8 @@ ROOMS.club={bg:"club",music:"london",musvol:1,name:"Reform Club · Lesezimmer",
   if(!ST.flags.clubIntro){ ST.flags.clubIntro=1;
    await narr("London, Montag, der 12. Oktober 1925. Der Reform Club, Pall Mall. Draußen regnet es seit drei Tagen.");
    await say("pembroke","„Sie sind gekommen. Danke. Setzen Sie sich – nein, bleiben Sie stehen, ich kann auch nicht sitzen.“");
-   await say("pembroke","„Henry Ashcombe war mein ältester Freund. Er ist am 24. September gestorben. Man sagt, er habe sich erschossen.“",{voice:"pembroke_club"});
+   { const p1="„Henry Ashcombe war mein ältester Freund. Er hat eine einzige Seite eines französischen Theaterstücks übersetzt. Drei Stunden später hat er sich in seinem Arbeitszimmer erschossen.“", p2="„Sie wissen, warum Sie hier sind. Ich möchte, dass Sie nach Paris fahren.“";
+     if(audioOn) await say("pembroke",p1,{voice:"pembroke_club",parts:[[0,p1],[12.4,p2]]}); else { await say("pembroke",p1); await say("pembroke",p2); } }
    await say(ME(),line({hale:"Ashcombe? Der Ashcombe, der über das Pariser Theater der Jahrhundertwende geschrieben hat?",marchand:"Ich kannte ihn flüchtig. Er kam in den Club, wenn ich in London sang. Er hat nie applaudiert, nur zugehört.",morrow:"Mein Beileid, Professor. Sie wollen, dass ich jemanden finde – oder dass ich jemanden fahre?",albers:"Sie glauben nicht an Selbstmord. Das sehe ich Ihnen an.",ashby:"Er hat mir einmal ein Gedicht zurückgeschickt. Mit nur einem Wort am Rand: Nein."}));
   } }};
 ROOMS.ashcombe={bg:"ashcombe",music:"london",musvol:0.6,name:"Henry Ashcombes Arbeitszimmer",
@@ -903,7 +904,7 @@ function say(who,text,opt={}){ if(who==="me"&&lastAuto&&text===lastAuto){ lastAu
  const a=actors[who]; if(a){ a.talk=true; if(who!=="me"){ const m=actors.me; if(m) m.face=a.x<m.x?"left":"right"; } }
  talkText={who,text,start:performance.now(),until:performance.now()+Math.max(1800,text.length*55)};
  let audioDone=Promise.resolve();
- if(opt.voice&&audioOn){ try{ if(curAudio) curAudio.pause(); curAudio=new Audio("../audio/"+opt.voice+".mp3"); curAudio.volume=0.9; audioDone=new Promise(r=>{ curAudio.onended=r; curAudio.onerror=r; }); await curAudio.play(); talkText.until=1e15; audioDone.then(()=>{ if(talkText&&talkText.text===text) talkText.until=performance.now()+300; }); }catch(_){ } }
+ if(opt.voice&&audioOn){ try{ if(curAudio) curAudio.pause(); curAudio=new Audio("../audio/"+opt.voice+".mp3"); curAudio.volume=0.9; audioDone=new Promise(r=>{ curAudio.onended=r; curAudio.onerror=r; }); await curAudio.play(); talkText.until=1e15; if(opt.parts){ const au=curAudio; au.ontimeupdate=()=>{ let tx=text; for(const [sec,tt] of opt.parts) if(au.currentTime>=sec) tx=tt; if(talkText&&talkText.who===who&&talkText.text!==tx){ talkText.text=tx; talkText.start=performance.now(); } }; } audioDone.then(()=>{ if(talkText&&talkText.who===who) talkText.until=performance.now()+300; }); }catch(_){ } }
  sayResolve=()=>{ if(a) a.talk=false; if(curAudio){ curAudio.pause(); curAudio=null; } talkText=null; sayResolve=null; res(); };
 });}
 function narr(text){ return say("narr",text); }
@@ -1122,6 +1123,7 @@ function drawLondon(t){
  // Nebel
  for(let i=0;i<4;i++){ const x=((t*6*(i+1))%480)-160; px1(x,120+i*10,200,8,"rgba(120,130,150,.07)"); }
  drawRain(t); }
+function drawRainPanes(t,z){ const P=[[29,1,73,23],[113,1,118,23],[242,1,50,23]]; g.save(); g.beginPath(); P.forEach(([x,y,w,h])=>{ g.rect(px((x-160)*z+160),px((y-100)*z+100),px(w*z),px(h*z)); }); g.clip(); g.fillStyle="rgba(160,190,230,.35)"; RAIN.slice(0,60).forEach(d=>{ const y=((d.y*0.2+t*14*d.v)%30)-4; g.fillRect(px(Math.round(d.x)),px(Math.round(y)),px(1),px(Math.round(d.l))); }); g.restore(); }
 function drawRainWin(t){ g.fillStyle="rgba(160,190,230,.35)"; RAIN.slice(0,40).forEach(d=>{ const y=((d.y*0.2+t*14*d.v)%40), x=d.x; g.fillRect(px(Math.round(x)),px(Math.round(y)),px(1),px(Math.round(d.l))); }); }
 function drawRain(t){ g.fillStyle="rgba(170,190,220,.45)"; RAIN.forEach(d=>{ const y=(d.y+t*60*d.v)%210-10, x=(d.x-t*12*d.v+640)%320; g.fillRect(px(Math.round(x)),px(Math.round(y)),px(1),px(Math.round(d.l))); }); }
 function drawLetter(t){ px1(0,0,320,200,"#0d0b09"); px1(60,14,200,170,"#e4d8bc"); px1(60,14,200,3,"#cbbd9c"); for(let i=0;i<40;i++) px1(60+(i*53)%200,14+(i*29)%170,2,2,"rgba(140,110,70,.25)"); }
@@ -1144,7 +1146,7 @@ function drawCine(now){
  g.save(); g.translate(0,0);
  const pic=(n,dx,dy,zoom)=>{ const im=img(n); if(!im.complete||!im.width) return false; const z=zoom||1; const w=320*z,h=200*z; g.imageSmoothingEnabled=false; g.drawImage(im,px(-(w-320)/2+(dx||0)),px(-(h-200)/2+(dy||0)),px(w),px(h)); return true; };
  if(C.kind==="london"){ if(t<15){ if(!pic("cine_london",0,0,1+t*0.006)) drawLondon(t); else { drawRain(t); const a=0.06+0.04*Math.sin(t*9); g.fillStyle=`rgba(255,200,110,${a})`; g.beginPath(); g.arc(px(290),px(40),px(26),0,7); g.fill(); for(let i=0;i<3;i++){ const x=((t*8*(i+1))%480)-160; px1(x,118+i*8,220,6,"rgba(140,150,170,.06)"); } } }
-  else if(t<31){ if(!pic("cine_brief",0,0,1.06-(t-15)*0.003)) drawLetter(t); else { drawRainWin(t); px1(0,150,320,50,"rgba(8,6,4,.78)"); } } else { px1(0,0,320,200,"#050405"); const a=t<38?Math.min(1,(t-31)/2)*(0.6+0.4*Math.random()):Math.max(0,1-(t-38)/2); drawSign(t,a); } }
+  else if(t<31){ if(!pic("cine_brief",0,0,1.06-(t-15)*0.003)) drawLetter(t); else { drawRainPanes(t,1.06-(t-15)*0.003); px1(0,150,320,50,"rgba(8,6,4,.78)"); } } else { px1(0,0,320,200,"#050405"); const a=t<38?Math.min(1,(t-31)/2)*(0.6+0.4*Math.random()):Math.max(0,1-(t-38)/2); drawSign(t,a); } }
  else if(C.kind==="zug"){ if(t<6.2){ if(!pic("cine_faehre",Math.sin(t*1.4)*1.5,Math.sin(t*2.1)*2,1.04)) drawTrain(t); }
   else { const leer=t>15.5; const sh=Math.sin(t*23)*0.4; if(!pic(leer?"cine_zug_leer":"cine_zug",sh,Math.abs(Math.sin(t*11))*0.6,1.02)) drawTrain(t);
    else { for(let i=0;i<4;i++){ const x=((i*97-t*160)%260+260)%260+66; px1(x,46,2,58,"rgba(20,24,40,.35)"); } if(t>14.6&&t<15.5){ g.fillStyle=`rgba(0,0,0,${1-Math.abs(t-15.05)*2})`; g.fillRect(0,0,px(320),px(200)); } } }
