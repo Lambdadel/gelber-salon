@@ -1498,6 +1498,8 @@ async function click(right){
  if(mode==="chap"){ chapClick(); return; }
  if(mode==="puz"){ if(PUZ) PUZ.click(mouse.x,mouse.y,right); return; }
  if(mode==="mappe"){ mappeClick(); return; }
+ if(mode==="karte"){ karteClick(); return; }
+ if(mode==="play"&&mouse.y<11&&mouse.x>=104&&mouse.x<146&&!dlg&&!busy&&karteDa()){ karteOeffnen(); return; }
  if(mode==="opt"){ optClick(); return; }
  if(mode==="ending"){ if(performance.now()-endingShow.start>1200){ const r=endingShow.resolve; endingShow=null; if(curAudio){ curAudio.pause(); curAudio=null; } mode="title"; r&&r(); } return; }
  if(sayResolve){ if(performance.now()-talkText.start>250) sayResolve(); return; }
@@ -1862,6 +1864,7 @@ function loop(now){
  else if(mode==="chap") drawChap(now);
  else if(mode==="puz"&&PUZ) PUZ.draw(now);
  else if(mode==="mappe") drawMappe(now);
+ else if(mode==="karte") drawKarte(now);
  else if(mode==="opt") drawOpt(now);
  else {
   // Bewegung
@@ -1878,7 +1881,7 @@ function loop(now){
   drawScene(now); drawUI(now);
   if(showHot&&!dlg&&mode==="play"){ HOTLBL.forEach(([n,x,y,ex])=>{ g.font=`${5*S}px Px, monospace`; const w=g.measureText(n).width/S+4; g.fillStyle="rgba(0,0,0,.62)"; g.fillRect(px(x-w/2),px(y),px(w),px(7)); txt(n,x,y+0.5,ex?"#bfe6ff":"#ffe68a","center",5,false); }); }
   if(hoverHot&&hoverHot.exit&&!dlg&&mode==="play"){ const a=exitArrow(hoverHot); txt(a,mouse.x+(a==="◀"?-7:a==="▶"?7:0),mouse.y+(a==="▼"?5:a==="▲"?-12:-4),"#ffe060","center",11,true); }
-  if(mode==="play"&&!dlg){ const hl=mouse.y<11&&mouse.x>=150&&mouse.x<200; txt("▤ Mappe",175,2,hl?"#ffe060":"#a89a80","center",7,true); if(ST.notes&&ST.notes.length&&performance.now()-(window._noteT||0)<2500) txt("▤ Mappe",175,2,"#ffe060","center",7,true); }
+  if(mode==="play"&&!dlg){ const hl=mouse.y<11&&mouse.x>=150&&mouse.x<200; txt("▤ Mappe",175,2,hl?"#ffe060":"#a89a80","center",7,true); if(ST.notes&&ST.notes.length&&performance.now()-(window._noteT||0)<2500) txt("▤ Mappe",175,2,"#ffe060","center",7,true); if(karteDa()){ const hk=mouse.y<11&&mouse.x>=104&&mouse.x<146; txt("◈ Karte",125,2,hk?"#ffe060":"#a89a80","center",7,true); } }
  }
  fade+=(fadeTarget-fade)*Math.min(1,dt/120); if(fade>0.01){ g.fillStyle=`rgba(0,0,0,${fade})`; g.fillRect(0,0,px(W),px(H)); }
  drawCursor();
@@ -2787,7 +2790,7 @@ ACT.vtheater={
  "use:souffleur":()=>souffleurSaal(), "take:souffleur":()=>souffleurSaal(), "talk:souffleur":()=>say(ME(),"Er hört mich nicht. Er hört nur das Stück."),
  "look:loge":()=>say(ME(),"Die Loge, vergoldet und dunkel. Dort oben sitzen Vautrin und Adler. Hinter dem Aufgang stehen zwei Leibwächter."),
  "use:loge":()=>loge(), "open:loge":()=>loge(), "talk:loge":()=>loge(),
- "give:loge:ehering":()=>loge("ehering"), "give:loge:tagebuch":()=>loge("tagebuch"),
+ "give:loge:ehering":()=>loge("ehering"), "give:loge:tagebuch":()=>loge("tagebuch"), "give:loge:helbrief":()=>loge("helbrief"),
  "look:kamera":()=>say(ME(),"Eine Debrie-Kamera auf dem Podest. Darin rattert Nitrofilm – das Zeug brennt, wenn man es nur böse ansieht."),
  "use:kamera":()=>say("oberle","„Nicht anfassen! Nicht jetzt!“"),
  ...Object.fromEntries(FIRE.map(f=>["use:kamera:"+f,()=>kameraFeuer(f)])),
@@ -2805,7 +2808,7 @@ ACT.vtheater={
 
 async function k6Start(){ const F=ST.flags; F.k6=1; ST.tmax=300; ST.play=0; busy=true;
  await narr("Irgendwo im Haus schlägt eine Uhr elf Mal. Vautrin klatscht leise in die Hände: „Meine Damen und Herren – das Theater.“");
- const unten=["unterbuehne","weinkeller"].includes(ST.room);
+ const unten=["unterbuehne","weinkeller","kellergang","sicherungen","probebuehne","kulissenlager"].includes(ST.room);
  await fadeOut(); await chapterCard("Kapitel 6","Die Aufführung");
  if(unten){ await gotoRoom(ST.room,[actors.me?actors.me.x:160,actors.me?actors.me.y:130],"front"); await narr("Über mir klappen Sessel, dann wird es still. Durch die Ritzen der Falltür fällt gelbes Licht. Der Vorhang hebt sich – ohne mich."); F.vorhangAuf=1; F.ohneMich=1; busy=false; return; }
  await gotoRoom("vtheater",[160,136],"back");
@@ -2901,11 +2904,14 @@ async function loge(it){ const F=ST.flags;
  if(!F.logeFrei&&!F.adlerLoge){ attention(1,"Die Leibwächter"); return say("leib","Zwei Leibwächter verstellen den Aufgang zur Loge. „Monsieur wünscht, nicht gestört zu werden.“"); }
  if(!F.logeDrin){ F.logeDrin=1; await narr(F.logeFrei?"Der Aufgang ist frei – die Wachen sind beim Feuer. Ich steige die Treppe hinauf.":"„Er gehört zu mir“, sagt Adler zu den Wachen, ohne sich umzudrehen. Sie lassen mich hinauf."); }
  await narr("Vautrin sitzt vorgebeugt, die Hände auf der Brüstung. Er bewegt die Lippen mit Cassilda, Wort für Wort.");
- if(!it){ const o=[{t:"Halten Sie das an, Vautrin!",k:"stop"}]; if(ST.inv.includes("ehering")) o.push({t:"(Ihm den Ehering zeigen)",k:"ring",silent:1}); if(ST.inv.includes("tagebuch")) o.push({t:"(Ihm Hélènes Tagebuch hinhalten)",k:"tb",silent:1}); o.push({t:"(Wieder hinuntergehen)",k:"bye",silent:1});
-  const k=await choose(o); if(k==="ring") it="ehering"; else if(k==="tb") it="tagebuch"; else if(k==="stop") return say("vautrin","Er sieht mich nicht an. „Anhalten? Mein Freund. Man hält einen Fluss nicht an. Man wartet, bis er das Meer erreicht.“"); else return; }
+ if(!it){ const o=[{t:"Halten Sie das an, Vautrin!",k:"stop"}]; if(ST.inv.includes("ehering")) o.push({t:"(Ihm den Ehering zeigen)",k:"ring",silent:1}); if(ST.inv.includes("tagebuch")) o.push({t:"(Ihm Hélènes Tagebuch hinhalten)",k:"tb",silent:1}); if(ST.inv.includes("helbrief")) o.push({t:"(Ihm Hélènes Brief geben)",k:"hb",silent:1}); o.push({t:"(Wieder hinuntergehen)",k:"bye",silent:1});
+  const k=await choose(o); if(k==="ring") it="ehering"; else if(k==="tb") it="tagebuch"; else if(k==="hb") it="helbrief"; else if(k==="stop") return say("vautrin","Er sieht mich nicht an. „Anhalten? Mein Freund. Man hält einen Fluss nicht an. Man wartet, bis er das Meer erreicht.“"); else return; }
  if(it==="ehering"){ if(F.ringGezeigt) return say(ME(),"Er hat den Ring gesehen. Er hält ihn in der Faust, aber er sieht wieder zur Bühne.");
   F.ringGezeigt=1; await say(ME(),"Ich lege ihm den Ring auf die Brüstung. „S. à H. 1901.“"); await narr("Er erstarrt. Zum ersten Mal an diesem Abend sieht er weg von der Bühne. Dann greift er nach dem Ring, und unten verliert Cassilda für eine Zeile den Text.");
   verzoegern(5,"Vautrin zögert"); if(!ST.inv.includes("tagebuch")) await say("vautrin","„Sie hat ihn ins Wasser geworfen, um mir zu folgen. Nicht, um mich zu verlassen.“ Er glaubt es. Fast."); }
+ if(it==="helbrief"){ if(!F.ringGezeigt) return say("vautrin","Er sieht die Handschrift und schließt die Augen. „Nicht jetzt.“ Etwas fehlt noch, um ihn zu erreichen.");
+  await say(ME(),"„Sie hat Ihnen geschrieben. Am Tag, an dem sie ging.“"); await narr("Er liest. „Wenn Du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“ Seine Lippen formen die Worte mit – und hören auf, Cassildas Text mitzusprechen.");
+  await say("vautrin","Er steht auf. Seine Stimme ist plötzlich alt: „Vorhang. VORHANG!“"); return endeHelene(); }
  if(it==="tagebuch"){ if(!F.ringGezeigt) return say("vautrin","Er sieht das Büchlein und lächelt. „Hélènes Schrift. Sie hat so viel geschrieben, damals.“ Er nimmt es nicht. Etwas fehlt noch, um ihn zu erreichen.");
   await say(ME(),"„Lesen Sie den fünften August. Sie wollte Sie warnen. Nicht rufen.“"); await narr("Diesmal nimmt er das Buch. Er liest. Seine Hand mit dem gelben Ring zittert, dann die andere, die mit dem goldenen.");
   await say("vautrin","Er steht auf. Seine Stimme ist plötzlich alt: „Vorhang. VORHANG!“");
@@ -3492,11 +3498,524 @@ async function knopfFinden(){ if(ST.inv.includes("knopf")) return; if(!await ski
 // Im Zug: den Manschettenknopf wiedererkennen
 ACT.zug&&(ACT.zug["give:summer:knopf"]=ACT.zug["use:summer:knopf"]=async()=>{ await say(ME(),"Ich lege den Manschettenknopf auf das Tischchen zwischen uns."); await say("summer","Er sieht ihn lange an. Dann schiebt er den Ärmel zurück. An seiner Manschette fehlt genau dieser Knopf. „Sie haben ihn gefunden. Dann sind Sie eingeladen.“"); await sanity(1); note("Im Zug: Der summende Mann ist derselbe wie auf dem Friedhof in Highgate."); });
 
+/* ================= Villa: Wirtschaftsflügel, Obergeschoss, Keller (nach Karte 2 / 2b / 3b) ================= */
+Object.assign(ITEMS,{
+ kellerschl:{n:"Kellerschlüssel",icon:"kellerschl",look:"Ein schwerer Eisenschlüssel mit Pappschild: „CAVE“. Vom Schlüsselbrett in der Küche."},
+ helschl:{n:"Schlüssel mit gelbem Band",icon:"helschl",look:"Ein kleiner Messingschlüssel an einem gelben Seidenband. Aus Vautrins Nachttisch. Das Band riecht nach Teichwasser."},
+ totenschein:{n:"Totenschein",icon:"totenschein",look:"ACTE DE DÉCÈS. Hélène Vautrin, geb. Marchetti. Todesursache: „Ertrunken, 4. August 1922.“ Kein Fundort der Leiche angegeben."},
+ helbrief:{n:"Hélènes Brief",icon:"helbrief",look:"Ein unvollendeter Brief an Sébastien, datiert 4. August 1922: „Wenn Du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“"},
+ mitgliedsbuch:{n:"Luciens Mitgliedsbuch",icon:"mitgliedsbuch",look:"Syndicat des Charpentiers de la Seine. Lucien Roux, Zimmermann, 23 Jahre. Darin ein Foto: Lucien mit einem Mädchen mit Schürze – Colette."}});
+
+/* ---------- Halle: linke Tür jetzt zum Wirtschaftsflügel ---------- */
+{ const H=ROOMS.halle.hot.find(h=>h.id==="speise"); if(H){ H.n="Tür zum Wirtschaftsflügel"; delete H.def; H.exit=true; } }
+ACT.halle["look:speise"]=()=>say(ME(),"Eine schlichte Tür ohne Vergoldung – für das Personal. Dahinter: Dampf, Geklapper, Kupfer."+(ST.flags.k4?"":" Der Speisesaal liegt drüben, hinter dem Salon."));
+ACT.halle["open:speise"]=ACT.halle["use:speise"]=async()=>{ await walkTo(70,108); await fadeOut(); await gotoRoom("kueche",[300,132],"left"); };
+/* Speisesaal liegt westlich des Salons */
+{ const S=ROOMS.speise.hot.find(h=>h.id==="tuer"); if(S) S.n="Tür zum Salon";
+  const G=ROOMS.galerie.hot.find(h=>h.id==="halle"); if(G) G.n="Zum Salon";
+  ROOMS.salon.hot.push({id:"speise",n:"Zum Speisesaal",r:[312,122,320,144],walk:[314,134],face:"right",exit:true}); }
+async function speiseZuHalle(){ await walkTo(258,112); await fadeOut(); await gotoRoom("salon",[300,132],"left"); }
+ACT.salon["use:speise"]=ACT.salon["open:speise"]=async()=>{
+ if(!ST.flags.k4&&!ST.flags.gong) return say(actors.diener?"diener":ME(),actors.diener?"„Das Diner wird um neun Uhr serviert, Monsieur. Ich läute dann den Gong.“":"Die Flügeltür zum Speisesaal ist noch geschlossen. Um neun, hat der Diener gesagt.");
+ if(!ST.flags.k4) return say(ME(),"Das Diner hat schon begonnen. Ich sollte nicht zu spät kommen – aber nicht durch diese Tür.");
+ await walkTo(314,134); await fadeOut(); await gotoRoom("speise",[250,124],"left"); };
+ACT.salon["look:speise"]=()=>say(ME(),"Eine Flügeltür nach Westen, zum Speisesaal.");
+async function toHalleK4(){ await walkTo(314,132); await fadeOut(); await gotoRoom("salon",[20,128],"right"); }
+
+/* ---------- V11 Küche ---------- */
+function kochDa(){ return (ST.time||0)<120&&!ST.flags.k5; }
+ROOMS.kueche={bg:"kueche",music:"erkunden",musvol:0.6,name:"Küche",
+ walk:[[2,96],[138,96],[138,120],[250,120],[256,126],[318,126],[318,143],[2,143]], scale:[96,0.74,144,1.04],
+ occ:[[140,80,250,119,119]],
+ prep(){ if(kochDa()&&!ST.flags.k6) mkActor("koch",{spr:"koch",x:112,y:104,face:"right",name:"Koch",col:"#f0e0c0"}); },
+ hot:[
+  {id:"herd",n:"Herd",r:[96,14,150,78],walk:[118,100],face:"back"},
+  {id:"toepfe",n:"Kupfertöpfe",r:[150,0,212,44]},
+  {id:"tisch",n:"Tabletts",r:[142,66,248,92],walk:[194,124],face:"back"},
+  {id:"brett",n:"Schlüsselbrett",r:[34,46,52,68],walk:[44,100],face:"back"},
+  {id:"schrank",n:"Schränke",r:[56,12,96,90],walk:[76,100],face:"back"},
+  {id:"fenster",n:"Fenster",r:[210,20,262,64],walk:[236,126],face:"back"},
+  {id:"wendel",n:"Wendeltreppe",r:[258,28,314,122],walk:[262,130],face:"right"},
+  {id:"garage",n:"Tür zur Garage",r:[0,10,32,92],walk:[22,104],face:"left",exit:true},
+  {id:"halle",n:"Zur Halle",r:[312,128,320,144],walk:[314,136],face:"right",exit:true},
+  {id:"koch",n:"Koch",actor:"koch",walk:[140,110],face:"left",when:()=>!!actors.koch}],
+ enter:async()=>{ if(!ST.flags.kuecheIntro){ ST.flags.kuecheIntro=1; await narr("Hitze, Dampf, Kupfertöpfe. Ein großer Herd, ein langer Arbeitstisch. In der Ecke windet sich eine eiserne Wendeltreppe – nach unten in den Keller und nach oben zu den Zimmern der Herrschaft."); if(actors.koch) await say("koch","„Qu’est-ce que vous faites ici?! Gäste haben in meiner Küche nichts verloren!“"); } await k5Raum(); }};
+ACT.kueche={
+ "use:halle":async()=>{ await walkTo(314,136); await fadeOut(); await gotoRoom("halle",[72,110],"front"); },
+ "use:garage":async()=>{ await walkTo(22,104); await fadeOut(); await gotoRoom("garage",[290,132],"left"); }, "open:garage":()=>ACT.kueche["use:garage"](),
+ "look:herd":()=>say(ME(),"Ein riesiger eiserner Herd. In einem Topf köchelt Bouillon. Auf der Oberfläche schwimmt ein gelblicher Film, der sich nicht verrühren lässt."),
+ "use:herd":()=>say(ME(),"Ich rühre um. Der Film schließt sich sofort wieder. Wie eine Haut."),
+ "look:toepfe":()=>say(ME(),"Zwei Dutzend Kupfertöpfe, blank poliert. In jedem spiegelt sich die Küche – und in einem steht jemand hinter mir. Ich drehe mich um. Niemand."),
+ "look:tisch":async()=>{ await say(ME(),"Acht Tabletts mit Essen, sorgfältig angerichtet. Unberührt. Das Fleisch ist kalt, die Soße hat eine Haut."); if(!ST.flags.tabletts){ ST.flags.tabletts=1; grusel();
+  if(actors.koch) await say("koch","„Für die Schauspieler. Jeden Abend acht Tabletts in den Keller, jeden Morgen acht Tabletts zurück. Voll.“ Er bekreuzigt sich mit dem Kochlöffel.");
+  else await say(ME(),"Auf einem Zettel: „Probebühne, 20 Uhr“. Acht Teller für acht Schauspieler, die nicht essen.");
+  note("Küche: acht Tabletts für die Schauspieler – jeden Morgen unberührt zurück."); } },
+ "take:tisch":()=>say(ME(),"Ich habe keinen Hunger. Nicht auf das hier."),
+ "look:schrank":()=>say(ME(),"Vorräte. Mehl, Zucker, Wein für die Soßen – und ganz hinten zwölf Flaschen Laudanum. Für einen Haushalt, der nicht schläft."),
+ "open:schrank":()=>ACT.kueche["look:schrank"](),
+ "look:fenster":()=>say(ME(),"Draußen der Wirtschaftshof. Ein Lieferwagen steht dort, die Ladefläche leer."),
+ "look:brett":()=>say(ME(),ST.inv.includes("kellerschl")||ST.flags.kellerschlGen?"Das Schlüsselbrett. Ein Haken ist leer: „CAVE“.":"Ein Schlüsselbrett mit Emailleschildern: OFFICE, GARAGE, LINGE … und ein schwerer Eisenschlüssel: „CAVE“ – der Weinkeller."),
+ "take:brett":()=>kellerSchluessel(), "use:brett":()=>kellerSchluessel(),
+ "look:wendel":()=>say(ME(),"Eine eiserne Wendeltreppe. Nach unten riecht es nach Kohle und Stein, nach oben nach Bohnerwachs. Die Dienstbotentreppe."),
+ "use:wendel":()=>wendelKueche(), "open:wendel":()=>wendelKueche(),
+ "look:koch":()=>say(ME(),"Der Koch. Rot im Gesicht, Schnurrbart, Kelle. Er schwitzt – und er sieht immer wieder zur Wendeltreppe, als käme von dort etwas herauf."),
+ "talk:koch":()=>talkKoch(),
+ "give:koch:champagner":async()=>{ removeItem("champagner"); ST.flags.kochAbgelenkt=1; await say("koch","Er starrt das Glas an, dann mich. „Pour moi? Vom Tisch des Herrn?“ Er trinkt es in einem Zug und dreht sich zum Herd. „Ich habe nichts gesehen. Gar nichts.“"); }};
+async function kellerSchluessel(){ const F=ST.flags; if(F.kellerschlGen) return say(ME(),"Den Kellerschlüssel habe ich schon.");
+ if(actors.koch&&!F.kochAbgelenkt){ if(!await skill("Fingerfertigkeit",SNEAK[ST.char]+25)){ attention(1,"Der Koch"); return say("koch","„Finger weg von meinen Schlüsseln! Was wollen Sie im Keller? Da unten ist nichts für Sie!“"); } }
+ F.kellerschlGen=1; addItem("kellerschl"); await say(ME(),actors.koch&&!F.kochAbgelenkt?"Ein Griff, während er der Bouillon den Rücken zudreht. Der Kellerschlüssel ist in meiner Tasche.":"Ich nehme den Schlüssel vom Haken. „CAVE“. Der Weinkeller."); await tick(1); }
+async function talkKoch(){ const o=[{t:"Für wen sind die acht Tabletts?",k:"tab"},{t:"Wohin führt die Wendeltreppe?",k:"wendel"},{t:"Wann haben Sie Feierabend?",k:"fei"},{t:"Pardon. Ich gehe schon.",k:"bye",last:1}];
+ const k=await choose(o);
+ if(k==="tab") await ACT.kueche["look:tisch"]();
+ else if(k==="wendel") await say("koch","„Runter in den Keller, rauf zu den Zimmern. Für das Personal! Und runter geht nach acht keiner mehr von uns. Die Mädchen sagen, unten singt jemand.“");
+ else if(k==="fei"){ await say("koch","„Um zehn, wenn das Diner abgetragen ist. Dann bin ich hier weg. Ich schlafe nicht in diesem Haus. Niemand vom Personal schläft in diesem Haus.“"); note("Der Koch verlässt die Küche um 22 Uhr."); } }
+async function wendelKueche(){ const F=ST.flags;
+ const k=await choose([{t:"(Hinunter in den Keller)",k:"ab",silent:1},{t:"(Hinauf ins Obergeschoss)",k:"auf",silent:1},{t:"(Hierbleiben)",k:"bye",silent:1}]);
+ if(k==="bye") return;
+ if(actors.koch&&!F.kochAbgelenkt){
+  const ok=await skill("Verborgen bleiben",SNEAK[ST.char]+20);
+  if(!ok){ attention(1,"Der Koch"); await say("koch","„Halt! Die Treppe ist für das Personal!“ Er schiebt mich mit dem Bauch zur Tür. „Raus. Hinaus! Zu den anderen Herrschaften!“"); await tick(2); await fadeOut(); return gotoRoom("halle",[72,110],"front"); }
+  await say(ME(),"Er schimpft mit einem Küchenmädchen, das gar nicht da ist. Ich schlüpfe an ihm vorbei."); }
+ await walkTo(262,130); await tick(1); await fadeOut();
+ if(k==="ab") return gotoRoom("kellergang",[28,124],"right");
+ if(!F.k4&&!F.k5) { await say(ME(),"Oben auf dem Absatz höre ich Dienstmädchen lachen. Zu früh – das ganze Personal ist noch auf den Beinen."); return gotoRoom("kueche",[262,130],"left"); }
+ return gotoRoom("og_flur",[300,124],"left"); }
+
+/* ---------- V10 Garage ---------- */
+ROOMS.garage={bg:"garage",music:"auffahrt",musvol:0.5,name:"Garage",
+ walk:[[2,100],[318,100],[318,124],[236,118],[230,143],[2,143]], scale:[100,0.78,144,1.04],
+ hot:[
+  {id:"wagen",n:"Adlers Wagen",r:[146,40,248,98],walk:[196,106],face:"back"},
+  {id:"wagen2",n:"Schwarzer Delage",r:[56,40,146,98],walk:[100,106],face:"back"},
+  {id:"werkbank",n:"Werkbank",r:[0,30,56,98],walk:[30,106],face:"left"},
+  {id:"karten",n:"Kartentisch",r:[232,100,320,144],walk:[226,126],face:"right"},
+  {id:"tor",n:"Garagentor",r:[250,6,304,98],walk:[276,106],face:"back"},
+  {id:"kueche",n:"Zur Küche",r:[0,104,8,144],walk:[6,126],face:"left",exit:true}],
+ enter:async()=>{ if(!ST.flags.garageIntro){ ST.flags.garageIntro=1; await narr("Zwei schwarze Wagen unter einer Lampe, einer mit Berliner Kennzeichen. Öl, Benzin, kalter Tabak. Am Kartentisch liegen die Karten noch offen – die Chauffeure rauchen draußen vor dem Tor."); } await k5Raum(); }};
+ACT.garage={
+ "use:kueche":async()=>{ await walkTo(6,126); await fadeOut(); await gotoRoom("kueche",[26,108],"right"); }, "open:kueche":()=>ACT.garage["use:kueche"](),
+ "look:wagen":()=>say(ME(),"Ein Maybach mit Berliner Kennzeichen – Adlers Wagen. Auf dem Rücksitz liegt ein flacher Blechkoffer mit Riemen."+(ST.flags.filmKofferWeg?" Der Rücksitz ist ein schwarzes Loch.":"")),
+ "open:wagen":()=>filmKoffer(), "use:wagen":()=>filmKoffer(), "take:wagen":()=>filmKoffer(),
+ "use:wagen:streich":()=>filmFeuer(), "use:wagen:feuerzeug":()=>filmFeuer(), "use:wagen:schere":()=>wagenSabotage(),
+ "look:wagen2":()=>say(ME(),"Der Delage des Ministers. Frisch gewaschen. Der Motor ist noch warm – jemand hat ihn vor kurzem warmlaufen lassen."),
+ "open:wagen2":()=>say(ME(),"Im Handschuhfach: eine Straßenkarte, auf der der Weg von hier zum Quai d’Orsay mit Bleistift nachgezogen ist. Und eine kleine Pistole. Ich lasse sie, wo sie ist."),
+ "look:werkbank":()=>say(ME(),"Schraubenschlüssel, Zündkerzen, ein Kanister Benzin, Lappen. Alles ordentlich – bis auf eine aufgerissene Rolle Zündkabel."),
+ "take:werkbank":()=>say(ME(),"Ich nehme nichts. Werkzeug fehlt hier sofort auf."),
+ "look:karten":async()=>{ await say(ME(),"Eine Partie Belote, mitten im Spiel liegengelassen. Auf einem Bierdeckel hat jemand eine Uhr gekritzelt: 12:00 – und daneben „MOTEURS“.");
+  if(!ST.flags.chMotor){ ST.flags.chMotor=1; await narr("Vom Tor her Stimmen. Ein Chauffeur, halblaut:"); await say("chauffeur","„Der Franzose hat gesagt, wir sollen um Mitternacht die Motoren laufen lassen.“",{voice:"chauffeur"}); }
+  note("Garage: Um Mitternacht sollen die Motoren laufen – jemand plant eine schnelle Abfahrt."); },
+ "look:tor":()=>say(ME(),"Das Tor steht einen Spalt offen. Draußen glimmen drei Zigaretten in der Dunkelheit. Der Kies knirscht, wenn sie das Gewicht verlagern."),
+ "use:tor":()=>say(ME(),"Da draußen stehen die Chauffeure. Ich gehe lieber zurück durchs Haus.")};
+async function filmKoffer(){ const F=ST.flags; if(F.filmKofferWeg) return say(ME(),"Vom Filmkoffer ist nur Asche übrig.");
+ if(!F.filmKofferGesehen){ F.filmKofferGesehen=1; await narr("Ich öffne die hintere Tür. Im Blechkoffer: drei Filmdosen, beschriftet in deutscher Schrift: „Probe I“, „Probe II“, „Probe III – nicht vorführen“.");
+  await say(ME(),line({albers:"Nitrofilm. Ein Funke, und das ganze Ding brennt wie Zunder.",morrow:"Nitrofilm. Damit haben wir im Krieg Feuer gemacht, wenn das Holz nass war.",default:"Nitrofilm. Der brennt, wenn man ihn nur scharf ansieht."}));
+  note("Garage: Adlers Filmkoffer mit den Probenfilmen liegt auf dem Rücksitz – Nitrofilm, brennbar."); await tick(1); return; }
+ return say(ME(),"Die Filmdosen. „Probe III – nicht vorführen“. Ich könnte sie anzünden. Oder den Wagen lahmlegen, damit der Film heute Nacht nicht wegfährt."); }
+async function filmFeuer(){ const F=ST.flags; if(F.filmKofferWeg) return say(ME(),"Es ist schon verbrannt.");
+ if(!F.filmKofferGesehen) await filmKoffer();
+ F.filmKofferWeg=1; F.filmProbenWeg=1; sfx("fauch"); grusel();
+ await narr("Ich halte das Streichholz an die Dosen. Eine weiße Stichflamme, heiß wie ein Ofen – ich reiße den Arm zurück. Der Rücksitz brennt, dann der Lack.");
+ await narr("Vom Tor her Schreie. „Feu! Au feu!“ Ich bin schon an der Küchentür, als die Chauffeure mit Eimern hereinstürzen.");
+ if(!await skill("Ausweichen",50)) await sanity(1,"Meine Hand ist rot und brennt.");
+ attention(1,"Brand in der Garage"); note("Ich habe Adlers Probenfilme in der Garage verbrannt."); await tick(3);
+ await fadeOut(); await gotoRoom("kueche",[26,108],"right"); }
+async function wagenSabotage(){ const F=ST.flags; if(F.autoSabot) return say(ME(),"Der Maybach fährt heute nirgendwo mehr hin.");
+ if(!await skill("Mechanische Reparaturen",ST.char==="morrow"?65:ST.char==="albers"?40:30)){ attention(1,"Die Chauffeure"); await tick(2); return say(ME(),"Ich krieche unter die Motorhaube – und finde in dem Gewirr nicht, was ich suche. Draußen verstummt das Gespräch. Weg hier."); }
+ F.autoSabot=1; await say(ME(),"Ich klappe die Haube auf und schneide das Zündkabel am Verteiler durch. Von außen sieht man nichts. Der Wagen wird heute nicht anspringen."); note("Adlers Wagen ist sabotiert – der Film kann heute Nacht nicht fliehen."); await tick(2); }
+
+/* ---------- O1 Galerieflur ---------- */
+ROOMS.og_flur={bg:"og_flur",music:"vautrin",musvol:0.45,name:"Galerieflur (OG)",
+ walk:[[46,100],[318,100],[318,143],[46,143],[40,126]], scale:[100,0.78,144,1.04],
+ hot:[
+  {id:"t1",n:"Tür: Vautrins Schlafzimmer",r:[46,30,70,96],walk:[58,104],face:"back"},
+  {id:"t2",n:"Tür: Hélènes Zimmer",r:[98,30,121,96],walk:[110,104],face:"back"},
+  {id:"t3",n:"Tür: Gästezimmer",r:[148,30,171,96],walk:[160,104],face:"back"},
+  {id:"t4",n:"Tür: Bad",r:[198,30,221,96],walk:[210,104],face:"back"},
+  {id:"t5",n:"Tür: Wäschekammer",r:[247,30,272,96],walk:[260,104],face:"back"},
+  {id:"bilder",n:"Ahnenbilder",r:[72,28,96,62],walk:[84,104],face:"back"},
+  {id:"bild",n:"Verhängtes Bild",r:[222,28,246,62],walk:[234,104],face:"back"},
+  {id:"leiter",n:"Leiter zum Dachboden",r:[296,10,320,98],walk:[304,106],face:"right"},
+  {id:"gelaender",n:"Geländer",r:[0,60,44,128],walk:[52,122],face:"left"},
+  {id:"treppe",n:"Zur Dienstbotentreppe",r:[312,110,320,144],walk:[314,128],face:"right",exit:true}],
+ props(){ return ST.flags.tuchAb?[]:[{y:63,f:()=>{ g.fillStyle="#0c0a0e"; g.fillRect(223,29,22,30); g.fillStyle="#1c1820"; for(let i=0;i<5;i++) g.fillRect(225+i*4,29,1,30); }}]; },
+ enter:async()=>{ if(!ST.flags.ogIntro){ ST.flags.ogIntro=1; await narr("Ein langer Flur über der Eingangshalle. Auf einer Seite das Geländer, auf der anderen fünf Türen. Ahnenbilder der Seidenhändler Vautrin aus Lyon. Ganz am Ende ein Bild, verhängt mit einem schwarzen Tuch.");
+  if(!ST.flags.singO3){ ST.flags.singO3=1; await sleep(400); grusel(); await narr("Es ist still. Dann, hinter der zweiten Tür, ganz leise: jemand singt. Eine Frauenstimme, ohne Worte."); } } await k5Raum(); }};
+ACT.og_flur={
+ "use:treppe":async()=>{ await walkTo(314,128); await fadeOut(); await gotoRoom("kueche",[262,130],"left"); },
+ "look:gelaender":()=>say(ME(),"Unten in der Halle: der Leibwächter am Fuß der Treppe. Er sieht nicht herauf. Noch nicht."),
+ "look:bilder":()=>say(ME(),"Seidenhändler, Generationen davon, alle mit demselben schmalen Mund. Der jüngste trägt Vautrins Gesicht – zwanzig Jahre jünger und ohne den gelben Ring."),
+ "look:bild":()=>ST.flags.tuchAb?say(ME(),"Das Hochzeitsfoto. Sébastien lächelt. Hélènes Gesicht: eine sorgfältig gemalte gelbe Fläche. Auf dem Messingschild: „S. & H. · 14 · V · 1901“."):say(ME(),"Ein Bild unter einem schwarzen Tuch. Das Tuch ist mit Reißzwecken am Rahmen befestigt. Von innen."),
+ "take:bild":()=>tuchAb(), "open:bild":()=>tuchAb(), "use:bild":()=>tuchAb(), "pull:bild":()=>tuchAb(),
+ "look:t1":()=>say(ME(),"Eine schlichte Tür. Kein Schloss, nur eine Klinke."), "use:t1":()=>ogTuer("og_vautrin"), "open:t1":()=>ogTuer("og_vautrin"),
+ "look:t2":()=>say(ME(),ST.flags.helOffen?"Hélènes Zimmer. Die Tür steht einen Spalt offen. Kalte Luft kommt heraus.":"Eine Tür mit gelbem Lack. Abgeschlossen. Dahinter singt es – und hört auf, sobald ich die Klinke berühre."),
+ "use:t2":()=>helTuer(), "open:t2":()=>helTuer(), "use:t2:helschl":()=>helTuer(true), "use:t2:haarnadel":()=>helTuer(false,true),
+ "look:t3":()=>say(ME(),"Ein Gästezimmer. Am Türknauf hängt ein Seidenschal – Madame Duclos’ Farbe."), "use:t3":()=>ogTuer("og_gast"), "open:t3":()=>ogTuer("og_gast"),
+ "look:t4":()=>say(ME(),"Das Bad. Unter der Tür ein feuchter Streifen auf dem Parkett."), "use:t4":()=>ogTuer("og_bad"), "open:t4":()=>ogTuer("og_bad"),
+ "look:t5":()=>say(ME(),"Eine Wäschekammer. Abgeschlossen. Es riecht nach Lavendel und nassem Leinen."), "use:t5":()=>say(ME(),"Abgeschlossen. Nur Wäsche, sagt mein Verstand. Nasse Wäsche, sagt meine Nase."), "open:t5":()=>ACT.og_flur["use:t5"](),
+ "look:leiter":()=>say(ME(),"Eine Leiter zu einer offenen Dachluke. Oben ist es dunkel."), "use:leiter":async()=>{ await walkTo(304,106); await fadeOut(); await gotoRoom("og_dach",[286,130],"left"); }};
+async function ogTuer(r){ const h=ROOMS.og_flur.hot.find(x=>x.id===({og_vautrin:"t1",og_gast:"t3",og_bad:"t4"})[r]); await walkTo(h.walk[0],h.walk[1]); sfx("knarr"); await tick(1); await fadeOut(); await gotoRoom(r,{og_vautrin:[24,128],og_gast:[40,130],og_bad:[30,130]}[r],"right"); }
+async function tuchAb(){ const F=ST.flags; if(F.tuchAb) return ACT.og_flur["look:bild"](); await walkTo(234,104); F.tuchAb=1; grusel();
+ await narr("Ich ziehe die Reißzwecken heraus. Das Tuch fällt. Ein Hochzeitsfoto: Sébastien Vautrin, sehr jung, und eine Frau in Weiß. Ihr Gesicht ist mit gelber Tinte übermalt – Strich für Strich, sorgfältig, als hätte es Wochen gedauert.");
+ await say(ME(),"Auf dem Messingschild: „S. & H. · 14 · V · 1901“."); note("Hochzeitsfoto im Galerieflur: „S. & H. · 14 · V · 1901“ – Hélènes Gesicht gelb übermalt.");
+ if(!await skillOnce("tuchSta","Stabilität",ST.sta)) await sanity(1); await tick(1); }
+async function helTuer(key,pick){ const F=ST.flags; await walkTo(110,104);
+ if(!F.helOffen){
+  if(key){ F.helOffen=1; await say(ME(),"Der Schlüssel mit dem gelben Band passt. Das Schloss dreht sich, als hätte jemand von innen nachgeholfen."); }
+  else if(pick||ST.inv.includes("haarnadel")){ if(await skill("Schließtechnik",LOCK[ST.char]+20)){ F.helOffen=1; await say(ME(),"Ein einfaches Schloss. Die Haarnadel findet den Riegel."); } else { await tick(1); return say(ME(),"Die Nadel rutscht ab. Von drinnen ein leises Lachen. Dann nichts."); } }
+  else return say(ME(),"Abgeschlossen. Ein einfaches Schloss – mit einer Nadel oder dem richtigen Schlüssel ginge es."); }
+ sfx("knarr"); await tick(1); await fadeOut(); await gotoRoom("og_helene",[160,136],"back"); }
+
+/* ---------- O2 Vautrins Schlafzimmer ---------- */
+ROOMS.og_vautrin={bg:"og_vautrin",music:"vautrin",musvol:0.4,name:"Vautrins Schlafzimmer",
+ walk:[[2,100],[122,100],[122,126],[232,126],[316,136],[318,143],[2,143]], scale:[100,0.78,144,1.04],
+ hot:[
+  {id:"fotos",n:"Fotowand",r:[232,0,320,128],walk:[226,134],face:"right"},
+  {id:"tresor",n:"Bild am Kopfende",r:[148,20,190,56],walk:[150,130],face:"back"},
+  {id:"bett",n:"Bett",r:[124,70,212,120],walk:[150,130],face:"back"},
+  {id:"nacht",n:"Nachttisch",r:[200,84,230,112],walk:[214,130],face:"back"},
+  {id:"schrank",n:"Schrank",r:[0,22,44,100],walk:[30,108],face:"left"},
+  {id:"fenster",n:"Fenster",r:[64,2,110,80],walk:[88,104],face:"back"},
+  {id:"flur",n:"Zum Flur",r:[0,104,8,144],walk:[6,128],face:"left",exit:true}],
+ enter:async()=>{ if(!ST.flags.o2Intro){ ST.flags.o2Intro=1; await narr("Ein schmales Bett, fast eine Mönchszelle in diesem Haus. An der Wand Dutzende Fotos der Proben, mit Reißzwecken befestigt. Hinter einem Bild am Kopfende schimmert Stahl."); } await k5Raum(); }};
+ACT.og_vautrin={
+ "use:flur":async()=>{ await walkTo(6,128); await fadeOut(); await gotoRoom("og_flur",[58,106],"front"); },
+ "look:fotos":async()=>{ await say(ME(),"Probenfotos, Dutzende. Acht Schauspieler auf der Bühne, in Kostüm. Ich zähle. Neun. Auf jedem Foto steht eine unscharfe Gestalt mehr auf der Bühne als Schauspieler.");
+  if(!ST.flags.fotosSta){ ST.flags.fotosSta=1; grusel(); note("Vautrins Fotowand: auf jedem Probenfoto eine Gestalt zu viel – der Neunte."); if(!await skill("Stabilität",ST.sta)) await sanity(roll(1,3)); await tick(1); } },
+ "look:tresor":()=>say(ME(),ST.flags.wtOffen?"Der Wandtresor steht offen. Leer bis auf Staub.":"Ein kleines Ölbild – der See bei Nacht. Es hängt an einem Scharnier. Dahinter: eine Stahltür mit drei Zahlenscheiben."),
+ "open:tresor":()=>wandTresor(), "use:tresor":()=>wandTresor(),
+ "look:bett":()=>say(ME(),"Schmal, hart, sauber gemacht. Auf dem Kissen liegt ein langes blondes Haar. Vautrins Haar ist grau."),
+ "look:nacht":()=>say(ME(),"Ein Nachttisch mit einer Schublade. Darauf ein Wasserglas – das Wasser darin ist trüb und grünlich."),
+ "open:nacht":()=>nachttisch(), "use:nacht":()=>nachttisch(),
+ "look:schrank":()=>say(ME(),"Sechs gleiche schwarze Anzüge. Ganz hinten ein weißes Damenkleid, in Seidenpapier. Der Saum ist nass."),
+ "open:schrank":()=>ACT.og_vautrin["look:schrank"](),
+ "look:fenster":()=>say(ME(),"Unten der Garten, dahinter das Glasdach des Wintergartens. Durch das Glas schimmert der Teich – grünlich, als leuchte er von unten.")};
+async function nachttisch(){ const F=ST.flags; if(F.helschlGen) return say(ME(),"Die Schublade ist leer – bis auf ein Fläschchen Schlafmittel und einen Rosenkranz ohne Kreuz.");
+ F.helschlGen=1; addItem("helschl"); await say(ME(),"In der Schublade, unter einem Gebetbuch: ein kleiner Messingschlüssel an einem gelben Seidenband."); await tick(1); }
+async function wandTresor(){ const F=ST.flags; await walkTo(150,130); setFace("me","back");
+ if(F.wtOffen) return say(ME(),"Der Tresor ist leer. Was darin lag, habe ich.");
+ const r=await wandtresorPuz(); if(!r) return;
+ F.wtOffen=1; addItem("totenschein"); grusel();
+ await narr("Die Stahltür schwingt auf. Darin: ein Bündel Briefe mit gelbem Band, ein leerer Platz in der Form eines Buches – und ein amtliches Formular.");
+ await say(ME(),"Hélènes Totenschein. „Ertrunken, 4. August 1922.“ Keine Leiche, kein Grab. Nur dieser Stempel."); note("Wandtresor in Vautrins Zimmer (Code 14-5-1, Hochzeitstag): Hélènes Totenschein – ertrunken am 4. August 1922. Das Manuskript liegt nicht mehr dort.");
+ if(!F.k5) note("Im Tresor ein leerer Platz in Buchform – das Manuskript ist schon unterwegs."); await tick(2); }
+function wandtresorPuz(){ ST.wsafe=ST.wsafe||[0,0,0]; const DX=[75,134,195]; let done=0;
+ return openPuz({msg:"Drei Scheiben. Links/rechts klicken: −1/+1 · Rechtsklick: ±10 · dann den Griff.",
+  draw(now){ puzFrame(); pimg("puz_tresor",0,0,320,180);
+   DX.forEach((x,i)=>{ const v=ST.wsafe[i]; g.save(); g.translate(px(x),px(75)); g.rotate(v/100*Math.PI*2); g.fillStyle="#3a2a10"; g.fillRect(px(-1),px(-21),px(2),px(6)); g.restore();
+    g.fillStyle="#120e08"; g.fillRect(px(x-11),px(101),px(22),px(11)); txt(String(v).padStart(2,"0"),x,102,"#f0d890","center",9,false);
+    if(Math.hypot(mouse.x-x,mouse.y-75)<24) txt(mouse.x<x?"−":"+",mouse.x<x?x-30:x+30,70,"#ffe060","center",10,true); });
+   const hh=mouse.x>244&&mouse.x<270&&mouse.y>70&&mouse.y<100; txt("Griff",257,112,hh?"#ffe060":"#9ad0ff","center",7,true);
+   txt("Eingeritzt am Rand: „Le jour où elle a dit oui.“",160,128,"#c8b888","center",7,false);
+   puzFoot(); if(done&&now-done>1300) closePuz(true); },
+  click(x,y,right){ if(done) return; if(puzBack(x,y)) return;
+   const i=DX.findIndex(dx=>Math.hypot(x-dx,y-75)<24); if(i>=0){ const d=(right?10:1)*(x<DX[i]?-1:1); ST.wsafe[i]=(ST.wsafe[i]+d+100)%100; sfx("tick"); return; }
+   if(x>244&&x<270&&y>70&&y<100){ if(ST.wsafe.join("-")==="14-5-1"){ done=performance.now(); sfx("klack"); PUZ.msg="Ein Klicken. Die Stahltür gibt nach."; } else { sfx("nein"); PUZ.msg="Nichts. „Der Tag, an dem sie Ja sagte.“"; } } } }); }
+
+/* ---------- O3 Hélènes Zimmer ---------- */
+ROOMS.og_helene={bg:"og_helene",music:"winter",musvol:0.5,name:"Hélènes Zimmer",
+ walk:[[112,110],[254,110],[254,128],[318,130],[318,143],[2,143],[2,126],[112,122]], scale:[110,0.82,144,1.04],
+ hot:[
+  {id:"spiegel",n:"Verhängter Spiegel",r:[112,40,140,80],walk:[128,118],face:"back"},
+  {id:"frisier",n:"Frisiertisch",r:[106,80,150,108],walk:[128,118],face:"back"},
+  {id:"klavier",n:"Klavier",r:[262,56,320,124],walk:[252,132],face:"right"},
+  {id:"noten",n:"Notenheft",r:[270,54,300,70],walk:[252,132],face:"right"},
+  {id:"bett",n:"Bett",r:[0,28,82,126],walk:[30,136],face:"back"},
+  {id:"stuhl",n:"Kleid über dem Stuhl",r:[84,68,110,106],walk:[96,124],face:"back"},
+  {id:"fenster",n:"Fenster zum Teich",r:[160,0,246,108],walk:[200,114],face:"back"},
+  {id:"flur",n:"Zum Flur",r:[60,138,260,144],walk:[160,141],face:"front",exit:true}],
+ props(){ return ST.flags.spiegelAuf?[]:[{y:81,f:()=>{ const gr=g.createLinearGradient(112,0,140,0); gr.addColorStop(0,"#5a6478"); gr.addColorStop(.5,"#8a94a8"); gr.addColorStop(1,"#4a5468"); g.fillStyle=gr; g.beginPath(); g.moveTo(115,44); g.lineTo(137,44); g.lineTo(140,79); g.quadraticCurveTo(126,76,112,80); g.closePath(); g.fill(); g.fillStyle="rgba(30,36,52,.55)"; for(let i=0;i<4;i++) g.fillRect(118+i*5,46,1,31); }}]; },
+ enter:async()=>{ if(!ST.flags.o3Intro){ ST.flags.o3Intro=1; grusel(); await narr("Kalt, obwohl das Fenster geschlossen ist. Alles ist, wie es 1922 war: ein Kleid über dem Stuhl, eine Haarbürste mit blonden Haaren, ein aufgeschlagenes Notenheft am Klavier. Der Spiegel ist mit einem Laken verhängt."); } await k5Raum(); }};
+ACT.og_helene={
+ "use:flur":async()=>{ await walkTo(160,141); await fadeOut(); await gotoRoom("og_flur",[110,106],"front"); },
+ "look:spiegel":()=>say(ME(),ST.flags.spiegelAuf?"Der Spiegel zeigt das Zimmer. Trocken. Leer. Jetzt.":"Ein Laken über dem Spiegel, mit Haarnadeln festgesteckt. Wer verhängt Spiegel? Trauernde. Oder Leute, die etwas nicht hereinlassen wollen."),
+ "take:spiegel":()=>spiegelAuf(), "open:spiegel":()=>spiegelAuf(), "use:spiegel":()=>spiegelAuf(), "pull:spiegel":()=>spiegelAuf(),
+ "look:frisier":()=>say(ME(),"Eine Haarbürste mit langen blonden Haaren, Puderdose, ein Flakon. Die Schublade klemmt."),
+ "open:frisier":()=>frisiertisch(), "use:frisier":()=>frisiertisch(),
+ "look:noten":()=>say(ME(),"„Cassildas Lied“, in Hélènes Handschrift – mit eigenen Noten. Die Tinte ist an manchen Stellen verlaufen, als hätte jemand mit nassen Händen umgeblättert."),
+ "take:noten":()=>say(ME(),"Ich lasse es liegen. Es ist aufgeschlagen, als warte es auf jemanden."),
+ "use:noten":()=>klavierSpielen(), "use:klavier":()=>klavierSpielen(),
+ "look:klavier":()=>say(ME(),"Ein Pianino, verstimmt. Auf den Tasten liegt kein Staub."),
+ "look:bett":()=>say(ME(),"Das Bett ist gemacht. Auf der Decke ein Abdruck, als hätte eben jemand dort gesessen. Er ist feucht."),
+ "look:stuhl":()=>say(ME(),"Ein gelbes Abendkleid, über die Lehne gelegt. Mode von 1922. Am Saum Algen."),
+ "look:fenster":async()=>{ await say(ME(),"Das Fenster geht hinunter auf den Wintergarten, auf den Teich. Von hier oben sieht man, dass er rund ist wie ein Auge."); if(ST.flags.notenGespielt) await say(ME(),"Die Oberfläche kräuselt sich immer noch."); },
+ "open:fenster":()=>say(ME(),"Der Riegel ist innen festgerostet. Hélène hat es nicht geöffnet. Oder es war nicht nötig.")};
+async function klavierSpielen(){ const F=ST.flags; await walkTo(252,132); setFace("me","right");
+ if(F.notenGespielt) return say(ME(),"Ich spiele nicht noch einmal. Das Wasser hat mich schon einmal gehört.");
+ F.notenGespielt=1; sfx("ok"); await narr("Ich schlage die ersten Takte an. Cassildas Lied, langsam, mit Hélènes eigenen Wendungen. Die Töne klingen falsch – und dann richtig, auf eine Art, die mir nicht gefällt.");
+ grusel(); await narr("Unten, durch das Fenster: Im Teich des Wintergartens kräuselt sich das Wasser. Ringe, im Takt. Als sänge jemand darunter mit.");
+ note("Hélènes Notenheft: Wer Cassildas Lied spielt, bewegt das Wasser im Wintergarten."); if(!await skill("Stabilität",ST.sta)) await sanity(1); await tick(2); }
+async function spiegelAuf(){ const F=ST.flags; await walkTo(128,118); setFace("me","back"); if(F.spiegelAuf) return ACT.og_helene["look:spiegel"]();
+ F.spiegelAuf=1; grusel(); shake=performance.now();
+ await narr("Ich ziehe das Laken herunter. Im Spiegel ist das Zimmer nass. Wasser steht knöcheltief, Algen auf dem Teppich – und auf dem Bett sitzt eine Frau mit dem Rücken zu mir. Blondes Haar, tropfend.");
+ await narr("Ich drehe mich um. Das Bett ist leer und trocken. Im Spiegel beginnt die Frau, den Kopf zu wenden –");
+ await say(ME(),"Ich sehe weg. Ich sehe rechtzeitig weg."); note("Hélènes Spiegel: das Zimmer nass, eine Frau auf dem Bett.");
+ if(!await skill("Stabilität",ST.sta)) await sanity(roll(1,6)); else await sanity(1); await tick(2); }
+async function frisiertisch(){ const F=ST.flags; await walkTo(128,118); setFace("me","back");
+ if(F.helbriefGen) return say(ME(),"Die Schublade ist leer. Nur ein vertrockneter Veilchenstrauß.");
+ if(!F.frisierVersucht){ F.frisierVersucht=1; await say(ME(),"Die Schublade klemmt. Ich ziehe – ein doppelter Boden?"); }
+ if(!await skill("Verborgenes erkennen",SPOT[ST.char]+15)){ await tick(1); return say(ME(),"Haarnadeln, Bänder, ein Puderquast. Nichts. Und doch klemmt sie, als läge darunter noch etwas."); }
+ F.helbriefGen=1; addItem("helbrief");
+ await narr("Unter einem losen Brett: ein Briefbogen, blassblau, mit einem Wasserfleck. Ein unvollendeter Brief an Sébastien, datiert 4. August 1922.");
+ await say("helene","„Wenn Du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“",{voice:"helene_brief"});
+ note("Hélènes Brief (4. August 1922): „Wenn Du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“ – ein Hebel gegen Vautrin."); await tick(2); }
+
+/* ---------- O4 Gästezimmer (Madame Duclos) ---------- */
+ROOMS.og_gast={bg:"og_gast",music:"winter",musvol:0.35,name:"Gästezimmer",
+ walk:[[2,108],[122,108],[122,136],[220,136],[220,108],[318,108],[318,143],[2,143]], scale:[108,0.82,144,1.04],
+ hot:[
+  {id:"bett",n:"Bett mit gelbem Kleid",r:[124,30,218,128],walk:[170,140],face:"back"},
+  {id:"nacht",n:"Nachttisch",r:[98,58,124,96],walk:[112,112],face:"back"},
+  {id:"kommode",n:"Kommode",r:[250,70,320,124],walk:[244,118],face:"right"},
+  {id:"blumen",n:"Blumen",r:[0,52,36,96],walk:[28,112],face:"left"},
+  {id:"fenster",n:"Fenster",r:[30,0,84,96],walk:[56,112],face:"back"},
+  {id:"flur",n:"Zum Flur",r:[0,112,8,144],walk:[6,130],face:"left",exit:true}],
+ enter:async()=>{ if(!ST.flags.o4Intro){ ST.flags.o4Intro=1; await narr("Ein Gästezimmer voller Blumen, die alle zum Fenster hin welken. Auf dem Nachttisch eine braune Flasche, auf dem Bett ein Abendkleid in Gelb."); } await k5Raum(); }};
+ACT.og_gast={
+ "use:flur":async()=>{ await walkTo(6,130); await fadeOut(); await gotoRoom("og_flur",[160,106],"front"); },
+ "look:bett":()=>say(ME(),"Ein gelbes Abendkleid, ausgebreitet wie für eine Braut. Daneben ein Paar Handschuhe – und eine Fotografie: ein junger Offizier, 1914."),
+ "look:nacht":async()=>{ await say(ME(),"Laudanum. Die Flasche ist fast leer. Daneben ein Stapel Briefe, alle an „Henri“ – ihren Mann. Alle datiert nach dem 1. Oktober 1925.");
+  if(!ST.flags.duclosBriefe){ ST.flags.duclosBriefe=1; await say(ME(),"Jeder Brief endet gleich: „Bald, Henri. Am Samstag.“"); await say(ME(),line({albers:"Laudanum, fast leer. Sie hat seit Tagen kaum geschlafen. Und heute ist Samstag.",default:"Heute ist Samstag."}));
+   note("Madame Duclos’ Briefe an ihren gefallenen Mann: „Bald, Henri. Am Samstag.“ – sie will heute Nacht zum See."); await tick(1); } },
+ "open:nacht":()=>ACT.og_gast["look:nacht"](),
+ "look:kommode":()=>say(ME(),"Ein Schmuckkästchen, offen. Perlen, eine Brosche – und ein Ehering, der viel zu groß für ihre Finger ist. Seiner."),
+ "take:kommode":()=>say(ME(),"Ich nehme nichts. Sie hat schon genug verloren."),
+ "look:blumen":()=>say(ME(),"Rosen, Lilien, Chrysanthemen. Frisch geschnitten, und doch welken sie alle in eine Richtung: zum Fenster. Zum Teich."),
+ "look:fenster":()=>say(ME(),"Unten der Wintergarten. Durch das Glas ein grünliches Schimmern.")};
+
+/* ---------- O5 Badezimmer ---------- */
+ROOMS.og_bad={bg:"og_bad",music:"keller",musvol:0.5,name:"Badezimmer",
+ walk:[[56,106],[318,106],[318,143],[2,143],[2,118],[56,118]], scale:[106,0.82,144,1.04],
+ hot:[
+  {id:"wanne",n:"Badewanne",r:[120,62,262,104],walk:[190,112],face:"back"},
+  {id:"spiegel",n:"Spiegel",r:[12,6,46,52],walk:[40,122],face:"back"},
+  {id:"becken",n:"Waschbecken",r:[4,60,50,112],walk:[40,122],face:"back"},
+  {id:"fenster",n:"Fenster",r:[128,0,178,20],walk:[150,112],face:"back"},
+  {id:"flur",n:"Zum Flur",r:[0,124,8,144],walk:[6,134],face:"left",exit:true}],
+ enter:async()=>{ if(!ST.flags.o5Intro){ ST.flags.o5Intro=1; await narr("Weiße Kacheln, eine Wanne auf Löwenfüßen. Die Wanne ist voll. Das Wasser ist schwarz und riecht nach Teich."); } await k5Raum(); }};
+ACT.og_bad={
+ "use:flur":async()=>{ await walkTo(6,134); await fadeOut(); await gotoRoom("og_flur",[210,106],"front"); },
+ "look:wanne":()=>say(ME(),"Schwarzes Wasser bis zum Rand. Kein Spiegelbild darin. Nicht einmal das Licht vom Fenster."),
+ "use:wanne":()=>wanneGreifen(), "take:wanne":()=>wanneGreifen(),
+ "open:wanne":async()=>{ if(ST.flags.stoepsel) return say(ME(),"Ich fasse den Stöpsel nicht noch einmal an."); ST.flags.stoepsel=1; await narr("Ich ziehe an der Kette des Stöpsels. Es gurgelt – dann steigt das Wasser. Einen Fingerbreit. Es läuft nicht ab. Es kommt herauf."); grusel(); await tick(1); },
+ "look:spiegel":async()=>{ if(!ST.flags.badSpiegel){ ST.flags.badSpiegel=1; grusel(); await narr("Der Spiegel ist beschlagen, obwohl das Wasser eiskalt ist. Langsam erscheinen Buchstaben, von innen geschrieben, wie mit einem Finger:"); await say(ME(),"„NE LE SUIS PAS“ – „Folge ihm nicht.“ Dann läuft das Wasser herunter, und es ist nur ein Spiegel."); note("Badezimmerspiegel: „Folge ihm nicht.“"); return; } await say(ME(),"Nur ein beschlagener Spiegel. Ich wische nicht darüber."); },
+ "look:becken":()=>say(ME(),"Ein Waschbecken mit Messinghähnen. Im Abfluss: ein blondes Haar, lang wie mein Arm."),
+ "use:becken":()=>say(ME(),"Ich drehe den Hahn auf. Es kommt Wasser – klar. Ich bin seltsam dankbar dafür."),
+ "look:fenster":()=>say(ME(),"Milchglas. Dahinter Mondlicht.")};
+async function wanneGreifen(){ const F=ST.flags; await walkTo(190,112); setFace("me","back"); if(F.wanneGegriffen) return say(ME(),"Nein. Nie wieder.");
+ F.wanneGegriffen=1; grusel(); await narr("Ich tauche die Hand ein. Kalt bis auf die Knochen. Ich greife tiefer, bis zur Schulter – der Boden der Wanne ist nicht zu ertasten.");
+ await narr("Irgendwo unten im Haus, durch zwei Stockwerke, höre ich Wasser schwappen. Im selben Takt wie meine Hand.");
+ note("Die Wanne im Bad hat keinen Boden – das Wasser ist mit dem Teich im Wintergarten verbunden.");
+ if(!await skill("Stabilität",ST.sta)) await sanity(roll(1,3)); await tick(1); }
+
+/* ---------- O6 Dachboden ---------- */
+ROOMS.og_dach={bg:"og_dach",music:"erkunden",musvol:0.4,name:"Dachboden",
+ walk:[[2,112],[88,112],[88,124],[226,124],[250,110],[318,110],[318,143],[2,143]], scale:[110,0.82,144,1.04],
+ hot:[
+  {id:"plaene",n:"Bauzeichnungen",r:[96,52,214,82],walk:[160,128],face:"back"},
+  {id:"taschen",n:"Werkzeugtaschen",r:[60,92,140,122],walk:[100,128],face:"back"},
+  {id:"jacke",n:"Zimmermannsjacke",r:[74,18,96,74],walk:[86,116],face:"back"},
+  {id:"kisten",n:"Kisten",r:[226,40,300,98],walk:[260,114],face:"back"},
+  {id:"fenster",n:"Rundfenster",r:[100,0,136,32]},
+  {id:"luke",n:"Dachluke",r:[262,112,320,144],walk:[286,130],face:"front",exit:true}],
+ enter:async()=>{ if(!ST.flags.o6Intro){ ST.flags.o6Intro=1; await narr("Staub, Dachbalken, Kisten. Hier oben stehen die Reste der Baustelle: Werkzeugtaschen, Zeichnungen, eine Zimmermannsjacke an einem Nagel."); } await k5Raum(); }};
+ACT.og_dach={
+ "use:luke":async()=>{ await walkTo(286,130); await fadeOut(); await gotoRoom("og_flur",[300,108],"left"); },
+ "look:taschen":async()=>{ await say(ME(),"Drei Werkzeugtaschen aus Leder, mit eingebrannten Namen: J. MOREL. A. PETIT. L. ROUX. Darin noch Hobel und Stemmeisen, sauber eingefettet. Niemand hat sie je abgeholt.");
+  if(!ST.flags.rouxTasche){ ST.flags.rouxTasche=1; note("Dachboden: Werkzeugtaschen der Bühnenarbeiter, nie abgeholt – darunter L. ROUX."); await say(ME(),line({marchand:"Roux. Wie Colette Roux, die Kellnerin. Das ist kein Zufall.",default:"L. Roux. Den Namen habe ich heute schon einmal gehört."})); await tick(1); } },
+ "look:jacke":()=>say(ME(),"Eine Zimmermannsjacke aus Cord. In der Brusttasche ein Bleistift, mit dem Messer angespitzt, und ein Zettel: „Samedi – paie“. Zahltag. Er ist nie gekommen."),
+ "look:plaene":()=>bauplaene(), "use:plaene":()=>bauplaene(), "take:plaene":()=>bauplaene(),
+ "look:kisten":()=>say(ME(),"Kisten mit Messinggriffen, Theaterscheinwerfer, Reste von goldenem Stuck. Auf einer Kiste: „THÉÂTRE – NE PAS OUVRIR“. Sie ist leer."),
+ "look:fenster":()=>say(ME(),"Ein rundes Fenster wie ein Bullauge. Mondlicht fällt herein und zeichnet ein Kreuz auf den Boden.")};
+async function bauplaene(){ const F=ST.flags; if(F.plaeneGelesen) return say(ME(),"Die Pläne des Theaters. Sicherungskasten, Falltür, Tunnel. Ich habe mir alles gemerkt.");
+ await walkTo(160,128); setFace("me","back");
+ const ok=await skill(ST.char==="morrow"?"Mechanische Reparaturen":"Bibliotheksnutzung",ST.char==="morrow"?65:ST.char==="ashby"?65:50);
+ if(!ok){ await tick(1); return say(ME(),"Linien über Linien, Maße, französische Abkürzungen. Ich verstehe nur: Hier ist irgendwo ein Keller unter dem Keller."); }
+ F.plaeneGelesen=1; F.tunnelHinweis=1;
+ await narr("Die Baupläne des Privattheaters. Mit rotem Stift eingezeichnet: der Sicherungsraum K5 neben dem Kellergang, eine Falltür in der Bühne direkt neben dem Souffleurkasten – und hinter dem Weinkeller eine gestrichelte Linie: „ancien souterrain – Seine, 300 m“.");
+ note("Bauzeichnungen: Sicherungsraum (K5) am Kellergang, Falltür neben dem Souffleurkasten, alter Schmugglertunnel hinter dem Weinkeller bis zur Seine – ein Fluchtweg."); await tick(2); }
+
+/* ---------- K1 Kellergang ---------- */
+ROOMS.kellergang={get bg(){ return ST.flags.dunkel?"kellergang_dunkel":"kellergang"; },music:"keller",musvol:0.7,name:"Kellergang",
+ walk:[[2,100],[318,100],[318,143],[2,143]], scale:[100,0.78,144,1.04],
+ hot:[
+  {id:"wendel",n:"Wendeltreppe zur Küche",r:[0,14,30,100],walk:[26,110],face:"left"},
+  {id:"laterne",n:"Petroleumlaterne",r:[36,24,48,46],walk:[42,104],face:"back"},
+  {id:"k2",n:"Tür: Probebühne",r:[58,26,86,96],walk:[72,104],face:"back"},
+  {id:"k3",n:"Tür: Kulissenlager",r:[98,38,130,98],walk:[114,104],face:"back"},
+  {id:"k5",n:"Tür mit Warnschild",r:[144,50,170,98],walk:[157,104],face:"back"},
+  {id:"k6",n:"Gittertür: Weinkeller",r:[184,30,232,98],walk:[208,104],face:"back"},
+  {id:"k4",n:"Gang zur Unterbühne",r:[250,30,300,100],walk:[274,104],face:"back",exit:true}],
+ enter:async()=>{ if(!ST.flags.k1Intro){ ST.flags.k1Intro=1; await narr("Eine eiserne Wendeltreppe führt in einen kühlen Kellergang. An einem Haken hängt eine Petroleumlaterne. Vier Türen, ein dunkler Durchgang.");
+  await sleep(300); await narr("Aus der Tiefe summt jemand leise eine Melodie. Sie kommt aus Richtung des Kulissenlagers."); } await k5Raum(); }};
+ACT.kellergang={
+ "use:wendel":async()=>{ if(ST.flags.k6&&STUFE()>=2&&!ST.flags.spielEnde) return say(ME(),"Die Tür oben an der Wendeltreppe ist zu. Jemand hat einen Stuhl unter die Klinke gestellt."); await walkTo(26,110); await fadeOut(); await gotoRoom("kueche",[262,130],"left"); },
+ "look:wendel":()=>say(ME(),"Die Wendeltreppe hinauf in die Küche."),
+ "look:laterne":()=>say(ME(),"Eine Petroleumlaterne. Sie brennt – jemand war vor kurzem hier."),
+ "take:laterne":()=>say(ME(),"Ich lasse sie hängen. Wenn sie fehlt, weiß jeder, dass jemand hier unten ist."),
+ "look:k2":()=>say(ME(),"Eine Bogentür aus Eichenholz. Auf einem Emailleschild: „SALLE DE RÉPÉTITION“."), "use:k2":()=>kTuer("probebuehne",72), "open:k2":()=>kTuer("probebuehne",72),
+ "look:k3":()=>say(ME(),"Eine Brettertür: „DÉCORS“. Von hier kommt das Summen."), "use:k3":()=>kTuer("kulissenlager",114), "open:k3":()=>kTuer("kulissenlager",114),
+ "look:k5":()=>say(ME(),"Eine niedrige Stahltür mit einem gelben Blitz: „DANGER – ÉLECTRICITÉ“."), "use:k5":()=>kTuer("sicherungen",157), "open:k5":()=>kTuer("sicherungen",157),
+ "look:k6":()=>say(ME(),ST.flags.cavOffen?"Die Gittertür zum Weinkeller. Offen.":"Eine schwere Gittertür. Dahinter Weinregale bis zur Decke. Abgeschlossen – das Schloss ist neu."),
+ "use:k6":()=>cavTuer(), "open:k6":()=>cavTuer(), "use:k6:kellerschl":()=>cavTuer(true), "use:k6:haarnadel":()=>cavTuer(false,true),
+ "look:k4":()=>say(ME(),"Ein niedriger Durchgang, gestützt von Balken. Dahinter: die Unterbühne."),
+ "use:k4":async()=>{ await walkTo(274,104); await fadeOut(); await gotoRoom("unterbuehne",[296,130],"left"); }};
+async function kTuer(r,x){ await walkTo(x,104); setFace("me","back"); sfx("knarr"); await tick(1); await fadeOut(); await gotoRoom(r,{probebuehne:[20,130],kulissenlager:[24,132],sicherungen:[96,128]}[r],"right"); }
+async function cavTuer(key,pick){ const F=ST.flags; await walkTo(208,104); setFace("me","back");
+ if(!F.cavOffen){
+  if(key){ F.cavOffen=1; sfx("klack"); await say(ME(),"Der Kellerschlüssel aus der Küche passt. Das Gitter quietscht."); }
+  else if(F.wkIntro){ F.cavOffen=1; await say(ME(),"Von innen kenne ich den Riegel schon. Ich greife durch das Gitter und schiebe ihn zurück."); }
+  else if(pick){ if(await skill("Schließtechnik",LOCK[ST.char])){ F.cavOffen=1; await say(ME(),"Ein neues Schloss, aber billig. Es gibt nach."); } else { await tick(1); return say(ME(),"Das Schloss ist zu gut für eine Haarnadel."); } }
+  else return say(ME(),"Abgeschlossen. Der Schlüssel dafür hängt sicher irgendwo im Haus – bei dem Personal."); }
+ await tick(1); await fadeOut(); await gotoRoom("weinkeller",[300,128],"left"); }
+
+/* ---------- K2 Probebühne ---------- */
+ROOMS.probebuehne={bg:"probebuehne",music:"unter",musvol:0.5,name:"Probebühne",
+ walk:[[2,100],[318,100],[318,143],[2,143]], scale:[100,0.8,144,1.04],
+ hot:[
+  {id:"pult",n:"Notenpult",r:[118,64,142,100],walk:[130,112],face:"back"},
+  {id:"podest",n:"Podest",r:[56,92,226,126],walk:[100,118],face:"back"},
+  {id:"stuehle",n:"Zwei Stühle",r:[84,74,170,100],walk:[160,110],face:"back"},
+  {id:"gestalt",n:"Fleck an der Wand",r:[164,22,192,92],walk:[178,104],face:"back"},
+  {id:"kiste",n:"Requisitenkiste",r:[8,94,48,124],walk:[52,124],face:"left"},
+  {id:"bilder",n:"Alte Kulissen",r:[0,10,56,90],walk:[40,104],face:"left"},
+  {id:"gang",n:"Zum Kellergang",r:[0,124,6,144],walk:[6,134],face:"left",exit:true}],
+ enter:async()=>{ if(!ST.flags.k2Intro){ ST.flags.k2Intro=1; await narr("Ein halbrundes Podest vor einer nackten Ziegelwand, alte Kulissen, zwei Stühle. Eine Glühbirne. An der Wand, neben dem Podest, ein heller Fleck – als hätte dort jahrelang jemand gestanden.");
+  if(!ST.flags.k4&&!ST.flags.k5){ grusel(); await narr("Im Halbdunkel stehen acht Gestalten, das Gesicht zur Wand. Sie bewegen sich nicht. Ich wage nicht, das Licht anzumachen."); } } await k5Raum(); }};
+ACT.probebuehne={
+ "use:gang":async()=>{ await walkTo(6,134); await fadeOut(); await gotoRoom("kellergang",[72,106],"front"); },
+ "look:pult":()=>regiebuch(), "take:pult":()=>regiebuch(), "use:pult":()=>regiebuch(),
+ "look:podest":()=>say(ME(),"Abgetretene Dielen. Mit Kreide Markierungen: Kreuze für die Schauspieler. Ich zähle acht – und ein neuntes, später dazugemalt, zwischen Cassilda und dem Fenster."),
+ "look:stuehle":()=>say(ME(),"Zwei Stühle, einander zugewandt. Für Cassilda und Camilla."),
+ "look:gestalt":async()=>{ await say(ME(),"Ein heller Umriss auf den Ziegeln, mannshoch. Wie der Schatten eines Bildes, das lange dort hing. Nur dass hier nie ein Bild hing."); if(!ST.flags.k2Fleck){ ST.flags.k2Fleck=1; grusel(); await narr("Je länger ich hinsehe, desto mehr scheint der Umriss den Kopf zu neigen."); if(!await skill("Stabilität",ST.sta)) await sanity(1); } },
+ "look:kiste":()=>say(ME(),"Eine Requisitenkiste: Pappkronen, ein Holzschwert, ein Spiegel ohne Glas, Theaterblut in Flaschen."),
+ "open:kiste":()=>ACT.probebuehne["look:kiste"](),
+ "look:bilder":()=>say(ME(),"Alte Kulissen, an die Wand gelehnt: ein Fenster auf eine Stadt aus Türmen, gemalt und übermalt, immer wieder.")};
+async function regiebuch(){ const F=ST.flags; await walkTo(130,112); setFace("me","back");
+ if(F.regieGelesen) return say(ME(),"Das Regiebuch. „Er kam von selbst.“ Ich lese es nicht noch einmal.");
+ F.regieGelesen=1; grusel();
+ await narr("Auf dem Pult: ein Regiebuch mit Vautrins Notizen, in enger, schräger Schrift.");
+ await say(ME(),"„Dritte Probe. Er kam von selbst. Stand einfach da, zwischen Cassilda und dem Fenster. Keiner hat ihn gerufen. – Morgen ohne Licht proben.“");
+ note("Regiebuch in der Probebühne: Bei der dritten Probe stand der Neunte von selbst auf der Bühne – „Keiner hat ihn gerufen.“");
+ if(!await skill("Stabilität",ST.sta)) await sanity(roll(1,3)); await tick(2); }
+
+/* ---------- K3 Kulissenlager ---------- */
+ROOMS.kulissenlager={bg:"kulissenlager",music:"keller",musvol:0.6,name:"Kulissenlager",
+ walk:[[2,112],[318,112],[318,143],[2,143]], scale:[112,0.86,144,1.04],
+ hot:[
+  {id:"lucien",n:"Sitzender Arbeiter",r:[86,50,140,112],walk:[120,122],face:"back"},
+  {id:"jacques",n:"Liegender Arbeiter",r:[176,64,252,112],walk:[214,122],face:"back"},
+  {id:"leinwand",n:"Bemalte Leinwände",r:[150,10,290,64],walk:[220,116],face:"back"},
+  {id:"kisten",n:"Kisten",r:[0,40,40,120],walk:[40,124],face:"left"},
+  {id:"gang",n:"Zum Kellergang",r:[0,124,6,144],walk:[6,134],face:"left",exit:true}],
+ enter:async()=>{ if(!ST.flags.k3Intro){ ST.flags.k3Intro=1; await narr("Bemalte Leinwände stapeln sich an den Wänden. Zwischen Kisten sitzen zwei Männer in Arbeitskleidung, als würden sie Pause machen.");
+  await sleep(500); grusel(); await narr("Sie atmen nicht. Das Summen hat aufgehört, als ich die Tür geöffnet habe.");
+  if(!await skill("Stabilität",ST.sta)) await sanity(roll(1,6)); else await sanity(1); } await k5Raum(); }};
+ACT.kulissenlager={
+ "use:gang":async()=>{ await walkTo(6,134); await fadeOut(); await gotoRoom("kellergang",[114,106],"front"); },
+ "look:lucien":async()=>{ await say(ME(),"Ein junger Mann, kaum zwanzig. Seit Monaten tot und doch nicht verwest. Keine Wunden – das Herz hat einfach aufgehört. In der Hand ein Programmheft, bei der Besetzung aufgeschlagen.");
+  if(!ST.flags.k3Prog){ ST.flags.k3Prog=1; await say(ME(),"Die Besetzungsliste. Acht Namen. Darunter, in Bleistift, eine neunte Zeile: „Le Frère inconnu …… lui-même“."); note("Kulissenlager: zwei tote Bühnenarbeiter, seit Monaten. Im Programmheft eine neunte Rolle: „Le Frère inconnu – lui-même“."); } },
+ "take:lucien":()=>lucienJacke(), "open:lucien":()=>lucienJacke(), "use:lucien":()=>lucienJacke(),
+ "look:jacques":()=>say(ME(),"Ein älterer Mann, an die Kisten gelehnt, die Mütze über den Augen. Auf seiner Blechmarke: „J. MOREL – Charpentier“. Er hält ein Programmheft wie der andere."),
+ "take:jacques":()=>say(ME(),"In seinen Taschen: ein halbes Paket Gauloises, ein Rosenkranz. Ich lasse ihm beides."),
+ "look:leinwand":()=>say(ME(),"Thronsaal, Säulen, ein Fenster auf eine Stadt aus Türmen. Auf einer Leinwand ein Schloss am See, und am Ufer eine kleine gelbe Gestalt, die auf dem Original nicht war."),
+ "look:kisten":()=>say(ME(),"Kisten mit Schablonen und Farbtöpfen. Aufschrift: „VILLA CLAIRE · DÉCORS“.")};
+async function lucienJacke(){ const F=ST.flags; await walkTo(120,122); setFace("me","back");
+ if(F.mitgliedGen) return say(ME(),"Ich habe ihm genug genommen.");
+ if(!await skill("Verborgenes erkennen",SPOT[ST.char]+20)){ await tick(1); return say(ME(),"Ich taste seine Jacke ab. Kalt und steif. Nichts – oder ich traue mich nicht, gründlich zu suchen."); }
+ F.mitgliedGen=1; addItem("mitgliedsbuch");
+ await narr("In der Innentasche: ein rotes Mitgliedsbuch des Syndikats. Lucien Roux, Zimmermann, 23 Jahre. Dazwischen ein Foto: Lucien, lachend, neben einem Mädchen mit Schürze.");
+ await say(ME(),"Das Mädchen ist Colette. Die Kellnerin. Ihr Bruder ist nie nach Belgien gegangen."); note("Lucien Roux, toter Bühnenarbeiter im Kulissenlager, ist Colettes Bruder – ihr Motiv. Sein Mitgliedsbuch könnte sie umstimmen."); await tick(2); }
+ACT.all["give:colette:mitgliedsbuch"]=async()=>{ const F=ST.flags; if(F.colLucien) return say("colette","Sie hat das Buch schon in der Schürze. Sie sieht mich nicht mehr an.");
+ F.colLucien=1; F.colVertraut=1; F.colTrust=1; removeItem("mitgliedsbuch");
+ await narr("Sie nimmt das Buch. Sie weint nicht. Sie wird ganz still.");
+ const p="„Lucien war dreiundzwanzig. Zimmermann. Er hat das Theater mitgebaut, und dann war er weg.“";
+ await say("colette",p,{voice:"colette_lucien",parts:[[0,p],[7.4,"„Die Polizei sagt, er ist nach Belgien gegangen. Lucien ist nie in seinem Leben in Belgien gewesen.“"]]});
+ await say("colette","„Wo ist er?“ – Ich sage es ihr. Sie nickt, lange. „Dann weiß ich jetzt, wofür. Nicht für die Minister. Für ihn.“");
+ note("Colette hat Luciens Mitgliedsbuch. Sie vertraut mir – vielleicht lässt sie die Gäste vorher hinaus."); };
+
+/* ---------- K5 Sicherungsraum (Sicherungskasten hierher verlegt) ---------- */
+ROOMS.sicherungen={get bg(){ return ST.flags.dunkel?"sicherungen_dunkel":"sicherungen"; },music:"unter",musvol:0.7,name:"Sicherungsraum",
+ walk:[[86,110],[248,110],[248,118],[318,120],[318,143],[2,143],[2,132],[82,130]], scale:[110,0.84,144,1.04],
+ hot:[
+  {id:"kasten",n:"Sicherungskasten",r:[134,36,200,82],walk:[166,116],face:"back"},
+  {id:"kohle",n:"Kohlenkisten",r:[0,54,80,128],walk:[86,130],face:"left"},
+  {id:"kisten",n:"Kisten „VILLA“",r:[250,28,312,116],walk:[244,124],face:"right"},
+  {id:"gang",n:"Zum Kellergang",r:[22,0,64,54],walk:[90,114],face:"back",exit:true}],
+ props(){ return ST.flags._versteckt5?[{y:131,f:()=>patch(ROOMS.sicherungen.bg,[0,56,82,74])}]:[]; },
+ enter:async()=>{ if(!ST.flags.k5Intro){ ST.flags.k5Intro=1; await narr("Ein Raum mit Kohlenkisten und einem großen Sicherungskasten an der Wand. Dicke Kabel laufen in die Decke – zum Haus, zur Küche, zum Theater."); } await k5Raum(); }};
+ACT.sicherungen={
+ "use:gang":async()=>{ await walkTo(90,114); await fadeOut(); await gotoRoom("kellergang",[157,106],"front"); },
+ "look:kasten":()=>say(ME(),"Der Hauptsicherungskasten: sechs Porzellansicherungen und ein großer Hebel. Unter den Sicherungen leere Emailleschilder – niemand hat sie beschriftet."),
+ "use:kasten":()=>kastenOeffnen(), "open:kasten":()=>kastenOeffnen(),
+ "use:kasten:sicherung":async()=>{ removeItem("sicherung"); ST.flags.dunkel=0; await say(ME(),"Ich drehe die Sicherung wieder ein. Oben flammt das Licht auf."); },
+ "look:kohle":()=>say(ME(),"Zwei große Kohlenkisten aus Holz. Dahinter ist gerade genug Platz für einen Menschen, der sich klein macht."),
+ "look:kisten":()=>say(ME(),"Holzkisten, gestapelt: „VILLA“. Ersatzglühbirnen, Kabelrollen, Porzellansicherungen in Holzwolle.")};
+/* Unterbühne: der Kasten dort ist nur noch ein Verteiler */
+{ const U=ROOMS.unterbuehne.hot.find(h=>h.id==="kasten"); if(U) U.n="Verteilerkasten";
+  ROOMS.unterbuehne.hot.push({id:"kgang",n:"Zum Kellergang",r:[312,112,320,144],walk:[314,128],face:"right",exit:true}); }
+ACT.unterbuehne["look:kasten"]=()=>say(ME(),"Ein Verteilerkasten. Die Leitungen laufen durch die Wand hinüber zum Sicherungsraum am Kellergang. Hier lässt sich nichts schalten.");
+ACT.unterbuehne["use:kasten"]=ACT.unterbuehne["open:kasten"]=()=>say(ME(),"Hier sind nur Klemmen und Kabel. Die Sicherungen sitzen nebenan, im Sicherungsraum am Kellergang.");
+ACT.unterbuehne["use:kasten:sicherung"]=()=>say(ME(),"Die Sicherung gehört in den Hauptkasten im Sicherungsraum.");
+ACT.unterbuehne["use:kgang"]=async()=>{ await walkTo(314,128); await fadeOut(); await gotoRoom("kellergang",[274,106],"front"); };
+/* Weinkeller: zweiter Ausgang zum Kellergang */
+ROOMS.weinkeller.hot.push({id:"kgang",n:"Gittertür zum Kellergang",r:[312,104,320,144],walk:[314,128],face:"right",exit:true});
+ACT.weinkeller["use:kgang"]=async()=>{ ST.flags.cavOffen=1; await walkTo(314,128); await fadeOut(); await gotoRoom("kellergang",[208,106],"front"); };
+
+/* Licht aus – jetzt im Sicherungsraum */
+async function lichtAus(){ const F=ST.flags; F.dunkel=1; addItem("sicherung"); F.spielPause=1; sfx("klack");
+ await narr("Ich drehe die Sicherung heraus. Durch die Decke: ein Aufschrei aus vierzig Kehlen – und dann Dunkelheit, so vollständig, dass das Lied mitten im Wort abbricht.");
+ await narr("Schritte im Kellergang. Jemand Schweres kommt, flucht auf Französisch und schlägt ein Streichholz an. Der Souffleur. Er sucht den Sicherungskasten.");
+ const k=await choose([{t:"(Hinter die Kohlenkisten)",k:"hide",silent:1},{t:"(Stehen bleiben)",k:"stay",silent:1}]);
+ if(k==="hide"){ await walkTo(40,131); setFace("me","back"); F._versteckt5=1; }
+ mkActor("souffleur",{spr:"souffleur",x:72,y:110,face:"front",name:"Souffleur",col:"#e8e0d0",alpha:0});
+ await anim(700,p=>{ if(actors.souffleur) actors.souffleur.alpha=p; }); if(actors.souffleur) delete actors.souffleur.alpha;
+ if(k==="hide"){ await walkActor("souffleur",166,118,"back");
+  await narr("Er tastet über die Sicherungen, zählt mit den Fingern, findet die leere Fassung – und brüllt. Die Sicherung liegt in meiner Tasche."); F.souffleurUnten=1;
+  await walkActor("souffleur",246,124,"right"); await narr("Fluchend stapft er zu den Kisten und wühlt nach Ersatz. Er steht mit dem Rücken zu mir.");
+  delete F._versteckt5; await say(ME(),"Jetzt. Oben ist der Souffleurkasten leer – und die Falltür ist in der Unterbühne."); return; }
+ await walkActor("souffleur",120,122,"left"); await narr("Das Streichholz findet mein Gesicht. Eine Hand, groß wie ein Spaten, packt mich am Kragen.");
+ if(FIST[ST.char]>=50&&await skill("Faustkampf",FIST[ST.char])){ await narr("Ich ramme ihm den Ellbogen unters Kinn. Er taumelt gegen die Kohlenkisten und bleibt liegen."); F.souffleurUnten=1; return; }
+ await narr("Er schleudert mich gegen die Wand. Als ich wieder sehen kann, ist er weg – mit dem Streichholz. Oben schreien sie immer noch."); await sanity(2); delete actors.souffleur;
+ F.spielEnde=1; F.manuWeg=1; F.endeTyp=6; await narr("Das Stück ist vorbei. Im Dunkeln. Aber irgendwo da oben trägt jemand ein Buch in gelbem Leinen hinaus."); await fluchtWahl(); }
+
+/* ---------- Villa-Übersichtskarte (Taste K oder „◈ Karte“) ---------- */
+const VKARTE={
+ eg:{t:"Erdgeschoss",rooms:{auffahrt:[152,24,"Auffahrt"],theatergang:[56,52,"Theatergang"],vtheater:[8,52,"Theater"],garderobe:[56,80,"Garderobe"],halle:[152,52,"Halle"],kueche:[200,52,"Küche"],garage:[248,52,"Garage"],
+  speise:[104,80,"Speisesaal"],salon:[152,80,"Salon"],galerie:[200,80,"Galerie"],bibliothek:[248,80,"Bibliothek"],wintergarten:[152,108,"Wintergarten"],arbeitszimmer:[248,108,"Arbeitszimmer"]},
+  links:[["auffahrt","halle"],["halle","theatergang"],["theatergang","vtheater"],["theatergang","garderobe"],["halle","kueche"],["kueche","garage"],["halle","salon"],["salon","speise"],["salon","galerie"],["galerie","bibliothek"],["salon","wintergarten"],["bibliothek","arbeitszimmer"],["speise","galerie",1]]},
+ og:{t:"Obergeschoss",rooms:{og_vautrin:[20,44,"Vautrin"],og_helene:[68,44,"Hélène"],og_gast:[116,44,"Gästezimmer"],og_bad:[164,44,"Bad"],wkammer:[212,44,"Wäsche"],og_dach:[260,44,"Dachboden"],og_flur:[20,80,"Galerieflur",280]},
+  links:[["og_vautrin","og_flur"],["og_helene","og_flur"],["og_gast","og_flur"],["og_bad","og_flur"],["wkammer","og_flur"],["og_dach","og_flur"]],
+  extra:[[20,112,"Haupttreppe ↓ Halle (bewacht)"],[200,112,"Dienstbotentreppe ↓ Küche"]]},
+ kg:{t:"Keller",rooms:{probebuehne:[20,44,"Probebühne"],kulissenlager:[76,44,"Kulissenlager"],sicherungen:[132,44,"Sicherungen"],weinkeller:[188,44,"Weinkeller"],unterbuehne:[244,44,"Unterbühne"],kellergang:[20,80,"Kellergang",268]},
+  links:[["probebuehne","kellergang"],["kulissenlager","kellergang"],["sicherungen","kellergang"],["weinkeller","kellergang"],["unterbuehne","kellergang"],["weinkeller","unterbuehne"]],
+  extra:[[20,112,"Wendeltreppe ↑ Küche"],[220,112,"Wendeltreppe ↑ Theatergang"]]}};
+function vEtage(r){ for(const k of ["eg","og","kg"]) if(VKARTE[k].rooms[r]) return k; return null; }
+let karteEtage="eg";
+{ const _go=gotoRoom; gotoRoom=async function(r,pos,face){ ST.seen=ST.seen||{}; ST.seen[r]=1; return _go(r,pos,face); }; }
+function karteDa(){ return mode==="play"&&!dlg&&!!vEtage(ST.room); }
+function drawKarte(now){ g.fillStyle="#0e0b08"; g.fillRect(0,0,px(W),px(H));
+ g.fillStyle="#d8c8a0"; g.fillRect(px(6),px(8),px(308),px(170)); g.fillStyle="#c8b48a"; g.fillRect(px(6),px(8),px(308),px(13));
+ txt("Villa Vautrin, Saint-Cloud",160,10,"#3a2410","center",8,false);
+ const hl=(x,y,w,h)=>mouse.x>=x&&mouse.x<x+w&&mouse.y>=y&&mouse.y<y+h;
+ ["eg","og","kg"].forEach((k,i)=>{ const x=14+i*52; const on=karteEtage===k; g.fillStyle=on?"#3a2410":"#b8a47a"; g.fillRect(px(x),px(160),px(48),px(11)); txt(VKARTE[k].t,x+24,161,on?"#ffe8a0":(hl(x,160,48,11)?"#5a3010":"#3a2410"),"center",6,false); });
+ const E=VKARTE[karteEtage], seen=ST.seen||{}, ctr=r=>{ const b=E.rooms[r]; return [b[0]+(b[3]||44)/2,b[1]+9]; };
+ g.strokeStyle="#6a5030"; g.lineWidth=px(1);
+ E.links.forEach(([a,b,curve])=>{ const [x1,y1]=ctr(a),[x2,y2]=ctr(b); g.beginPath(); if(curve){ g.moveTo(px(x1),px(y1+9)); g.quadraticCurveTo(px((x1+x2)/2),px(y1+62),px(x2),px(y2+9)); } else { g.moveTo(px(x1),px(y1)); g.lineTo(px(x2),px(y2)); } g.stroke(); });
+ Object.entries(E.rooms).forEach(([r,b])=>{ const [x,y,n,w0]=b, w=w0||44, cur=ST.room===r, s=seen[r]||cur||(r==="wkammer"&&seen.og_flur);
+  g.fillStyle=cur?"#e8c44a":s?"#f0e4c4":"#a89470"; g.fillRect(px(x),px(y),px(w),px(18)); g.strokeStyle=cur?"#8a2a10":"#3a2410"; g.strokeRect(px(x)+.5,px(y)+.5,px(w)-1,px(18)-1);
+  txt(s?n:"?",x+w/2,y+5,cur?"#3a1000":s?"#2a1c10":"#5a4a30","center",6,false); if(cur) txt("● hier",x+w/2,y+19,"#8a2a10","center",5,false); });
+ (E.extra||[]).forEach(([x,y,t])=>txt(t,x,y,"#5a4228","left",6,false));
+ if(karteEtage==="kg"&&ST.flags.tunnelOffen) txt("Tunnel → Seineufer",188,30,"#2a4a20","left",6,false);
+ txt("Schließen (K)",306,163,mouse.y>=158&&mouse.x>250?"#ffe060":"#3a2410","right",7,false); }
+function karteClick(){ if(mouse.y>=160&&mouse.y<171){ const i=Math.floor((mouse.x-14)/52); if(i>=0&&i<3&&mouse.x<170){ karteEtage=["eg","og","kg"][i]; return; } } mode="play"; }
+function karteOeffnen(){ karteEtage=vEtage(ST.room)||"eg"; mode="karte"; }
+addEventListener("keydown",e=>{ if((e.key==="k"||e.key==="K")){ if(mode==="karte"){ mode="play"; return; } if(karteDa()&&!sayResolve&&!busy) karteOeffnen(); } if(e.key==="Escape"&&mode==="karte") mode="play"; });
+
 applySongFx(); applySong16();
 // Grafiken vorladen
 ["auffahrt","halle","salon","club","ashcombe","speise","cine_london","cine_brief","cine_faehre","cine_zug","cine_zug_leer","titelbild","cine_meer","fx_schiff","fx_wellen","cine_bahn","fx_zug","zug","galerie","bibliothek","arbeitszimmer","wintergarten","fx_flamme_s","fx_flamme_l","cine_clubaussen","cine_lesezimmer","cine_ashcombe","cine_buch","cine_carcosa","mouffetard","mouffetard_offen","laden","laden_luke","hinterzimmer","keller","galerie_offen","galerie_halb","pr_katze","pr_katze_sprung","pr_leiter","puz_regal","puz_schloss","puz_tresor","puz_buch0","puz_buch1","puz_buch2","puz_buch3","puz_buch4","puz_buch5","gare","quai","theater","puz_stadtplan","pr_pass1_a","pr_pass1_b","pr_pass2_a","pr_pass2_b","pr_crowd0","pr_crowd1","pr_crowd2","pr_crowd3","pr_taube0","pr_taube1","pr_taube2","pr_taube3","pr_taube4","pr_tflug0","pr_tflug1","pr_tflug2","pr_tflug3"].forEach(img); ["fevrier","picard","junge","gaspard","portier","hale_act","marchand_act","morrow_act","albers_act","albers_L","albers_actL","albers_put","ashby_act","hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs","colette"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
 Object.entries(ITEMS).forEach(([k,I])=>img("it_"+(I.icon||k)));
-["cine_sturm","cine_explo_saal","cine_explo_villa","fx_landschaft","fx_bahnsteig","yard","leichenhalle","oxford","verlag","museum","highgate","puz_london","weinkeller2","pr_rollregal","theatergang","garderobe","unterbuehne","unterbuehne_dunkel","weinkeller","weinkeller_zu","vtheater","vtheater_akt1","vtheater_akt2","vtheater_dunkel","puz_sicherung","puz_bombe","puz_souffleur"].forEach(n=>img(n));
+["kueche","garage","og_flur","og_vautrin","og_helene","og_gast","og_bad","og_dach","kellergang","kellergang_dunkel","probebuehne","kulissenlager","sicherungen","sicherungen_dunkel","it_kellerschl","it_helschl","it_totenschein","it_helbrief","it_mitgliedsbuch","cine_sturm","cine_explo_saal","cine_explo_villa","fx_landschaft","fx_bahnsteig","yard","leichenhalle","oxford","verlag","museum","highgate","puz_london","weinkeller2","pr_rollregal","theatergang","garderobe","unterbuehne","unterbuehne_dunkel","weinkeller","weinkeller_zu","vtheater","vtheater_akt1","vtheater_akt2","vtheater_dunkel","puz_sicherung","puz_bombe","puz_souffleur"].forEach(n=>img(n));
 document.fonts&&document.fonts.load(`${8*S}px Px`);
 requestAnimationFrame(loop);
 </script>
