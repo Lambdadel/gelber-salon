@@ -1571,7 +1571,7 @@ function txt(t,x,y,col,align="center",size=8,outline=true){ g.font=`${size*S}px 
 function wrap(t,maxw,size=8){ g.font=`${size*S}px Px, monospace`; const words=t.split(" "); const lines=[]; let cur=""; for(const w of words){ const tt=cur?cur+" "+w:w; if(g.measureText(tt).width/S>maxw&&cur){ lines.push(cur); cur=w; } else cur=tt; } if(cur) lines.push(cur); return lines; }
 const FW=40, FH=80;
 // Schrittweite je Figur (aus der Fußspanne der Laufbilder): verhindert Rutschen/Ruckeln beim Seitwärtslaufen
-const SIDESTEP={adler:7,albers:9.2,ashby:9.2,brun:5,chauffeur:5,colette:6.5,diener:7,ellery:5.8,hale:9.2,leib:5,marchand:9.2,morrow:9.2,oberle:6.8,orlow:5,pembroke:5,riedel:6.5,riviere:5,summer:4,vautrin:9.2};
+const SIDESTEP={adler:9.2,albers:9.2,ashby:9.2,brun:5,chauffeur:5,colette:6.5,diener:7,ellery:5.8,hale:9.2,leib:5,marchand:9.2,morrow:9.2,oberle:6.8,orlow:5,pembroke:5,riedel:6.5,riviere:5,summer:4,vautrin:9.2};
 function frameOf(a,now){
  const side=a.face==="left"||a.face==="right";
  if(a.walking){ const st=Math.floor((a.dist||0)/(SIDESTEP[a.spr]||6.2)); if(side) return st%8; const nfb=FBN[a.spr]||6, s6=Math.floor((a.dist||0)/(nfb===4?6.2:4.6))%nfb; if(a.face==="back") return 19+s6; return 13+s6; }
