@@ -1461,9 +1461,9 @@ async function gotoRoom(r,pos,face){
  ST.room=r; const R=ROOMS[r]; Object.values(actors).forEach(a=>{ if(a.onArrive){ const f=a.onArrive; a.onArrive=null; try{ f(); }catch(_){} } }); if(walkResolve){ const f=walkResolve; walkResolve=null; f(); } actors={};
  mkActor("me",{spr:ST.char,x:pos[0],y:pos[1],face:face||"front",col:CHARS[ST.char].col});
  Object.entries(R.actors||{}).forEach(([id,o])=>mkActor(id,Object.assign({col:"#e8d8a0"},o)));
- if(R.prep) R.prep(); actors.riedel&&(actors.riedel.col="#d8d0ff"); actors.chauffeur&&(actors.chauffeur.col="#b8e0a0");
+  if(R.prep) R.prep(); k6Filter(); actors.riedel&&(actors.riedel.col="#d8d0ff"); actors.chauffeur&&(actors.chauffeur.col="#b8e0a0");
  img(R.bg); if(R.fg) img(R.fg); mode="play"; fade=1; fadeTarget=0; save(); if(R.music){ musPlay(R.music); musVol(R.musvol??1); } ambRoom(); lookAt=null;
- busy=true; await sleep(400); try{ if(R.enter) await R.enter(); } finally{ busy=false; }
+ busy=true; await sleep(400); try{ if(R.enter) await R.enter(); k6Filter(); } finally{ busy=false; }
 }
 function save(){ if(ST) localStorage.setItem("gs-adv-save",JSON.stringify({ST,pos:actors.me?[actors.me.x,actors.me.y]:null})); }
 async function load(){ const d=JSON.parse(localStorage.getItem("gs-adv-save")||"null"); if(!d) return false; ST=d.ST; ST.flags.intro=1; await gotoRoom(ST.room,d.pos||[160,140]); return true; }
@@ -1636,6 +1636,7 @@ function drawScene(now){
  const list=Object.entries(actors).map(([id,a])=>({y:a.y,f:()=>drawActor(a,id,now)}));
  (EXTRAS[R.extras]||[]).forEach(e=>list.push({y:e.y,f:()=>drawExtra(e)}));
  if(R.props) R.props(now).forEach(o=>list.push(o));
+ if(R.occ) R.occ.forEach(o=>list.push({y:o[4],f:()=>patch(R.bg,[o[0],o[1],o[2]-o[0],o[3]-o[1]])}));
  list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  if(R.fg){ const f=img(R.fg); if(f.complete) g.drawImage(f,0,0,W,SCN_H); }
  if(showHot&&!dlg&&mode==="play") drawHotHints(now);
@@ -2571,7 +2572,7 @@ ROOMS.theatergang={bg:"theatergang",music:"gang",musvol:0.7,name:"Theatergang",
  enter:async()=>{ if(!ST.flags.gangIntro){ ST.flags.gangIntro=1; await narr("Ein schmaler Gang, rot und warm wie eine Kehle. Hinter der gepolsterten Tür stimmt jemand eine Geige – immer denselben Ton."); } await k5Raum(); }};
 ACT.theatergang={
  "use:halle":async()=>{ if(ST.flags.k6&&!ST.flags.spielEnde&&STUFE()>=2) return say(ME(),"Die Tür zur Halle ist verriegelt. Von außen."); await walkTo(6,128); await fadeOut(); await gotoRoom("halle",[284,112],"front"); },
- "use:garderobe":async()=>{ await walkTo(42,98); await fadeOut(); await gotoRoom("garderobe",[300,128],"left"); }, "open:garderobe":()=>ACT.theatergang["use:garderobe"](),
+ "use:garderobe":async()=>{ await walkTo(42,98); await fadeOut(); await gotoRoom("garderobe",[300,130],"left"); }, "open:garderobe":()=>ACT.theatergang["use:garderobe"](),
  "look:garderobe":()=>say(ME(),"Eine offene Tür. Dahinter Glühbirnen, Spiegel, Puder in der Luft."),
  "look:tuer":()=>say(ME(),"Eine Doppeltür aus rotem Leder mit Messingnägeln. Darüber, in Gold: THÉÂTRE."),
  "open:tuer":()=>theaterTuer(), "use:tuer":()=>theaterTuer(),
@@ -2596,14 +2597,14 @@ async function talkHenri(){ const F=ST.flags;
 
 /* ---------- Garderobe (V8) ---------- */
 ROOMS.garderobe={bg:"garderobe",music:"gang",musvol:0.45,name:"Garderobe",
- walk:[[54,84],[136,84],[136,117],[236,117],[236,84],[318,84],[318,143],[54,143]], scale:[84,0.7,144,1.02],
+ walk:[[54,104],[318,104],[318,143],[54,143]], scale:[100,0.78,144,1.02], occ:[[136,88,236,131,130]],
  hot:[
-  {id:"spiegel",n:"Spiegel",r:[54,14,268,64],walk:[160,86],face:"back"},
-  {id:"spiegel9",n:"Der neunte Spiegel",r:[269,14,296,64],walk:[282,88],face:"back"},
-  {id:"masken",n:"Halbmasken",r:[139,90,233,112],walk:[186,120],face:"back"},
+  {id:"spiegel",n:"Spiegel",r:[54,14,268,64],walk:[110,106],face:"back"},
+  {id:"spiegel9",n:"Der neunte Spiegel",r:[269,14,296,64],walk:[282,106],face:"back"},
+  {id:"masken",n:"Halbmasken",r:[139,90,233,112],walk:[186,137],face:"back"},
   {id:"kostueme",n:"Kostüme",r:[0,38,52,124],walk:[62,120],face:"left"},
-  {id:"tisch",n:"Schminktisch",r:[54,64,268,80],walk:[100,86],face:"back"},
-  {id:"tuch",n:"Seidentücher",r:[248,48,268,64],walk:[256,86],face:"back",when:()=>!ST.flags.tuchGen},
+  {id:"tisch",n:"Schminktisch",r:[54,64,268,98],walk:[100,106],face:"back"},
+  {id:"tuch",n:"Seidentücher",r:[248,48,268,64],walk:[256,106],face:"back",when:()=>!ST.flags.tuchGen},
   {id:"gang",n:"Zum Gang",r:[312,84,320,144],walk:[314,126],face:"right",exit:true}],
  enter:async()=>{ if(!ST.flags.gardIntro){ ST.flags.gardIntro=1; await narr("Neun Spiegel mit Glühbirnenrahmen. Perückenköpfe, Puder, Schminke. Auf einer Bank liegen Dutzende weißer Halbmasken in Reihen, wie Gesichter in einem Leichenhaus."); } await k5Raum(); }};
 ACT.garderobe={
@@ -3069,6 +3070,10 @@ function drawOpt(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); txt("
  txt("Tasten: H/Tab halten = Hervorheben · N = Mappe · Leertaste = Text weiter · M = Musik",160,166,"#a89a80","center",6,false);
  txt("Zurück",160,184,mouse.y>=182?"#ffe060":"#9ad0ff","center",9,false); }
 function optClick(){ if(mouse.y>=180){ mode="play"; return; } optRows().forEach(([n,v,f],i)=>{ const y=40+i*20; if(mouse.y>=y-3&&mouse.y<y+14&&mouse.x>40&&mouse.x<280) f(mouse.x); }); }
+
+// Während der Aufführung sitzen alle Gäste im Saal: in den übrigen Räumen nur Diener und Wachen
+const K6KEEP=new Set(["me","leib","leib2","diener","henri","louis","souffleur","souff"]), K6SAAL=new Set(["oberle","cassilda","blasser","blasser2","fremder"]);
+function k6Filter(){ if(!ST||!ST.flags||!ST.flags.k6) return; Object.keys(actors).forEach(k=>{ if(K6KEEP.has(k)) return; if(ST.room==="vtheater"&&K6SAAL.has(k)) return; delete actors[k]; }); }
 /* ---------- Hinweismappe ---------- */
 let mappeSeite=0, mappeLines=[];
 function drawMappe(now){ g.fillStyle="#0e0b08"; g.fillRect(0,0,px(W),px(H));
