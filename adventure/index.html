@@ -482,8 +482,8 @@ async function leaveAsh(){
  if(!ST.inv.includes("brief")){ await say(ME(),"Ich sollte mir den Schreibtisch noch ansehen, bevor ich gehe."); return; }
  const k=await choose([{t:"Zum Bahnhof. Ich fahre nach Paris.",k:"weg"},{t:"Ich sehe mich noch um.",k:"no"}]);
  if(k==="no") return; await walkTo(292,118); await fadeOut(); return travel(); }
-ROOMS.speise={bg:"speise",music:"diner",musvol:0.8,name:"Speisesaal",get seated(){ return !(ST&&ST.flags.k4); },get extras(){ return ST&&ST.flags.k4?null:"speise"; },amb:()=>!ST.flags.k4,
- walk:[[2,144],[318,144],[318,108],[2,108]], scale:[108,0.8,144,1.0],
+ROOMS.speise={bg:"speise",music:"diner",musvol:0.8,name:"Speisesaal",w:480,get seated(){ return !(ST&&ST.flags.k4); },get extras(){ return ST&&ST.flags.k4?null:"speise"; },amb:()=>!ST.flags.k4,
+ walk:[[2,144],[478,144],[478,108],[440,108],[438,115],[398,115],[396,108],[2,108]], scale:[108,0.8,144,1.0],
  actors:{
   vautrin:{spr:"vautrin",x:156,y:93,sc:0.52,clip:73,face:"front",name:"Vautrin",col:"#e8c44a"},
   castel:{spr:"castel",x:120,y:93,sc:0.52,clip:73,face:"front",name:"Minister",col:"#c8c8e8"},
@@ -505,6 +505,8 @@ ROOMS.speise={bg:"speise",music:"diner",musvol:0.8,name:"Speisesaal",get seated(
   {id:"anrichte",n:"Anrichte",r:[0,48,40,100]},
   {id:"tuer",n:"Tür zur Halle",r:[246,36,272,96],walk:[258,112],face:"back",exit:true},
   {id:"galerie",n:"Durchgang zur Galerie",r:[0,104,8,144],walk:[6,126],face:"left",exit:true},
+  {id:"buffet",n:"Silberbuffet",r:[330,62,406,100],walk:[368,112],face:"back"},{id:"spiegel",n:"Spiegel",r:[356,0,392,60],walk:[374,112],face:"back"},
+  {id:"wagen",n:"Servierwagen",r:[402,70,438,112],walk:[420,120],face:"back"},{id:"kueche",n:"Durchreiche zur Küche",r:[460,14,480,106],walk:[466,112],face:"right",exit:true},
   {id:"vautrin",n:"Vautrin",actor:"vautrin"},{id:"castel",n:"Minister",actor:"castel"},{id:"duclos",n:"Madame Duclos",actor:"duclos"},
   {id:"adler",n:"Adler",actor:"adler"},{id:"oberle",n:"Kameramann",actor:"oberle"},{id:"brun",n:"Maler",actor:"brun"},
   {id:"riviere",n:"Journalistin",actor:"riviere"},{id:"orlow",n:"Fürst Orlow",actor:"orlow"},{id:"colette",n:"Kellnerin",actor:"colette"}],
@@ -524,6 +526,14 @@ let colRun=0;
 async function colLoop(){ const id=++colRun; const pts=[[30,128],[120,124],[210,126],[300,130],[200,124],[90,128]]; let i=0;
  while(id===colRun&&ST&&ST.room==="speise"&&actors.colette){ if(actors.colette.talk||busy&&dlg){ await sleep(500); continue; } const [x,y]=pts[i++%pts.length]; await walkActor("colette",x,y,"back"); await sleep(1800+Math.random()*1500); } }
 ACT.speise={
+ "look:buffet":()=>say(ME(),"Silberne Terrinen, alle mit Deckel. Unter einem steigt noch Dampf auf, obwohl die Platte kalt ist."),
+ "open:buffet":()=>say(ME(),"Ich hebe einen Deckel. Darunter: nichts. Nur der Geruch nach nassem Laub und Seewasser."),
+ "look:spiegel":async()=>{ await say(ME(),"Ein hoher Spiegel mit Goldrahmen. Ich sehe den ganzen Saal darin."); if(!ST.flags.spiegelSp&&!ST.flags.k4){ ST.flags.spiegelSp=1; grusel(); await narr("Im Spiegel ist ein Platz an der Tafel besetzt, der im Saal leer ist. Eine Gestalt in Gelb, das Gesicht unter einer bleichen Maske."); await say(ME(),"Ich drehe mich um. Der Stuhl ist leer."); await sanity(1); note("Speisesaal: Im Spiegel sitzt eine gelbe Gestalt an der Tafel – der dreizehnte Gast."); } },
+ "look:wagen":()=>say(ME(),"Ein Servierwagen mit Likörflaschen. Chartreuse, Bénédictine – und eine unbeschriftete, goldgelbe Flasche."),
+ "take:wagen":()=>say(ME(),"Ich rühre die gelbe Flasche nicht an. Sie ist warm."),
+ "use:kueche":async()=>{ if(ROOMS.speise.seated) return say(ME(),"Mitten im Diner aufstehen und in die Küche gehen? Das würde auffallen."); await walkTo(466,112); await fadeOut(); await gotoRoom("kueche",[300,132],"left"); },
+ "open:kueche":()=>ACT.speise["use:kueche"](),
+ "look:kueche":()=>say(ME(),"Eine schmale Tapetentür für das Personal. Dahinter Geklapper: die Küche."),
  "look:programm":()=>programm(), "take:programm":()=>programm(), "open:programm":()=>programm(),
  "look:bild":async()=>{ await say(ME(),"Ein See unter zwei Sonnen, zwischen schwarzen Felsen. Das Wasser ist ganz glatt, als wartete es."); if(!ST.flags.bildD){ ST.flags.bildD=1; if(ST.char==="ashby"){ await sanity(1,"Ich kenne diesen See. Ich habe ihn gemalt, letzte Woche, ohne zu wissen, was es ist."); note("Ashby hat den See unter zwei Sonnen schon gemalt."); } else note("Im Speisesaal hängt ein Bild: ein See unter zwei Sonnen."); } },
  "look:kerzen":()=>say(ME(),"Die Flammen neigen sich alle zur Tür. Kein Luftzug."),
