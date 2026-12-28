@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612281325"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612281330"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -968,10 +968,10 @@ ACT.halle["look:speise"]=()=>say(ME(),ST.flags.k4?"Die Tür zum Speisesaal. Dahi
 /* V2 Salon nach dem Diner */
 const _salonEnter=ROOMS.salon.enter;
 ROOMS.salon.enter=async()=>{ if(!ST.flags.k4) return _salonEnter();
- mkActor("vautrin",{spr:"vautrin",x:146,y:104,face:"front",name:"Vautrin",col:"#e8c44a"});
- mkActor("castel",{spr:"castel",x:90,y:112,face:"right",name:"Minister",col:"#c8c8e8"});
- if(!ST.flags.k5) mkActor("duclos",{spr:"duclos",x:200,y:108,face:"left",name:"Madame Duclos",col:"#d0b0e8"});
- if(ST.flags.adlerDa&&!ST.flags.k5) mkActor("adler",{spr:"adler",x:48,y:122,face:"right",name:"Adler",col:"#e0d0a0"});
+ mkActor("vautrin",{spr:"vautrin",x:146,y:124,face:"front",name:"Vautrin",col:"#e8c44a"});
+ mkActor("castel",{spr:"castel",x:100,y:130,face:"right",name:"Minister",col:"#c8c8e8"});
+ if(!ST.flags.k5) mkActor("duclos",{spr:"duclos",x:186,y:132,face:"left",name:"Madame Duclos",col:"#d0b0e8"});
+ if(ST.flags.adlerDa&&!ST.flags.k5) mkActor("adler",{spr:"adler",x:40,y:136,face:"right",name:"Adler",col:"#e0d0a0"});
  if(ST.flags.k5) delete actors.vautrin;
  if(ST.flags.rede) return;
  if(!ST.flags.k4Salon){ ST.flags.k4Salon=1; await narr("Der Salon füllt sich wieder. Vautrin steht vor dem Kamin, als warte er auf ein Stichwort."); }
@@ -1346,8 +1346,8 @@ ROOMS.halle.prep=()=>{ if(ST.flags.k4){ Object.keys(actors).forEach(k=>{ if(!["m
  if(ST.flags.adlerDa){ mkActor("adler",{spr:"adler",x:212,y:130,face:"left",name:"Adler",col:"#e0d0a0"}); mkActor("oberle",{spr:"oberle",x:226,y:134,face:"left",name:"Oberle",col:"#d8c8a0"}); }
  if(ST.flags.elleryGeht) delete actors.ellery; };
 ROOMS.salon.prep=()=>{ if(!ST.flags.k4) return;
- mkActor("vautrin",{spr:"vautrin",x:146,y:104,face:"front",name:"Vautrin",col:"#e8c44a"}); mkActor("castel",{spr:"castel",x:90,y:112,face:"right",name:"Minister",col:"#c8c8e8"});
- mkActor("duclos",{spr:"duclos",x:200,y:108,face:"left",name:"Madame Duclos",col:"#d0b0e8"}); if(ST.flags.adlerDa) mkActor("adler",{spr:"adler",x:48,y:122,face:"right",name:"Adler",col:"#e0d0a0"}); };
+ mkActor("vautrin",{spr:"vautrin",x:146,y:124,face:"front",name:"Vautrin",col:"#e8c44a"}); mkActor("castel",{spr:"castel",x:100,y:130,face:"right",name:"Minister",col:"#c8c8e8"});
+ mkActor("duclos",{spr:"duclos",x:186,y:132,face:"left",name:"Madame Duclos",col:"#d0b0e8"}); if(ST.flags.adlerDa) mkActor("adler",{spr:"adler",x:40,y:136,face:"right",name:"Adler",col:"#e0d0a0"}); };
 ROOMS.speise.prep=()=>{ if(ST.flags.k4){ Object.keys(actors).forEach(k=>{ if(k!=="me") delete actors[k]; }); mkActor("diener",{spr:"diener",x:70,y:116,face:"back",name:"Diener",col:"#b8e0c8"}); return; }
  Object.assign(actors.me,{x:174,y:118,sc:0.72,clip:80,face:"back"}); if(!ST.flags.adlerDa){ delete actors.adler; delete actors.oberle; } if(ST.flags.elleryGeht) delete actors.orlow; };
 ROOMS.galerie.prep=()=>{ if(ST.flags.ikoneOrlow) delete actors.orlow; };
@@ -3674,7 +3674,7 @@ ACT.halle["open:speise"]=ACT.halle["use:speise"]=async()=>{ await walkTo(70,108)
 /* Speisesaal liegt westlich des Salons */
 { const S=ROOMS.speise.hot.find(h=>h.id==="tuer"); if(S) S.n="Tür zum Salon";
   const G=ROOMS.galerie.hot.find(h=>h.id==="halle"); if(G) G.n="Zum Salon";
-  ROOMS.salon.hot.push({id:"speise",n:"Tür zum Speisesaal",r:[432,8,458,112],walk:[446,114],face:"right",exit:true}); }
+  ROOMS.salon.hot.push({id:"speise",n:"Tür zum Speisesaal",r:[428,0,476,122],walk:[450,126],face:"right",exit:true}); }
 async function speiseZuHalle(){ await walkTo(258,112); await fadeOut(); await gotoRoom("salon",[444,118],"left"); }
 ACT.salon["use:speise"]=ACT.salon["open:speise"]=async()=>{
  if(!ST.flags.k4&&!ST.flags.gong) return say(actors.diener?"diener":ME(),actors.diener?"„Das Diner wird um neun Uhr serviert, Monsieur. Ich läute dann den Gong.“":"Die Flügeltür zum Speisesaal ist noch geschlossen. Um neun, hat der Diener gesagt.");
@@ -3682,7 +3682,7 @@ ACT.salon["use:speise"]=ACT.salon["open:speise"]=async()=>{
  await walkTo(446,114); await fadeOut(); await gotoRoom("speise",[250,124],"left"); };
 ACT.salon["look:speise"]=()=>say(ME(),"Eine vergoldete Flügeltür, halb offen. Dahinter Kerzenlicht und weißes Tischtuch: der Speisesaal.");
 ACT.salon["look:fluegel"]=()=>say(ME(),"Ein schwarzer Pleyel-Flügel. Auf dem Notenpult: „Cassildas Lied“, handschriftlich. Die letzte Seite fehlt.");
-ACT.salon["use:fluegel"]=async()=>{ await walkTo(340,110); setFace("me","back"); if(!ST.flags.fluegelGesp){ ST.flags.fluegelGesp=1; sfx("tick"); await narr("Ich schlage die ersten Takte an. Der Ton klingt nach – länger, als er dürfte. Im Kamin knackt das Feuer im gleichen Rhythmus.");
+ACT.salon["use:fluegel"]=async()=>{ await walkTo(440,142); setFace("me","back"); if(!ST.flags.fluegelGesp){ ST.flags.fluegelGesp=1; sfx("tick"); await narr("Ich schlage die ersten Takte an. Der Ton klingt nach – länger, als er dürfte. Im Kamin knackt das Feuer im gleichen Rhythmus.");
  await say(ME(),"Die Noten ergeben keine Melodie, die ich kenne. Und doch weiß ich, wie es weitergeht."); await sanity(1); note("Salon: Auf dem Flügel liegt „Cassildas Lied“ – die letzte Seite fehlt."); } else await say(ME(),"Ich lasse die Finger von den Tasten."); };
 ACT.salon["look:regal"]=()=>say(ME(),"Balzac, Hugo, Baudelaire – und, zwischen ihnen ohne Titel, ein gelber Rücken. Er ist am Regal festgeleimt.");
 ACT.salon["take:regal"]=()=>say(ME(),"Der gelbe Band lässt sich nicht herausziehen. Er ist mit dem Holz verwachsen.");
@@ -4393,7 +4393,7 @@ const RT={};   // Animationszeitpunkte
 
 /* --- Salon: Palme --- */
 ACT.salon["look:palme"]=()=>ST.flags.palmeGes?say(ME(),"Die Kentiapalme. Die Erde ist aufgewühlt, wo das Schlüsselchen steckte."):say(ME(),"Eine Kentiapalme in einem Kübel aus Sèvres-Porzellan. Zwischen den Wurzeln blitzt etwas Messing."); 
-ACT.salon["take:palme"]=ACT.salon["use:palme"]=ACT.salon["open:palme"]=async()=>{ await walkTo(410,108); setFace("me","back");
+ACT.salon["take:palme"]=ACT.salon["use:palme"]=ACT.salon["open:palme"]=async()=>{ await walkTo(256,124); setFace("me","back");
  if(ST.flags.palmeGes) return say(ME(),"Nur noch Erde und Wurzeln.");
  ST.flags.palmeGes=1; sfx("klack"); await narr("Ich grabe mit zwei Fingern in der feuchten Erde. Ein winziger Messingschlüssel, das Griffstück ein Pendel."); addItem("uhrschl");
  await say(ME(),"Jemand hat ihn hier versteckt – jemand, der nicht wollte, dass die Uhr wieder geöffnet wird."); };
@@ -5568,6 +5568,8 @@ layerRoom("prefecture",{"bg":"prefecture3","w":432,"scale":[84,0.791,144,1.032],
 
 layerRoom("rotonde",{"bg":"rotonde3","w":432,"scale":[96,0.74,144,0.989],"walk":[[2,143],[430,143],[430,134],[352,124],[352,98],[56,98],[46,120],[2,124]],"props":[{"id":"t1","img":"pl_rotonde_t1","x":128,"y":73,"base":108,"foot":[128,101,172,108]},{"id":"t2","img":"pl_rotonde_t2","x":216,"y":69,"base":102,"foot":[216,96,256,102]},{"id":"t3","img":"pl_rotonde_t3","x":277,"y":81,"base":118,"foot":[277,110,323,118]},{"id":"h1","img":"pl_rotonde_h1","x":338,"y":97,"base":128,"foot":[338,124,354,128]},{"id":"h2","img":"pl_rotonde_h2","x":360,"y":101,"base":134,"foot":[360,130,376,134]}],"hot":{"fenster":{"r":[55,0,150,58],"walk":[100,104],"face":"back"},"bilder":{"r":[170,0,340,34],"walk":[260,106],"face":"back"},"serviette":{"walk":[236,110],"face":"back","r":[230,76,243,83]},"tische":{"r":[118,64,334,118],"walk":[220,112],"face":"back"},"bar":{"r":[355,40,432,126],"walk":[388,138],"face":"back"},"brun":{"walk":[186,114],"face":"left"},"tuer":{"r":[4,40,46,124],"walk":[46,124],"face":"left"}},"go":{"*":[48,126]},"actors":{"brun":{"x":166,"y":112}}});
 
+layerRoom("salon",{"bg":"salon3","w":480,"scale":[110,0.9,144,1.12],"walk":[[2,144],[478,144],[478,124],[468,118],[430,111],[14,111],[2,114]],"props":[{"id":"sofa","img":"pl_salon_sofa","x":31,"y":85,"base":124,"foot":[31,115,93,124]},{"id":"sofa2","img":"pl_salon_sofa2","x":171,"y":85,"base":124,"foot":[171,115,233,124]},{"id":"tisch","img":"pl_salon_tisch","x":227,"y":79,"base":119,"foot":[227,114,253,119]},{"id":"palme","img":"pl_salon_palme","x":246,"y":39,"base":117,"foot":[260,112,280,117]},{"id":"quartett","img":"pl_salon_quartett","x":272,"y":73,"base":131,"foot":[272,120,372,131]},{"id":"fluegel","img":"pl_salon_fluegel","x":366,"y":74,"base":137,"foot":[366,125,442,137]}],"hot":{"portrait":{"r":[118,2,164,60],"walk":[146,118],"face":"back"},"kamin":{"r":[108,62,174,110],"walk":[140,118],"face":"back"},"leuchter":{"r":[120,0,160,8]},"fenster":{"r":[8,0,70,110],"walk":[20,118],"face":"back"},"sofa":{"r":[31,85,93,124],"walk":[92,130],"face":"left"},"sofa2":{"r":[171,85,233,124],"walk":[172,130],"face":"right"},"glas":{"walk":[240,126],"face":"back","r":[228,79,252,93]},"tisch":{"r":[227,79,253,119],"walk":[240,126],"face":"back"},"wgarten":{"r":[238,0,282,108],"walk":[256,116],"face":"back"},"quartett":{"r":[272,73,373,131],"walk":[322,140],"face":"back"},"fluegel":{"r":[366,74,441,137],"walk":[440,142],"face":"left"},"regal":{"r":[352,0,394,96],"walk":[380,115],"face":"back"},"palme":{"r":[246,39,295,117],"walk":[256,124],"face":"right"},"halle":{"r":[0,110,8,144],"walk":[8,128],"face":"left"},"vautrin":{"walk":[146,132],"face":"back"},"castel":{"walk":[118,134],"face":"left"},"duclos":{"walk":[166,138],"face":"right"},"adler":{"walk":[60,138],"face":"left"}},"go":{"*":[20,128]}});
+{ const P={ga0:[30,130],gb6:[96,140],ga5:[178,138],gb7:[226,140],ga7:[132,143],gb1:[290,136],ga3:[356,141],gb4:[452,132],ga2:[12,142]}; (EXTRAS.salon||[]).forEach(e=>{ const q=P[e.n]; if(q){ e.x=e.ox=q[0]; e.y=q[1]; } }); }
 layerRoom("verlag",{"bg":"verlag3","w":432,"scale":[100,0.963,144,1.135],"walk":[[2,143],[430,143],[430,104],[424,101],[2,101]],"props":[{"id":"archiv","img":"pl_verlag_archiv","x":88,"y":23,"base":103,"foot":[88,98,120,103]},{"id":"tisch","img":"pl_verlag_tisch","x":214,"y":63,"base":122,"foot":[214,110,286,122]},{"id":"mantel","img":"pl_verlag_mantel","x":345,"y":25,"base":104,"foot":[345,100,367,104]}],"hot":{"archiv":{"r":[88,23,119,103],"walk":[104,108],"face":"back"},"fenster":{"r":[118,0,212,74],"walk":[170,108],"face":"back"},"heizung":{"r":[118,74,212,98],"walk":[170,108],"face":"back"},"tisch":{"r":[214,63,285,122],"walk":[250,130],"face":"back"},"maschine":{"walk":[240,130],"face":"back","r":[235,69,250,84]},"lampe2":{"walk":[262,130],"face":"back","r":[250,63,258,81]},"regal":{"r":[268,0,330,96],"walk":[300,108],"face":"back"},"mantel":{"r":[345,25,367,104],"walk":[356,110],"face":"back"},"tuer":{"r":[380,0,422,100],"walk":[400,104],"face":"back"},"price":{"walk":[146,122],"face":"right"}},"go":{"*":[400,106]},"actors":{"price":{"x":124,"y":120}},"amb":[{"t":"rain","x0":120,"y0":2,"x1":210,"y1":72}],"ambOver":[{"t":"dust","x0":150,"y0":40,"x1":300,"y1":120,"n":10}]});
 
 layerRoom("yard",{"bg":"yard3","w":432,"scale":[100,0.946,144,1.135],"walk":[[2,143],[430,143],[430,104],[418,101],[362,101],[2,101]],"props":[{"id":"ofen","img":"pl_yard_ofen","x":51,"y":22,"base":104,"foot":[51,98,93,104]},{"id":"tisch","img":"pl_yard_tisch","x":174,"y":64,"base":120,"foot":[174,108,254,120]},{"id":"schrank","img":"pl_yard_schrank","x":285,"y":38,"base":103,"foot":[285,98,315,103]},{"id":"maschine","img":"pl_yard_maschine","x":320,"y":55,"base":106,"foot":[320,101,356,106]}],"hot":{"karte":{"r":[37,8,151,67],"walk":[100,110],"face":"back"},"ofen":{"r":[51,22,93,104],"walk":[96,112],"face":"left"},"tisch":{"r":[174,64,254,120],"walk":[214,128],"face":"back"},"fenster":{"r":[169,0,261,88],"walk":[214,128],"face":"back"},"schrank":{"r":[285,38,315,103],"walk":[300,110],"face":"back"},"tuer":{"r":[364,0,416,100],"walk":[390,104],"face":"back"},"tuer2":{"r":[0,100,8,144],"walk":[6,124],"face":"left"},"kalender":{"r":[286,17,322,61],"walk":[300,110],"face":"back"},"hut":{"r":[7,10,27,100],"walk":[26,108],"face":"left"},"maschine":{"r":[320,55,355,106],"walk":[338,112],"face":"back"},"barlow":{"walk":[240,130],"face":"right"}},"go":{"*":[390,106]},"actors":{"barlow":{"x":262,"y":126}},"amb":[{"t":"rain","x0":171,"y0":2,"x1":259,"y1":86}],"ambOver":[{"t":"glow","x":64,"y":64,"r":14,"c":"255,140,60"},{"t":"glow","x":190,"y":62,"r":10,"c":"200,255,190"}]});
