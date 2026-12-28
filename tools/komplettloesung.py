@@ -164,7 +164,7 @@ table([['Ort','Was es dort gibt'],
  ['Gästezimmer / Bad','Madame Duclos’ Briefe „Bald, Henri. Am Samstag.“ · Die Wanne ohne Boden, der Spiegel: „Folge ihm nicht.“'],
  ['Dachboden','Leiter am Flurende. Werkzeugtaschen „L. ROUX“; die <b>Bauzeichnungen</b> zeigen Sicherungsraum, Falltür und den Tunnel hinter dem Weinkeller.'],
  ['Kellergang','Türen: Probebühne (Regiebuch: „Er kam von selbst“), <b>Kulissenlager</b>, <b>Sicherungsraum</b>, Weinkeller (Gitter: Kellerschlüssel, Haarnadel oder von innen), Gang zur Unterbühne.'],
- ['Kulissenlager+','Die <b>Requisitentruhe</b> öffnen: Programmheft von 1895, dieselben Rollen. Leiter und Thronsaal-Leinwand zum Ansehen.'],
+ ['Kulissenlager+','Die <b>Requisitentruhe</b> öffnen: Programmheft von 1895. Den <b>Seilzug</b> neben der Leiter benutzen: Die Thronsaal-Leinwand rollt sich hoch, dahinter eine Nische mit Luciens Werkzeugtasche → <b>Kneifzange</b> (schneidet die Bombendrähte genauso wie die Schminkschere) und sein Zettel über die Kiste.'],
  ['Kulissenlager','Zwei tote Bühnenarbeiter. Lucien Roux’ Jacke durchsuchen → <b>Mitgliedsbuch</b> mit Foto: Colettes Bruder. Das Buch Colette <b>geben</b> → sie vertraut dir sofort (leichteres Überreden bei Louis).']],[38*mm,127*mm])
 h1('Kapitel 5 · Der Wintergarten (22:40–23:00)')
 bullets(['Madame Duclos steht im Teich und wird herausgeholt. Mit ihr reden: Um 23:50 erscheint der Fremde, und der <b>Souffleur lässt das Buch nur los, wenn das Licht ausgeht</b>.',
