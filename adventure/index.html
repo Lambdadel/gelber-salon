@@ -2439,7 +2439,7 @@ function stadtplanPuz(){ return openPuz({msg:"Wohin? Klick auf einen Ort.",
  draw(now){ puzFrame(); pimg("puz_stadtplan",0,0,320,180); g.fillStyle="rgba(20,12,4,.18)"; g.fillRect(0,0,px(320),px(180));
   PARISORTE.forEach(o=>{ const hl=Math.hypot(mouse.x-o.x,mouse.y-o.y)<10, here=ST.room===o.k, p=(Math.sin(now/300)+1)/2;
    g.fillStyle=here?"#e8c44a":hl?"#ffe060":"#b02818"; g.beginPath(); g.arc(px(o.x),px(o.y-6),px(here?4+p:3.5),0,7); g.fill(); g.fillRect(px(o.x-0.5),px(o.y-4),px(1),px(5));
-   txt(o.n,o.x,o.y+2,hl?"#ffe060":here?"#e8c44a":"#fff3d0","center",7,true); });
+   txt((o.arrow||"")+o.n,o.x+(o.lx||0),o.y+2+(o.ly||0),hl?"#ffe060":here?"#e8c44a":"#fff3d0",o.la||"center",7,true); });
   puzFoot(); },
  click(x,y){ if(puzBack(x,y)) return; const o=PARISORTE.find(o=>Math.hypot(x-o.x,y-o.y)<11); if(!o) return; if(o.k===ST.room){ PUZ.msg="Hier bin ich schon."; return; } closePuz(o); } }); }
 async function stadtplan(){ const o=await stadtplanPuz(); if(!o) return; await fadeOut(); await gotoRoom(o.k,o.pos,o.face); }
@@ -5617,6 +5617,10 @@ drawExtra=function(e){ const s0=e.sc||roomScale(e.y); const want=76*s0; let L=SP
      if(!hit) break; const d=e.x<hit.x?-1:1; const nx=e.x+d*16*s; if(nx<6||nx>W-6) e.x-=d*16*s; else e.x=nx; } } }catch(_){} }; setTimeout(go,50); return res; }; }
 /* ---------- eigene Icons für bisher geteilte Items ---------- */
 ["matin","platte2","sicherungsplan","drahtkarte","akte","empfehlung","lupe","seiten","knopf","serviette","pensionschl","foto3","theobrief","uhrschl","notenblatt","logenschl","rollenheft","zange","loeschpapier","leihschein","katalog1896","pembnotiz","helexemplar","passierschein","bauakte","polizeibericht","flachmann","riechsalz","einladung2"].forEach(k=>{ if(ITEMS[k]) ITEMS[k].icon=k; });
+/* ---------- Stadtplan: Beschriftungen ohne Überlappung, Saint-Cloud am Westrand ---------- */
+{ const L={stcloud:{x:10,y:96,lx:-3,ly:-19,la:"left",arrow:"◂ ",n:"Saint-Cloud (bei Tag)"},lutetia:{ly:-19},bn:{ly:0},charenton:{la:"right",lx:6},quai:{la:"left",lx:6,ly:-6},prefecture:{ly:-19},theater:{ly:-19},rotonde:{ly:1},gaite:{ly:0}};
+  const fix=()=>{ (window.PARISORTE_ALL||PARISORTE).forEach(o=>{ if(L[o.k]) Object.assign(o,L[o.k]); }); };
+  const _sp2=stadtplanPuz; stadtplanPuz=function(){ fix(); return _sp2(); }; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
