@@ -1802,6 +1802,7 @@ function drawCine(now){
         g.drawImage(im,sx,sy,16,1,px(x),px(y),px(16)+1,px(1)+1); } } } }
   { const gr=g.createRadialGradient(px(190),px(22),0,px(190),px(22),px(30)); gr.addColorStop(0,`rgba(230,235,200,${0.10+0.04*Math.sin(t*0.9)})`); gr.addColorStop(1,"rgba(230,235,200,0)"); g.fillStyle=gr; g.fillRect(0,0,px(320),px(60)); }
   for(let i=0;i<30;i++){ const x=170+((i*37)%50)-25+Math.sin(t*2+i)*3, y=95+((i*13)%60); if(Math.sin(t*3+i*1.7)>0.6) px1(x,y,1,1,"rgba(230,235,210,.55)"); }
+  { const ph0=t%4.3; if(ph0<0.12||(ph0>0.22&&ph0<0.3)){ const bx=220+Math.sin(Math.floor(t/4.3)*7)*60; g.strokeStyle="rgba(255,255,255,.95)"; g.lineWidth=px(1); g.beginPath(); let x=bx,y=0; g.moveTo(px(x),0); for(let i=0;i<7;i++){ x+=Math.sin(i*5.3+bx)*9; y+=Math.min(12,92-y); g.lineTo(px(x),px(y)); } g.stroke(); } }
   if(sh.complete&&sh.width){ const SW=150, SH=Math.round(sh.height*150/sh.width), sx=24+t*3.0, sy=114-SH+Math.sin(t*1.5)*5.5, rot=Math.sin(t*1.15)*0.075;
    for(let i=0;i<26;i++){ const k=((t*0.35+i/26)%1); const fx=[0.44,0.58][i%2]; const r=1+k*6; const xx=sx+SW*fx-k*26-(i%3)*2, yy=sy+3-k*18+Math.sin(i+t)*2; g.fillStyle=`rgba(${40+k*30},${40+k*30},${50+k*30},${0.55*(1-k)})`; g.beginPath(); g.arc(px(xx),px(yy),px(r),0,7); g.fill(); }
    g.save(); g.translate(px(sx+SW/2),px(sy+SH)); g.rotate(rot); g.drawImage(sh,px(-SW/2),px(-SH),px(SW),px(SH)); g.restore();
@@ -1820,7 +1821,7 @@ function drawCine(now){
   g.fillStyle="rgba(190,205,225,.35)"; for(let i=0;i<140;i++){ const rx=((i*53.7+t*260)%380)-30, ry=((i*91.3+t*520)%220)-10; g.fillRect(px(rx),px(ry),px(1),px(6)); }
   // Blitze mit Donner
   const ph=t%4.3, fl=ph<0.12||(ph>0.22&&ph<0.3);
-  if(fl){ g.fillStyle="rgba(220,225,255,.45)"; g.fillRect(0,0,px(320),px(200)); const bx=220+Math.sin(Math.floor(t/4.3)*7)*60; g.strokeStyle="rgba(255,255,255,.95)"; g.lineWidth=px(1); g.beginPath(); let x=bx,y=0; g.moveTo(px(x),0); for(let i=0;i<7;i++){ x+=Math.sin(i*5.3+bx)*9; y+=12; g.lineTo(px(x),px(y)); } g.stroke(); }
+  if(fl){ g.fillStyle="rgba(220,225,255,.45)"; g.fillRect(0,0,px(320),px(200)); }
   if(ph>0.5&&ph<0.56&&C._don!==Math.floor(t/4.3)){ C._don=Math.floor(t/4.3); donner(); } }
  else if(C.kind==="explosion"){ if(!C._k){ C._k=1; knall(); }
   if(t<0.35){ px1(0,0,320,200,`rgba(255,250,235,${1-t/0.35*0.3})`); }
