@@ -1697,7 +1697,7 @@ function drawUI(now){
  for(let r=0;r<2;r++) for(let c=0;c<4;c++){ const i=invScroll*4+r*4+c; const x=188+c*33, y=155+r*22; g.fillStyle=fl&&i===ST.inv.length-1?"#3a3418":"#1a2530"; g.fillRect(px(x),px(y),px(31),px(21)); const k=ST.inv[i]; if(k){ const I=ITEMS[k]; const ic=img("it_"+(I.icon||k)); if(ic.complete) g.drawImage(ic,px(x+0.5),px(y+0.5),px(30),px(20)); } }
 }
 function drawScene(now){
- const R=ROOMS[ST.room]; const bg=img(R.bg);
+ const R=ROOMS[ST.room]; const bg=img(wahnBg(R.bg,now));
  let ox=0; if(now-shake<500){ ox=Math.sin(now/20)*2*(1-(now-shake)/500); }
  const RW=R.w||320; if(scv.width!==RW){ scv.width=RW; gs.imageSmoothingEnabled=false; }
  { const m=actors.me, tgt=Math.max(0,Math.min(RW-W,(m?m.x:160)-W/2)); if(camRoom!==ST.room){ camX=tgt; camRoom=ST.room; } else camX+=(tgt-camX)*0.09; if(Math.abs(tgt-camX)<0.3) camX=tgt; if(RW<=W) camX=0; }
@@ -5623,6 +5623,13 @@ drawExtra=function(e){ const s0=e.sc||roomScale(e.y); const want=76*s0; let L=SP
 { const L={stcloud:{x:10,y:96,lx:-3,ly:-19,la:"left",arrow:"◂ ",n:"Saint-Cloud (bei Tag)"},lutetia:{ly:-19},bn:{ly:0},charenton:{la:"right",lx:6},quai:{la:"left",lx:6,ly:-6},prefecture:{ly:-19},theater:{ly:-19},rotonde:{ly:1},gaite:{ly:0}};
   const fix=()=>{ (window.PARISORTE_ALL||PARISORTE).forEach(o=>{ if(L[o.k]) Object.assign(o,L[o.k]); }); };
   const _sp2=stadtplanPuz; stadtplanPuz=function(){ fix(); return _sp2(); }; }
+/* ---------- Wahnsinn: bei sinkender Stabilität zeigen Orte ihr wahres Gesicht ---------- */
+const WAHN={salon3:"salon3_w"};
+let WAHN_NEXT=0, WAHN_UNTIL=0;
+function wahnStufe(){ if(!ST||!ST.char||ST.sta==null) return 0; const r=ST.sta/CHARS[ST.char].sta; return r<=0.35?2:r<=0.65?1:0; }
+function wahnBg(bg,now){ const w=WAHN[bg]; if(!w) return bg; const st=wahnStufe(); if(st===2) return w; if(st===0) return bg;
+ if(now>WAHN_NEXT){ WAHN_UNTIL=now+120+Math.random()*180; WAHN_NEXT=now+7000+Math.random()*9000; }
+ return now<WAHN_UNTIL?w:bg; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
