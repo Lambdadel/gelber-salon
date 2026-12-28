@@ -56,6 +56,7 @@ table([['Aktion','So geht es'],
  ['Gegenstände kombinieren','„Benutze“ oder „Gib“, Gegenstand im Inventar, dann Ziel.'],
  ['Hervorheben','H oder Tab gedrückt halten: alle benutzbaren Objekte und Ausgänge werden beschriftet.'],
  ['Hinweismappe','Taste N oder „Mappe“ oben in der Leiste: alle gefundenen Hinweise.'],
+ ['Charakterbogen','Taste C oder Menü: alle Fertigkeitswerte der Figur (auch bei der Figurenwahl über „Werte“).'],
  ['Optionen','„Optionen“ oben in der Leiste: Musik, Lautstärke, Sprachausgabe, Textgeschwindigkeit, Speichern.'],
  ['Text weiter','Klick oder Leertaste.']],[45*mm,120*mm])
 p('Viele Handlungen hängen von Fertigkeitswürfen ab (oben im Bild eingeblendet). Misslingt ein Wurf, gibt es fast immer einen zweiten Weg; die Lösung nennt beide. Die fünf Figuren haben unterschiedliche Stärken: <b>Hale</b> (Bibliotheksnutzung, Latein), <b>Marchand</b> (Gesang, Charme), <b>Morrow</b> (Mechanik, Faustkampf, Feuerzeug), <b>Albers</b> (Medizin, Psychologie) und <b>Ashby</b> (Malerei, Verborgenes erkennen).')
@@ -104,12 +105,13 @@ h2('Rue Mouffetard: in den Laden kommen')
 steps(['Mit <b>Madame Picard</b> (Fischstand) reden: „Gibt es einen Zweitschlüssel?“ – unter dem Blumentopf, aber die Katze Mephisto sitzt daneben.',
  'Picard nach einem <b>Fisch für die Katze</b> fragen: Sardine.','Die Sardine der Katze geben – sie springt herunter und verschwindet.',
  'Den <b>Blumentopf</b> anheben: Ladenschlüssel. Ladentür benutzen.'])
+p('<b>Reisekasse:</b> Am Gare Montparnasse findet man Pembrokes Umschlag mit 60 Francs (Inventar). Zeitung 1 F, Café in der Rotonde 2 F, Pernod für Brun 5 F, Bestechung von Madame Boissard 10–50 F. Das Geld reicht für alles Nötige; wer klug spart, kann die sichere 50-Francs-Bestechung nehmen.')
 p('Über den Stadtplan erreicht man außerdem: Gare Montparnasse (Zeitungsjunge: Le Matin), Quai der Bouquinisten und das Théâtre de l\'Œuvre (Portier).')
 h2('Optional: Café La Rotonde und die leeren Zimmer')
 steps(['Über den Stadtplan ins <b>Café La Rotonde</b> (Montparnasse). Die <b>Serviette</b> mit den Türmen vom mittleren Tisch nehmen („Carcosa, vu de la loge“).',
  'Mit <b>Anatole Brun</b> reden: Charme (oder nach der Probe fragen) → „Ich habe <b>neun</b> Schauspieler gezählt.“ Nach den Schauspielern fragen → Adresse <b>Rue de la Gaîté 14</b> (neuer Ort auf dem Stadtplan).',
- 'In der Pension mit <b>Madame Boissard</b> reden: Mitleid (Psychologie) oder Geld (Überreden) → <b>Schlüssel der Pension</b>. Danach erzählt sie von der Nacht zum 21. Juni.',
- 'Zimmer 2: Spiegel „Avez-vous vu le Signe Jaune?“ · Zimmer 3: gelbe Handabdrücke, Theaterzettel mit neun Rollen und das <b>Foto der drei</b> · Zimmer 4: Verborgenes erkennen (schwer) → <b>Théos Brief</b> · Waschraum: acht Zahnbürsten.'])
+ 'In der Pension mit <b>Madame Boissard</b> reden: Mitleid (Psychologie) oder Geld → <b>Schlüssel der Pension</b>. Beim Geld wählt man die Summe: 50 Francs klappen sicher, 30 mit guter, 10 mit schlechter Chance (dann ist sie beleidigt – Mitleid geht weiterhin). Danach erzählt sie von der Nacht zum 21. Juni.',
+ 'Die Zimmer sind jetzt begehbar (Schlüssel benutzen, dann hineingehen). Zimmer 1: Stuhl mit Ballettschuhen benutzen · Zimmer 2: Schminktisch benutzen → Spiegel „Avez-vous vu le Signe Jaune?“ · Zimmer 3: Handabdrücke ansehen, <b>Nachttisch</b> benutzen → Theaterzettel mit neun Rollen und das <b>Foto der drei</b> · Zimmer 4: den <b>Schrank</b> benutzen, Verborgenes erkennen (schwer; beim zweiten Versuch leichter) → <b>Théos Brief</b> · Waschraum: acht Zahnbürsten.'])
 steps(['<b>Koffer in der Kammer</b> (Zahlenschloss): In Zimmer 1 steckt in Ninons Ballettschuh der Zettel „unsere Nacht – erst der Tag, dann der Monat“. Madame Boissard nennt die Nacht zum <b>21. Juni</b> → Rädchen auf <b>2 – 1 – 6</b>. Im Koffer: <b>Ninons Rollenheft</b> (Hinweis: Der Souffleur lässt das Buch nur los, wenn das Licht ausgeht).'])
 n('Das Foto kann man im Theater einem der Blassen zeigen (Gib/Benutze): Paul Ressac reagiert für einen Moment.')
 h2('Optional: Lutetia, Préfecture, Bibliothèque nationale, Charenton')

@@ -8,7 +8,7 @@ GF='/home/claude/gelber-salon/adventure/gfx/'
 out=[]
 for p in S['props']:
     k=p['src']+'.k.png'
-    subprocess.run(['python3','/home/claude/stil/keyprev.py',p['src'],k],capture_output=True)
+    subprocess.run(['python3','/home/claude/stil/'+p.get('key','keyprev')+'.py',p['src'],k],capture_output=True)
     im=Image.open(k).convert('RGBA'); im=im.crop(im.getbbox())
     if p.get('flip'): im=im.transpose(Image.FLIP_LEFT_RIGHT)
     H=round(p['h_m']*76*sc(p['base'])/1.75); W=round(im.width*H/im.height)
