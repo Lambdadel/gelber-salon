@@ -66,7 +66,7 @@ steps(['Mit <b>Pembroke</b> reden: „Wie ist er gestorben?“, „Woran hat Hen
  'Optional: die Übersetzung lesen (Stabilität), Psychologie auf Pembroke (er gibt sich die Schuld).',
  'Durch die Tür verlassen: Der <b>Stadtplan von London</b> öffnet sich.'])
 h2('Drei Tage in London')
-p('Von Montagnachmittag bis Donnerstagabend hat man elf Tagesabschnitte. Jeder Ort kostet einen Abschnitt, Oxford zwei. Abends sind Scotland Yard, Verlag, Museum und Leichenhalle geschlossen. Die Leichenhalle ist nur bis Dienstag offen, die Beerdigung in Highgate nur am <b>Mittwochvormittag</b>. Am Donnerstagabend fährt automatisch der Nachtzug; über „Victoria“ kann man jederzeit früher abreisen. Kein Ort in London ist Pflicht, außer dem Brief aus Gordon Square.')
+p('Von Montagnachmittag bis Donnerstagabend hat man elf Tagesabschnitte. Jeder Ort kostet einen Abschnitt, Oxford zwei. Abends sind Scotland Yard, Verlag, Museum und Leichenhalle geschlossen. Die Leichenhalle ist nur bis Dienstag offen, die Beerdigung in Highgate nur am <b>Mittwochvormittag</b>. Am Donnerstagabend fährt automatisch der Nachtzug; über „Waterloo“ kann man jederzeit früher abreisen. Kein Ort in London ist Pflicht, außer dem Brief aus Gordon Square.')
 h3('Gordon Square 14 – Henrys Wohnung (Pflicht)')
 bullets(['<b>Brief aus Paris</b> auf dem Schreibtisch nehmen (Pflicht: Kontakt zu Février, Le Chat Noir).',
  'Löschpapier ansehen (Verborgenes erkennen): das Gelbe Zeichen spiegelverkehrt.',

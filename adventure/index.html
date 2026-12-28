@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="20261228b"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="20261228c"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -1869,7 +1869,7 @@ async function introLondon(){
   {t0:63,t1:68,text:"DER GELBE SALON",y:80,size:18,col:"#e8c44a"},{t0:64,t1:68,text:"Kapitel 1 · London",y:104,size:9}],69,"london"); }
 async function travel(){
  await chapterCard("Kapitel 2","Die Überfahrt");
- await playCine("faehre",[{t0:0.6,t1:9.4,text:"Donnerstagnacht: die Fähre von Southampton nach Saint-Malo. Der Kanal ist unruhig, aber niemand an Bord schläft.",y:152,size:8}],10,"zug");
+ await playCine("faehre",[{t0:0.6,t1:9.4,text:"Donnerstagnacht: die Fähre von Southampton nach Saint-Malo. Der Kanal ist so unruhig, dass an Bord niemand schläft.",y:152,size:8}],10,"zug");
  await playCine("abfahrt",[{t0:0.6,t1:8.4,text:"Freitag früh, Saint-Malo. Der Zug nach Paris setzt sich in Bewegung.",y:152,size:8}],9,"zug");
  removeItem("schluessel"); await gotoRoom("zug",[118,134],"right"); }
 async function zugAnkunft(){ zugSumm(false);
@@ -3330,7 +3330,7 @@ ROOMS.theatergang.under=function(now){ const t=now/1000; [[76,22],[146,22],[206,
 /* =====================================================================
    London · Drei Tage (Montag Nachmittag bis Donnerstag Abend) – nach Cockpit G2
    Orte: Reform Club, Gordon Square, Scotland Yard, St Pancras Mortuary, Magdalen College (Oxford),
-         Halloran & Price (Fleet Street), British Museum, Highgate (Beerdigung, nur Mittwoch Vormittag), Victoria Station
+         Halloran & Price (Fleet Street), British Museum, Highgate (Beerdigung, nur Mittwoch Vormittag), Waterloo Station
    ===================================================================== */
 const LBL=["Montag · Nachmittag","Montag · Abend","Dienstag · Vormittag","Dienstag · Nachmittag","Dienstag · Abend","Mittwoch · Vormittag","Mittwoch · Nachmittag","Mittwoch · Abend","Donnerstag · Vormittag","Donnerstag · Nachmittag","Donnerstag · Abend"];
 const lAbend=()=>LBL[ST.lb||0].endsWith("Abend");
@@ -3343,7 +3343,7 @@ const LONDONORTE=[
  {k:"museum",n:"British Museum",x:142,y:70,pos:[300,137],face:"left",auf:()=>!lAbend(),zu:"Der Lesesaal ist abends geschlossen."},
  {k:"highgate",n:"Highgate · Beerdigung",x:104,y:22,pos:[14,132],face:"right",auf:()=>(ST.lb||0)===5,zu:()=>(ST.lb||0)<5?"Die Beerdigung ist erst am Mittwochvormittag.":"Die Beerdigung ist vorbei."},
  {k:"oxford",n:"Paddington → Oxford",x:32,y:58,pos:[14,132],face:"right",auf:()=>(ST.lb||0)<=8,kosten:2,zu:"Für Oxford ist es zu spät."},
- {k:"abfahrt",n:"Victoria · Nachtzug nach Paris",x:74,y:160,auf:()=>true}];
+ {k:"abfahrt",n:"Waterloo · Zug zur Fähre nach Frankreich",x:74,y:160,auf:()=>true}];
 function londonPuz(){ return openPuz({msg:"Wohin? Jeder Ort kostet einen Tagesabschnitt (Oxford zwei).",
  draw(now){ puzFrame(); pimg("puz_london",0,0,320,180); g.fillStyle="rgba(20,12,4,.22)"; g.fillRect(0,0,px(320),px(180));
   g.fillStyle="rgba(0,0,0,.6)"; g.fillRect(px(96),px(2),px(128),px(12)); txt(LBL[ST.lb||0],160,4,"#ffe68a","center",7,false);
@@ -3354,7 +3354,7 @@ function londonPuz(){ return openPuz({msg:"Wohin? Jeder Ort kostet einen Tagesab
  click(x,y){ if(puzBack(x,y)) return; const o=LONDONORTE.find(o=>Math.hypot(x-o.x,y-o.y)<11); if(!o) return; if(o.k===ST.room){ PUZ.msg="Hier bin ich schon."; return; }
   if(!o.auf()){ sfx("nein"); PUZ.msg=typeof o.zu==="function"?o.zu():(o.zu||"Jetzt nicht."); return; } closePuz(o); } }); }
 async function londonPlan(){ if(ST.lb==null) ST.lb=0; if(ST.lbCost){ ST.lb=Math.min(10,ST.lb+ST.lbCost); ST.lbCost=0; toastTxt=LBL[ST.lb]; toastUntil=performance.now()+2200; }
- if(ST.lb>=10){ await fadeOut(); await narr("Donnerstagabend. Die Koffer sind gepackt, der Nachtzug fährt um halb zehn von Victoria."); return londonAbfahrt(); }
+ if(ST.lb>=10){ await fadeOut(); await narr("Donnerstagabend. Die Koffer sind gepackt, der Zug zur Fähre fährt um halb zehn von Waterloo nach Southampton."); return londonAbfahrt(); }
  const o=await londonPuz(); if(!o) return; await fadeOut();
  if(o.k==="abfahrt") return londonAbfahrt();
  ST.lbCost=o.kosten||1; await gotoRoom(o.k,o.pos,o.face); }
@@ -5234,12 +5234,18 @@ function drawExitMarks(now){ if(OPT.marks===0||mode!=="play"||dlg) return; const
 
 /* ================= Besondere Leerlauf-Animationen wichtiger Figuren ================= */
 const IDLE_ANIM={
+ pembroke:[[null,2600],["haende",1800],[null,1400],["augen",1600]],
+ hobbs:[[null,2800],["tuch",2000],[null,1500],["schluessel",1800]],
+ barlow:[[null,2000],["pfeife",2600],[null,1200],["akte",2400]],
+ price:[[null,2200],["lappen",1800],[null,1500],["papier",2400]],
+ pike:[[null,3000],["glas",2600],["haltung",2200]],
+ ainsworth:[[null,2200],["notiz",2600],[null,1000],["glas",2000]],
  koch:[[null,2600],["kelle",1500],["probe",1100],["kelle",700],[null,1800],["kelle",900]],
  fevrier:[[null,3200],["brille",2200],[null,1600],["blatt",2600]],
  brun:[[null,2400],["skizze",3000],[null,1200],["glas",1400],[null,900],["skizze",2200]]};
 const IDLE_T={}; for(const [k,s] of Object.entries(IDLE_ANIM)) IDLE_T[k]=s.reduce((a,b)=>a+b[1],0);
 { const _da=drawActor; drawActor=function(a,id,now){ const seq=IDLE_ANIM[a.spr];
-  if(seq&&id!=="me"){ if(!a.walking&&!a.talk&&!a.act&&a.clip==null&&a.face==="front"&&!a.clap){ let t=(now+(a.x*97))%IDLE_T[a.spr], p=null; for(const [ps,d] of seq){ if(t<d){ p=ps; break; } t-=d; } a.pose=p; a._idleP=1; }
+  if(seq&&id!=="me"){ if(!a.walking&&!a.talk&&!a.act&&a.clip==null&&a.face!=="back"&&!a.clap){ let t=(now+(a.x*97))%IDLE_T[a.spr], p=null; for(const [ps,d] of seq){ if(t<d){ p=ps; break; } t-=d; } a.pose=p; a._idleP=1; }
    else if(a._idleP){ a.pose=null; a._idleP=0; } }
   return _da(a,id,now); }; }
 
@@ -5277,6 +5283,11 @@ for(const k of ["give:colette:mitgliedsbuch","give:colette:bauakte"]){ const f=A
 /* ================= Laufflächen-/Verdeckungs-Korrekturen ================= */
 Object.assign(ROOMS.verlag,{ walk:[[2,144],[478,144],[478,86],[452,84],[418,84],[302,82],[302,104],[174,104],[172,90],[96,84],[38,82],[2,86]],
  obj:[{p:[[176,100],[176,52],[200,46],[300,38],[300,96],[264,102],[224,102]],y:101},{p:[[170,82],[170,68],[192,68],[192,82]],y:82}] });
+Object.assign(ROOMS.yard,{ walk:[[2,144],[478,144],[478,104],[444,100],[424,96],[380,96],[312,92],[262,92],[260,104],[140,104],[138,98],[90,98],[44,100],[2,100]],
+ obj:[{p:[[144,98],[144,40],[252,40],[252,98]],y:98},{p:[[40,96],[40,28],[84,28],[84,96]],y:96}] });
+Object.assign(ROOMS.highgate,{ walk:[[2,112],[100,112],[104,121],[284,124],[282,100],[272,90],[236,86],[230,80],[268,78],[284,88],[292,112],[318,112],[318,143],[2,143]], scale:[78,0.36,144,1.0],
+ obj:[{p:[[204,118],[204,94],[282,92],[284,112],[270,118]],y:118}] });
+ROOMS.highgate.hot.forEach(h=>{ if(h.id==="stelle") h.walk=[250,82]; if(h.id==="summer") h.walk=[240,84]; });
 
 addAmb("club",[{t:"fire",x:238,y:84,w:18}]);
 addAmb("salon",[{t:"fire",x:143,y:84,w:16}]);
@@ -5298,6 +5309,41 @@ function ashcombeScheiben(t,dx){ const z=1.02, T=(x,y)=>[(x-160)*z+160+dx,(y-100
  // Tropfen, die langsam an der Scheibe herunterlaufen
  RAIN.slice(60,84).forEach((d,i)=>{ const x=232+(d.x*0.27)%82, y=((d.y*0.3+t*(2+d.v*1.5))%84); if(x>279&&x<294&&y>56) return; const [X,Y]=T(x,y); g.fillStyle="rgba(190,210,240,.55)"; g.fillRect(px(X),px(Y),px(1),px(1)); g.fillStyle="rgba(190,210,240,.18)"; g.fillRect(px(X),px(Y-3),px(1),px(3)); });
  g.restore(); }
+
+/* ================= London: Gespräche mit mehr Kontext ================= */
+talkPike=async function(){ const F=ST.flags;
+ if(!F.pikeIntro){ F.pikeIntro=1;
+  await say("pike","„Pike, Sir. Der Scout des Professors – einunddreißig Jahre in diesen Räumen. Der Professor ist in London, fürchte ich.“");
+  await say("pike","„Sind Sie die Herrschaften, denen er wegen Mr. Ashcombe geschrieben hat?“");
+  const k=await choose([{t:"Ja. Wir waren Henrys Freunde.",k:"freund",silent:1},{t:"Wir untersuchen seinen Tod.",k:"amt",silent:1}]);
+  if(k==="freund"){ F.pikeWarm=1; await say("pike","Seine Schultern sinken ein wenig. „Dann sind Sie willkommen. Mr. Ashcombe kam oft. Die beiden saßen bis zwei Uhr nachts am Kamin und stritten über Bücher.“"); }
+  else await say("pike","„Gewiss, Sir.“ Er sagt es so, wie man „Gewiss nicht“ sagt."); }
+ while(true){ const o=[{t:"Wie geht es dem Professor?",k:"prof"},{t:"Kannten Sie Henry Ashcombe gut?",k:"henry"}];
+  if(F.pikeSumm) o.push({t:"Was hat er im Kamin verbrannt?",k:"kamin"});
+  if(F.pikeHenry) o.push({t:"Seit wann schreiben sich die beiden?",k:"seit"});
+  o.push({t:"Darf ich mich umsehen?",k:"umsehen"}); if(!F.pikeTee) o.push({t:"Eine Tasse Tee wäre wunderbar.",k:"tee"}); o.push({t:"Danke, Mr. Pike.",k:"bye"});
+  const k=await choose(o);
+  if(k==="prof"){ if(F.pikeSumm||F.pikeWarm||await skillOnce("pikeUeb","Überreden",CHARM[ST.char]+10)){ F.pikeSumm=1; const p1="„Der Professor schläft nicht mehr, Sir. Er geht nachts im Hof auf und ab. Und er summt. Immer dieselbe Melodie.“"; await say("pike",p1,{voice:"pike"}); note("Mr. Pike: Pembroke schläft seit zwei Wochen nicht, geht nachts im Hof auf und ab und summt."); }
+   else await say("pike","„Der Professor ist bei bester Gesundheit, Sir. Darf ich Ihnen Tee bringen?“"); }
+  else if(k==="henry"){ F.pikeHenry=1; await say("pike","„So gut, wie ein Scout einen Gentleman kennt, Sir. Er brachte mir immer Tabak aus London mit. Und er war der Einzige, der den Professor zum Lachen bringen konnte.“"); await say("pike","„Die beiden haben einander jede Woche geschrieben. Jede Woche, seit vielen Jahren.“"); }
+  else if(k==="seit"){ F.pikeSeit=1; await say("pike","„Seit dem Jahr, in dem der Professor seinen Lehrstuhl bekam, Sir. Neunzehnhundertacht. Er hat jeden Brief aufgehoben – im Schreibtisch, abgeschlossen.“"); note("Mr. Pike: Pembroke und Ashcombe schreiben sich seit 1908. Die Briefe liegen im abgeschlossenen Schreibtisch."); }
+  else if(k==="kamin"){ await say("pike","Er senkt die Stimme. „Papiere, Sir. Er hat einen versiegelten Umschlag dreimal geöffnet und wieder verklebt. Dann hat er geschrieben, die ganze Nacht. Am Morgen war alles im Kamin.“"); }
+  else if(k==="umsehen"){ await say("pike","„Der Professor hätte nichts dagegen, solange Sie nichts mitnehmen, das ihm gehört.“ Er räuspert sich. „Den Kamin habe ich auf seinen Wunsch nicht gereinigt.“"); }
+  else if(k==="tee"){ F.pikeTee=1; await say("pike","Er bringt Tee in hauchdünnem Porzellan, so heiß, dass man ihn spürt, bevor man ihn trinkt."); staHeal(1); }
+  else return; } };
+{ const _h=talkHobbs; talkHobbs=async function(){ const F=ST.flags;
+  if(!F.hobbsIntro){ F.hobbsIntro=1; await say("hobbs","„Mrs. Hobbs, Sir. Ich habe Mr. Ashcombe den Haushalt geführt. Elf Jahre.“ Sie streicht die Schürze glatt, obwohl sie glatt ist."); await say("hobbs","„Die Polizei war schon da. Die haben alles angefasst und nichts gesehen.“"); }
+  if(F.hAbend&&!F.hPaket&&!window._hpa){ window._hpa=1; setTimeout(()=>window._hpa=0,500); const k=await choose([{t:"Was war in dem Päckchen aus Paris?",k:"p"},{t:"Etwas anderes …",k:"x"}]); if(k==="p"){ F.hPaket=1; await say("hobbs","„Ein Bündel Papier, in gelbes Tuch gewickelt. Französisch. Er hat es mir nicht gezeigt – er hat es vor mir zugedeckt wie etwas Unanständiges.“"); await say("hobbs","„Die Polizei hat es nicht gefunden. Das Tuch lag am nächsten Morgen im Kamin. Ohne Asche drumherum.“"); note("Mrs. Hobbs: Das Päckchen aus Paris war in gelbes Tuch gewickelt. Am Morgen lag nur das Tuch im Kamin."); return; } }
+  return _h(); }; }
+{ const _b=talkBarlow; talkBarlow=async function(){ const F=ST.flags;
+  if(!F.barlowIntro){ F.barlowIntro=1; await say("barlow","„Detective Inspector Barlow. Sie kommen wegen Ashcombe, nehme ich an – Pembroke hat angerufen. Zweimal.“"); await say("barlow","„Setzen Sie sich, wenn Sie einen Stuhl finden. Ich habe zehn Minuten, dann einen Juwelendiebstahl in Mayfair.“"); }
+  return _b(); }; }
+{ const _a=talkAinsworth; talkAinsworth=async function(){ const F=ST.flags;
+  if(!F.ainsIntro){ F.ainsIntro=1; await say("ainsworth","„Dr. Ainsworth, Gerichtsmedizin. Barlow hat Sie angekündigt.“ Er zieht das Tuch nicht weg. „Sie wollen ihn sehen, nehme ich an. Die meisten wollen das nicht wirklich.“"); }
+  return _a(); }; }
+{ const _p=talkPrice; talkPrice=async function(){ const F=ST.flags;
+  if(!F.priceIntro){ F.priceIntro=1; await say("price","„Price, von Halloran & Price. Verleger, Drucker, Seelsorger für Autoren.“ Er wischt sich die Tinte von den Fingern. „Sie kommen wegen Henry. Schrecklich. Er schuldete mir ein Kapitel.“"); }
+  return _p(); }; }
 
 /*FIXES_END*/
 applySongFx(); applySong16();
