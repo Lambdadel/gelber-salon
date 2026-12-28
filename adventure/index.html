@@ -981,7 +981,7 @@ ACT.salon["open:wgarten"]=ACT.salon["use:wgarten"]=async()=>{ if(!ST.flags.k4) r
 
 /* V4 Galerie */
 ROOMS.galerie={bg:"galerie",music:"erkunden",musvol:1,name:"Galerie",
- walk:[[2,144],[318,144],[318,120],[288,114],[34,114],[2,120]], scale:[112,0.74,144,1.0],
+ walk:[[2,144],[318,144],[318,120],[288,114],[284,122],[246,122],[244,114],[34,114],[2,120]], scale:[112,0.74,144,1.0],
  actors:{orlow:{spr:"orlow",x:64,y:120,face:"front",name:"Fürst Orlow",col:"#d8c0a0"}},
  hot:[
   {id:"ikone",n:"Ikone der Muttergottes",r:[37,46,60,82],walk:[50,118],face:"back"},
@@ -2403,7 +2403,7 @@ async function stadtplan(){ const o=await stadtplanPuz(); if(!o) return; await f
 Object.assign(ITEMS,{ matin:{n:"Le Matin",icon:"zeitung",look:"Le Matin, Samstag, 17. Oktober. Seite vier, unten links: „LONDON. – Der Gelehrte Henry Ashcombe wurde am Montag tot in seiner Wohnung, Gordon Square Nr. 14, aufgefunden. Scotland Yard geht von Freitod aus.“"} });
 
 ROOMS.gare={bg:"gare",music:"paris",musvol:0.8,name:"Gare Montparnasse · Vorplatz",
- walk:[[4,143],[316,143],[316,104],[4,104]], scale:[104,0.6,144,0.84],
+ obj:[{p:[[297,12],[309,12],[309,113],[297,113]],y:113}], walk:[[4,143],[316,143],[316,104],[4,104]], scale:[104,0.6,144,0.84],
  actors:{junge:{spr:"junge",x:124,y:118,face:"front",name:"Zeitungsjunge",col:"#f0e0a0"}},
  hot:[
   {id:"tauben",n:"Tauben",r:[150,110,200,128],walk:[160,130],face:"right",when:()=>ST.flags.tauben1!==1},
@@ -2442,7 +2442,7 @@ async function talkJunge(){ const F=ST.flags;
   else return; } }
 
 ROOMS.quai={bg:"quai",music:"paris",musvol:0.8,name:"Quai des Grands-Augustins",
- walk:[[4,143],[316,143],[316,108],[4,108]], scale:[108,0.62,144,0.84],
+ obj:[{p:[[292,8],[310,8],[307,116],[294,116]],y:116}], walk:[[4,143],[316,143],[316,108],[4,108]], scale:[108,0.62,144,0.84],
  actors:{gaspard:{spr:"gaspard",x:160,y:114,face:"front",name:"Bouquinist",col:"#d8c8a0"}},
  hot:[
   {id:"tauben",n:"Tauben",r:[214,116,262,134],walk:[226,134],face:"right",when:()=>ST.flags.tauben2!==1},
@@ -2692,7 +2692,7 @@ async function talkHenri(){ const F=ST.flags;
 
 /* ---------- Garderobe (V8) ---------- */
 ROOMS.garderobe={bg:"garderobe",music:"gang",musvol:0.45,name:"Garderobe",
- walk:[[54,104],[318,104],[318,143],[54,143]], scale:[100,0.78,144,1.02], occ:[[136,88,236,131,130]],
+ walk:[[54,104],[136,104],[136,128],[236,128],[236,104],[318,104],[318,143],[54,143]], scale:[100,0.78,144,1.02], occ:[[136,88,236,131,127]],
  hot:[
   {id:"spiegel",n:"Spiegel",r:[54,14,268,64],walk:[110,106],face:"back"},
   {id:"spiegel9",n:"Der neunte Spiegel",r:[269,14,296,64],walk:[282,106],face:"back"},
@@ -3680,7 +3680,7 @@ async function wendelKueche(){ const F=ST.flags;
 
 /* ---------- V10 Garage ---------- */
 ROOMS.garage={bg:"garage",music:"auffahrt",musvol:0.5,name:"Garage",
- walk:[[2,100],[318,100],[318,124],[236,118],[230,143],[2,143]], scale:[100,0.78,144,1.04],
+ obj:[{p:[[290,96],[318,96],[318,126],[290,126]],y:126},{p:[[228,108],[252,108],[252,144],[228,144]],y:140},{p:[[250,112],[318,112],[318,128],[250,128]],y:128}], walk:[[2,100],[318,100],[318,124],[236,118],[230,143],[2,143]], scale:[100,0.78,144,1.04],
  hot:[
   {id:"wagen",n:"Adlers Wagen",r:[146,40,248,98],walk:[196,106],face:"back"},
   {id:"wagen2",n:"Schwarzer Delage",r:[56,40,146,98],walk:[100,106],face:"back"},
@@ -3906,7 +3906,7 @@ async function wanneGreifen(){ const F=ST.flags; await walkTo(190,112); setFace(
 
 /* ---------- O6 Dachboden ---------- */
 ROOMS.og_dach={bg:"og_dach",music:"erkunden",musvol:0.4,name:"Dachboden",
- walk:[[2,112],[88,112],[88,124],[226,124],[250,110],[318,110],[318,143],[2,143]], scale:[110,0.82,144,1.04],
+ walk:[[2,112],[58,112],[60,124],[226,124],[250,110],[318,110],[318,143],[2,143]], scale:[110,0.82,144,1.04],
  hot:[
   {id:"plaene",n:"Bauzeichnungen",r:[96,52,214,82],walk:[160,128],face:"back"},
   {id:"taschen",n:"Werkzeugtaschen",r:[60,92,140,122],walk:[100,128],face:"back"},
@@ -3967,7 +3967,7 @@ async function cavTuer(key,pick){ const F=ST.flags; await walkTo(208,104); setFa
 
 /* ---------- K2 Probebühne ---------- */
 ROOMS.probebuehne={bg:"probebuehne",music:"unter",musvol:0.5,name:"Probebühne",
- walk:[[2,100],[318,100],[318,143],[2,143]], scale:[100,0.8,144,1.04],
+ obj:[{p:[[140,76],[167,76],[167,93],[157,93],[157,128],[166,134],[141,134],[150,128],[150,93],[140,93]],y:133}], walk:[[2,100],[318,100],[318,143],[2,143]], scale:[100,0.8,144,1.04],
  hot:[
   {id:"pult",n:"Notenpult",r:[118,64,142,100],walk:[130,112],face:"back"},
   {id:"podest",n:"Podest",r:[56,92,226,126],walk:[100,118],face:"back"},
