@@ -932,7 +932,7 @@ async function talkAdler(withTel){
 async function gong(){
  await narr("Ein Gong. Tief, viel zu lang nachhallend.");
  await say(ST.room==="halle"&&actors.diener?"diener":"vautrin","„Messieurs-dames – das Diner ist serviert.“");
- await sleep(300); await fadeOut(); await chapterCard("Kapitel 3","Das Diner"); ST.tmax=105; await gotoRoom("speise",[174,124],"back"); }
+ await sleep(300); await fadeOut(); await chapterCard("Kapitel 6","Das Diner"); ST.tmax=105; await gotoRoom("speise",[174,124],"back"); }
 async function chapterEnd(n){ n=n||2;
  const N=ST.notes||[]; const t=(N.length?"Was du herausgefunden hast:\n"+N.map(n=>"· "+n).join("\n"):"Du hast kaum etwas herausgefunden. Aber man hat dich gesehen.")+
   "\n\nAufmerksamkeit: "+(ST.att||0)+(ST.flags.reihe1?" · Vautrin setzt dich in die erste Reihe.":"")+"\n\nFortsetzung: "+(n===4?"Madame Duclos im Teich – und um 23 Uhr hebt sich der Vorhang.":n===3?"die Villa erkunden – Galerie, Bibliothek, Keller – und der Vorhang.":"das Diner, die Bibliothek – und der Vorhang.");
@@ -955,7 +955,7 @@ async function k4Raum(){ if(ST.flags.k4) await tick(5); }
 
 /* V1 Halle nach dem Diner */
 async function k4Start(){ ST.flags.k4=1; ST.time=105; ST.tmax=150;
- await chapterCard("Kapitel 4","Die Villa erkunden"); await gotoRoom("halle",[70,112],"front");
+ await chapterCard("Kapitel 7","Die Villa erkunden"); await gotoRoom("halle",[70,112],"front");
  await narr("Viertel vor zehn. Bis zu Vautrins Rede um halb elf gehört das Haus den Gästen. Und dir.");
  await say(ME(),line({hale:"Eine Dreiviertelstunde. Für eine Bibliothek ist das eine Beleidigung.",marchand:"Galerie, Salon, Wintergarten. Und irgendwo die Zimmer, in die keiner soll.",morrow:"Jeder Raum kostet Zeit. Also nur die, die zählen.",albers:"Ich will wissen, was in diesem Haus nicht stimmt. Systematisch.",ashby:"Das Haus atmet. Ich höre es durch die Wände."})); }
 const _halleEnter=ROOMS.halle.enter;
@@ -1487,7 +1487,7 @@ function endScreen(o){ return new Promise(r=>{ ambStop(); musPlay("titel"); endi
 
 /* ---------------- Spiel starten ---------------- */
 let startAt="prolog";
-const CHAPS=[["prolog","Prolog · London","Reform Club, Ashcombes Wohnung, die Reise"],["zug","Prolog · Die Reise","Fähre und Zug durch die Bretagne"],["paris","Prolog · Paris","Le Chat Noir, Rue Mouffetard"],["k1","Kapitel 1 · Die Auffahrt","Ankunft an der Villa Vautrin"],["k2","Kapitel 2 · Der Empfang","Eingangshalle und Salon, 20:00 Uhr"],["k3","Kapitel 3 · Das Diner","Speisesaal, 21:00 Uhr"],["k4","Kapitel 4 · Die Villa erkunden","Galerie, Bibliothek, Arbeitszimmer, Wintergarten · 21:45"],["k5","Kapitel 5 · Der Wintergarten","Duclos im Teich, Garderobe, Unterbühne · 22:40"],["k6","Kapitel 6 · Die Aufführung","Das Theater, 23:00 Uhr – bis Mitternacht"]];
+const CHAPS=[["prolog","Kapitel 1 · London","Reform Club, Ashcombes Wohnung, Scotland Yard, Oxford"],["zug","Kapitel 2 · Die Überfahrt","Fähre und Nachtzug nach Paris"],["paris","Kapitel 3 · Paris","Le Chat Noir, Rue Mouffetard, die Spur nach Saint-Cloud"],["k1","Kapitel 4 · Die Auffahrt","Ankunft an der Villa Vautrin"],["k2","Kapitel 5 · Der Empfang","Eingangshalle und Salon, 20:00 Uhr"],["k3","Kapitel 6 · Das Diner","Speisesaal, 21:00 Uhr"],["k4","Kapitel 7 · Die Villa erkunden","Galerie, Bibliothek, Arbeitszimmer, Wintergarten · 21:45"],["k5","Kapitel 8 · Der Wintergarten","Duclos im Teich, Garderobe, Unterbühne · 22:40"],["k6","Kapitel 9 · Die Aufführung","Das Theater, 23:00 Uhr – bis Mitternacht"]];
 let chapBoxes=[];
 function drawChap(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); txt("Kapitel wählen",160,10,"#e8c44a","center",11,true); chapBoxes=[];
  CHAPS.forEach(([k,t,d],i)=>{ const c=i<5?0:1, x=8+c*156, y=26+(i%5)*31; const hl=mouse.y>=y&&mouse.y<y+28&&mouse.x>x&&mouse.x<x+148; chapBoxes.push([k,x,y]); g.fillStyle=hl?"#2a2440":"#17141f"; g.fillRect(px(x),px(y),px(148),px(28)); txt(t,x+74,y+2,hl?"#ffe060":"#e8e0c8","center",8,true); wrap(d,140,6).slice(0,2).forEach((l,j)=>txt(l,x+74,y+12+j*7,"#a89a80","center",6,false)); });
@@ -1858,8 +1858,9 @@ async function introLondon(){
   {t0:41.4,t1:44.4,text:"Henry übersetzt eine einzige Seite.",y:166,size:8},
   {t0:45.6,t1:49.6,text:"Drei Stunden später ist er tot.",y:166,size:8},
   {t0:56,t1:62,text:"Habt ihr das Gelbe Zeichen gesehen?",y:150,size:9,col:"#e8c44a"},
-  {t0:63,t1:68,text:"DER GELBE SALON",y:80,size:18,col:"#e8c44a"},{t0:64,t1:68,text:"Prolog · London",y:104,size:9}],69,"london"); }
+  {t0:63,t1:68,text:"DER GELBE SALON",y:80,size:18,col:"#e8c44a"},{t0:64,t1:68,text:"Kapitel 1 · London",y:104,size:9}],69,"london"); }
 async function travel(){
+ await chapterCard("Kapitel 2","Die Überfahrt");
  await playCine("faehre",[{t0:0.6,t1:9.4,text:"Donnerstagnacht: die Fähre von Southampton nach Saint-Malo. Der Kanal ist unruhig, aber niemand an Bord schläft.",y:152,size:8}],10,"zug");
  await playCine("abfahrt",[{t0:0.6,t1:8.4,text:"Freitag früh, Saint-Malo. Der Zug nach Paris setzt sich in Bewegung.",y:152,size:8}],9,"zug");
  removeItem("schluessel"); await gotoRoom("zug",[118,134],"right"); }
@@ -2324,7 +2325,7 @@ async function tresorFinale(){
 async function parisEnde(){ if(ST.flags.parisEnde) return; ST.flags.parisEnde=1; ST.flags.prolog=1;
  await narr("Ich stecke die Einladung ein. Févriers Nichte Colette wird heute Abend in der Villa servieren. Ich werde sie nicht ansprechen. Sie wird mich finden.");
  await fadeOut(); await playCine("chartres",[{t0:0.6,t1:7.5,text:"Samstagabend. Ein gemieteter Wagen bringt mich nach Saint-Cloud. Auf der Einladung steht „M. Lambert“.",y:150,size:8,col:"#e8c44a"}],8,"zug");
- await chapterCard("Kapitel 1","Die Auffahrt"); await gotoRoom("auffahrt",[225,138],"back"); }
+ await chapterCard("Kapitel 4","Die Auffahrt"); await gotoRoom("auffahrt",[225,138],"back"); }
 
 ROOMS.keller={bg:"keller",music:"keller",musvol:1,name:"Keller unter dem Laden",
  walk:[[58,143],[300,143],[292,120],[70,120]], scale:[120,0.86,144,1.0],
@@ -2524,7 +2525,7 @@ async function talkPortier(){ const F=ST.flags;
   else return; } }
 
 /* ---------- Start des Pariser Kapitels ---------- */
-async function parisStart(){ await chapterCard("Prolog","Paris · Le Chat Noir"); await gotoRoom("gare",[300,132],"left"); }
+async function parisStart(){ await chapterCard("Kapitel 3","Paris · Le Chat Noir"); await gotoRoom("gare",[300,132],"left"); }
 
 /* ---------- Galerie: Tuch von der Staffelei ziehen (Animation) ---------- */
 if(ROOMS.galerie){ const R=ROOMS.galerie; const prevUnder=R.under;
@@ -2603,7 +2604,7 @@ function verzoegern(m,txt){ ST.play=Math.max(0,(ST.play||0)-m); toastTxt="Das St
 /* ---------- Kapitel 5 ---------- */
 async function k5Raum(){ if(ST.flags.k6) await tick(1); }
 async function k5Start(){ ST.flags.k5=1; ST.time=160; ST.tmax=180; busy=true;
- await chapterCard("Kapitel 5","Der Wintergarten");
+ await chapterCard("Kapitel 8","Der Wintergarten");
  await gotoRoom("wintergarten",[60,124],"right");
  Object.keys(actors).forEach(k=>{ if(k!=="me") delete actors[k]; });
  mkActor("duclos",{spr:"duclos",x:160,y:104,face:"front",name:"Madame Duclos",col:"#d0b0e8",clip:91});
@@ -2885,7 +2886,7 @@ ACT.vtheater={
 async function k6Start(){ const F=ST.flags; F.k6=1; ST.tmax=300; ST.play=0; busy=true;
  await narr("Irgendwo im Haus schlägt eine Uhr elf Mal. Vautrin klatscht leise in die Hände: „Meine Damen und Herren – das Theater.“");
  const unten=["unterbuehne","weinkeller","kellergang","sicherungen","probebuehne","kulissenlager"].includes(ST.room);
- await fadeOut(); await chapterCard("Kapitel 6","Die Aufführung");
+ await fadeOut(); await chapterCard("Kapitel 9","Die Aufführung");
  if(unten){ await gotoRoom(ST.room,[actors.me?actors.me.x:160,actors.me?actors.me.y:130],"front"); await narr("Über mir klappen Sessel, dann wird es still. Durch die Ritzen der Falltür fällt gelbes Licht. Der Vorhang hebt sich – ohne mich."); F.vorhangAuf=1; F.ohneMich=1; busy=false; return; }
  await gotoRoom("vtheater",[241,130],"back");
  await narr("Das Theater ist klein und rot wie das Innere einer Muschel. Vierzig Samtsessel, alle besetzt. Auf dem Podest steht Oberle hinter seiner Kamera, die Kurbel schon in der Hand.");
@@ -5215,6 +5216,17 @@ function drawExitMarks(now){ if(OPT.marks===0||mode!=="play"||dlg) return; const
   else if(r[2]>=W-2&&r[0]>=W-26){ const y=Math.round((Math.max(r[1],96)+144)/2); g.fillRect(W-3,y-1,1,3); g.fillRect(W-4,y-2,1,5); g.fillRect(W-5,y-3,1,7); }
   else if(r[1]>=126){ const x=Math.round((r[0]+r[2])/2); g.fillRect(x-1,142,3,1); g.fillRect(x-2,141,5,1); g.fillRect(x-3,140,7,1); }
   else { const x=Math.round((r[0]+r[2])/2), y=Math.max(4,r[1]+4); g.fillRect(x-1,y,3,1); g.fillRect(x-2,y+1,5,1); g.fillRect(x-3,y+2,7,1); g.fillRect(x-1,y+3,3,3); } } }
+
+/* ================= Besondere Leerlauf-Animationen wichtiger Figuren ================= */
+const IDLE_ANIM={
+ koch:[[null,2600],["kelle",1500],["probe",1100],["kelle",700],[null,1800],["kelle",900]],
+ fevrier:[[null,3200],["brille",2200],[null,1600],["blatt",2600]],
+ brun:[[null,2400],["skizze",3000],[null,1200],["glas",1400],[null,900],["skizze",2200]]};
+const IDLE_T={}; for(const [k,s] of Object.entries(IDLE_ANIM)) IDLE_T[k]=s.reduce((a,b)=>a+b[1],0);
+{ const _da=drawActor; drawActor=function(a,id,now){ const seq=IDLE_ANIM[a.spr];
+  if(seq&&id!=="me"){ if(!a.walking&&!a.talk&&!a.act&&a.clip==null&&a.face==="front"&&!a.clap){ let t=(now+(a.x*97))%IDLE_T[a.spr], p=null; for(const [ps,d] of seq){ if(t<d){ p=ps; break; } t-=d; } a.pose=p; a._idleP=1; }
+   else if(a._idleP){ a.pose=null; a._idleP=0; } }
+  return _da(a,id,now); }; }
 
 applySongFx(); applySong16();
 // Grafiken vorladen
