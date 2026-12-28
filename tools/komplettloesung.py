@@ -112,6 +112,21 @@ steps(['Über den Stadtplan ins <b>Café La Rotonde</b> (Montparnasse). Die <b>S
  'Zimmer 2: Spiegel „Avez-vous vu le Signe Jaune?“ · Zimmer 3: gelbe Handabdrücke, Theaterzettel mit neun Rollen und das <b>Foto der drei</b> · Zimmer 4: Verborgenes erkennen (schwer) → <b>Théos Brief</b> · Waschraum: acht Zahnbürsten.'])
 steps(['<b>Koffer in der Kammer</b> (Zahlenschloss): In Zimmer 1 steckt in Ninons Ballettschuh der Zettel „unsere Nacht – erst der Tag, dann der Monat“. Madame Boissard nennt die Nacht zum <b>21. Juni</b> → Rädchen auf <b>2 – 1 – 6</b>. Im Koffer: <b>Ninons Rollenheft</b> (Hinweis: Der Souffleur lässt das Buch nur los, wenn das Licht ausgeht).'])
 n('Das Foto kann man im Theater einem der Blassen zeigen (Gib/Benutze): Paul Ressac reagiert für einen Moment.')
+h2('Optional: Lutetia, Préfecture, Bibliothèque nationale, Charenton')
+steps(['<b>Hotel Lutetia</b> (Stadtplan): Mit <b>Adler</b> reden (egal welche Frage). Das Telefon klingelt, Adler eilt in die Halle – man bleibt allein im Zimmer.',
+ 'Das <b>Tuch</b> vom Gestell ziehen (Animation): ein Projektor. Projektor <b>benutzen</b> → Adlers Probefilm an der Wand: neun Gestalten (Stabilitätsverlust). Die <b>Filmdose</b> vom unteren Brett nehmen. Papiere auf dem Schreibtisch lesen.',
+ 'Die Filmdose Adler geben (im Hotel oder in der Villa) → <b>Handel: freies Geleit</b> (Alternative zum Telegramm). Wer sie mit dem Feuerzeug verbrennt, verliert diesen Handel.',
+ '<b>Préfecture de Police</b>: Inspecteur <b>Lavergne</b> überzeugen – am sichersten mit <b>Barlows Empfehlung</b> (aus London), alternativ das <b>Foto der drei</b> zeigen oder Überzeugen-Probe. Man erhält den <b>Passierschein</b>.',
+ 'Den <b>Aktenschrank</b> öffnen (Zahlenschloss, nach Jahr der Genehmigung): <b>1924</b> (der Gärtner in Saint-Cloud verrät „Frühjahr ’24“) → <b>Bauakte</b>: Castel genehmigte den Bau ohne Prüfung; Altgang vom Weinkeller zum Seineufer; L. Roux und M. Garnier „Unfall – nicht melden“.',
+ 'Lavergne fragen, ob er am Samstag kommt → „Zwei Männer ans Tor“: Gendarmen warten am Ende (Epilog).',
+ '<b>Bibliothèque nationale</b>: Bei Mlle. Dufresne eine Zeitung bestellen: <b>Le Figaro, März 1896</b> (Hinweis: Katalog von 1896 „mars 1896“; den Katalog zeigen, dann nennt sie den Monat). Am <b>Lesetisch</b> lesen → Anselme Roche kam nach Charenton (neuer Ort), Requisiteur S. Vautrin.',
+ 'Mit dem Passierschein das <b>Archivgitter</b> öffnen → <b>Polizeibericht 1896</b>: Das Stück endete, als das Licht ausging und das Soufflierbuch verbrannte.',
+ '<b>Asile de Charenton</b> (nur mit Passierschein): Anselme Roche beruhigen – <b>Klavier</b> spielen, Serviette geben oder Psychologie. Dann reden: „Löscht das Licht. Verbrennt das Buch. Bevor er die Maske abnimmt.“'])
+h2('Optional: Saint-Cloud bei Tag und das Gitter am Seineufer')
+steps(['<b>Saint-Cloud</b> (Stadtplan, links): Mit dem <b>Gärtner</b> reden (Bau ohne Fenster → 1924; Teich; Seineufer). Charme → er erlaubt den Schuppen; sonst nach dem zweiten Gespräch geht er zum Mittagessen.',
+ 'Im <b>Geräteschuppen</b>: <b>Gartenschere</b> und <b>Brecheisen</b>.',
+ 'Den <b>Pfad zur Seine</b> nehmen. <b>Gartenschere</b> auf die <b>Brombeerranken</b> (Animation) → darunter ein Gitter. <b>Brecheisen</b> auf das Gitter → es schwingt auf: Der Schmugglertunnel aus dem Weinkeller endet hier – die Tunnel-Flucht wird leichter.'])
+n('Die Bauakte kann man in der Villa Colette geben (statt Luciens Mitgliedsbuch – sie vertraut einem dann ebenso), Rivière (Le Matin bringt den Skandal) oder Castel.')
 h2('Buchladen: das Regal-Rätsel (HASTUR)')
 steps(['Auf der Theke den <b>Umschlag</b> nehmen: Févriers Zettel mit sechs Regeln.','Die <b>Lücke im Regal</b> benutzen: sechs Bände, je zwei anklicken zum Tauschen. Unten „Zettel lesen“ zeigt die Regeln.'])
 box('<b>Herleitung:</b> (1) Der blaue Band (Bierce) steht ganz links → Platz 1. (2) Der rote (Baudelaire) direkt daneben → Platz 2. (5) Der braune (Hugo) lehnt an einer Seitenwand – links ist besetzt, also <b>Platz 6</b>. Übrig sind Platz 3–5 für Poe, Chambers, Nerval. (3) Chambers folgt direkt auf Poe und (4) Nerval steht rechts von Chambers → Poe 3, Chambers 4, Nerval 5.<br/><b>Reihenfolge: Bierce · Baudelaire · Poe · Chambers · Nerval · Hugo</b>. Auf den Rücken leuchten die Buchstaben <b>H A S T U R</b>.')

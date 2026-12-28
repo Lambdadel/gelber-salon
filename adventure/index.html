@@ -4193,7 +4193,7 @@ Object.assign(ITEMS,{
  foto3:{n:"Foto der drei",icon:"theaterzettel",look:"Ein Foto: zwei junge Männer und eine Frau vor der Rotonde, lachend. Hinten: „Ninon, Théo, Paul – juin 1925“. Gesichter, die ich wiedererkennen würde."},
  theobrief:{n:"Théos Brief",icon:"brief",look:"„Maman, wir proben etwas Wunderbares. Am Ende des zweiten Akts nimmt er die Maske ab, und dann sind wir alle frei.“ Nie abgeschickt."}});
 PARISORTE.push({k:"rotonde",n:"Café La Rotonde",x:120,y:124,pos:[24,134],face:"right"},{k:"gaite",n:"Rue de la Gaîté 14",x:60,y:162,pos:[40,130],face:"right",when:()=>!!ST.flags.gaiteAdr});
-{ const _sp=stadtplanPuz; const all=PARISORTE.slice(); stadtplanPuz=function(){ PARISORTE.length=0; all.forEach(o=>{ if(!o.when||o.when()) PARISORTE.push(o); }); return _sp(); }; }
+{ const _sp=stadtplanPuz; const all=window.PARISORTE_ALL=PARISORTE.slice(); stadtplanPuz=function(){ PARISORTE.length=0; all.forEach(o=>{ if(!o.when||o.when()) PARISORTE.push(o); }); return _sp(); }; }
 
 ROOMS.rotonde={bg:"rotonde",music:"paris",musvol:0.7,name:"Café La Rotonde",w:480,
  walk:[[2,143],[478,143],[478,130],[330,128],[300,126],[200,126],[120,128],[48,130],[40,112],[2,112]], scale:[112,0.86,144,0.98],
@@ -4651,11 +4651,375 @@ umbau("keller",{bg:"keller2",w:480,
  hot:{treppe:{r:[36,0,92,98],walk:[94,104],face:"left"},lampe:{r:[90,40,116,64],walk:[104,102]},presse:{r:[172,48,238,100],walk:[206,106]},boegen:{r:[158,10,262,36],walk:[210,104]},kisten:{r:[252,62,280,96],walk:[266,102]},schacht:{r:[328,0,366,98],walk:[346,102]},wein:{r:[378,18,448,100],walk:[412,104]},fevrier:{walk:[232,108]}},
  actors:{fevrier:{x:210,y:104}}, go:{"*":[96,108]}});
 
+/* ================= Paris III: Hotel Lutetia, Préfecture, Bibliothèque nationale, Charenton, Saint-Cloud, Seineufer ================= */
+Object.assign(ITEMS,{
+ filmdose:{n:"Filmdose",icon:"filmdose",look:"Eine flache Blechdose mit einer Filmrolle. Auf dem Deckel, mit Fettstift: „Probe 12.9. – NICHT KOPIEREN“. Adlers Probeaufnahmen."},
+ passierschein:{n:"Lavergnes Passierschein",icon:"brief",look:"„Der Überbringer handelt im Auftrag der Sûreté. Zutritt zu Archiven und Anstalten ist zu gewähren. – Insp. G. Lavergne“. Mit Stempel."},
+ bauakte:{n:"Bauakte Villa Vautrin",icon:"zeitung",look:"Umbaugenehmigung 1924: „Theatersaal ohne Fenster, Keller mit Altgang zur Seine“. Unterschrieben: Minister Castel – ohne Prüfung. In der Arbeiterliste sind zwei Namen durchgestrichen: L. Roux, M. Garnier. Daneben: „Unfall – nicht melden“."},
+ gartenschere:{n:"Gartenschere",icon:"gartenschere",look:"Eine schwere Rosenschere aus dem Schuppen in Saint-Cloud. Scharf genug für Dornen."},
+ brecheisen:{n:"Brecheisen",icon:"brecheisen",look:"Ein rostiges Brecheisen. Es liegt gut in der Hand. Zu gut."},
+ polizeibericht:{n:"Polizeibericht 1896",icon:"brief",look:"Bericht Inspecteur Ravel, 13. März 1896: „Die Vorstellung endete erst, als der Bühnenmeister das Gas abdrehte und das Soufflierbuch ins Kohlebecken warf. Im Dunkeln verstummten die Darsteller. Ein zweites Exemplar des Textes wurde nicht gefunden.“"}});
+
+PARISORTE_ALL.push(
+ {k:"lutetia",n:"Hotel Lutetia",x:100,y:114,pos:[16,114],face:"right"},
+ {k:"prefecture",n:"Préfecture de Police",x:134,y:88,pos:[30,98],face:"right"},
+ {k:"bn",n:"Bibliothèque nationale",x:190,y:54,pos:[32,114],face:"right"},
+ {k:"charenton",n:"Asile de Charenton",x:300,y:112,pos:[26,90],face:"right",when:()=>!!ST.flags.charentonAdr},
+ {k:"stcloud",n:"Saint-Cloud (bei Tag)",x:12,y:110,pos:[466,124],face:"left"});
+/* ---------- Hotel Lutetia, Suite 412 ---------- */
+let LUT_TUCH=null, LUT_PROJ=0;
+ROOMS.lutetia={bg:"lutetia",music:"paris",musvol:0.5,name:"Hotel Lutetia · Suite 412",w:480,
+ walk:[[2,143],[478,143],[478,100],[458,96],[440,86],[392,84],[296,86],[256,86],[250,84],[172,86],[152,101],[30,103],[2,105]], scale:[80,0.74,144,1.0],
+ actors:{adler:{spr:"adler",x:232,y:94,face:"front",name:"Konrad Adler",col:"#e0d0a0"}},
+ prep(){ if(ST.flags.lutAdlerWeg) delete actors.adler; },
+ sprites:[
+  {id:"projektor",img:"ob_projektor",x:337,y:23,base:83,when:()=>ST.flags.projOffen||LUT_TUCH,anim:()=>({img:ST.flags.filmGen?"ob_projektor_leer":"ob_projektor"})},
+  {id:"tuch",img:"ob_projektor_tuch",x:335,y:21,base:83.5,when:()=>!ST.flags.projOffen||LUT_TUCH,anim:(now)=>{ if(!LUT_TUCH) return {}; const t=Math.min(1,(now-LUT_TUCH)/1000); if(t>=1){ LUT_TUCH=null; return {alpha:0}; } return {dy:t*t*30,dx:t*10,alpha:1-t}; }}],
+ under(now){ if(LUT_PROJ&&now<LUT_PROJ){ const fl=0.25+0.15*Math.random(); g.fillStyle=`rgba(255,240,200,${fl*0.35})`; g.beginPath(); g.moveTo(362,33); g.lineTo(396,22); g.lineTo(396,58); g.closePath(); g.fill();
+   g.fillStyle=`rgba(255,245,215,${fl})`; g.fillRect(372,24,24,32); g.fillStyle="rgba(30,24,16,.8)"; const n=((now/400)|0)%10>6?9:8; for(let i=0;i<n;i++){ const x=374+i*2.4+(i===8?Math.sin(now/90):0); g.fillRect(x|0,44,1,(i===8?7:5)); g.fillRect(x|0,43,1,1); } } },
+ hot:[
+  {id:"tuer",n:"Tür zum Flur",r:[0,0,26,100],walk:[14,112],face:"left",exit:true},
+  {id:"tuch",n:"Etwas unter einem Tuch",sprite:"tuch",walk:[348,90],face:"back",when:()=>!ST.flags.projOffen},
+  {id:"filmdose",n:"Filmdose",r:[340,66,360,75],walk:[348,90],face:"back",when:()=>ST.flags.projOffen&&!ST.flags.filmGen},
+  {id:"projektor",n:"Projektor",sprite:"projektor",walk:[348,90],face:"back",when:()=>ST.flags.projOffen},
+  {id:"koffer",n:"Blechkoffer",r:[361,60,390,84],walk:[376,90],face:"back"},
+  {id:"schlafzimmer",n:"Schlafzimmer",r:[398,0,424,82],walk:[410,90],face:"back"},
+  {id:"balkon",n:"Balkontür",r:[282,0,334,78],walk:[306,90],face:"back"},
+  {id:"papiere",n:"Papiere",r:[188,22,246,40],walk:[214,92],face:"back"},
+  {id:"schreibtisch",n:"Schreibtisch",r:[172,18,254,82],walk:[214,92],face:"back"},
+  {id:"tisch",n:"Tisch mit Gläsern",r:[84,40,146,90],walk:[116,106],face:"back"},
+  {id:"sofa",n:"Sofa",r:[70,12,148,62],walk:[110,106],face:"back"},
+  {id:"adler",n:"Konrad Adler",actor:"adler",walk:[206,98],face:"right"}],
+ enter:async()=>{ if(!ST.flags.lutIntro){ ST.flags.lutIntro=1; await narr("Hotel Lutetia, vierter Stock. Teppiche, in denen man versinkt, und ein Blick über den Boulevard Raspail. Konrad Adler öffnet selbst – in Hemdsärmeln, mit dunklen Ringen unter den Augen."); }
+  else if(ST.flags.lutAdlerZur&&actors.adler&&ST.flags.filmGen&&!ST.flags.adlerDeal&&!ST.flags.lutVorwurf){ ST.flags.lutVorwurf=1; await say("adler","„Sie! Meine Dose ist weg. Ich weiß, dass Sie es waren.“ Er senkt die Stimme. „Behalten Sie sie nicht. Bitte. Sie wissen nicht, was darauf ist.“"); } }};
+ACT.lutetia={
+ "use:tuer":async()=>{ if(ST.flags.lutAdlerWeg){ ST.flags.lutAdlerWeg=0; ST.flags.lutAdlerZur=1; } await stadtplan(); }, "look:tuer":()=>say(ME(),"Die Tür zum Flur. Draußen schiebt ein Page einen Wagen mit Silberhauben vorbei."),
+ "look:tuch":()=>say(ME(),"Auf einem Gestell steht etwas unter einem weißen Tuch. Oben ragen zwei Spulen heraus – wie Ohren."),
+ "open:tuch":()=>lutTuch(), "use:tuch":()=>lutTuch(), "take:tuch":()=>lutTuch(),
+ "look:projektor":()=>say(ME(),ST.flags.filmGen?"Ein Filmprojektor auf einem Tischchen. Die Spulen sind leer.":"Ein tragbarer Filmprojektor, eingefädelt. Auf dem unteren Brett liegt eine flache Filmdose."),
+ "use:projektor":()=>lutProj(),
+ "look:filmdose":()=>say(ME(),"Eine Filmdose. „Probe 12.9. – NICHT KOPIEREN“."),
+ "take:filmdose":async()=>{ if(actors.adler) return say("adler","„Das gehört mir.“"); ST.flags.filmGen=1; addItem("filmdose"); sfx("klick"); await say(ME(),"Die Dose ist kalt, kälter als Blech sein dürfte."); note("Lutetia: Adlers Filmdose mit den Probeaufnahmen vom 12. September."); },
+ "look:koffer":()=>say(ME(),"Ein flacher Blechkoffer mit Riemen und zwei Schlössern. „H. Oberle – Kameratechnik – Berlin“."),
+ "open:koffer":()=>say(ME(),"Abgeschlossen. Oberle trägt den Schlüssel bestimmt um den Hals."),
+ "look:schlafzimmer":()=>say(ME(),"Das Bett ist unberührt. Auf dem Nachttisch steht eine Flasche Veronal, halb leer."),
+ "open:schlafzimmer":()=>say(ME(),actors.adler?"„Das ist mein Schlafzimmer“, sagt Adler scharf.":"Ich werfe einen Blick hinein. Unberührt. Wer hier schläft, schläft nicht."),
+ "look:balkon":()=>say(ME(),"Paris im Abendlicht. Unten fahren Taxis vor, und das Bon Marché leuchtet."),
+ "look:papiere":async()=>{ if(actors.adler) return say("adler","„Geschäftliches.“ Er schiebt einen Ordner über die Blätter.");
+  await say(ME(),"Eine Hotelrechnung: „Suite 412 – K. Adler, H. Oberle, bis 27.9.“ Und ein Durchschlag eines Telegramms nach Berlin: „Material übertrifft alles. Samstag vollständig.“"); note("Lutetia: Adler telegrafiert nach Berlin – „Material übertrifft alles. Samstag vollständig.“"); },
+ "look:schreibtisch":()=>say(ME(),"Ein Schreibtisch mit Telefon, Lampe und Papieren."),
+ "look:tisch":()=>say(ME(),"Zwei Gläser, eine Karaffe Cognac. Nur ein Glas ist benutzt – mehrmals."),
+ "look:sofa":()=>say(ME(),"Ein samtgrünes Sofa. Eine Decke darauf, zerknüllt. Hier hat jemand versucht zu schlafen."),
+ "look:adler":()=>say(ME(),"Konrad Adler, Filmproduzent. Ein Mann, der Erfolg gewohnt ist und seit Tagen nicht geschlafen hat."),
+ "talk:adler":()=>talkAdlerLut()};
+ACT.lutetia["take:projektor"]=ACT.lutetia["use:projektor"];
+async function lutTuch(){ if(ST.flags.projOffen) return;
+ if(actors.adler) return say("adler","„Finger weg!“ Adler ist schneller bei mir, als ich ihm zugetraut hätte. „Das ist Arbeitsmaterial.“");
+ sfx("knarr"); LUT_TUCH=performance.now(); ST.flags.projOffen=1; await sleep(1000); LUT_TUCH=null;
+ await say(ME(),"Ich ziehe das Tuch herunter. Ein Projektor, eingefädelt, die Kurbel noch warm. Er hat sich die Aufnahmen immer wieder angesehen."); }
+async function lutProj(){ const F=ST.flags; if(F.filmGen) return say(ME(),"Ohne Film zeigt er nur Licht. Und davon hatte ich genug.");
+ if(F.lutFilm) return say(ME(),"Ich will das nicht noch einmal sehen.");
+ F.lutFilm=1; await say(ME(),"Ich drehe die Kurbel."); sfx("tick"); LUT_PROJ=performance.now()+5200; await sleep(5200); LUT_PROJ=0;
+ await narr("An der Wand flackert die Probe: ein Bühnenbild, Kerzen, acht Schauspieler in einer Reihe. Ich zähle sie, wieder und wieder. Acht. Acht. Neun.");
+ await narr("Der neunte steht am Rand, da, wo das Licht nicht hinkommt. Er bewegt sich nicht mit den anderen. Und als die Spule ausläuft, dreht er den Kopf – zur Kamera. Zu mir.");
+ grusel(); await sanity(roll(1,4)); note("Lutetia: Auf Adlers Probefilm sind neun Gestalten – der neunte sieht in die Kamera."); }
+async function talkAdlerLut(){ const F=ST.flags;
+ if(F.adlerDeal) return say("adler","„Wir haben eine Abmachung. Sehen wir uns am Samstag.“");
+ await say(ME(),"Herr Adler?"); await say("adler","„Wenn Sie von der Presse sind: Ich bin wegen der Kunst in Paris. Wegen nichts sonst.“");
+ const o=[{t:"Sie waren bei den Proben in Saint-Cloud.",k:"probe"},{t:"Was ist unter dem Tuch?",k:"tuch"}];
+ if(!tried("adlerPsyL")) o.push({t:"(Psychologie) Sie haben seit Tagen nicht geschlafen.",k:"psy",silent:1});
+ o.push({t:"Ich gehe schon.",k:"bye"});
+ const k=await choose(o);
+ if(k==="probe"){ await say("adler","„Ich habe sie gefilmt. Für einen Film, den niemand sehen wird, wenn es nach mir geht.“"); await say("adler","Er lacht, ohne Freude. „Vergessen Sie, was ich gesagt habe.“"); }
+ else if(k==="tuch") await say("adler","„Arbeitsgerät. Lassen Sie es zugedeckt. Glauben Sie mir: Lassen Sie es zugedeckt.“");
+ else if(k==="psy"){ if(await skillOnce("adlerPsyL","Psychologie",PSY[ST.char])){ await say(ME(),"Er hat Angst. Er sieht ständig zum Tuch, als könnte etwas darunter hervorkommen."); note("Adler fürchtet sich vor seinem eigenen Projektor."); } else await say("adler","„Paris ist laut. Das ist alles.“"); }
+ else return;
+ if(!F.lutAnruf){ F.lutAnruf=1; await sleep(300); sfx("tick"); await sleep(250); sfx("tick"); await narr("Das Telefon auf dem Schreibtisch schrillt. Adler nimmt ab, hört zu, wird blass.");
+  await say("adler","„Oberle? … In der Halle? … Nicht am Telefon. Ich komme.“"); await say("adler","Er greift nach dem Jackett. „Warten Sie nicht auf mich. Und fassen Sie nichts an.“");
+  await walkActor("adler",14,110,"left"); delete actors.adler; F.lutAdlerWeg=1; await say(ME(),"Er hat die Tür offen gelassen. Und mich im Zimmer."); } }
+ACT.all["give:adler:filmdose"]=async()=>{ const F=ST.flags; removeItem("filmdose"); F.filmZurueck=1;
+ await say("adler","Er reißt mir die Dose fast aus der Hand. Dann hält er inne. „Sie haben es gesehen. Den neunten.“");
+ if(!F.adlerDeal){ F.adlerDeal=1; await say("adler","„Dann wissen Sie, warum ich weg will. Ein Handel: Wenn es Samstag schiefgeht, nehme ich Sie in meinem Wagen mit. Freies Geleit.“"); note("Adler bietet freies Geleit – als Dank für die zurückgegebene Filmdose."); }
+ else await say("adler","„Unser Handel steht. Danke.“"); };
+ACT.all["use:filmdose:feuerzeug"]=ACT.all["use:feuerzeug:filmdose"]=async()=>{ const F=ST.flags;
+ const k=await choose([{t:"(Den Film verbrennen)",k:"ja",silent:1},{t:"Lieber nicht.",k:"nein",silent:1}]); if(k!=="ja") return;
+ removeItem("filmdose"); F.filmdoseWeg=1; sfx("fauch"); await narr("Nitrofilm brennt schnell und hell. Für einen Atemzug sehe ich in der Flamme acht Gestalten – und eine neunte, die zurücktritt.");
+ await sanity(1); note("Ich habe Adlers Probefilm verbrannt."); };
+
+/* ---------- Préfecture de Police ---------- */
+ROOMS.prefecture={bg:"prefecture",music:"paris",musvol:0.45,name:"Préfecture de Police · Büro Lavergne",w:480,
+ walk:[[2,143],[478,143],[478,96],[452,92],[388,92],[386,104],[286,104],[284,92],[60,88],[50,86],[24,90],[2,92]], scale:[84,0.84,144,1.0],
+ actors:{lavergne:{spr:"lavergne",x:404,y:100,face:"left",name:"Inspecteur Lavergne",col:"#c8d8f0"}},
+ hot:[
+  {id:"tuer",n:"Tür zum Gang",r:[8,0,50,86],walk:[30,98],face:"left",exit:true},
+  {id:"steckbriefe",n:"Steckbriefe",r:[88,6,150,32],walk:[118,94],face:"back"},
+  {id:"karte",n:"Stadtplan „Paris 1925“",r:[154,0,232,36],walk:[192,94],face:"back"},
+  {id:"schrank",n:"Aktenschrank",r:[154,38,232,82],walk:[192,94],face:"back"},
+  {id:"turm",n:"Registraturschrank",r:[234,24,254,82],walk:[244,94],face:"back"},
+  {id:"garderobe",n:"Garderobe",r:[260,8,292,82],walk:[276,96],face:"back"},
+  {id:"portrait",n:"Porträt",r:[296,0,330,30],walk:[312,108],face:"back"},
+  {id:"schreibtisch",n:"Schreibtisch",r:[288,44,384,100],walk:[336,108],face:"back"},
+  {id:"fenster",n:"Fenster",r:[362,0,426,60],walk:[420,96],face:"back"},
+  {id:"bank",n:"Wartebank",r:[62,44,150,82],walk:[104,94],face:"back"},
+  {id:"regal",n:"Aktenregal",r:[454,8,480,94],walk:[462,100],face:"right"},
+  {id:"lavergne",n:"Inspecteur Lavergne",actor:"lavergne",walk:[376,108],face:"right"}],
+ enter:async()=>{ if(!ST.flags.prefIntro){ ST.flags.prefIntro=1; await narr("Quai des Orfèvres. Ein Büro, das nach kaltem Tabak und nassen Mänteln riecht. Am Fenster steht ein Mann mit grauem Schnurrbart und sieht auf Notre-Dame hinaus, als wollte er sie verhaften."); } }};
+ACT.prefecture={
+ "use:tuer":()=>stadtplan(), "look:tuer":()=>say(ME(),"„Préfecture de Police – Brigade criminelle“ auf Milchglas."),
+ "look:steckbriefe":()=>say(ME(),"Gesucht: Anarchisten, ein Juwelendieb, ein Mann namens „Le Pâle“. Darunter, kleiner: Vermisst – drei Schauspieler. Jemand hat „classé“ daraufgestempelt."),
+ "look:karte":()=>say(ME(),"Paris in Rot und Blau. In Saint-Cloud steckt eine einzelne gelbe Nadel."),
+ "look:schrank":()=>say(ME(),"Ein grüner Aktenschrank. Die Schubladen sind nach Jahren beschriftet, eine hat ein Zahlenschloss: „Bauakten Seine-et-Oise“."),
+ "open:schrank":()=>prefSchrank(), "use:schrank":()=>prefSchrank(),
+ "look:turm":()=>say(ME(),"Ein Registraturschrank, so hoch wie ich. Ganz oben ein Stapel Akten mit der Aufschrift „Erledigt“."),
+ "look:garderobe":()=>say(ME(),"Ein Melonenhut und ein Mantel, der schon mehrere Regen erlebt hat."),
+ "look:portrait":()=>say(ME(),"Der Präsident der Republik. Er sieht aus, als wüsste er von nichts."),
+ "look:schreibtisch":()=>say(ME(),"Akten, ein Telefon, ein grüner Lampenschirm. Obenauf ein Zettel: „Castel – Rückruf!!“"),
+ "look:fenster":()=>say(ME(),"Notre-Dame im Regen. Die Türme sehen aus wie zwei Finger, die etwas zählen."),
+ "look:bank":()=>say(ME(),"Eine Bank für Wartende. Das Holz ist blank gesessen."),
+ "look:regal":()=>say(ME(),"Aktenordner. „1896 – Théâtre de l'Œuvre“ steht auf einem Rücken. Leer. Der Inhalt liegt wohl im Archiv."),
+ "look:lavergne":()=>say(ME(),"Inspecteur Georges Lavergne, Sûreté. Ein Mann, der zu lange Polizist ist, um noch überrascht zu werden."),
+ "talk:lavergne":()=>talkLavergne(),
+ "give:lavergne:empfehlung":async()=>{ if(ST.flags.lavOk) return say("lavergne","„Ich habe ihn gelesen, merci.“"); await say("lavergne","Er liest. Ein Schmunzeln unter dem Schnurrbart. „Barlow. Der schuldet mir kein Abendessen – ich schulde ihm eins.“"); await lavOk(); },
+ "give:lavergne:foto3":async()=>{ if(ST.flags.lavOk) return say("lavergne","„Ninon Valère, Théo Marchal, Paul Ressac. Ich kenne die Gesichter.“"); await say("lavergne","Er nimmt das Foto. Lange. „Madame Boissard hat die drei vermisst gemeldet. Mir hat man die Akte nach zwei Tagen weggenommen.“"); await lavOk(); },
+ "give:lavergne:bauakte":()=>say("lavergne","„Die gehört in meinen Schrank.“ Er schiebt sie zurück. „Aber manche Akten sind draußen nützlicher. Ich habe nichts gesehen.“")};
+async function lavOk(){ const F=ST.flags; F.lavOk=1; await say("lavergne","„Gut. Ich habe nichts in der Hand, Sie vielleicht bald.“ Er schreibt etwas, stempelt, faltet es."); addItem("passierschein");
+ await say("lavergne","„Damit kommen Sie in die Archive der Nationalbibliothek und in jede Anstalt. Und wenn Sie Bauakten suchen –“ er nickt zum Schrank, „– die sind nach dem Jahr der Genehmigung abgelegt. Ich bin jetzt fünf Minuten am Fenster.“");
+ note("Lavergne vertraut mir: Passierschein für Archive und Anstalten. Bauakten im Schrank – nach Jahr der Genehmigung."); }
+async function prefSchrank(){ const F=ST.flags;
+ if(F.bauakteGen) return say(ME(),"Die Schublade ist leer. Die Akte habe ich.");
+ if(!F.lavOk) return say("lavergne","„Das ist ein Polizeischrank, kein Briefkasten.“ Er sieht mich an, bis ich die Hand wegnehme.");
+ await walkTo(192,94); setFace("me","back");
+ const ok=await zahlenPuz(4,F.gaertnerBau?"1924":"1924","BAUAKTEN SEINE-ET-OISE"); if(!ok) return;
+ F.bauakteGen=1; F.tunnelHinweis=1; addItem("bauakte");
+ await narr("Saint-Cloud, Villa Vautrin, 1924. Eine dünne Mappe. Ein Theatersaal ohne Fenster – genehmigt ohne Brandschau, unterschrieben von Minister Castel persönlich.");
+ await narr("Auf dem Kellerplan: ein „Altgang“ vom Weinkeller zur Seine, am Ufer mit einem Gitter verschlossen. Und eine Arbeiterliste. Zwei Namen durchgestrichen: L. Roux, M. Garnier. „Unfall – nicht melden.“");
+ note("Bauakte: Castel genehmigte den Theaterbau ohne Prüfung. Ein Altgang führt vom Weinkeller zu einem Gitter am Seineufer. L. Roux und M. Garnier: „Unfall – nicht melden“."); }
+async function talkLavergne(){ const F=ST.flags;
+ if(!F.lavOk){ await say("lavergne","„Die Sûreté ist kein Auskunftsbüro. Wer sind Sie, und warum sollte ich Ihnen zuhören?“");
+  const o=[{t:"Es geht um Vautrin und die Uraufführung am Samstag.",k:"v"}];
+  if(!tried("lavUeb")) o.push({t:"(Überzeugen) Drei Menschen sind verschwunden, und am Samstag werden es mehr.",k:"ueb",silent:1});
+  o.push({t:"Verzeihung.",k:"bye"}); const k=await choose(o);
+  if(k==="v"){ await say("lavergne","„Vautrin hat Freunde im Ministerium. Wer gegen Vautrin ermittelt, ermittelt bald gegen Falschparker.“"); await say("lavergne","„Bringen Sie mir etwas, das ich vorzeigen kann. Einen Namen. Ein Gesicht. Einen Kollegen, der für Sie bürgt.“"); }
+  else if(k==="ueb"){ if(await skillOnce("lavUeb","Überzeugen",UEBERZ[ST.char])){ await say("lavergne","Er dreht sich vom Fenster weg. „Sie meinen das ernst.“"); await lavOk(); } else await say("lavergne","„Das sagen Hellseher auch. Die kommen jede Woche.“"); }
+  return; }
+ const o=[{t:"Die drei Schauspieler aus der Rue de la Gaîté?",k:"drei"},{t:"Was wissen Sie über 1896?",k:"1896"}];
+ if(!F.polizei&&!F.polizeiNein) o.push({t:"Können Sie am Samstag in Saint-Cloud sein?",k:"sa"});
+ o.push({t:"Danke, Inspecteur.",k:"bye"}); const k=await choose(o);
+ if(k==="drei"){ await say("lavergne","„Vermisst gemeldet am 22. Juni. Am 24. kam ein Anruf aus dem Ministerium für öffentliche Arbeiten. Die Akte wurde geschlossen.“"); await say("lavergne","„Castels Ministerium. Ich habe das nicht gesagt.“"); note("Lavergne: Die Vermisstenakte wurde auf Anruf aus Castels Ministerium geschlossen."); }
+ else if(k==="1896"){ await say("lavergne","„Vor meiner Zeit. Das Œuvre, eine Premiere, die nie zu Ende gespielt wurde. Die Akte liegt im Archiv der Nationalbibliothek – im Gitterkäfig, da kommt keiner rein.“"); await say("lavergne","„Außer mit meinem Stempel.“"); }
+ else if(k==="sa"){ await say("lavergne","„Offiziell nicht. Inoffiziell …“ Er zwirbelt den Schnurrbart.");
+  const j=await choose([{t:"Schicken Sie zwei Männer ans Tor. Um Mitternacht.",k:"ja",silent:1},{t:"Nein. Wenn Vautrin Polizei sieht, verschiebt er alles.",k:"nein",silent:1}]);
+  if(j==="ja"){ F.polizei=1; await say("lavergne","„Zwei Mann, in Zivil, am Ende der Auffahrt. Wenn Sie rauskommen, sind sie da. Wenn nicht – kommen sie rein.“"); note("Lavergne schickt am Samstag zwei Gendarmen ans Tor der Villa."); }
+  else { F.polizeiNein=1; await say("lavergne","„Wie Sie meinen. Viel Glück.“"); } } }
+
+/* ---------- Bibliothèque nationale ---------- */
+ROOMS.bn={bg:"bn",music:"paris",musvol:0.35,name:"Bibliothèque nationale · Salle Labrouste",w:480,
+ walk:[[2,143],[478,143],[478,104],[452,100],[372,98],[302,92],[292,106],[96,107],[62,99],[2,101]], scale:[90,0.62,144,1.0],
+ actors:{biblio:{spr:"bibliothekarin",x:420,y:101,face:"front",name:"Mademoiselle Dufresne",col:"#e0d8c8"}},
+ hot:[
+  {id:"tuer",n:"Ausgang",r:[0,0,62,98],walk:[30,112],face:"left",exit:true},
+  {id:"kaefig",n:"Archivgitter",r:[302,8,368,90],walk:[334,98],face:"back"},
+  {id:"lesetisch",n:"Lesetische",r:[100,64,290,104],walk:[196,112],face:"back"},
+  {id:"regale",n:"Bücherregale",r:[100,6,290,64],walk:[196,112],face:"back"},
+  {id:"aushang",n:"Aushang",r:[410,18,440,56],walk:[426,104],face:"back"},
+  {id:"theke",n:"Ausleihtheke",r:[372,56,462,98],walk:[396,104],face:"back"},
+  {id:"biblio",n:"Mlle. Dufresne",actor:"biblio",walk:[396,106],face:"right"}],
+ enter:async()=>{ if(!ST.flags.bnIntro){ ST.flags.bnIntro=1; await narr("Die Salle Labrouste. Kuppeln aus Glas und Eisen, grüne Lampen, das Rascheln von tausend Seiten. Flüstern ist hier schon zu laut."); } }};
+ACT.bn={
+ "use:tuer":()=>stadtplan(), "look:tuer":()=>say(ME(),"Der Ausgang zur Rue de Richelieu."),
+ "look:kaefig":()=>say(ME(),ST.flags.kaefigAuf?"Das Gitter steht offen. Dahinter Regale voller Kartons.":"Ein Gitterkäfig mit Kartons: „Archives de la Préfecture – 1880–1900“. Verschlossen."),
+ "open:kaefig":()=>bnKaefig(), "use:kaefig":()=>bnKaefig(), "use:kaefig:passierschein":()=>bnKaefig(),
+ "look:lesetisch":()=>say(ME(),"Lange Tische mit grünen Lampen. Ein Student schläft auf Kant."),
+ "use:lesetisch":()=>bnLesen(),
+ "look:regale":()=>say(ME(),"Bücher bis unter die Kuppel. Irgendwo hier steht alles, was je gedruckt wurde. Auch das, was nie hätte gedruckt werden dürfen."),
+ "look:aushang":()=>say(ME(),"„Zeitungen werden nur auf Bestellung ausgegeben. Bitte Titel, Monat und Jahr angeben.“"),
+ "look:theke":()=>say(ME(),"Die Ausleihtheke. Ein Messingschild: „Silence“. Unterstrichen."),
+ "look:biblio":()=>say(ME(),"Mademoiselle Dufresne, Bibliothekarin. Ihre Brille hängt an einer Kette, ihr Blick an jedem Fehler."),
+ "talk:biblio":()=>talkBiblio(),
+ "give:biblio:passierschein":()=>bnKaefig(), "give:biblio:katalog1896":async()=>{ await say("biblio","„Eine Versteigerung im März 1896. Dann wollen Sie den Figaro vom März.“"); ST.flags.bnMaerz=1; }};
+async function talkBiblio(){ const F=ST.flags;
+ await say("biblio","„Chut. Was wünschen Sie?“");
+ const o=[{t:"Eine Zeitung aus dem Jahr 1896, bitte.",k:"zeitung",keep:1}];
+ if(!F.kaefigAuf) o.push({t:"Was ist in dem Gitterkäfig?",k:"kaefig"});
+ o.push({t:"Nichts, danke.",k:"bye"}); const k=await choose(o);
+ if(k==="kaefig") return say("biblio","„Alte Polizeiakten. Nur mit Genehmigung der Préfecture.“");
+ if(k!=="zeitung") return;
+ const t=await choose([{t:"Le Figaro",k:"fig",silent:1},{t:"Le Petit Journal",k:"pj",silent:1},{t:"Ach, schon gut.",k:"bye",silent:1}]); if(t==="bye") return;
+ const m=await choose([{t:"Januar 1896",k:"jan",silent:1},{t:"März 1896",k:"mrz",silent:1},{t:"Juni 1896",k:"jun",silent:1},{t:"Oktober 1896",k:"okt",silent:1}]);
+ await say("biblio","Sie verschwindet zwischen den Regalen und kommt mit einem schweren Band zurück. „Am Lesetisch, bitte. Nicht mit feuchten Fingern.“");
+ F.bnBand=t+":"+m; note("Bibliothèque nationale: Zeitungsband bestellt – am Lesetisch lesen."); }
+async function bnLesen(){ const F=ST.flags; if(!F.bnBand) return say(ME(),"Ich brauche erst etwas zum Lesen. Mademoiselle Dufresne gibt die Zeitungen aus.");
+ await walkTo(196,112); setFace("me","back"); const [t,m]=F.bnBand.split(":");
+ if(m!=="mrz"){ await say(ME(),t==="fig"?"Le Figaro – Bälle, Börsenkurse, eine Affäre im Senat. Nichts über das Œuvre.":"Le Petit Journal – ein Mord in Belleville, ein Zugunglück. Nichts über das Œuvre."); await say(ME(),"Falscher Monat. Ich sollte einen anderen bestellen."); return; }
+ if(F.figaroGelesen) return say(ME(),"Den Artikel kenne ich jetzt auswendig.");
+ F.figaroGelesen=1; F.charentonAdr=1;
+ await narr("März 1896. Auf Seite drei: „Skandal im Théâtre de l'Œuvre. Die Uraufführung von ‚Le Roi en Jaune‘ wurde im zweiten Akt abgebrochen. Drei Zuschauer und der Darsteller Anselme Roche wurden in die Anstalt Charenton gebracht.“");
+ await narr("„Die Polizei beschlagnahmte das Manuskript. Ein junger Requisiteur namens S. Vautrin wurde verhört und freigelassen.“");
+ await say(ME(),"S. Vautrin. Schon damals. Und Anselme Roche – lebt er noch?"); await sanity(1);
+ note("Figaro, März 1896: Uraufführung im 2. Akt abgebrochen. Darsteller Anselme Roche nach Charenton. Requisiteur S. Vautrin verhört."); await narr("Neuer Ort auf dem Stadtplan: Asile de Charenton."); }
+async function bnKaefig(){ const F=ST.flags;
+ if(F.kaefigAuf){ if(F.berichtGen) return say(ME(),"Den Bericht habe ich. Mehr steht hier nicht."); }
+ else { if(!ST.inv.includes("passierschein")) return say("biblio","„Ohne Genehmigung der Préfecture bleibt das Gitter zu, Monsieur.“");
+  await say("biblio","Sie liest den Passierschein zweimal, dann seufzt sie und holt einen Schlüssel. „Fünf Minuten. Ich stehe daneben.“");
+  await walkTo(334,98); setFace("me","back"); sfx("knarr"); F.kaefigAuf=1; }
+ await walkTo(334,98); setFace("me","back");
+ await narr("Karton „Œuvre 1896“. Darin ein dünner Polizeibericht, mit Bleistift geschrieben, die Schrift wird gegen Ende immer größer.");
+ F.berichtGen=1; addItem("polizeibericht");
+ await narr("„Die Vorstellung endete erst, als der Bühnenmeister das Gas abdrehte und das Soufflierbuch ins Kohlebecken warf. Im Dunkeln verstummten die Darsteller. Als das Buch brannte, war der Fremde fort.“");
+ await say(ME(),"Licht aus. Das Buch vernichten. Dann endet das Stück.");
+ note("Polizeibericht 1896: Das Stück endete, als das Licht ausging und das Soufflierbuch verbrannte – dann war der Fremde fort."); await sanity(1); }
+
+/* ---------- Asile de Charenton ---------- */
+ROOMS.charenton={bg:"charenton",music:"keller",musvol:0.35,name:"Asile de Charenton · Tagesraum",w:480,
+ walk:[[2,143],[478,143],[478,82],[300,80],[240,80],[214,84],[130,84],[44,78],[2,80]], scale:[76,0.72,144,1.0],
+ actors:{anselme:{spr:"anselme",x:312,y:88,face:"front",name:"Anselme Roche",col:"#f0f0e0"}},
+ hot:[
+  {id:"tuer",n:"Tür",r:[4,0,42,76],walk:[24,88],face:"left",exit:true},
+  {id:"klavier",n:"Klavier",r:[242,14,300,76],walk:[270,88],face:"back"},
+  {id:"tisch",n:"Schachtisch",r:[134,24,212,80],walk:[172,90],face:"back"},
+  {id:"vitrine",n:"Medizinschrank",r:[308,0,342,74],walk:[326,88],face:"back"},
+  {id:"fenster",n:"Fenster",r:[356,0,396,50],walk:[376,86],face:"back"},
+  {id:"stuhl",n:"Lehnstuhl",r:[428,20,462,80],walk:[444,88],face:"back"},
+  {id:"anselme",n:"Anselme Roche",actor:"anselme",walk:[290,92],face:"right"}],
+ enter:async()=>{ if(!ST.inv.includes("passierschein")){ await narr("Der Pförtner von Charenton schüttelt den Kopf. „Besuche nur mit Genehmigung. Von der Präfektur, Monsieur.“"); return stadtplan(); }
+  if(!ST.flags.chIntro){ ST.flags.chIntro=1; await narr("Charenton. Ein Pfleger liest den Passierschein, nickt und lässt mich in den Tagesraum. Weiße Fliesen, Licht, das zu hell ist. Ein alter Mann steht am Klavier und flüstert."); await say("anselme","„… Haben Sie das Gelbe Zeichen gesehen? Haben Sie das Gelbe Zeichen gesehen? …“"); } }};
+ACT.charenton={
+ "use:tuer":()=>stadtplan(), "look:tuer":()=>say(ME(),"Die Tür hat innen keine Klinke."),
+ "look:klavier":()=>say(ME(),"Ein altes Pianino. Die Tasten sind gelb vom Alter – nur eine nicht."),
+ "use:klavier":async()=>{ await walkTo(270,88); setFace("me","back"); const F=ST.flags;
+  await narr("Ich schlage ein paar Akkorde an. Ein Walzer, irgendetwas aus einem Café.");
+  if(!F.ansRuhig){ F.ansRuhig=1; await say("anselme","Der alte Mann verstummt. Er hört zu. Zum ersten Mal sieht er mich an. „Das … das hat man damals in der Pause gespielt. Vor dem zweiten Akt.“"); } },
+ "look:tisch":()=>say(ME(),"Ein Schachspiel. Der weiße König liegt umgestoßen. Jemand hat ihn gelb angemalt."),
+ "look:vitrine":()=>say(ME(),"Brom, Chloral, Veronal. Ordentlich beschriftet, gut verschlossen."),
+ "open:vitrine":()=>say(ME(),"Verschlossen. Und ich bin nicht hier, um zu stehlen."),
+ "look:fenster":()=>say(ME(),"Vergitterte Fenster. Draußen die Marne, grau und langsam."),
+ "look:stuhl":()=>say(ME(),"Ein Lehnstuhl am Fenster. Jemand hat in die Armlehne Türme geritzt."),
+ "look:anselme":()=>say(ME(),"Anselme Roche. Achtundsechzig, sagt der Pfleger. Seit neunundzwanzig Jahren hier. Seine Hände spielen ständig eine Rolle, die es nicht mehr gibt."),
+ "talk:anselme":()=>talkAnselme(),
+ "give:anselme:serviette":async()=>{ await say("anselme","Er starrt auf die Türme. Dann fährt er sie mit dem Finger nach, ganz zart. „Carcosa. Ihr habt sie auch gesehen.“"); ST.flags.ansRuhig=1; await ansWahrheit(); },
+ "give:anselme:polizeibericht":async()=>{ await say("anselme","Er liest. Tränen. „Der kleine Bühnenmeister. Er hat uns gerettet. Er hat nie wieder gesprochen, wussten Sie das?“"); }};
+async function talkAnselme(){ const F=ST.flags;
+ if(F.ansGesagt) return say("anselme","„Löscht das Licht. Verbrennt das Buch. Und schaut ihm nicht ins Gesicht, wenn er die Maske abnimmt.“");
+ await say(ME(),"Monsieur Roche? Ich möchte über das Œuvre sprechen. 1896.");
+ if(F.ansRuhig) return ansWahrheit();
+ const o=[]; if(!tried("ansPsy")) o.push({t:"(Psychologie) Ganz ruhig. Sie sind in Sicherheit, Anselme.",k:"psy",silent:1});
+ o.push({t:"Sie haben Cassildas Bruder gespielt?",k:"rolle"}); o.push({t:"Ich komme wieder.",k:"bye"});
+ const k=await choose(o);
+ if(k==="psy"){ if(await skillOnce("ansPsy","Psychologie",PSY[ST.char]+10)){ F.ansRuhig=1; await say("anselme","Seine Hände werden still. „In Sicherheit … ja. Hier kommt er nicht hin. Hier ist es immer hell.“"); return ansWahrheit(); } await say("anselme","„Haben Sie das Gelbe Zeichen gesehen? Haben Sie …“"); return; }
+ if(k==="rolle") return say("anselme","„Camilla. Ich habe Camilla gespielt. Nein. Ich spiele sie noch.“ Er lacht, dann flüstert er wieder.");
+}
+async function ansWahrheit(){ const F=ST.flags; if(F.ansGesagt) return; F.ansGesagt=1; F.anselmeLicht=1;
+ await say("anselme","„Im zweiten Akt kam einer auf die Bühne, der nicht auf dem Zettel stand. Wir haben weitergespielt. Wir konnten nicht aufhören. Der Text … der Text sprach uns.“");
+ await say("anselme","„Dann ging das Gas aus. Ein Junge, der kleine Bühnenmeister, hatte den Haupthahn zugedreht. Im Dunkeln konnten wir nicht mehr lesen, nicht mehr sprechen. Und er warf das Buch ins Feuer.“");
+ await say("anselme","„Hören Sie: Löscht das Licht. Verbrennt das Buch. Bevor er die Maske abnimmt.“"); await sanity(1);
+ note("Anselme Roche (Charenton): 1896 endete der Spuk, als das Licht ausging und das Soufflierbuch verbrannte. „Löscht das Licht. Verbrennt das Buch.“"); }
+
+/* ---------- Saint-Cloud bei Tag (Parkmauer der Villa) ---------- */
+ROOMS.stcloud={bg:"stcloud",music:"auffahrt",musvol:0.4,name:"Saint-Cloud · an der Parkmauer",w:480,
+ walk:[[2,143],[478,143],[478,72],[424,68],[340,68],[334,84],[92,84],[86,72],[60,72],[30,76],[2,78]], scale:[70,0.38,144,0.95],
+ actors:{gaertner:{spr:"gaertner",x:364,y:92,face:"left",name:"Der Gärtner",col:"#c8e0a0"}},
+ prep(){ if(ST.flags.gaertnerWeg) delete actors.gaertner; },
+ hot:[
+  {id:"zurueck",n:"Zurück in die Stadt",r:[456,96,480,144],walk:[470,126],face:"right",exit:true},
+  {id:"pfad",n:"Pfad hinunter zur Seine",r:[0,96,22,144],walk:[10,126],face:"left",exit:true},
+  {id:"schuppen",n:"Geräteschuppen",r:[10,28,64,74],walk:[40,82],face:"back"},
+  {id:"teich",n:"Teich",r:[94,62,332,84],walk:[212,92],face:"back"},
+  {id:"villa",n:"Villa Vautrin",r:[140,0,232,30],walk:[186,92],face:"back"},
+  {id:"tor",n:"Parktor",r:[430,16,472,66],walk:[450,76],face:"back"},
+  {id:"mauer",n:"Parkmauer",r:[64,8,428,62],walk:[380,76],face:"back"},
+  {id:"gaertner",n:"Gärtner",actor:"gaertner",walk:[340,98],face:"right"}],
+ enter:async()=>{ if(!ST.flags.stcIntro){ ST.flags.stcIntro=1; await narr("Saint-Cloud am Vormittag. Hinter einer efeuüberwucherten Mauer: der Park der Villa Vautrin. Bei Tag sieht alles harmlos aus. Fast."); } }};
+ACT.stcloud={
+ "use:zurueck":()=>stadtplan(), "look:zurueck":()=>say(ME(),"Die Straße zur Tram nach Paris."),
+ "use:pfad":async()=>{ await fadeOut(); await gotoRoom("seineufer",[466,108],"left"); }, "look:pfad":()=>say(ME(),"Ein schmaler Pfad hinunter zum Fluss, zwischen Brennnesseln."),
+ "look:schuppen":()=>say(ME(),"Ein Geräteschuppen außerhalb der Mauer. Die Tür hängt schief."),
+ "open:schuppen":()=>stcSchuppen(), "use:schuppen":()=>stcSchuppen(), "take:schuppen":()=>stcSchuppen(),
+ "look:teich":()=>say(ME(),"Ein rechteckiger Teich, das Wasser schwarz und vollkommen still. Keine Fische. Keine Spiegelung der Wolken."),
+ "look:villa":()=>say(ME(),"Die Villa Vautrin, weiß, hell, mit Fensterläden. Und dahinter ein flacher, fensterloser Bau."),
+ "look:tor":()=>say(ME(),"Das Parktor. Abgeschlossen. Hinter dem Gitter ein Kiesweg zum Haus."),
+ "open:tor":()=>say(ME(),"Abgeschlossen. Am Samstag werde ich durch den Vordereingang kommen – eingeladen."),
+ "look:mauer":()=>say(ME(),"Die Mauer ist alt, der Efeu frisch geschnitten. An einer Stelle ist sie niedriger. Aber bei Tag, unter den Augen des Gärtners, klettere ich da nicht hinüber."),
+ "look:gaertner":()=>say(ME(),"Ein alter Gärtner mit grüner Schürze. Er harkt Kies, der schon geharkt ist."),
+ "talk:gaertner":()=>talkGaertner()};
+async function stcSchuppen(){ const F=ST.flags; await walkTo(40,82); setFace("me","back");
+ if(F.schuppenLeer) return say(ME(),"Rechen, Gießkannen, ein Sack Kalk. Mehr brauche ich nicht.");
+ if(actors.gaertner&&!F.gaertnerOk) return say("gaertner","„He! Das ist mein Schuppen. Finger weg, oder ich hole den Hund.“");
+ F.schuppenLeer=1; sfx("knarr"); addItem("gartenschere"); addItem("brecheisen");
+ await say(ME(),"Im Schuppen: eine schwere Rosenschere und ein rostiges Brecheisen. Ich nehme beides."); note("Saint-Cloud: Gartenschere und Brecheisen aus dem Geräteschuppen."); }
+async function talkGaertner(){ const F=ST.flags; F.gaertnerN=(F.gaertnerN||0)+1;
+ await say("gaertner","„Monsieur Vautrin empfängt nicht. Samstag, hat er gesagt. Nicht vorher.“");
+ const o=[{t:"Was ist das für ein Bau ohne Fenster?",k:"bau"},{t:"Der Teich ist sehr still.",k:"teich"},{t:"Geht es hier hinunter zur Seine?",k:"ufer"}];
+ if(!tried("gaeCharme")) o.push({t:"(Charme) Sie halten den schönsten Park in Saint-Cloud.",k:"ch",silent:1});
+ o.push({t:"Schönen Tag noch.",k:"bye"}); const k=await choose(o);
+ if(k==="bau"){ F.gaertnerBau=1; await say("gaertner","„Das Theater. Im Frühjahr '24 haben sie es hochgezogen, Arbeiter aus Paris. Zwei sind nicht mehr nach Hause gekommen.“"); await say("gaertner","„Ich habe die Gräben zugeschüttet. Ich frage nicht, was drin war.“"); note("Gärtner: Das Theater wurde im Frühjahr 1924 gebaut. Zwei Arbeiter kamen nicht nach Hause."); }
+ else if(k==="teich"){ await say("gaertner","„Nachts gehen die Schauspieler hinein, bis zu den Knien. Sie singen. Morgens ist das Wasser wieder glatt, als wäre nichts.“"); await say("gaertner","„Ich füttere keine Fische mehr. Die letzten sind im Juli verschwunden.“"); }
+ else if(k==="ufer"){ await say("gaertner","„Der Pfad da links. Unten am Ufer ist ein altes Gitter in der Böschung, aus der Zeit der Schmuggler. Zugewachsen. Brombeeren, so dick wie Ihr Arm.“"); note("Gärtner: Unten am Seineufer liegt ein altes, zugewachsenes Gitter."); }
+ else if(k==="ch"){ if(await skillOnce("gaeCharme","Charme",CHARM[ST.char]+10)){ F.gaertnerOk=1; await say("gaertner","Er wird rot unter dem Sonnenbrand. „Der schönste … na ja. Wenn Sie Werkzeug brauchen – der Schuppen ist offen. Bringen Sie es nur zurück.“"); } else await say("gaertner","„Schmeicheln Sie den Rosen, die mögen das.“"); }
+ if(F.gaertnerN>=2&&!F.gaertnerOk&&!F.gaertnerWeg&&actors.gaertner){ await sleep(200); await narr("Von der Villa her läutet eine Glocke. Der Gärtner lehnt den Rechen an die Mauer."); await say("gaertner","„Mittag. Monsieur Vautrin isst pünktlich, und ich auch.“");
+  await walkActor("gaertner",450,74,"back"); delete actors.gaertner; F.gaertnerWeg=1; await say(ME(),"Er verschwindet durchs Parktor. Den Schuppen lässt er unbewacht."); } }
+
+/* ---------- Seineufer unterhalb der Villa ---------- */
+let BROM_ANIM=null, GITTER_ANIM=null;
+ROOMS.seineufer={bg:"seineufer",music:"auffahrt",musvol:0.35,name:"Seineufer bei Saint-Cloud",w:480,
+ walk:[[150,143],[478,143],[478,96],[442,84],[420,79],[384,79],[340,86],[262,90],[202,104],[164,122],[142,136]], scale:[78,0.42,144,1.0],
+ sprites:[
+  {id:"gitter",img:"ob_gitter_offen",x:371,y:38,base:74,when:()=>ST.flags.tunnelAussen||GITTER_ANIM,anim:(now)=>{ if(!GITTER_ANIM) return {}; const t=Math.min(1,(now-GITTER_ANIM)/900); return {dx:(1-t)*20,alpha:t}; }},
+  {id:"brom",img:"ob_brombeeren",x:369,y:41,base:76,when:()=>!ST.flags.bromWeg||BROM_ANIM,anim:(now)=>{ if(!BROM_ANIM) return {}; const t=Math.min(1,(now-BROM_ANIM)/1200); return {dy:t*14,alpha:1-t}; }}],
+ under(now){ const F=ST.flags; if(F.tunnelAussen||GITTER_ANIM){ const a=GITTER_ANIM?Math.min(1,(now-GITTER_ANIM)/900):1; g.fillStyle=`rgba(6,5,4,${0.92*a})`; g.beginPath(); g.ellipse(402,46,11,9,0,Math.PI,0); g.rect(391,46,22,27); g.fill(); } },
+ hot:[
+  {id:"weg",n:"Weg hinauf nach Saint-Cloud",r:[456,86,480,142],walk:[470,108],face:"right",exit:true},
+  {id:"brom",n:"Brombeerranken",sprite:"brom",walk:[402,82],face:"back",when:()=>!ST.flags.bromWeg},
+  {id:"gitter",n:"Gitter",r:[386,32,418,76],walk:[402,82],face:"back"},
+  {id:"boot",n:"Alter Kahn",r:[50,80,112,108],walk:[176,118],face:"left"},
+  {id:"steg",n:"Steg",r:[80,62,160,96],walk:[190,108],face:"left"},
+  {id:"bruecke",n:"Pont de Sèvres",r:[40,24,170,48],walk:[220,100],face:"left"},
+  {id:"fluss",n:"Seine",r:[0,48,200,80],walk:[200,106],face:"left"}],
+ enter:async()=>{ if(!ST.flags.seIntro){ ST.flags.seIntro=1; await narr("Unten am Fluss. Schilf, ein vermoderter Steg, in der Ferne der Pont de Sèvres. Die Böschung zur Villa hinauf ist ein einziges Dornengestrüpp."); } }};
+ACT.seineufer={
+ "use:weg":async()=>{ await fadeOut(); await gotoRoom("stcloud",[14,124],"right"); }, "look:weg":()=>say(ME(),"Der Pfad zurück hinauf zur Parkmauer."),
+ "look:brom":()=>say(ME(),"Brombeerranken, so dick wie ein Arm. Dahinter schimmert etwas Eisernes in der Böschung."),
+ "take:brom":()=>say(ME(),"Mit bloßen Händen? Die Dornen sind länger als meine Fingernägel."),
+ "use:brom:gartenschere":()=>seBrom(), "use:brom:schere":()=>say(ME(),"Die kleine Schere zerbricht an diesen Ranken. Ich brauche etwas Gröberes."),
+ "look:gitter":()=>say(ME(),ST.flags.tunnelAussen?"Das Gitter steht offen. Dahinter führt ein gemauerter Gang in die Dunkelheit – hinauf zur Villa.":ST.flags.bromWeg?"Ein Eisengitter in einem gemauerten Bogen. Rostig, aber das Schloss ist neuer als das Gitter.":"Hinter den Ranken: etwas Eisernes."),
+ "open:gitter":()=>say(ME(),ST.flags.tunnelAussen?"Es steht schon offen.":!ST.flags.bromWeg?"Erst muss ich durch die Ranken.":"Abgeschlossen. Mit bloßen Händen bekomme ich das nicht auf."),
+ "use:gitter":()=>ACT.seineufer["open:gitter"](),
+ "use:gitter:brecheisen":()=>seGitter(), "use:gitter:gartenschere":()=>ACT.seineufer["use:brom:gartenschere"](),
+ "look:boot":()=>say(ME(),"Ein alter Kahn, halb voll Wasser. Kein Ruder."),
+ "look:steg":()=>say(ME(),"Ein vermoderter Steg. Ich würde ihm nicht einmal eine Katze anvertrauen."),
+ "look:bruecke":()=>say(ME(),"Der Pont de Sèvres. Von dort sind es zwanzig Minuten mit der Tram bis Paris."),
+ "look:fluss":()=>say(ME(),"Die Seine, breit und langsam. Ein Ast treibt vorbei, dreht sich gegen die Strömung – und dann doch nicht.")};
+async function seBrom(){ const F=ST.flags; if(F.bromWeg) return say(ME(),"Die Ranken liegen schon am Boden.");
+ await walkTo(402,82); setFace("me","back"); sfx("klick"); BROM_ANIM=performance.now(); F.bromWeg=1; await sleep(1200); BROM_ANIM=null;
+ await say(ME(),"Ranke um Ranke. Meine Hände bluten, als ich fertig bin. Dahinter: ein gemauerter Bogen mit einem rostigen Gitter."); note("Seineufer: Hinter den Brombeeren ein Eisengitter in einem gemauerten Bogen."); }
+async function seGitter(){ const F=ST.flags; if(F.tunnelAussen) return say(ME(),"Es steht schon offen.");
+ if(!F.bromWeg) return say(ME(),"Ich komme durch die Ranken nicht an das Gitter heran.");
+ await walkTo(402,82); setFace("me","back"); await say(ME(),"Ich setze das Brecheisen am Schloss an."); sfx("klack"); shake=performance.now();
+ GITTER_ANIM=performance.now(); F.tunnelAussen=1; await sleep(900); GITTER_ANIM=null;
+ await say(ME(),"Das Schloss gibt nach. Das Gitter schwingt quietschend auf. Kalte Luft kommt aus dem Gang, und sie riecht nach Wein und Staub.");
+ await say(ME(),"Das ist der Altgang aus der Bauakte. Er führt hinauf in den Weinkeller der Villa. Wenn ich am Samstag fliehen muss – hier wartet niemand ein Schloss auf."); note("Seineufer: Das Gitter am Ende des Schmugglertunnels ist aufgebrochen – Fluchtweg frei."); }
+
+/* ---------- Querverbindungen ---------- */
+ACT.all["give:colette:bauakte"]=async()=>{ const F=ST.flags;
+ if(F.colLucien) return say("colette","„Ich weiß es schon.“ Sie sieht auf die durchgestrichenen Namen. „Jetzt weiß ich auch, wer unterschrieben hat.“");
+ F.colLucien=1; F.colVertraut=1; F.colTrust=1;
+ await narr("Colette liest die Arbeiterliste. Ihr Finger bleibt bei „L. Roux“ stehen. Darunter: „Unfall – nicht melden“. Daneben: Castels Unterschrift.");
+ await say("colette","„Unfall. Nicht melden.“ Ihre Stimme ist ganz ruhig. „Man hat mir gesagt, er sei nach Belgien gegangen.“");
+ await say("colette","„Danke. Jetzt weiß ich, wofür. Nicht für die Minister – für ihn.“"); note("Colette kennt jetzt die Wahrheit über Lucien. Sie vertraut mir."); };
+ACT.all["give:riviere:bauakte"]=async()=>{ const F=ST.flags; if(F.riviereAkte) return say("riviere","„Die Kopie ist schon in meiner Tasche.“");
+ F.riviereAkte=1; await say("riviere","Sie blättert, und ihre Augen werden schmal. „Castels Unterschrift. Zwei Tote. ‚Nicht melden‘.“ Sie lächelt wie eine Katze.");
+ await say("riviere","„Am Montag steht es auf Seite eins. Und wenn mir heute Nacht etwas zustößt – mein Redakteur hat den Durchschlag.“"); note("Rivière hat die Bauakte – Castels Vertuschung kommt am Montag in Le Matin."); };
+ACT.all["give:castel:bauakte"]=async()=>{ await say("castel","Der Minister sieht die Akte, dann mich. Der Schweiß läuft ihm in den Kragen. „Was wollen Sie?“"); await say(ME(),"Dass Sie heute Nacht nicht im Saal sitzen, Monsieur le Ministre."); await say("castel","„Ich … ich kann nicht. Er hat mich in der Hand. Wir alle sind in seiner Hand.“"); ST.flags.castelDruck=1; };
+{ const _ft=fluchtText; fluchtText=function(){ const F=ST.flags; let s=_ft(); const pre=[];
+ if(F.flucht==="tunnel"){ if(F.tunnelAussen) pre.push("Am Ende des Tunnels steht das Gitter offen, so wie ich es aufgebrochen habe. Ich stolpere ans Ufer, ins nasse Gras, und atme."); else pre.push("Am Ende des Tunnels: ein verrostetes Gitter. Verschlossen. Ich reiße mir die Hände an Rost und Dornen auf, bis das Schloss endlich nachgibt."); }
+ if(F.polizei) pre.push("Am Ende der Auffahrt warten zwei Männer in Zivil. Lavergne hat Wort gehalten. Sie stellen keine Fragen – noch nicht.");
+ if(F.riviereAkte) pre.push("Am Montag druckt Le Matin die Bauakte. Minister Castel tritt am Dienstag zurück.");
+ return (pre.length?pre.join("\n\n")+"\n\n":"")+s; }; }
+
 applySongFx(); applySong16();
 // Grafiken vorladen
 ["auffahrt","halle","salon","club","ashcombe","speise","cine_london","cine_brief","cine_faehre","cine_zug","cine_zug_leer","titelbild","cine_meer","fx_schiff","fx_wellen","cine_bahn","fx_zug","zug","galerie","bibliothek","arbeitszimmer","wintergarten","fx_flamme_s","fx_flamme_l","cine_clubaussen","cine_lesezimmer","cine_ashcombe","cine_buch","cine_carcosa","mouffetard","mouffetard_offen","laden2","laden2_luke","laden","laden_luke","hinterzimmer","keller","galerie_offen","galerie_halb","pr_katze","pr_katze_sprung","pr_leiter","puz_regal","puz_schloss","puz_tresor","puz_buch0","puz_buch1","puz_buch2","puz_buch3","puz_buch4","puz_buch5","gare","quai","theater","puz_stadtplan","pr_pass1_a","pr_pass1_b","pr_pass2_a","pr_pass2_b","pr_crowd0","pr_crowd1","pr_crowd2","pr_crowd3","pr_taube0","pr_taube1","pr_taube2","pr_taube3","pr_taube4","pr_tflug0","pr_tflug1","pr_tflug2","pr_tflug3"].forEach(img); ["fevrier","picard","junge","gaspard","portier","hale_act","marchand_act","morrow_act","albers_act","albers_L","albers_actL","albers_put","ashby_act","hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs","colette","boissard"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
 Object.entries(ITEMS).forEach(([k,I])=>img("it_"+(I.icon||k)));
-["kueche","garage","og_flur","og_vautrin","og_helene","og_gast","og_bad","og_dach","kellergang","kellergang_dunkel","probebuehne","kulissenlager","sicherungen","sicherungen_dunkel","it_kellerschl","it_helschl","it_totenschein","it_helbrief","it_mitgliedsbuch","cine_sturm","cine_explo_saal","cine_explo_villa","fx_landschaft","fx_bahnsteig","yard","leichenhalle","oxford","verlag","museum","highgate","puz_london","weinkeller2","pr_rollregal","theatergang","garderobe","unterbuehne","unterbuehne_dunkel","weinkeller","weinkeller_zu","rotonde","gaite","bibliothek2","ob_leiter","arbeitszimmer2","galerie2","kueche2","garderobe2","og_vautrin2","og_helene2","ob_staffelei_offen","ob_tuch","club2","ashcombe2","yard2","verlag2","oxford2","leichenhalle2","og_gast2","og_bad2","og_dach2","hinterzimmer2","keller2","vtheater_a","vtheater_a_akt1","vtheater_a_akt2","vtheater_a_dunkel","pub1@15","pub2@15","pub3@15","pub4@15","pub5@15","pub6@15","vtheater","vtheater_akt1","vtheater_akt2","vtheater_dunkel","puz_sicherung","puz_bombe","puz_souffleur"].forEach(n=>img(n));
+["kueche","garage","og_flur","og_vautrin","og_helene","og_gast","og_bad","og_dach","kellergang","kellergang_dunkel","probebuehne","kulissenlager","sicherungen","sicherungen_dunkel","it_kellerschl","it_helschl","it_totenschein","it_helbrief","it_mitgliedsbuch","cine_sturm","cine_explo_saal","cine_explo_villa","fx_landschaft","fx_bahnsteig","yard","leichenhalle","oxford","verlag","museum","highgate","puz_london","weinkeller2","pr_rollregal","theatergang","garderobe","unterbuehne","unterbuehne_dunkel","weinkeller","weinkeller_zu","rotonde","gaite","bibliothek2","ob_leiter","arbeitszimmer2","galerie2","kueche2","garderobe2","og_vautrin2","og_helene2","ob_staffelei_offen","ob_tuch","club2","ashcombe2","yard2","verlag2","oxford2","leichenhalle2","og_gast2","og_bad2","og_dach2","hinterzimmer2","keller2","lutetia","prefecture","bn","charenton","stcloud","seineufer","ob_projektor","ob_projektor_leer","ob_projektor_tuch","ob_brombeeren","ob_gitter_offen","vtheater_a","vtheater_a_akt1","vtheater_a_akt2","vtheater_a_dunkel","pub1@15","pub2@15","pub3@15","pub4@15","pub5@15","pub6@15","vtheater","vtheater_akt1","vtheater_akt2","vtheater_dunkel","puz_sicherung","puz_bombe","puz_souffleur"].forEach(n=>img(n));
 document.fonts&&document.fonts.load(`${8*S}px Px`);
 requestAnimationFrame(loop);
 </script>
