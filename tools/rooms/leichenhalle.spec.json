@@ -1,0 +1,14 @@
+{"room":"leichenhalle","bg":"leichenhalle3","bgsrc":"/home/claude/dl/rooms/leich.png","w":432,"br":1.25,
+ "scale":[78,0.9,144,1.25],
+ "walk":[[2,143],[430,143],[430,82],[44,79],[10,86]],
+ "props":[
+  {"id":"tisch","src":"/home/claude/dl/rooms/leich_tisch.png","x":214,"base":112,"h_m":1.25,"foot_d":14},
+  {"id":"wagen","src":"/home/claude/dl/rooms/leich_wagen.png","x":306,"base":96,"h_m":1.0,"foot_d":6}],
+ "hot":{"glaeser":{"r":[96,0,192,13],"walk":[144,86],"face":"back"},"schild":{"r":[150,14,186,26],"walk":[160,86],"face":"back"},"becken":{"r":[100,26,132,52],"walk":[116,86],"face":"back"},
+  "abfluss":{"r":[126,113,310,120],"walk":[160,124],"face":"front"},"leiche":{"p":"tisch","sub":[0.08,0.0,0.92,0.5],"walk":[214,122],"face":"back"},"wagen":{"r":"wagen","walk":[306,102],"face":"back"},
+  "faecher":{"r":[300,0,392,60],"walk":[350,86],"face":"back"},"lampe":{"r":[0,0,14,16],"walk":[30,90],"face":"back"},"tuer":{"r":[8,0,38,80],"walk":[26,86],"face":"left"},"ainsworth":{"walk":[300,112],"face":"right"}},
+ "amb":[{"t":"drip","x":118,"y0":50,"y1":70,"per":3.4},{"t":"flicker"}],
+ "ambOver":[{"t":"glow","x":6,"y":6,"r":18,"c":"255,240,200"}],
+ "go":{"*":[26,88]},
+ "extra":"ROOMS.leichenhalle.prep=function(){ if(!ST.flags.ainsWeg) mkActor('ainsworth',{spr:'ainsworth',x:328,y:112,face:'left',name:'Dr. Ainsworth',col:'#d0e0e8'}); else mkActor('ainsworth',{spr:'ainsworth',x:350,y:84,face:'back',name:'Dr. Ainsworth',col:'#d0e0e8'}); };\n{ const _wa=walkActor; walkActor=function(id,x,y,f){ if(ST&&ST.room==='leichenhalle'&&id==='ainsworth'&&x===384&&y===82){ x=350; y=84; } return _wa(id,x,y,f); }; }\nROOMS.leichenhalle.under=function(now){ ambDraw(AMBX.leichenhalle,now); };"
+}
