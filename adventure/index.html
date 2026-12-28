@@ -2742,7 +2742,7 @@ ROOMS.unterbuehne={get bg(){ return ST.flags.dunkel?"unterbuehne_dunkel":"unterb
   if(ST.flags.louisDa&&!ST.flags.louisGesehen&&actors.louis) await louisKommt();
   await k5Raum(); }};
 ACT.unterbuehne={
- "use:gang":async()=>{ if(ST.flags.k6&&STUFE()>=2&&!ST.flags.spielEnde) return say(ME(),"Oben an der Wendeltreppe ist zugesperrt. Ich höre den Riegel nicht – aber ich höre Henri atmen."); await walkTo(6,128); await fadeOut(); await gotoRoom("theatergang",[108,124],"right"); },
+ "use:gang":async()=>{ if(ST.flags.k6&&STUFE()>=2&&!ST.flags.spielEnde) return say(ME(),"Oben an der Wendeltreppe ist zugesperrt. Ich höre den Riegel nicht – aber ich höre Henri atmen."); await walkTo(456,110); await fadeOut(); await gotoRoom("theatergang",[270,108],"left"); },
  "look:kasten":()=>say(ME(),"Ein Sicherungskasten: sechs Porzellansicherungen und ein großer Hebel. Unter den Sicherungen leere Emailleschilder – niemand hat sie beschriftet."),
  "use:kasten":()=>kastenOeffnen(), "open:kasten":()=>kastenOeffnen(),
  "use:kasten:sicherung":async()=>{ removeItem("sicherung"); ST.flags.dunkel=0; await say(ME(),"Ich drehe die Sicherung wieder ein. Oben flammt das Licht auf."); },
