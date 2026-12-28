@@ -1535,7 +1535,7 @@ let camX=0, camRoom=null; function roomW(){ const R=ST&&ROOMS[ST.room]; return (
 function hotAt(x,y){ if(y>=SCN_H) return null; const R=ROOMS[ST.room]; x+=camX;
  for(let i=R.hot.length-1;i>=0;i--){ const h=R.hot[i]; if(h.when&&!h.when()) continue; if(h.actor){ const a=actors[h.actor]; if(!a) continue; const s=a.sc||roomScale(a.y); const w=10*s, hh=78*s; if(x>a.x-w&&x<a.x+w&&y>a.y-hh&&y<Math.min(a.y,a.clip??999)) return h; } }
  for(const h of R.hot){ if(h.when&&!h.when()) continue; if(h.sprite&&R.sprites){ const o=R.sprites.find(q=>q.id===h.sprite); if(o&&(!o.when||o.when())){ const r=sprRect(o); if(x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3]) return h; } } }
- for(const h of R.hot){ if(h.when&&!h.when()) continue; if(h.r&&x>=h.r[0]&&x<=h.r[2]&&y>=h.r[1]&&y<=h.r[3]) return h; }
+ { let best=null, ba=1e9; for(const h of R.hot){ if(h.when&&!h.when()) continue; if(h.r&&x>=h.r[0]&&x<=h.r[2]&&y>=h.r[1]&&y<=h.r[3]){ const a=(h.r[2]-h.r[0])*(h.r[3]-h.r[1]); if(a<ba){ ba=a; best=h; } } } if(best) return best; }
  const ex=(EXTRAS[R.extras]||[]).slice().sort((a,b)=>b.y-a.y).find(e=>{ const s=e.sc||roomScale(e.y); return x>e.x-9*s&&x<e.x+9*s&&y>e.y-76*s&&y<Math.min(e.y,e.clip??999); });
  if(ex) return {id:"gaeste",n:"Gäste",walk:[Math.max(4,Math.min(roomW()-4,ex.x+(ex.x<roomW()/2?16:-16))),Math.min(142,ex.y+4)],face:ex.x<roomW()/2?"left":"right"};
  return null; }
@@ -1602,6 +1602,7 @@ async function run(v,first,second){
   else if(target&&target.walk){ if(!await walkPh(target.walk[0],target.walk[1])) return; if(target.face) setFace("me",target.face); if(target.exit) ST.lastExit=target.walk[0]; }
   const f=A[key]||(ACT.all&&ACT.all[key]); ST._ticked=0;
   if(f&&target&&!target.actor&&!target.exit&&["take","use","open","close","push","pull"].includes(v)) await gesture(target);
+  if(f&&target&&NAV_E[ST.room]&&NAV_E[ST.room][target.id]) NAVT=performance.now();
   if(f){ await f(); }
   else if(second.item&&!first&&v==="look"){ const I=ITEMS[second.item]; await say(ME(),I.look); }
   else await fallback(v,second,first);
@@ -1700,6 +1701,7 @@ function drawScene(now){
  if(R.sprites) R.sprites.forEach(o=>{ if(o.when&&!o.when()) return; const st=sprState(o,now); const im=img(st.img); if(!im.complete||!im.width) return; list.push({y:o.base+(st.dy||0)*0,f:()=>{ g.save(); if(st.alpha!=null) g.globalAlpha=st.alpha; g.imageSmoothingEnabled=false; g.drawImage(im,Math.round(st.x),Math.round(st.y)); g.restore(); }}); });
  list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  if(R.fg){ const f=img(R.fg); if(f.complete) g.drawImage(f,0,0,RW,SCN_H); }
+ drawExitMarks(now);
  if(showHot&&!dlg&&mode==="play") drawHotHints(now);
  g.restore(); g=G0; S=4; g.imageSmoothingEnabled=false; g.drawImage(scv,Math.round(camX),0,W,SCN_H,px(ox),0,px(W),px(SCN_H));
  // Stabilität
@@ -3262,20 +3264,21 @@ function grusel(){ if(!MUS.ctx||!MUS.on) return; musInit(); const C=MUS.ctx, t=C
 
 /* ---------- Einstellungen ---------- */
 const OPT=Object.assign({txt:1},JSON.parse(localStorage.getItem("gs-adv-opt")||"{}"));
-function optSave(){ localStorage.setItem("gs-adv-opt",JSON.stringify({txt:OPT.txt,heads:OPT.heads})); }
+function optSave(){ localStorage.setItem("gs-adv-opt",JSON.stringify({txt:OPT.txt,heads:OPT.heads,marks:OPT.marks})); }
 function optRows(){ return [
  ["Musik",MUS.on?"an":"aus",()=>{ MUS.on=!MUS.on; if(!MUS.on) musStop(); else if(ST&&ROOMS[ST.room]&&ROOMS[ST.room].music) musPlay(ROOMS[ST.room].music); }],
  ["Lautstärke","◀ "+Math.round(MUS.user*100)+" % ▶",x=>setUserVol(MUS.user+(x<200?-0.1:0.1))],
  ["Sprachausgabe",audioOn?"an":"aus",()=>{ audioOn=!audioOn; if(!audioOn&&curAudio){ curAudio.pause(); } }],
  ["Textgeschwindigkeit",OPT.txt>1.2?"langsam":OPT.txt<0.8?"schnell":"normal",()=>{ OPT.txt=OPT.txt>1.2?0.65:OPT.txt<0.8?1:1.5; optSave(); }],
  ["Sprechköpfe",OPT.heads===0?"aus":"an",()=>{ OPT.heads=OPT.heads===0?1:0; optSave(); }],
+ ["Ausgänge markieren",OPT.marks===0?"aus":"an",()=>{ OPT.marks=OPT.marks===0?1:0; optSave(); }],
  ["Speichern","jetzt speichern (F5)",()=>{ save(); toastTxt="Gespeichert"; toastUntil=performance.now()+1500; }],
  ["Zum Titelbild","beenden",()=>{ save(); mode="title"; musPlay("titel"); }]]; }
 function drawOpt(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); txt("Optionen",160,12,"#e8c44a","center",11,true);
- optRows().forEach(([n,v],i)=>{ const y=34+i*18, hl=mouse.y>=y-3&&mouse.y<y+14&&mouse.x>40&&mouse.x<280; g.fillStyle=hl?"#2a2440":"#17141f"; g.fillRect(px(40),px(y-3),px(240),px(17)); txt(n,52,y,"#e8e0c8","left",8,false); txt(v,268,y,hl?"#ffe060":"#9ad0ff","right",8,false); });
+ optRows().forEach(([n,v],i)=>{ const y=32+i*16, hl=mouse.y>=y-3&&mouse.y<y+14&&mouse.x>40&&mouse.x<280; g.fillStyle=hl?"#2a2440":"#17141f"; g.fillRect(px(40),px(y-3),px(240),px(17)); txt(n,52,y,"#e8e0c8","left",8,false); txt(v,268,y,hl?"#ffe060":"#9ad0ff","right",8,false); });
  txt("Tasten: H/Tab halten = Hervorheben · N = Mappe · Leertaste = Text weiter · M = Musik",160,166,"#a89a80","center",6,false);
  txt("Zurück",160,184,mouse.y>=182?"#ffe060":"#9ad0ff","center",9,false); }
-function optClick(){ if(mouse.y>=180){ mode="play"; return; } optRows().forEach(([n,v,f],i)=>{ const y=34+i*18; if(mouse.y>=y-3&&mouse.y<y+14&&mouse.x>40&&mouse.x<280) f(mouse.x); }); }
+function optClick(){ if(mouse.y>=180){ mode="play"; return; } optRows().forEach(([n,v,f],i)=>{ const y=32+i*16; if(mouse.y>=y-3&&mouse.y<y+14&&mouse.x>40&&mouse.x<280) f(mouse.x); }); }
 
 // Während der Aufführung sitzen alle Gäste im Saal: in den übrigen Räumen nur Diener und Wachen
 const K6KEEP=new Set(["me","leib","leib2","diener","henri","louis","souffleur","souff"]), K6SAAL=new Set(["oberle","cassilda","blasser","blasser2","fremder"]);
@@ -4549,7 +4552,7 @@ function umbau(room,cfg){ const R=ROOMS[room]; const map=UMBAU_WALK[room]=UMBAU_
  if(cfg.actors) Object.entries(cfg.actors).forEach(([id,v])=>{ if(R.actors&&R.actors[id]) Object.assign(R.actors[id],v); });
 }
 { const _w=walkTo; walkTo=function(x,y){ const m=ST&&UMBAU_WALK[ST.room]; if(m){ const e=m.find(q=>Math.abs(q[0]-x)<=1&&Math.abs(q[1]-y)<=1); if(e){ x=e[2]; y=e[3]; } } return _w(x,y); }; }
-{ const _g=gotoRoom; gotoRoom=function(r,pos,face){ const m=UMBAU_GO[r]; if(m&&pos){ const k=pos[0]+","+pos[1]; if(m[k]) pos=m[k]; else if(m["*"]) pos=m["*"]; } return _g(r,pos,face); }; }
+{ const _g=gotoRoom; gotoRoom=function(r,pos,face){ const m=UMBAU_GO[r]; if(m&&pos&&!window.NAV_FINAL){ const k=pos[0]+","+pos[1]; if(m[k]) pos=m[k]; else if(m["*"]) pos=m["*"]; } return _g(r,pos,face); }; }
 
 umbau("arbeitszimmer",{bg:"arbeitszimmer2",w:480,occ:null,
  walk:[[2,144],[478,144],[478,82],[380,82],[330,82],[298,84],[296,92],[210,92],[208,84],[120,80],[88,80],[2,88]], scale:[80,0.62,144,0.86],
@@ -5182,6 +5185,36 @@ function drawTalkHead(now){ if(!talkText||talkText.who==="narr"||OPT.heads===0||
  // Blinzeln
  if((now/1000+a.x*0.13)%4.3<0.12){ g.fillStyle="rgba(60,40,30,.55)"; g.fillRect(px(bx+2)+Math.round((h.mx-3)*k*S),px(by+2)+Math.round((h.my-Math.max(2,h.side*0.18))*k*S),Math.round(7*k*S),Math.max(S,Math.round(k*S*0.8))); }
  g.restore(); }
+
+/* ================= Navigation: logische Raumverknüpfung, sichtbare Ausgänge, breite Randzonen ================= */
+const NAV_E={"speise": {"tuer": "salon", "kueche": "kueche"}, "halle": {"speise": "kueche", "salon": "salon"}, "salon": {"halle": "halle"}, "galerie": {"halle": "salon", "biblio": "bibliothek"}, "bibliothek": {"galerie": "galerie"}, "arbeitszimmer": {"tuer": "bibliothek"}, "wintergarten": {"salon": "salon"}, "mouffetard": {"weiter": "MAP", "weiter2": "MAP"}, "laden": {"tuer": "mouffetard"}, "hinterzimmer": {"vorhang": "laden"}, "keller": {"treppe": "laden"}, "gare": {"weiter": "MAP", "weiter2": "MAP"}, "quai": {"weiter": "MAP", "weiter2": "MAP"}, "theater": {"weiter": "MAP", "weiter2": "MAP"}, "theatergang": {"wendel": "unterbuehne", "halle": "halle"}, "garderobe": {"gang": "theatergang"}, "unterbuehne": {"tuer": "weinkeller", "kgang": "kellergang"}, "weinkeller": {"zurueck": "unterbuehne", "kgang": "kellergang"}, "yard": {"tuer": "theatergang"}, "kueche": {"wendel": "kellergang", "halle": "halle"}, "garage": {"kueche": "kueche"}, "og_flur": {"leiter": "og_dach", "treppe": "kueche"}, "og_vautrin": {"flur": "og_flur"}, "og_helene": {"flur": "og_flur"}, "og_gast": {"flur": "og_flur"}, "og_bad": {"flur": "og_flur"}, "og_dach": {"luke": "og_flur"}, "kellergang": {"wendel": "kueche", "k4": "unterbuehne"}, "probebuehne": {"gang": "kellergang"}, "kulissenlager": {"gang": "kellergang"}, "sicherungen": {"gang": "kellergang"}, "rotonde": {"tuer": "MAP"}, "gaite": {"treppe": "MAP"}, "lutetia": {"tuer": "MAP"}, "prefecture": {"tuer": "MAP"}, "bn": {"tuer": "MAP"}, "charenton": {"tuer": "MAP"}, "stcloud": {"zurueck": "MAP", "pfad": "seineufer"}, "seineufer": {"weg": "stcloud"}};
+
+NAV_E.kueche=Object.assign(NAV_E.kueche||{},{garage:"garage"}); NAV_E.galerie=Object.assign(NAV_E.galerie||{},{halle:"salon"});
+const NAV_LINK={}; for(const [r,m] of Object.entries(NAV_E)) for(const [hid,t] of Object.entries(m)){ if(t==="MAP") continue; NAV_LINK[t]=NAV_LINK[t]||{}; if(NAV_LINK[t][r]===undefined) NAV_LINK[t][r]=hid; else NAV_LINK[t][r]=null; }
+// umgekehrt: in Raum T der Ausgang, der nach F führt
+const NAV_BACK={}; for(const [r,m] of Object.entries(NAV_E)) for(const [hid,t] of Object.entries(m)){ if(t==="MAP") continue; NAV_BACK[r]=NAV_BACK[r]||{}; NAV_BACK[r][t]=NAV_BACK[r][t]===undefined?hid:null; }
+let NAVT=0;
+function navShort(t){ if(t==="MAP") return "Stadtplan"; const R=ROOMS[t]; return R?String(R.name||t).split(" · ")[0]:t; }
+function navPos(room,hid){ const R=ROOMS[room]; if(!R) return null; const h=(R.hot||[]).find(q=>q.id===hid); if(!h||!h.walk) return null; const W=R.w||320, r=h._r0||h.r; let [x,y]=h.walk, face="front";
+ if(r&&r[0]<=2&&r[2]<=26){ x=Math.max(x,16); face="right"; } else if(r&&r[2]>=W-2&&r[0]>=W-26){ x=Math.min(x,W-16); face="left"; } else if(r&&r[1]>=128){ y=Math.min(y,134); face="back"; } else { y=y+3; face="front"; }
+ if(R.walk&&typeof inPoly==="function"){ for(let i=0;i<14&&!inPoly(x,y,R.walk);i++) y+=(i<7?1:-2); }
+ return [[x,y],face]; }
+{ const _go=gotoRoom; gotoRoom=async function(r,pos,face){ const prev=ST&&ST.room;
+  if(prev&&prev!==r&&performance.now()-NAVT<9000&&NAV_BACK[r]&&NAV_BACK[r][prev]){ const p=navPos(r,NAV_BACK[r][prev]); if(p){ pos=p[0]; face=p[1]; window.NAV_FINAL=1; } }
+  NAVT=0; try{ return await _go(r,pos,face); } finally{ window.NAV_FINAL=0; } }; }
+// Ausgänge benennen und Randzonen verbreitern
+for(const [room,m] of Object.entries(NAV_E)){ const R=ROOMS[room]; if(!R) continue; const W=R.w||320;
+ for(const [hid,t] of Object.entries(m)){ const h=(R.hot||[]).find(q=>q.id===hid); if(!h) continue; h._nav=t; { const sh=navShort(t), key=sh.toLowerCase().replace(/^(der|die|das|zur|zum)\s+/,"").slice(0,5); if(!/→/.test(h.n)&&!h.n.toLowerCase().includes(key)) h.n=h.n+" → "+sh; }
+  if(h.r){ h._r0=h.r.slice(); const r=h.r; if(r[0]<=2&&r[2]<=26) h.r=[0,Math.min(r[1],48),Math.max(r[2],14),144]; else if(r[2]>=W-2&&r[0]>=W-26) h.r=[Math.min(r[0],W-14),Math.min(r[1],48),W,144]; else if(r[1]>=128) h.r=[r[0],126,r[2],144]; } } }
+// Randzonen nach hinten sortieren, damit kleinere Hotspots Vorrang haben
+for(const R of Object.values(ROOMS)) if(R.hot){ const a=R.hot.filter(h=>!(h._nav&&h._r0)), b=R.hot.filter(h=>h._nav&&h._r0); R.hot.length=0; R.hot.push(...a,...b); }
+function drawExitMarks(now){ if(OPT.marks===0||mode!=="play"||dlg) return; const R=ROOMS[ST.room]; if(!R||!R.hot) return; const W=R.w||320; const hv=mouse.y<SCN_H?hotAt(mouse.x,mouse.y):null;
+ for(const h of R.hot){ if(!(h._nav||h.exit)) continue; if(h.when&&!h.when()) continue; const r=h._r0||h.r; if(!r) continue;
+  const hov=hv===h; const a=hov?0.95:0.32+0.12*Math.sin(now/400); g.fillStyle=`rgba(150,215,255,${a})`;
+  if(r[0]<=2&&r[2]<=26){ const y=Math.round((Math.max(r[1],96)+144)/2); g.fillRect(2,y-1,1,3); g.fillRect(3,y-2,1,5); g.fillRect(4,y-3,1,7); }
+  else if(r[2]>=W-2&&r[0]>=W-26){ const y=Math.round((Math.max(r[1],96)+144)/2); g.fillRect(W-3,y-1,1,3); g.fillRect(W-4,y-2,1,5); g.fillRect(W-5,y-3,1,7); }
+  else if(r[1]>=126){ const x=Math.round((r[0]+r[2])/2); g.fillRect(x-1,142,3,1); g.fillRect(x-2,141,5,1); g.fillRect(x-3,140,7,1); }
+  else { const x=Math.round((r[0]+r[2])/2), y=Math.max(4,r[1]+4); g.fillRect(x-1,y,3,1); g.fillRect(x-2,y+1,5,1); g.fillRect(x-3,y+2,7,1); g.fillRect(x-1,y+3,3,3); } } }
 
 applySongFx(); applySong16();
 // Grafiken vorladen
