@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612281204"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612281227"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -1586,7 +1586,10 @@ async function click(right){
 }
 
 const ACTSPR={hale:1,marchand:1,morrow:1,albers:1,ashby:1}, FBN={hale:4,marchand:4,morrow:4,albers:4,ashby:4,vautrin:4,summer:9.2,riedel:4,diener:4,adler:4,oberle:4,colette:4,ellery:4}, LEFTSET={albers:1};
-async function gesture(t){ const m=actors.me; if(!m||!ACTSPR[m.spr]||!t.r) return;
+const ACT2={hale:1,marchand:1,morrow:1,albers:1,ashby:1};
+async function gesture(t,v){ const m=actors.me; if(!m||!ACTSPR[m.spr]||!t.r) return;
+ { const s=roomScale(m.y), cy=(t.r[1]+t.r[3])/2, high=t.r[3]<m.y-60*s||cy<m.y-70*s, push=v==="push"||v==="pull"||(v==="open"&&t.r[3]-t.r[1]>50*s);
+   if((high||push)&&ACT2[m.spr]&&m.face!=="front"){ m.act={k2:push?1:0}; await sleep(push?760:680); m.act=null; await sleep(120); return; } }
  const low=t.r[1]>=m.y-14*roomScale(m.y); const put=PUTSPR[m.spr]&&(m.face==="left"||m.face==="right");
  if(put){ m.act={put:1}; await sleep(260); } m.act={k:low?1:0}; await sleep(low?650:520); if(put){ m.act={put:1}; await sleep(260); } m.act=null; await sleep(120); }
 const PUTSPR={albers:1};
@@ -1609,7 +1612,7 @@ async function run(v,first,second){
    if(!await walkPh(tx,ty)) return; setFace("me",tx<a.x?"right":"left"); }
   else if(target&&target.walk){ if(!await walkPh(target.walk[0],target.walk[1])) return; if(target.face) setFace("me",target.face); if(target.exit) ST.lastExit=target.walk[0]; }
   const f=A[key]||(ACT.all&&ACT.all[key]); ST._ticked=0;
-  if(f&&target&&!target.actor&&!target.exit&&["take","use","open","close","push","pull"].includes(v)) await gesture(target);
+  if(f&&target&&!target.actor&&!target.exit&&["take","use","open","close","push","pull"].includes(v)) await gesture(target,v);
   if(f&&target&&NAV_E[ST.room]&&NAV_E[ST.room][target.id]) NAVT=performance.now();
   if(f){ await f(); }
   else if(second.item&&!first&&v==="look"){ const I=ITEMS[second.item]; await say(ME(),I.look); }
@@ -1645,6 +1648,7 @@ function drawActor(a,id,now){
  if(a.clap&&!a.walking){ const cside=a.face==="left"||a.face==="right"; const cs=img("spr_"+a.spr+(a.face==="back"?"_clapb@":cside?"_claps@":"_clap@")+L); if(cs.complete&&cs.width){ const FW=Math.round(cs.width/4), FH=cs.height; const fr=Math.floor((now+(a.x*37)%400)/170)%4; const x=Math.round(a.x-FW/2), y=Math.round(a.y-FH+2); g.save(); g.imageSmoothingEnabled=false; if(a.clip!=null){ g.beginPath(); g.rect(0,0,4000,a.clip); g.clip(); } else { g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); } if(a.face==="left"){ g.translate(x+FW,0); g.scale(-1,1); g.drawImage(cs,fr*FW,0,FW,FH,0,y,FW,FH); } else g.drawImage(cs,fr*FW,0,FW,FH,x,y,FW,FH); g.restore(); return; } }
  if(a.act&&a.act.put&&!a.walking){ const as=img("spr_"+a.spr+"_put@"+L); if(as.complete&&as.width){ const AW=Math.round(as.width/2), FH=as.height, x=Math.round(a.x-AW/2), y=Math.round(a.y-FH+2); g.save(); g.imageSmoothingEnabled=false; g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); g.drawImage(as,(a.face==="left"?1:0)*AW,0,AW,FH,x,y,AW,FH); g.restore(); return; } }
  if(a.act&&!a.walking&&a.face==="left"&&LEFTSET[a.spr]){ const as=img("spr_"+a.spr+"_actL@"+L); if(as.complete&&as.width){ const AW=Math.round(as.width/2), FH=as.height, x=Math.round(a.x-AW/2), y=Math.round(a.y-FH+2); g.save(); g.imageSmoothingEnabled=false; g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); g.drawImage(as,a.act.k*AW,0,AW,FH,x,y,AW,FH); g.restore(); return; } }
+ if(a.act&&a.act.k2!=null&&!a.walking){ const as=img("spr_"+a.spr+"_act2@"+L); if(as.complete&&as.width){ const AW=Math.round(as.width/4), AK=a.act.k2+(a.face==="back"?2:0), FH=as.height, x=Math.round(a.x-AW/2), y=Math.round(a.y-FH+2); g.save(); g.imageSmoothingEnabled=false; g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); if(a.face==="left"){ g.translate(x+AW,0); g.scale(-1,1); g.drawImage(as,AK*AW,0,AW,FH,0,y,AW,FH); } else g.drawImage(as,AK*AW,0,AW,FH,x,y,AW,FH); g.restore(); return; } }
  if(a.act&&!a.walking){ const as=img("spr_"+a.spr+"_act@"+L); if(as.complete&&as.width){ const AW=Math.round(as.width/6), AK=a.act.k+(a.face==="front"?2:a.face==="back"?4:0), FH=as.height, x=Math.round(a.x-AW/2), y=Math.round(a.y-FH+2); g.save(); g.imageSmoothingEnabled=false; g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); if(a.face==="left"){ g.translate(x+AW,0); g.scale(-1,1); g.drawImage(as,AK*AW,0,AW,FH,0,y,AW,FH); } else g.drawImage(as,AK*AW,0,AW,FH,x,y,AW,FH); g.restore(); return; } }
  let fr=frameOf(a,now), flip=a.face==="left"&&(a.walking||a.spr!=="hobbs"); const FW=Math.round(sp.width/NFR), FH=sp.height; let LS=false;
  if(flip&&LEFTSET[a.spr]&&fr<10){ const sl=img("spr_"+a.spr+"_L@"+L); if(sl.complete&&sl.width){ sp=sl; flip=false; LS=true; } }
