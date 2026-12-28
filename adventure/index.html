@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612281549"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612281559"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -5382,14 +5382,17 @@ addAmb("hinterzimmer",[{t:"glow",x:81,y:104,r:12,c:"255,90,30",a:0.8}]);
 function clubPassanten(u,dx){ const z=1.03, T=(x,y)=>[(x-160)*z+160+dx,(y-100)*z+100];
  const draw=(n,x,y,s,a,flip)=>{ const im=img(n); if(!im.complete||!im.width) return; const [X,Y]=T(x,y); const w=im.width*s*z, h=im.height*s*z; g.save(); g.globalAlpha=a; g.imageSmoothingEnabled=false; if(flip){ g.translate(px(X)*2,0); g.scale(-1,1); } g.drawImage(im,px(X-w/2),px(Y-h),px(w),px(h)); g.restore(); };
  // Dame geht im Vordergrund nach links über den Gehweg (echte Laufanimation)
- { const k=Math.min(1,u/8), x=338-k*230, y=176, s=0.47; const [X,Y]=T(x,y); const fr=Math.floor(u*43/(5.5*s))%8; g.save(); g.translate(px(X)*2,0); g.scale(-1,1); sheetFrameZ("pass_dame",s*z,fr,X,Y); g.restore(); }
+ { const k=Math.min(1,u/8), x=338-k*230, y=177, s=0.58; const [X,Y]=T(x,y); const fr=Math.floor(k*230/(6.2*s))%8; sheetFrameZ("pass_dame",s,fr,X,Y,true); }
  // Herr eilt durch den Regen und die Treppe hinauf zur Tür (echte Laufanimation)
- const P=[[-16,168,0.48],[124,167,0.48],[134,158,0.46],[146,131,0.42]], seg=[3.6,0.7,2.4]; let x,y,s,a=1,k0=0,tt=u,i=0;
- while(i<3&&tt>seg[i]){ tt-=seg[i]; i++; }
- if(i>=3){ [x,y,s]=P[3]; a=Math.max(0,1-tt/0.7); } else { const k=tt/seg[i], A=P[i], B=P[i+1]; x=A[0]+(B[0]-A[0])*k; y=A[1]+(B[1]-A[1])*k; s=A[2]+(B[2]-A[2])*k; }
- if(a>0){ const [X,Y]=T(x,y); const dist=u<3.6?u*39:140+(u-3.6)*16; const fr=i>=3?10:Math.floor(dist/(5.5*s))%8; g.save(); g.globalAlpha=a; sheetFrameZ("pass_herr",s*z,fr,X,Y); g.restore(); } }
-function sheetFrameZ(spr,s,fr,x,y){ const want=76*s; let L=SPR_LV[0]; for(const v of SPR_LV) if(Math.abs(v-want)<Math.abs(L-want)) L=v; const im=img("spr_"+spr+"@"+L); if(!im.complete||!im.width) return; const FW=Math.round(im.width/NFR), FH=im.height, k=want/L;
- g.imageSmoothingEnabled=false; g.fillStyle="rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(px(x),px(y),px(7*s),px(1.6),0,0,7); g.fill(); g.drawImage(im,fr*FW,0,FW,FH,px(x-FW*k/2),px(y-FH*k+2),px(FW*k),px(FH*k)); }
+ // Gehweg: gleich groß; erst auf der Treppe (Rückenansicht, eigene Schritte) wird er kleiner
+ const s0=0.6; let x,y,s,a=1,up=false,fr;
+ if(u<3.4){ x=-16+u*41; y=168; s=s0; fr=Math.floor((u*41)/(6.2*s))%8; }
+ else if(u<6.4){ const k=(u-3.4)/3.0; x=124+k*22; y=165-k*34; s=s0-k*0.1; up=true; fr=Math.floor(k*6*2)%4; }
+ else { x=146; y=131; s=s0-0.1; up=true; fr=1; a=Math.max(0,1-(u-6.4)/0.7); }
+ if(a>0){ const [X,Y]=T(x,y); g.save(); g.globalAlpha=a; if(up) sheetFrameZ("pass_herr",s,fr,X,Y,false,"spr_pass_herr_up"); else sheetFrameZ("pass_herr",s,fr,X,Y); g.restore(); } }
+function sheetFrameZ(spr,s,fr,x,y,flip,sheet){ const want=76*s; let L=SPR_LV[0]; for(const v of SPR_LV) if(Math.abs(v-want)<Math.abs(L-want)) L=v; const im=img((sheet||("spr_"+spr))+"@"+L); if(!im.complete||!im.width) return; const n=sheet?4:NFR, FW=Math.round(im.width/n), FH=im.height;
+ const X=x, Y=Math.round(y); g.imageSmoothingEnabled=false; g.fillStyle="rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(px(X),px(Y),px(7*s),px(1.6),0,0,7); g.fill();
+ g.save(); if(flip){ g.translate(px(X)*2,0); g.scale(-1,1); } g.drawImage(im,fr*FW,0,FW,FH,px(X-FW/2),px(Y-FH+2),px(FW),px(FH)); g.restore(); }
 function ashcombeScheiben(t,dx){ const z=1.02, T=(x,y)=>[(x-160)*z+160+dx,(y-100)*z+100];
  const P=[[231,5,251,80],[259,3,280,80],[289,3,315,82]];
  g.save(); g.beginPath(); P.forEach(([x0,y0,x1,y1])=>{ const [a,b]=T(x0,y0),[c,d]=T(x1,y1); g.rect(px(a),px(b),px(c-a),px(d-b)); }); g.clip();
