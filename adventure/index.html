@@ -1402,7 +1402,7 @@ let shake=0;
 let actors={};   // id -> {spr,x,y,face,walking,frame,path,speed,scale}
 function mkActor(id,o){ actors[id]=Object.assign({x:0,y:0,face:"front",frame:0,walking:false,talk:false,col:"#ffffff"},o); }
 function roomScale(y){ const [y0,s0,y1,s1]=ROOMS[ST.room].scale; return s0+(s1-s0)*Math.max(0,Math.min(1,(y-y0)/(y1-y0))); }
-function setFace(id,f){ actors[id].face=f; }
+function setFace(id,f){ if(actors[id]) actors[id].face=f; }
 function inPoly(x,y,P){ let c=false; for(let i=0,j=P.length-1;i<P.length;j=i++){ const [xi,yi]=P[i],[xj,yj]=P[j]; if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi)) c=!c; } return c; }
 function clampWalk(x,y){ const P=ROOMS[ST.room].walk; if(inPoly(x,y,P)) return [x,y]; let best=[x,y],bd=1e9; for(let i=0;i<P.length;i++){ const a=P[i],b=P[(i+1)%P.length]; const dx=b[0]-a[0],dy=b[1]-a[1]; const t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy))); const px=a[0]+t*dx,py=a[1]+t*dy; const d=(px-x)**2+(py-y)**2; if(d<bd){bd=d;best=[px,py];} } // etwas nach innen
  const cx=P.reduce((s,p)=>s+p[0],0)/P.length, cy=P.reduce((s,p)=>s+p[1],0)/P.length; const dx=cx-best[0],dy=cy-best[1],l=Math.hypot(dx,dy)||1; return [best[0]+dx/l*1.5,best[1]+dy/l*1.5]; }
@@ -1482,7 +1482,8 @@ addEventListener("keydown",e=>{ if(e.key==="Tab"){ e.preventDefault(); } if((e.k
  if(e.key==="F5"&&mode==="play"){ e.preventDefault(); save(); toastTxt="Gespeichert"; toastUntil=performance.now()+1500; } });
 let unlocked=false; function unlock(){ if(unlocked) return; unlocked=true; try{ new Audio().play().catch(()=>{}); }catch(_){} if(mode==="title"||mode==="select") musPlay("titel"); }
 
-function hotAt(x,y){ if(y>=SCN_H) return null; const R=ROOMS[ST.room];
+let camX=0, camRoom=null; function roomW(){ const R=ST&&ROOMS[ST.room]; return (R&&R.w)||320; }
+function hotAt(x,y){ if(y>=SCN_H) return null; const R=ROOMS[ST.room]; x+=camX;
  for(let i=R.hot.length-1;i>=0;i--){ const h=R.hot[i]; if(h.when&&!h.when()) continue; if(h.actor){ const a=actors[h.actor]; if(!a) continue; const s=a.sc||roomScale(a.y); const w=10*s, hh=78*s; if(x>a.x-w&&x<a.x+w&&y>a.y-hh&&y<Math.min(a.y,a.clip??999)) return h; } }
  for(const h of R.hot){ if(h.when&&!h.when()) continue; if(h.r&&x>=h.r[0]&&x<=h.r[2]&&y>=h.r[1]&&y<=h.r[3]) return h; }
  const ex=(EXTRAS[R.extras]||[]).slice().sort((a,b)=>b.y-a.y).find(e=>{ const s=e.sc||roomScale(e.y); return x>e.x-9*s&&x<e.x+9*s&&y>e.y-76*s&&y<Math.min(e.y,e.clip??999); });
@@ -1522,9 +1523,9 @@ async function click(right){
   verb="walk"; return run(vv,null,{item:it,only:true}); }
  if(y>=SCN_H) return;
  const h=hotAt(x,y);
- if(!h){ pending=null; verb="walk"; busy=true; const my=++actGen; try{ await walkPh(x,y); } finally{ if(my===actGen){ busy=false; walkPhase=false; } } return; }
+ if(!h){ pending=null; verb="walk"; busy=true; const my=++actGen; try{ await walkPh(x+camX,y); } finally{ if(my===actGen){ busy=false; walkPhase=false; } } return; }
  if(pending){ return run(pending.verb,pending.obj,{hot:h}); }
- if(!right&&verb==="walk"&&!h.exit){ busy=true; const my=++actGen; try{ if(await walkPh(h.walk?h.walk[0]:x,h.walk?h.walk[1]:y)&&h.face) setFace("me",h.face); } finally{ if(my===actGen){ busy=false; walkPhase=false; } } return; }
+ if(!right&&verb==="walk"&&!h.exit){ busy=true; const my=++actGen; try{ if(await walkPh(h.walk?h.walk[0]:x+camX,h.walk?h.walk[1]:y)&&h.face) setFace("me",h.face); } finally{ if(my===actGen){ busy=false; walkPhase=false; } } return; }
  const vv=right?(h.def||(h.actor?"talk":h.exit?"use":"look")):(verb==="walk"?"use":verb);
  return run(vv,null,{hot:h});
 }
@@ -1582,7 +1583,7 @@ function drawActor(a,id,now){
  const s0=a.sc||(a.stairs&&a.y<102?Math.max(0.28,0.47-(102-a.y)*0.0042):roomScale(a.y)); const want=76*s0; let L=SPR_LV[0]; for(const v of SPR_LV) if((v<=76||BIGSPR[a.spr])&&Math.abs(v-want)<Math.abs(L-want)) L=v;
  if(a.pose){ const ps=img("spr_"+a.spr+"_"+a.pose+"@"+L); if(ps.complete&&ps.width){ const x=Math.round(a.x-ps.width/2), y=Math.round(a.y-ps.height+2); g.save(); g.imageSmoothingEnabled=false; if(a.alpha!=null) g.globalAlpha=a.alpha; g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); if(a.poseFlip){ g.translate(x+ps.width,0); g.scale(-1,1); g.drawImage(ps,0,y); } else g.drawImage(ps,x,y); g.restore(); return; } }
  let sp=img("spr_"+a.spr+"@"+L); if(!sp.complete||!sp.width) return;
- if(a.clap&&!a.walking){ const cside=a.face==="left"||a.face==="right"; const cs=img("spr_"+a.spr+(a.face==="back"?"_clapb@":cside?"_claps@":"_clap@")+L); if(cs.complete&&cs.width){ const FW=Math.round(cs.width/4), FH=cs.height; const fr=Math.floor((now+(a.x*37)%400)/170)%4; const x=Math.round(a.x-FW/2), y=Math.round(a.y-FH+2); g.save(); g.imageSmoothingEnabled=false; if(a.clip!=null){ g.beginPath(); g.rect(0,0,W,a.clip); g.clip(); } else { g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); } if(a.face==="left"){ g.translate(x+FW,0); g.scale(-1,1); g.drawImage(cs,fr*FW,0,FW,FH,0,y,FW,FH); } else g.drawImage(cs,fr*FW,0,FW,FH,x,y,FW,FH); g.restore(); return; } }
+ if(a.clap&&!a.walking){ const cside=a.face==="left"||a.face==="right"; const cs=img("spr_"+a.spr+(a.face==="back"?"_clapb@":cside?"_claps@":"_clap@")+L); if(cs.complete&&cs.width){ const FW=Math.round(cs.width/4), FH=cs.height; const fr=Math.floor((now+(a.x*37)%400)/170)%4; const x=Math.round(a.x-FW/2), y=Math.round(a.y-FH+2); g.save(); g.imageSmoothingEnabled=false; if(a.clip!=null){ g.beginPath(); g.rect(0,0,4000,a.clip); g.clip(); } else { g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); } if(a.face==="left"){ g.translate(x+FW,0); g.scale(-1,1); g.drawImage(cs,fr*FW,0,FW,FH,0,y,FW,FH); } else g.drawImage(cs,fr*FW,0,FW,FH,x,y,FW,FH); g.restore(); return; } }
  if(a.act&&a.act.put&&!a.walking){ const as=img("spr_"+a.spr+"_put@"+L); if(as.complete&&as.width){ const AW=Math.round(as.width/2), FH=as.height, x=Math.round(a.x-AW/2), y=Math.round(a.y-FH+2); g.save(); g.imageSmoothingEnabled=false; g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); g.drawImage(as,(a.face==="left"?1:0)*AW,0,AW,FH,x,y,AW,FH); g.restore(); return; } }
  if(a.act&&!a.walking&&a.face==="left"&&LEFTSET[a.spr]){ const as=img("spr_"+a.spr+"_actL@"+L); if(as.complete&&as.width){ const AW=Math.round(as.width/2), FH=as.height, x=Math.round(a.x-AW/2), y=Math.round(a.y-FH+2); g.save(); g.imageSmoothingEnabled=false; g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); g.drawImage(as,a.act.k*AW,0,AW,FH,x,y,AW,FH); g.restore(); return; } }
  if(a.act&&!a.walking){ const as=img("spr_"+a.spr+"_act@"+L); if(as.complete&&as.width){ const AW=Math.round(as.width/6), AK=a.act.k+(a.face==="front"?2:a.face==="back"?4:0), FH=as.height, x=Math.round(a.x-AW/2), y=Math.round(a.y-FH+2); g.save(); g.imageSmoothingEnabled=false; g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); if(a.face==="left"){ g.translate(x+AW,0); g.scale(-1,1); g.drawImage(as,AK*AW,0,AW,FH,0,y,AW,FH); } else g.drawImage(as,AK*AW,0,AW,FH,x,y,AW,FH); g.restore(); return; } }
@@ -1591,7 +1592,7 @@ function drawActor(a,id,now){
  const w=FW, h=FH;   // immer in nativer Größe zeichnen: kein Verzerren der Pixel beim Laufen
  const x=Math.round(a.x-w/2), y=Math.round(a.y-h+2);
  g.save(); g.imageSmoothingEnabled=false; if(a.alpha!=null) g.globalAlpha=Math.max(0,Math.min(1,a.alpha));
- if(a.clip!=null){ g.beginPath(); g.rect(0,0,W,a.clip); g.clip(); }
+ if(a.clip!=null){ g.beginPath(); g.rect(0,0,4000,a.clip); g.clip(); }
  else { g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); }
  if(flip){ g.translate(x+w,0); g.scale(-1,1); g.drawImage(sp,fr*FW,0,FW,FH,0,y,w,h); }
  else if(!a.walking){ const ph=((now/1000+(a.x*0.37+a.y*0.11))%3.2), up=(a.clap?Math.floor((now+a.x*37)/170)%2:(ph>1.6?1:0)), cut=Math.round(FH*0.62);
@@ -1609,7 +1610,7 @@ const EXTRAS={
  salon:[["ga0",52,100],["gb6",88,99,1],["ga5",196,100],["gb7",226,102,1],["ga7",120,128,1],["gb1",250,112],["ga2",8,140,1]].map(([n,x,y,f])=>({n,x,y,flip:!!f}))};
 function drawExtra(e){ const s0=e.sc||roomScale(e.y); const want=76*s0; let L=SPR_LV[0]; for(const v of SPR_LV) if(Math.abs(v-want)<Math.abs(L-want)) L=v;
  const sp=img("ex_"+e.n+"@"+L); if(!sp.complete||!sp.width) return; const x=Math.round(e.x-sp.width/2), y=Math.round(e.y-sp.height+2);
- g.save(); g.imageSmoothingEnabled=false; if(e.clip!=null){ g.beginPath(); g.rect(0,0,W,e.clip); g.clip(); } else { g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(e.x),Math.round(e.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); }
+ g.save(); g.imageSmoothingEnabled=false; if(e.clip!=null){ g.beginPath(); g.rect(0,0,4000,e.clip); g.clip(); } else { g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(e.x),Math.round(e.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); }
  if(e.flip){ g.translate(x+sp.width,0); g.scale(-1,1); g.drawImage(sp,0,y); } else g.drawImage(sp,x,y); g.restore(); }
 function drawCursor(){ const x=mouse.x,y=mouse.y; g.fillStyle=hover||pending?"#ffe060":"#ffffff"; const c=performance.now()/300%2<1?1:0.6; g.globalAlpha=c; [[-6,-1,4,2],[2,-1,4,2],[-1,-6,2,4],[-1,2,2,4]].forEach(([dx,dy,w,h])=>g.fillRect(px(x+dx),px(y+dy),px(w),px(h))); g.globalAlpha=1; }
 
@@ -1634,8 +1635,10 @@ function drawUI(now){
 function drawScene(now){
  const R=ROOMS[ST.room]; const bg=img(R.bg);
  let ox=0; if(now-shake<500){ ox=Math.sin(now/20)*2*(1-(now-shake)/500); }
- const G0=g; g=gs; S=1; g.clearRect(0,0,W,SCN_H); g.save();
- if(bg.complete) g.drawImage(bg,0,0,W,SCN_H);
+ const RW=R.w||320; if(scv.width!==RW){ scv.width=RW; gs.imageSmoothingEnabled=false; }
+ { const m=actors.me, tgt=Math.max(0,Math.min(RW-W,(m?m.x:160)-W/2)); if(camRoom!==ST.room){ camX=tgt; camRoom=ST.room; } else camX+=(tgt-camX)*0.09; if(Math.abs(tgt-camX)<0.3) camX=tgt; if(RW<=W) camX=0; }
+ const G0=g; g=gs; S=1; g.clearRect(0,0,RW,SCN_H); g.save();
+ if(bg.complete) g.drawImage(bg,0,0,RW,SCN_H);
  if(R.under) R.under(now); runAnims(now);
  // Flackern der Fenster
  if(ST.room==="auffahrt"&&Math.random()<0.02){ g.fillStyle="rgba(255,200,80,.05)"; g.fillRect(px(124),px(36),px(76),px(45)); }
@@ -1644,16 +1647,16 @@ function drawScene(now){
  if(R.props) R.props(now).forEach(o=>list.push(o));
  if(R.occ) R.occ.forEach(o=>list.push({y:o[4],f:()=>patch(R.bg,[o[0],o[1],o[2]-o[0],o[3]-o[1]])}));
  list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
- if(R.fg){ const f=img(R.fg); if(f.complete) g.drawImage(f,0,0,W,SCN_H); }
+ if(R.fg){ const f=img(R.fg); if(f.complete) g.drawImage(f,0,0,RW,SCN_H); }
  if(showHot&&!dlg&&mode==="play") drawHotHints(now);
- g.restore(); g=G0; S=4; g.imageSmoothingEnabled=false; g.drawImage(scv,px(ox),0,px(W),px(SCN_H));
+ g.restore(); g=G0; S=4; g.imageSmoothingEnabled=false; g.drawImage(scv,Math.round(camX),0,W,SCN_H,px(ox),0,px(W),px(SCN_H));
  // Stabilität
  if(ST){ const c=CHARS[ST.char]; if(ST.time!=null||ST.lb!=null) txt(clockTxt()+(ST.att?"  ·  Aufmerksamkeit "+ST.att:""),4,2,"#c8c0a8","left",7,true); { const hl=mouse.y<11&&mouse.x>=238&&mouse.x<272; txt("⚙ Optionen",268,2,hl?"#ffe060":"#8a9ab0","right",7,true); } txt("STA "+ST.sta,316,2,ST.sta<CHARS[ST.char].sta-3?"#ff9a80":"#c8c0a8","right",7,true); }
  // Sprechtext
  if(talkText){ const a=actors[talkText.who]; const col=talkText.who==="narr"?"#e8e0c8":(a?a.col:"#fff");
   const lines=wrap(talkText.text,talkText.who==="narr"?280:220,8);
   g.font=`${8*S}px Px, monospace`; const mw=Math.max(...lines.map(l=>g.measureText(l).width/S));
-  let x=160,y=16; if(a){ const s=roomScale(a.y); x=a.x; y=a.y-FH*s-lines.length*9-2; }
+  let x=160,y=16; if(a){ const s=roomScale(a.y); x=a.x-Math.round(camX); y=a.y-FH*s-lines.length*9-2; }
   x=Math.max(mw/2+4,Math.min(W-mw/2-4,x)); y=Math.max(3,Math.min(SCN_H-lines.length*9-3,y));
   lines.forEach((l,i)=>txt(l,x,y+i*9,col,"center",8,true));
   if(performance.now()>talkText.until&&sayResolve) sayResolve(); }
@@ -2616,7 +2619,7 @@ ACT.theatergang={
 async function theaterTuer(){ if(!ST.flags.k6) return say("henri","„Um elf, Monsieur. Monsieur Vautrin wünscht, dass alle gleichzeitig eintreten.“");
  if(ST.flags.spielEnde) return say(ME(),"Drinnen schreien Menschen. Ich muss hier raus, nicht hinein.");
  if(STUFE()>=2) return say(ME(),"Verriegelt. Von innen höre ich Wind. In einem Theater.");
- await walkTo(278,100); await fadeOut(); await gotoRoom("vtheater",[200,136],"back"); }
+ await walkTo(278,100); await fadeOut(); await gotoRoom("vtheater",[488,110],"left"); }
 async function talkHenri(){ const F=ST.flags;
  const o=[{t:"Sie heißen Henri, nicht wahr?",k:"name"},{t:"Was passiert um halb zwölf?",k:"zu"}];
  if(ST.inv.includes("durchreibung")) o.push({t:"(Durchreibung) „Schlüssel: Henri, linke Brusttasche.“",k:"schl"}); o.push({t:"Nichts.",k:"bye"});
@@ -2817,7 +2820,7 @@ async function k6Start(){ const F=ST.flags; F.k6=1; ST.tmax=300; ST.play=0; busy
  const unten=["unterbuehne","weinkeller","kellergang","sicherungen","probebuehne","kulissenlager"].includes(ST.room);
  await fadeOut(); await chapterCard("Kapitel 6","Die Aufführung");
  if(unten){ await gotoRoom(ST.room,[actors.me?actors.me.x:160,actors.me?actors.me.y:130],"front"); await narr("Über mir klappen Sessel, dann wird es still. Durch die Ritzen der Falltür fällt gelbes Licht. Der Vorhang hebt sich – ohne mich."); F.vorhangAuf=1; F.ohneMich=1; busy=false; return; }
- await gotoRoom("vtheater",[160,136],"back");
+ await gotoRoom("vtheater",[250,139],"back");
  await narr("Das Theater ist klein und rot wie das Innere einer Muschel. Vierzig Samtsessel, alle besetzt. Auf dem Podest steht Oberle hinter seiner Kamera, die Kurbel schon in der Hand.");
  mkActor("diener",{spr:"diener",x:250,y:134,face:"left",name:"Diener",col:"#b8e0c8"});
  await narr("Ein Diener geht durch die Reihen und reicht jedem Gast eine weiße Halbmaske. Auf der Stirn jeder Maske: ein kleines gelbes Zeichen, eine verschlungene Spirale."); await say("diener","„Monsieur Vautrin bittet darum, dass Sie sie tragen.“",{voice:"diener_masken"});
@@ -2828,7 +2831,7 @@ async function k6Start(){ const F=ST.flags; F.k6=1; ST.tmax=300; ST.play=0; busy
  else { await say("diener","„Monsieur Vautrin bittet sehr darum.“"); attention(1,"Vautrin sieht dich aus der Loge an"); await narr("Oben in der Loge steht Vautrin auf und sieht mich nur an. Lange. Dann setzt er sich wieder."); }
  delete actors.diener;
  await narr("Das Licht erlischt. Der gelbe Vorhang hebt sich.");
- musStop(); await sleep(1600); await wipe("vtheater_akt1",STAGE_RECT,"up",2600); F.vorhangAuf=1; ST.play=0; ROOMS.vtheater.prep(); musPlay("akt1");
+ musStop(); await sleep(1600); await wipe("vtheater_h_akt1",STAGE_RECT,"up",2600); F.vorhangAuf=1; ST.play=0; ROOMS.vtheater.prep(); musPlay("akt1"); applaus(2200);
  await say("cassilda","Eine Königin in verblichenem Brokat tritt vor. Ihre Stimme füllt den Saal, als stünde sie direkt neben mir: „Wir sind Carcosa. Wir waren immer Carcosa.“");
  note("23:00 – Der Vorhang hebt sich. Um 23:30 werden die Türen verriegelt.");
  busy=false; }
@@ -2866,7 +2869,7 @@ async function fremderSehen(){ if(blind()) return say(ME(),"Ich sehe ihn nicht. 
  await say(ME(),"Er steht einfach da. Und er wartet nicht auf mich. Er wartet auf Mitternacht."); if(erstmals("fremdLook")) await sanity(2); }
 async function blasse(){ if(STUFE()<2) return say(ME(),"Höflinge, kalkweiß geschminkt. Sie bewegen sich, als hätten sie das hier schon tausendmal gespielt. Vielleicht haben sie das."); return say(ME(),"Die Blassen stehen jetzt an der Bühnenkante. Sie sehen niemanden an. Aber wer zur Bühne will, kommt nicht an ihnen vorbei."); }
 async function zusehen(){ if(!ST.flags.k6||ST.flags.spielEnde) return say(ME(),"Ich setze mich nicht. Nicht jetzt.");
- await walkTo(142,134); await say(ME(),line({hale:"Ich setze mich. Ich kenne den Text. Ich kenne ihn besser als ich sollte.",marchand:"Ich setze mich und höre zu. Diese Stimme … so möchte ich singen können. Gott bewahre.",morrow:"Ich setze mich. Wie im Graben: warten, bis es losgeht.",albers:"Ich setze mich und zähle meinen Puls. Er wird langsamer, wie bei allen hier.",ashby:"Ich setze mich. Die Farben auf der Bühne sind nicht von dieser Welt. Ich will sie malen. Ich will sie nie wieder sehen."}));
+ await walkTo(150,139); await say(ME(),line({hale:"Ich setze mich. Ich kenne den Text. Ich kenne ihn besser als ich sollte.",marchand:"Ich setze mich und höre zu. Diese Stimme … so möchte ich singen können. Gott bewahre.",morrow:"Ich setze mich. Wie im Graben: warten, bis es losgeht.",albers:"Ich setze mich und zähle meinen Puls. Er wird langsamer, wie bei allen hier.",ashby:"Ich setze mich. Die Farben auf der Bühne sind nicht von dieser Welt. Ich will sie malen. Ich will sie nie wieder sehen."}));
  await tick(10); }
 async function falltuerSaal(){ const s=STUFE(), F=ST.flags;
  if(!F.k6) return say(ME(),"Der Vorhang ist zu."); if(F.spielEnde||F.dunkel) return say(ME(),"Im Dunkeln finde ich die Falltür nicht – und ich will nicht auf die Bühne, wo eben noch der See war.");
@@ -2875,7 +2878,7 @@ async function falltuerSaal(){ const s=STUFE(), F=ST.flags;
  await narr("Mit der Maske bin ich einer von vierzig. Ich gehe geduckt an der Bühnenkante entlang, hinter Cassildas Schleppe hinauf, und lasse mich durch die Falltür fallen. Niemand sieht hin. Alle sehen nur sie.");
  await fadeOut(); await gotoRoom("unterbuehne",[154,114],"front"); }
 async function saalVerlassen(){ const F=ST.flags;
- if(!F.k6||F.spielEnde||STUFE()<=1){ await walkTo(200,141); await fadeOut(); return gotoRoom("theatergang",[270,104],"front"); }
+ if(!F.k6||F.spielEnde||STUFE()<=1){ await walkTo(488,106); await fadeOut(); return gotoRoom("theatergang",[270,104],"front"); }
  if(ST.inv.includes("schluessel")&&F.henriSchl){ await narr("Ich schließe die Ledertür mit Henris Schlüssel auf, schlüpfe hinaus und ziehe sie hinter mir zu."); await fadeOut(); return gotoRoom("theatergang",[270,104],"front"); }
  if(ST.char==="morrow"&&await skillOnce("tuerST","Stärke (extrem)",13)){ await narr("Ich werfe mich gegen die Tür. Einmal, zweimal – das Holz am Riegel splittert."); await fadeOut(); return gotoRoom("theatergang",[270,104],"front"); }
  await say(ME(),"Verriegelt. Von außen. Ich rüttle, und niemand im Saal dreht sich auch nur um."); }
@@ -2884,7 +2887,7 @@ async function talkOberle(){ const s=STUFE();
  return say("oberle","Er kurbelt, und Tränen laufen ihm übers Gesicht. „Ich kann nicht aufhören. Wenn ich aufhöre, hat es keiner gesehen.“"); }
 async function kameraFeuer(f){ const F=ST.flags; if(F.filmWeg) return say(ME(),"Von der Kamera ist nur noch ein schwarzes Gerippe übrig.");
  if(!F.k6||F.spielEnde) return say(ME(),"Die Kamera steht still. Es gibt nichts mehr zu verhindern.");
- await walkTo(300,130); setFace("me","back");
+ await walkTo(478,112); setFace("me","left");
  if(!await skillOnce("kamGl","Glück",55+(ST.char==="morrow"?10:0))){ await say("oberle","Oberle schlägt mir die Flamme aus der Hand. „Sind Sie wahnsinnig? Das ist Nitro!“"); attention(1,"Oberle schreit"); if(f==="kerze_an"){ removeItem("kerze_an"); addItem("kerze"); } return; }
  F.filmWeg=1; F.logeFrei=1; sfx("fauch");
  await narr("Die Flamme erreicht den Filmstreifen. Für einen Herzschlag passiert nichts. Dann brennt die Kamera wie ein Magnesiumblitz, weiß und zischend.");
@@ -3224,7 +3227,7 @@ function drawHotHints(now){ HOTLBL=[]; const R=ROOMS[ST.room]; if(!R||!R.hot) re
  R.hot.forEach(h=>{ if(h.when&&!h.when()) return; let x,y; if(h.actor){ const a=actors[h.actor]; if(!a) return; const sc=a.sc||roomScale(a.y); x=a.x; y=a.y-60*sc; } else if(h.r){ x=(h.r[0]+h.r[2])/2; y=(h.r[1]+h.r[3])/2; } else return;
   const k=Math.round(x/6)+":"+Math.round(y/6); if(seen.has(k)) return; seen.add(k);
   const p=0.6+0.4*Math.sin(now/200); g.fillStyle=h.exit?`rgba(120,200,255,${p})`:`rgba(255,224,96,${p})`; g.beginPath(); g.arc(x,y,2.2,0,7); g.fill(); g.strokeStyle="rgba(0,0,0,.8)"; g.lineWidth=0.6; g.stroke();
-  HOTLBL.push([h.n,Math.max(24,Math.min(296,x)),y+3,h.exit]); }); }
+  HOTLBL.push([h.n,Math.max(24,Math.min(296,x-Math.round(camX))),y+3,h.exit]); }); }
 let HOTLBL=[];
 function exitArrow(h){ const x=h.walk?h.walk[0]:(h.r[0]+h.r[2])/2, y=h.walk?h.walk[1]:(h.r[1]+h.r[3])/2; return x<24?"◀":x>296?"▶":y>134?"▼":"▲"; }
 /* ---------- Kulissen-Leben Kapitel 5/6 ---------- */
@@ -4034,11 +4037,73 @@ function karteClick(){ if(mouse.y>=160&&mouse.y<171){ const i=Math.floor((mouse.
 function karteOeffnen(){ karteEtage=vEtage(ST.room)||"eg"; mode="karte"; }
 addEventListener("keydown",e=>{ if((e.key==="k"||e.key==="K")){ if(mode==="karte"){ mode="play"; return; } if(karteDa()&&!sayResolve&&!busy) karteOeffnen(); } if(e.key==="Escape"&&mode==="karte") mode="play"; });
 
+/* ================= Theater neu: breiter, scrollbarer Saal, Bühne mittig, 40 Plätze im Halbkreis ================= */
+STAGE_RECT.splice(0,4,158,8,342,82);
+const SAAL_REIHEN=[ // [x0,x1,yTop Mitte,Anstieg zu den Rändern,Abstand,scale]
+ [60,440,92.5,6,21,0.62],[48,452,99,8,23,0.72],[38,462,105.5,9,26,0.86],[28,472,113,11,32,1.0]];
+const SAAL_SITZE=(()=>{ const out=[]; SAAL_REIHEN.forEach(([x0,x1,yc,rise,sp,sc],r)=>{ for(let x=x0+sp/2;x<x1;x+=sp){ if(x>242&&x<266) continue; const q=(x-x0)/(x1-x0); out.push({r,x:Math.round(x),top:Math.round(yc-rise*(1-Math.sin(Math.PI*q))),sc}); } }); return out; })();
+// 40 besetzte Plätze (deterministisch verteilt)
+const SAAL_BESETZT=(()=>{ const idx=SAAL_SITZE.map((p,i)=>i); const sc=i=>(Math.sin(i*12.9898)*43758.5453)%1; idx.sort((a,b)=>Math.abs(sc(a))-Math.abs(sc(b))); return new Set(idx.slice(0,40)); })();
+const SAAL_ECHT={castel:0,brun:0,riviere:0,orlow:0,ellery:0};
+{ const front=[...SAAL_BESETZT].filter(i=>SAAL_SITZE[i].r>=2).sort((a,b)=>SAAL_SITZE[a].x-SAAL_SITZE[b].x); const ids=Object.keys(SAAL_ECHT); ids.forEach((id,k)=>{ SAAL_ECHT[id]=front[Math.floor((k+0.5)*front.length/ids.length)]; }); }
+const SAAL_FUELL=["pembroke","hobbs","brun","ellery","leib","castel","orlow","riviere","marchand","albers","riedel","summer"];
+function saalSitz(i){ return SAAL_SITZE[i]; }
+function saalBesetzt(){ const F=ST.flags; return !!F.k6&&!F.spielEnde; }
+function drawSitzend(spr,x,top,sc,clap,now,seed){ const want=76*sc; let L=SPR_LV[0]; for(const v of SPR_LV) if(Math.abs(v-want)<Math.abs(L-want)) L=v;
+ const cs=clap?img("spr_"+spr+"_clapb@"+L):null; const sp=(cs&&cs.complete&&cs.width)?cs:img("spr_"+spr+"@"+L); if(!sp.complete||!sp.width) return;
+ const isC=sp===cs, FW=isC?Math.round(sp.width/4):Math.round(sp.width/25), FH=sp.height, fr=isC?Math.floor((now+seed*97)/150)%4:19;
+ const head=top-Math.round(FH*0.27), bob=(!isC&&Math.floor((now/1000+seed*0.37)%3.4)>2)?1:0;
+ g.save(); g.beginPath(); g.rect(x-FW,0,FW*2,top+2); g.clip(); if(seed%2){ g.translate(Math.round(x)*2,0); g.scale(-1,1); } g.drawImage(sp,fr*FW,0,FW,FH,Math.round(x-FW/2),head-bob,FW,FH); g.restore(); }
+let SAAL_KLATSCH=0;
+Object.defineProperty(ROOMS.vtheater,"bg",{configurable:true,get(){ const F=ST&&ST.flags||{}; if(F.dunkel) return "vtheater_h_dunkel"; if(!F.vorhangAuf) return "vtheater_h"; return STUFE()>=2?"vtheater_h_akt2":"vtheater_h_akt1"; }});
+Object.assign(ROOMS.vtheater,{ w:512,
+ walk:[[0,134],[466,134],[474,102],[512,102],[512,143],[0,143]], scale:[78,0.42,144,1.0],
+ prep(){ const F=ST.flags, s=STUFE();
+  mkActor("oberle",{spr:"oberle",x:392,y:92,sc:0.55,clip:93,face:"right",name:"Oberle",col:"#d8c8a0"});
+  if(saalBesetzt()){
+   Object.entries(SAAL_ECHT).forEach(([id,i])=>{ if(id==="duclos"&&F.duclosTot) return; const p=saalSitz(i); const h=76*p.sc; mkActor(id,{spr:id,x:p.x,y:Math.round(p.top-h*0.27+h),sc:p.sc,clip:p.top+2,face:"back",name:({castel:"Castel",duclos:"Madame Duclos",brun:"Brun",riviere:"Rivière",orlow:"Orlow",ellery:"Ellery"})[id],col:"#e0d8c0",noTurn:1}); });
+   if(!F.vautrinUnten){ mkActor("vautrinL",{spr:"vautrin",x:52,y:62,sc:0.56,clip:33,face:"right",name:"Vautrin",col:"#e8d0ff",noTurn:1}); mkActor("adlerL",{spr:"adler",x:82,y:62,sc:0.56,clip:33,face:"right",name:"Adler",col:"#d0d8e0",noTurn:1}); } }
+  if(F.vorhangAuf&&!F.dunkel&&!F.spielEnde){ mkActor("cassilda",{spr:"cassilda",x:250,y:80,sc:0.42,face:"front",name:"Cassilda",col:"#ffe68a"});
+   mkActor("blasser",{spr:"blasser",x:208,y:79,sc:0.41,face:"front",name:"Ein Blasser",col:"#f0f0f0"}); mkActor("blasser2",{spr:"blasser",x:294,y:79,sc:0.41,face:"front",name:"Ein Blasser",col:"#f0f0f0"});
+   if(!F.souffleurUnten) mkActor("souff",{spr:"souffleur",x:251,y:98,sc:0.3,clip:80,face:"front",name:"Souffleur",col:"#e8e0d0",noTurn:1});
+   if(s>=3) mkActor("fremder",{spr:"fremder",x:268,y:80,sc:0.43,face:"front",name:"Der Fremde",col:"#fff2b0"}); } },
+ hot:[
+  {id:"buehne",n:"Bühne",r:STAGE_RECT,walk:[250,138],face:"back"},
+  {id:"souffleur",n:"Souffleurkasten",r:[238,72,264,88],walk:[251,138],face:"back"},
+  {id:"loge",n:"Loge",r:[18,8,112,58],walk:[60,138],face:"back"},
+  {id:"kamera",n:"Kamera",r:[400,28,440,84],walk:[478,112],face:"left"},
+  {id:"podest",n:"Kamerapodest",r:[346,76,470,92],walk:[470,110],face:"left"},
+  {id:"platz",n:"Die Sitzreihen",r:[20,88,466,132],walk:[150,139],face:"back"},
+  {id:"ausgang",n:"Saalausgang",r:[462,12,506,100],walk:[488,106],face:"back",exit:true},
+  {id:"cassilda",n:"Cassilda",actor:"cassilda",walk:[250,138],face:"back"},
+  {id:"fremder",n:"Der Fremde",actor:"fremder",walk:[268,138],face:"back"},
+  {id:"blasser",n:"Ein Blasser",actor:"blasser",walk:[208,138],face:"back"},{id:"blasser2",n:"Ein Blasser",actor:"blasser2",walk:[294,138],face:"back"},
+  {id:"oberle",n:"Oberle",actor:"oberle",walk:[470,110],face:"left"},
+  {id:"vautrinL",n:"Vautrin in der Loge",actor:"vautrinL",walk:[60,138],face:"back"},{id:"adlerL",n:"Adler in der Loge",actor:"adlerL",walk:[80,138],face:"back"},
+  {id:"duclos",n:"Madame Duclos",actor:"duclos",walk:[160,139],face:"back"},{id:"ellery",n:"Ellery",actor:"ellery",walk:[200,139],face:"back"},
+  {id:"orlow",n:"Orlow",actor:"orlow",walk:[300,139],face:"back"},{id:"brun",n:"Brun",actor:"brun",walk:[160,139],face:"back"},
+  {id:"castel",n:"Castel",actor:"castel",walk:[110,139],face:"back"},{id:"riviere",n:"Rivière",actor:"riviere",walk:[330,139],face:"back"}],
+ props(now){ if(!saalBesetzt()) return []; const o=[]; let k=0; const kl=now<SAAL_KLATSCH;
+  const echt=new Set(Object.values(SAAL_ECHT)); SAAL_BESETZT.forEach(i=>{ if(echt.has(i)) return; const p=saalSitz(i), spr=SAAL_FUELL[(i*7)%SAAL_FUELL.length];
+   o.push({y:p.top+40,f:()=>drawSitzend(spr,p.x,p.top,p.sc,kl,now,i)}); k++; });
+  if(ST.flags.maskeAuf||true){ /* Halbmasken der Gäste sind von hinten nur als weiße Bänder zu sehen */ }
+  return o; },
+ under(now){ if(ST.flags.dunkel){ g.fillStyle="rgba(0,0,10,.25)"; g.fillRect(0,0,512,144); } }
+});
+ACT.vtheater["look:platz"]=()=>say(ME(),saalBesetzt()?"Vierzig Samtsessel im Halbkreis, alle besetzt. Weiße Halbmasken, schwarze Fräcke, Perlen. Niemand dreht sich um.":"Vierzig leere Samtsessel im Halbkreis vor der Bühne. Auf jedem liegt ein gefaltetes Programmheft.");
+["duclos","ellery","orlow","brun","castel","riviere"].forEach(id=>{ ACT.vtheater["look:"+id]=()=>say(ME(),"Von hinten sehe ich nur die weißen Bänder der Halbmaske. Der Blick geht starr zur Bühne."); ACT.vtheater["talk:"+id]=()=>say(ME(),"Ich flüstere einen Namen. Keine Reaktion. Nur die Lippen bewegen sich – im Takt mit Cassilda."); });
+ACT.vtheater["look:vautrinL"]=ACT.vtheater["look:adlerL"]=()=>ACT.vtheater["look:loge"]();
+ACT.vtheater["talk:vautrinL"]=ACT.vtheater["talk:adlerL"]=()=>loge();
+ACT.vtheater["give:vautrinL:ehering"]=()=>loge("ehering"); ACT.vtheater["give:vautrinL:tagebuch"]=()=>loge("tagebuch"); ACT.vtheater["give:vautrinL:helbrief"]=()=>loge("helbrief");
+["castel","brun","riviere","orlow","ellery","vautrinL","adlerL"].forEach(k=>K6SAAL.add(k));
+/* Applaus im Saal: echte NPCs klatschen mit ihren Rückenansichten, die übrigen Gäste ebenfalls */
+{ const _ap=applaus; applaus=async function(ms){ if(ST.room==="vtheater") SAAL_KLATSCH=performance.now()+ms; return _ap(ms); }; }
+
 applySongFx(); applySong16();
 // Grafiken vorladen
 ["auffahrt","halle","salon","club","ashcombe","speise","cine_london","cine_brief","cine_faehre","cine_zug","cine_zug_leer","titelbild","cine_meer","fx_schiff","fx_wellen","cine_bahn","fx_zug","zug","galerie","bibliothek","arbeitszimmer","wintergarten","fx_flamme_s","fx_flamme_l","cine_clubaussen","cine_lesezimmer","cine_ashcombe","cine_buch","cine_carcosa","mouffetard","mouffetard_offen","laden2","laden2_luke","laden","laden_luke","hinterzimmer","keller","galerie_offen","galerie_halb","pr_katze","pr_katze_sprung","pr_leiter","puz_regal","puz_schloss","puz_tresor","puz_buch0","puz_buch1","puz_buch2","puz_buch3","puz_buch4","puz_buch5","gare","quai","theater","puz_stadtplan","pr_pass1_a","pr_pass1_b","pr_pass2_a","pr_pass2_b","pr_crowd0","pr_crowd1","pr_crowd2","pr_crowd3","pr_taube0","pr_taube1","pr_taube2","pr_taube3","pr_taube4","pr_tflug0","pr_tflug1","pr_tflug2","pr_tflug3"].forEach(img); ["fevrier","picard","junge","gaspard","portier","hale_act","marchand_act","morrow_act","albers_act","albers_L","albers_actL","albers_put","ashby_act","hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs","colette"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
 Object.entries(ITEMS).forEach(([k,I])=>img("it_"+(I.icon||k)));
-["kueche","garage","og_flur","og_vautrin","og_helene","og_gast","og_bad","og_dach","kellergang","kellergang_dunkel","probebuehne","kulissenlager","sicherungen","sicherungen_dunkel","it_kellerschl","it_helschl","it_totenschein","it_helbrief","it_mitgliedsbuch","cine_sturm","cine_explo_saal","cine_explo_villa","fx_landschaft","fx_bahnsteig","yard","leichenhalle","oxford","verlag","museum","highgate","puz_london","weinkeller2","pr_rollregal","theatergang","garderobe","unterbuehne","unterbuehne_dunkel","weinkeller","weinkeller_zu","vtheater","vtheater_akt1","vtheater_akt2","vtheater_dunkel","puz_sicherung","puz_bombe","puz_souffleur"].forEach(n=>img(n));
+["kueche","garage","og_flur","og_vautrin","og_helene","og_gast","og_bad","og_dach","kellergang","kellergang_dunkel","probebuehne","kulissenlager","sicherungen","sicherungen_dunkel","it_kellerschl","it_helschl","it_totenschein","it_helbrief","it_mitgliedsbuch","cine_sturm","cine_explo_saal","cine_explo_villa","fx_landschaft","fx_bahnsteig","yard","leichenhalle","oxford","verlag","museum","highgate","puz_london","weinkeller2","pr_rollregal","theatergang","garderobe","unterbuehne","unterbuehne_dunkel","weinkeller","weinkeller_zu","vtheater_h","vtheater_h_akt1","vtheater_h_akt2","vtheater_h_dunkel","vtheater","vtheater_akt1","vtheater_akt2","vtheater_dunkel","puz_sicherung","puz_bombe","puz_souffleur"].forEach(n=>img(n));
 document.fonts&&document.fonts.load(`${8*S}px Px`);
 requestAnimationFrame(loop);
 </script>
