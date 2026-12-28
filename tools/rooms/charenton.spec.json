@@ -1,0 +1,11 @@
+{"room":"charenton","bg":"charenton3","bgsrc":"/home/claude/dl/rooms/ch_r.png","w":432,"br":1.0,"scale":[72,0.8,144,1.2],
+ "walk":[[2,143],[430,143],[430,76],[42,72],[6,80],[2,86]],
+ "props":[{"id":"vitrine","src":"/home/claude/dl/rooms/ch_schrank.png","x":96,"base":76,"h_m":1.9,"foot_d":4},
+  {"id":"tisch","src":"/home/claude/dl/rooms/ch_tisch.png","x":178,"base":102,"h_m":1.0,"foot_d":8},
+  {"id":"klavier","src":"/home/claude/dl/rooms/ch_klavier.png","x":272,"base":80,"h_m":1.35,"foot_d":6},
+  {"id":"stuhl","src":"/home/claude/dl/rooms/ch_sessel.png","x":398,"base":100,"h_m":1.05,"foot_d":7}],
+ "hot":{"kreuz":{"r":[246,0,254,9],"walk":[250,84],"face":"back"},"bild":{"r":[84,0,110,16],"walk":[96,84],"face":"back"},"klavier":{"r":"klavier","walk":[272,88],"face":"back"},"tisch":{"r":"tisch","walk":[178,110],"face":"back"},
+  "vitrine":{"r":"vitrine","walk":[96,82],"face":"back"},"fenster":{"r":[120,0,165,44],"walk":[142,82],"face":"back"},"stuhl":{"r":"stuhl","walk":[380,106],"face":"right"},"anselme":{"walk":[312,104],"face":"right"},
+  "tuer":{"r":[5,0,40,72],"walk":[36,80],"face":"left"}},
+ "actors":{"anselme":{"x":334,"y":100}},
+ "go":{"*":[36,82]}}
