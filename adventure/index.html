@@ -1424,7 +1424,7 @@ let toastTxt="", toastUntil=0;
 let MENU=false, MENUHINT=0;
 function menuItems(){ const it=[]; if(karteDa()) it.push(["◈  Villa-Karte","K",()=>{ MENU=false; karteOeffnen(); }]);
  it.push(["▤  Hinweismappe","N",()=>{ MENU=false; mode="mappe"; mappeSeite=0; }]);
- it.push(["⚙  Optionen","",()=>{ MENU=false; mode="opt"; }]);
+ it.push(["⚙  Optionen","",()=>{ MENU=false; OPT_RET="play"; mode="opt"; }]);
  it.push(["▣  Speichern","F5",()=>{ MENU=false; save(); toastTxt="Gespeichert"; toastUntil=performance.now()+1500; }]);
  it.push(["✕  Weiterspielen","Esc",()=>{ MENU=false; }]); return it; }
 function drawMenu(){ if(!MENU) return; const it=menuItems(), X=95, Y=30, Wd=130, Hh=22+it.length*15;
@@ -1554,6 +1554,7 @@ async function click(right){
  if(mode==="play"&&MENUHINT&&performance.now()<MENUHINT){ MENUHINT=0; return; }
  if(mode==="play"&&mouse.y<11&&mouse.x<11&&!dlg&&!sayResolve){ MENU=true; return; }
  if(mode==="opt"){ optClick(); return; }
+ if(mode==="help"){ helpClick(); return; }
  if(mode==="ending"){ if(performance.now()-endingShow.start>1200){ const r=endingShow.resolve; endingShow=null; if(curAudio){ curAudio.pause(); curAudio=null; } mode="title"; r&&r(); } return; }
  if(sayResolve){ if(performance.now()-talkText.start>250) sayResolve(); return; }
  if(dlg){ const N=5, off=dlg.off||0; if(dlg.opts.length>N&&mouse.x>=300&&mouse.y>=150){ dlg.off=mouse.y<172?Math.max(0,off-1):Math.min(dlg.opts.length-N,off+1); return; } const i=Math.floor((mouse.y-150)/9)+off; if(mouse.y>=150&&i>=off&&i<Math.min(dlg.opts.length,off+N)) dlg.resolve(dlg.opts[i].k); return; }
@@ -1714,6 +1715,7 @@ function drawScene(now){
   x=Math.max(mw/2+4,Math.min(W-mw/2-4,x)); y=Math.max(3,Math.min(SCN_H-lines.length*9-3,y));
   lines.forEach((l,i)=>txt(l,x,y+i*9,col,"center",8,true));
   if(performance.now()>talkText.until&&sayResolve) sayResolve(); }
+ drawStaFx(now);
  drawTalkHead(now);
  if(now<toastUntil) txt(toastTxt,160,132,"#ffd080","center",7,true);
 }
@@ -1887,12 +1889,11 @@ function drawTitle(now){
  txt("Ein Abenteuer nach Robert W. Chambers' „Der König in Gelb“",160,47,"#a89a80","center",6,true);
  const has=!!localStorage.getItem("gs-adv-save");
  titleBtns=[["Neues Spiel","new",110,150],["Kapitel wählen","chap",210,150]]; if(has) titleBtns.push(["Weiterspielen","load",160,164]);
- titleBtns.push([audioOn?"Ton: an":"Ton: aus","snd",160,has?178:164]);
+ titleBtns.push(["Optionen","opt",110,has?178:164],["Anleitung","help",210,has?178:164]);
  titleBtns.forEach(([t,k,x,y])=>{ const hl=Math.abs(mouse.x-x)<50&&mouse.y>=y&&mouse.y<y+12; txt(t,x,y,hl?"#ffe060":"#9ad0ff","center",10,false); });
- { const y=134, hl=Math.abs(mouse.x-160)<60&&mouse.y>=y&&mouse.y<y+11; txt("Musik:  ◀  "+Math.round(MUS.user*100)+" %  ▶",160,y,hl?"#ffe060":"#7a9ab8","center",8,false); }
- const E=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); txt("Gefundene Enden: "+E.length+" / 5  ·  M = Musik an/aus  ·  + / − = Lautstärke",160,190,"#555","center",6,false);
+ const E=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); txt("Gefundene Enden: "+E.length+" / 5",160,190,"#555","center",6,false);
 }
-function titleClick(){ if(Math.abs(mouse.x-160)<60&&mouse.y>=134&&mouse.y<145){ setUserVol(MUS.user+(mouse.x<160?-0.1:0.1)); if(!MUS.song&&MUS.on) musPlay("titel"); return; } for(const [t,k,x,y] of titleBtns){ if(Math.abs(mouse.x-x)<50&&mouse.y>=y&&mouse.y<y+12){ if(k==="new"){ startAt="prolog"; mode="select"; } else if(k==="chap"){ mode="chap"; } else if(k==="load"){ load(); } else { audioOn=!audioOn; MUS.on=audioOn; if(!audioOn){ musStop(); } else musPlay("titel"); } } } }
+function titleClick(){ for(const [t,k,x,y] of titleBtns){ if(Math.abs(mouse.x-x)<50&&mouse.y>=y&&mouse.y<y+12){ if(k==="new"){ startAt="prolog"; mode="select"; } else if(k==="chap"){ mode="chap"; } else if(k==="load"){ load(); } else if(k==="opt"){ OPT_RET="title"; mode="opt"; } else if(k==="help"){ HELP_RET="title"; HELP_PAGE=0; mode="help"; } } } }
 let selBoxes=[];
 function drawSelect(now){
  g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H));
@@ -1931,6 +1932,7 @@ function loop(now){
  else if(mode==="mappe") drawMappe(now);
  else if(mode==="karte") drawKarte(now);
  else if(mode==="opt") drawOpt(now);
+ else if(mode==="help") drawHelp(now);
  else {
   // Bewegung
   for(const id in actors){ const m=actors[id]; if(!m.walking) continue; const dx=m.tx-m.x, dy=m.ty-m.y, d=Math.hypot(dx,dy); const sp=0.05*dt*(0.45+roomScale(m.y)*0.9);
@@ -3274,12 +3276,12 @@ function optRows(){ return [
  ["Sprechköpfe",OPT.heads===0?"aus":"an",()=>{ OPT.heads=OPT.heads===0?1:0; optSave(); }],
  ["Ausgänge markieren",OPT.marks===0?"aus":"an",()=>{ OPT.marks=OPT.marks===0?1:0; optSave(); }],
  ["Speichern","jetzt speichern (F5)",()=>{ save(); toastTxt="Gespeichert"; toastUntil=performance.now()+1500; }],
- ["Zum Titelbild","beenden",()=>{ save(); mode="title"; musPlay("titel"); }]]; }
+ ["Zum Titelbild","beenden",()=>{ save(); mode="title"; musPlay("titel"); }]].filter(r=>OPT_RET!=="title"||!["Speichern","Zum Titelbild"].includes(r[0])); }
 function drawOpt(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); txt("Optionen",160,12,"#e8c44a","center",11,true);
  optRows().forEach(([n,v],i)=>{ const y=32+i*16, hl=mouse.y>=y-3&&mouse.y<y+14&&mouse.x>40&&mouse.x<280; g.fillStyle=hl?"#2a2440":"#17141f"; g.fillRect(px(40),px(y-3),px(240),px(17)); txt(n,52,y,"#e8e0c8","left",8,false); txt(v,268,y,hl?"#ffe060":"#9ad0ff","right",8,false); });
  txt("Tasten: H/Tab halten = Hervorheben · N = Mappe · Leertaste = Text weiter · M = Musik",160,166,"#a89a80","center",6,false);
  txt("Zurück",160,184,mouse.y>=182?"#ffe060":"#9ad0ff","center",9,false); }
-function optClick(){ if(mouse.y>=180){ mode="play"; return; } optRows().forEach(([n,v,f],i)=>{ const y=32+i*16; if(mouse.y>=y-3&&mouse.y<y+14&&mouse.x>40&&mouse.x<280) f(mouse.x); }); }
+function optClick(){ if(mouse.y>=180){ mode=OPT_RET||"play"; return; } optRows().forEach(([n,v,f],i)=>{ const y=32+i*16; if(mouse.y>=y-3&&mouse.y<y+14&&mouse.x>40&&mouse.x<280) f(mouse.x); }); }
 
 // Während der Aufführung sitzen alle Gäste im Saal: in den übrigen Räumen nur Diener und Wachen
 const K6KEEP=new Set(["me","leib","leib2","diener","henri","louis","souffleur","souff"]), K6SAAL=new Set(["oberle","cassilda","blasser","blasser2","fremder"]);
@@ -5227,6 +5229,37 @@ const IDLE_T={}; for(const [k,s] of Object.entries(IDLE_ANIM)) IDLE_T[k]=s.reduc
   if(seq&&id!=="me"){ if(!a.walking&&!a.talk&&!a.act&&a.clip==null&&a.face==="front"&&!a.clap){ let t=(now+(a.x*97))%IDLE_T[a.spr], p=null; for(const [ps,d] of seq){ if(t<d){ p=ps; break; } t-=d; } a.pose=p; a._idleP=1; }
    else if(a._idleP){ a.pose=null; a._idleP=0; } }
   return _da(a,id,now); }; }
+
+/* ================= Anleitung (Würfel & Stabilität), Optionen im Titel, Stabilität mit Wirkung ================= */
+let HELP_RET="play", HELP_PAGE=0, OPT_RET="play";
+const HELP_PAGES=[
+ ["Würfelproben",["Manche Handlungen gelingen nicht immer: jemanden überzeugen, etwas Verborgenes","entdecken, ein Schloss knacken. Dann wird verdeckt mit einem W100 gewürfelt.","","Jede Figur hat Fertigkeiten mit einem Prozentwert (z. B. Charme 70 %).","Das Spiel würfelt eine Zahl von 1 bis 100. Ist sie kleiner oder gleich dem","Wert, gelingt die Probe. Unten erscheint z. B.: „✓ Charme 70 % – gewürfelt: 42“.","","Manche Proben gibt es nur einmal (das Gegenüber ist dann verstimmt).","Fast immer gibt es aber einen zweiten Weg: ein Gegenstand, ein Hinweis,","eine andere Person. Kein Rätsel hängt allein vom Würfelglück ab."]],
+ ["Stabilität (STA)",["Oben rechts steht die geistige Stabilität deiner Figur (STA).","Wer Unfassbares sieht – das Gelbe Zeichen, den Neunten auf der Bühne –,","verliert Stabilität. Manchmal wird dabei auf die Stabilität selbst gewürfelt.","","Sinkt sie, zittern die Hände: Ab STA 25 sind alle Proben um 10 % schwerer,","ab STA 10 um 20 %. Der Bildrand wird dunkler.","","Stabilität kehrt zurück durch: Aspirin, einen Schluck aus dem Flachmann,","Riechsalz, einen heißen Café in der Rotonde – und durch kleine Siege:","wer einen Menschen rettet oder die Wahrheit aufdeckt, fasst wieder Mut."]],
+ ["Zeit & Aufmerksamkeit",["In der Villa läuft die Uhr (oben links). Jede Handlung kostet Minuten;","um bestimmte Uhrzeiten geschehen Dinge – mit oder ohne dich.","","„Aufmerksamkeit“ zeigt, wie sehr Vautrins Leute dich bemerkt haben.","Zu viel davon, und Türen bleiben verschlossen, Gäste reden nicht mehr,","dein Platz im Theater rückt nach vorn.","","Tipps: H oder Tab halten zeigt alle anklickbaren Stellen. Pfeile am Bildrand","und über Türen sind Ausgänge – der Name zeigt, wohin sie führen.","Esc öffnet das Menü mit Karte, Hinweismappe und dieser Anleitung."]]];
+function drawHelp(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); const P=HELP_PAGES[HELP_PAGE];
+ txt("Anleitung · "+P[0],160,8,"#e8c44a","center",10,true);
+ P[1].forEach((l,i)=>txt(l,160,30+i*12,"#e8e0c8","center",7,false));
+ const nav=[["◀ zurück",60],[(HELP_PAGE+1)+" / "+HELP_PAGES.length,160],["weiter ▶",260]];
+ nav.forEach(([t,x],i)=>{ const hl=i!==1&&Math.abs(mouse.x-x)<36&&mouse.y>=160&&mouse.y<174; txt(t,x,162,i===1?"#a89a80":hl?"#ffe060":"#9ad0ff","center",8,false); });
+ txt("Schließen",160,184,mouse.y>=180?"#ffe060":"#9ad0ff","center",9,false); }
+function helpClick(){ if(mouse.y>=180){ mode=HELP_RET; return; } if(mouse.y>=158&&mouse.y<176){ if(Math.abs(mouse.x-60)<36) HELP_PAGE=Math.max(0,HELP_PAGE-1); else if(Math.abs(mouse.x-260)<36) HELP_PAGE=Math.min(HELP_PAGES.length-1,HELP_PAGE+1); } }
+{ const _mi=menuItems; menuItems=function(){ const it=_mi(); const i=it.findIndex(m=>/Optionen/.test(m[0])); it.splice(i<0?it.length-1:i+1,0,["?  Anleitung","",()=>{ MENU=false; HELP_RET="play"; HELP_PAGE=0; mode="help"; }]); return it; }; }
+// Stabilität wirkt auf Proben
+{ const _sk=skill; skill=async function(name,val){ if(ST&&name!=="Stabilität"&&typeof val==="number"){ const pen=ST.sta<=10?20:ST.sta<=25?10:0; if(pen){ val=Math.max(5,val-pen); } } return _sk(name,val); }; }
+function staHeal(n,txt){ const mx=CHARS[ST.char].sta; const old=ST.sta; ST.sta=Math.min(mx,ST.sta+n); toastTxt=ST.sta>old?"Stabilität +"+(ST.sta-old)+" (jetzt "+ST.sta+")":"Stabilität ist schon voll"; toastUntil=performance.now()+2200; return ST.sta>old; }
+function drawStaFx(now){ if(!ST||mode!=="play"||ST.sta>25) return; const k=ST.sta<=10?0.55:0.3; const gr=g.createRadialGradient(px(160),px(75),px(60),px(160),px(75),px(190)); gr.addColorStop(0,"rgba(0,0,0,0)"); gr.addColorStop(1,`rgba(20,10,0,${k+0.06*Math.sin(now/700)})`); g.fillStyle=gr; g.fillRect(0,0,px(W),px(150)); }
+Object.assign(ITEMS,{
+ flachmann:{n:"Flachmann",icon:"flasche",look:"Ein silberner Flachmann mit Cognac. Zwei, drei Schlucke sind noch drin."},
+ riechsalz:{n:"Riechsalz",icon:"flasche",look:"Ein Fläschchen Riechsalz. Ammoniak, scharf genug, um Tote zu wecken – fast."}});
+ITEMS.aspirin.look="Bayer, aus Berlin mitgebracht. Gegen Kopfschmerzen – und gegen das Zittern. (Benutzen: Stabilität +3)";
+Object.assign(ACT.all,{
+ "use:aspirin":async()=>{ if(staHeal(3)){ removeItem("aspirin"); await say(ME(),"Ich schlucke zwei Tabletten trocken herunter. Das Pochen hinter den Augen wird leiser."); } else await say(ME(),"Noch geht es mir gut. Ich hebe sie mir auf."); },
+ "use:flachmann":async()=>{ ST.flags.flachN=(ST.flags.flachN||0)+1; if(staHeal(2)) await say(ME(),"Ein Schluck Cognac. Er brennt, und für einen Moment ist die Welt wieder fest."); if(ST.flags.flachN>=3){ removeItem("flachmann"); await say(ME(),"Leer."); } },
+ "use:riechsalz":async()=>{ if(staHeal(4)){ removeItem("riechsalz"); await say(ME(),"Ammoniak. Meine Augen tränen – und der Nebel in meinem Kopf reißt auf."); } else await say(ME(),"Ich brauche es jetzt nicht."); }});
+addDetail("garage",[],{"take:werkzeug":async()=>{ if(ST.flags.flachGen) return say(ME(),"Den Rest lasse ich hängen."); ST.flags.flachGen=1; addItem("flachmann"); await say(ME(),"Hinter den Zangen, versteckt: ein silberner Flachmann. Der Chauffeur hat seine Geheimnisse."); },"open:werkzeug":()=>ACT.garage["take:werkzeug"]()});
+addDetail("og_bad",[],{"open:spiegel":async()=>{ if(ST.flags.riechGen) return say(ME(),"Rasierzeug, Pomade, nichts mehr für mich."); ST.flags.riechGen=1; addItem("riechsalz"); await say(ME(),"Hinter dem Spiegel ein Schränkchen. Rasierzeug – und ein Fläschchen Riechsalz."); },"use:spiegel":()=>ACT.og_bad["open:spiegel"]()});
+{ const tb=ACT.rotonde["talk:bar"]; ACT.rotonde["talk:bar"]=async()=>{ await tb(); if(!ST.flags.rotCafe){ ST.flags.rotCafe=1; staHeal(2); await say(ME(),"Der Café ist heiß und bitter. Für einen Moment fühle ich mich wie ein Mensch."); } }; }
+for(const k of ["give:colette:mitgliedsbuch","give:colette:bauakte"]){ const f=ACT.all[k]; if(f) ACT.all[k]=async()=>{ const had=ST.flags.colLucien; await f(); if(!had&&ST.flags.colLucien&&staHeal(2)) await narr("Wenigstens einer Familie habe ich heute die Wahrheit gebracht. Das gibt mir Halt."); }; }
 
 applySongFx(); applySong16();
 // Grafiken vorladen
