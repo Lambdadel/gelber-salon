@@ -261,22 +261,23 @@ ROOMS.ashcombe={bg:"ashcombe",music:"london",musvol:0.6,name:"Henry Ashcombes Ar
    await say("hobbs","„Sie sind die Freunde vom Professor? Gehen Sie nur hinein. Ich habe nichts angerührt. Ich bringe es nicht fertig.“");
   } }};
 
-ROOMS.auffahrt={bg:"auffahrt",music:"auffahrt",name:"Auffahrt der Villa Vautrin",
- walk:[[18,144],[302,144],[286,98],[236,88],[84,88],[34,98]],
- scale:[88,0.19,144,0.86],
- actors:{riedel:{spr:"riedel",x:198,y:128,face:"left",name:"Butler"},chauffeur:{spr:"chauffeur",x:266,y:97,face:"front",name:"Chauffeur"}},
+ROOMS.auffahrt={bg:"auffahrt",music:"auffahrt",name:"Auffahrt der Villa Vautrin",w:480,
+ walk:[[40,144],[440,144],[432,112],[420,94],[300,90],[180,89],[60,91],[52,112]],
+ scale:[89,0.25,144,0.86],
+ actors:{riedel:{spr:"riedel",x:250,y:124,face:"left",name:"Butler"},chauffeur:{spr:"chauffeur",x:388,y:96,face:"front",name:"Chauffeur"}},
  hot:[
-  {id:"tuer",n:"Haustür",def:"open",r:[151,66,167,81],walk:[159,90],face:"back"},
-  {id:"fenster",n:"Fenster",r:[124,36,200,64],walk:[150,96],face:"back"},
-  {id:"kuppel",n:"Glaskuppel",r:[230,47,258,57],walk:[230,94],face:"back"},
-  {id:"theater",n:"Fensterloser Bau",r:[26,25,74,68],walk:[60,96],face:"back"},
-  {id:"gelbtuer",n:"Gelbe Tür",r:[43,68,51,83],walk:[54,92],face:"back"},
-  {id:"garage",n:"Garage",def:"open",r:[252,64,301,84],walk:[276,95],face:"back"},
-  {id:"pfuetze",n:"Pfütze",r:[120,100,200,116],walk:[150,120],face:"front"},
-  {id:"tor",n:"Tor",r:[0,72,20,144],walk:[24,136],face:"left",exit:true},
-  {id:"tor2",n:"Tor",r:[300,72,320,144],walk:[296,136],face:"right",exit:true},
-  {id:"riedel",n:"Butler",actor:"riedel",walk:[178,132],face:"right"},
-  {id:"chauffeur",n:"Chauffeur",actor:"chauffeur",walk:[252,104],face:"right"}],
+  {id:"tuer",n:"Haustür",def:"open",r:[216,60,234,84],walk:[225,92],face:"back"},
+  {id:"fenster",n:"Fenster",r:[184,18,264,58],walk:[205,96],face:"back"},
+  {id:"kuppel",n:"Glaskuppel",r:[272,12,306,36],walk:[288,94],face:"back"},
+  {id:"theater",n:"Fensterloser Bau",r:[48,20,124,66],walk:[84,96],face:"back"},
+  {id:"gelbtuer",n:"Gelbe Tür",r:[86,66,98,88],walk:[92,93],face:"back"},
+  {id:"garage",n:"Garage",def:"open",r:[322,42,426,88],walk:[400,96],face:"back"},
+  {id:"wagen",n:"Limousine",r:[318,68,380,94],walk:[350,100],face:"back"},
+  {id:"pfuetze",n:"Pfütze",r:[180,100,280,132],walk:[200,128],face:"front"},
+  {id:"tor",n:"Tor",r:[0,56,52,144],walk:[52,134],face:"left",exit:true},
+  {id:"tor2",n:"Tor",r:[428,56,480,144],walk:[430,134],face:"right",exit:true},
+  {id:"riedel",n:"Butler",actor:"riedel",walk:[226,128],face:"right"},
+  {id:"chauffeur",n:"Chauffeur",actor:"chauffeur",walk:[368,104],face:"right"}],
  enter:async()=>{
   if(!ST.flags.intro){ ST.flags.intro=1; await narr("Saint-Cloud, Samstag, 17. Oktober 1925. Kurz vor acht."); await narr("Der Regen hat aufgehört. Im Hof stehen noch die Pfützen."); await say(ME(),line({hale:"Villa Vautrin. Ich habe sie mir … größer vorgestellt. Oder kleiner. Jedenfalls anders.",marchand:"Ein Abend wie gemacht für einen Auftritt. Nur weiß ich nicht, wer hier auftritt.",morrow:"Ich hab den Wagen am Tor stehen lassen. Für alle Fälle.",albers:"Puls hundertzehn. Das ist nur die Aufregung. Nur die Aufregung.",ashby:"Das Licht in den Fenstern … es hat die falsche Farbe."})); }
  }};
@@ -291,6 +292,8 @@ const ACT={auffahrt:{
  "look:gelbtuer":async()=>{ await say(ME(),"Eine Tür in einem Gelb, das es eigentlich nicht geben dürfte."); if(!ST.flags.gelbSta){ ST.flags.gelbSta=1; await sanity(1,"Ich kann nicht wegsehen. Für einen Moment ist die Tür offen – und dahinter liegt ein See."); } },
  "open:gelbtuer":()=>say(ME(),"Abgeschlossen. Ich bin, ehrlich gesagt, erleichtert."),
  "push:gelbtuer":()=>say(ME(),"Sie gibt nicht nach. Aber ich spüre, dass auf der anderen Seite jemand dagegenhält."),
+ "look:wagen":()=>say(ME(),"Ein schwarzer Delage, noch warm vom Motor. Auf dem Rücksitz liegt eine weiße Halbmaske, sorgfältig auf ein Kissen gebettet."),
+ "open:wagen":()=>say(ME(),ST.flags.chStreich||ST.flags.chMotor?"Der Chauffeur sieht weg. Im Handschuhfach: ein Fahrtenbuch. Jeden Oktober dieselbe Fahrt – Gare du Nord, nachts, „Gäste aus Carcosa“.":"Der Chauffeur stellt sich vor die Tür. „Nicht anfassen, Monsieur.“"),
  "look:garage":()=>say(ME(),"Eine Garage für drei Wagen. Ein Delage, ein Hispano-Suiza – und ein Lieferwagen ohne Kennzeichen."),
  "open:garage":()=>ST.flags.hintertuer?kitchenRoute():say(ME(),ST.char==="morrow"?"Nicht vor allen Leuten. Später vielleicht.":"Der Chauffeur räuspert sich. Laut."),
  "use:garage":()=>ST.flags.hintertuer?kitchenRoute():say(ME(),"Der Chauffeur räuspert sich. Laut."),
@@ -356,13 +359,13 @@ async function talkRiedel(){
  await say("riedel","„Wie Sie wünschen. Die Vorstellung beginnt nicht ohne Sie.“");
 }
 async function enterHouse(){
- const wb=walkActor("riedel",172,90,"front"); await sleep(500); await walkTo(159,92); setFace(ME(),"back"); await wb;
+ const wb=walkActor("riedel",240,92,"front"); await sleep(500); await walkTo(225,93); setFace(ME(),"back"); await wb;
  if(ST.flags.riedelNein) await say("riedel","„Wir hatten bereits das Vergnügen.“ Er macht sich eine Notiz.");
  await sleep(300); await fadeOut();
  await gotoRoom("halle",[160,138],"back");
 }
 async function kitchenRoute(){
- await walkTo(276,95); setFace(ME(),"back"); await say(ME(),"Durch die Garage, an den Wagen vorbei, eine Tür, eine Treppe, Dampf und Zwiebelgeruch …");
+ await walkTo(400,96); setFace(ME(),"back"); await say(ME(),"Durch die Garage, an den Wagen vorbei, eine Tür, eine Treppe, Dampf und Zwiebelgeruch …");
  ST.flags.kueche=1; await fadeOut(); await gotoRoom("halle",[100,108],"front");
 }
 async function leaveEarly(){
@@ -1478,7 +1481,7 @@ async function startGame(ch){
  ST.char=ch; ST.inv=CHARS[ch].start.slice(); ST.sta=CHARS[ch].sta; ST.flags={};
  if(startAt==="paris"){ ST.inv=ST.inv.filter(k=>k!=="einladung"&&k!=="schluessel"); ST.flags.clubIntro=1; await parisStart(); return; }
  if(startAt==="zug"){ ST.inv=ST.inv.filter(k=>k!=="einladung"); ST.flags.clubIntro=1; await travel(); return; }
- if(startAt==="k1"){ await gotoRoom("auffahrt",[160,140],"back"); return; }
+ if(startAt==="k1"){ await gotoRoom("auffahrt",[225,138],"back"); return; }
  if(startAt==="k5"||startAt==="k6"){ Object.assign(ST.flags,{intro:1,halleIntro:1,salonIntro:1,adlerDa:1,gong:1,dinerIntro:1,dinerEnde:1,salonQuiet:1,k4:1,rede:1,colDone:1}); ST.inv.push("programm"); ST.time=150; ST.tmax=150;
   if(startAt==="k5"){ await k5Start(); return; } ST.flags.k5=1; ST.time=180; ST._k6go=1; await gotoRoom("theatergang",[270,104],"front"); await k6Start(); return; }
  if(startAt==="k4"){ Object.assign(ST.flags,{intro:1,halleIntro:1,salonIntro:1,adlerDa:1,gong:1,dinerIntro:1,dinerEnde:1,salonQuiet:1}); ST.inv.push("programm"); await k4Start(); return; }
@@ -1670,7 +1673,7 @@ function drawScene(now){
  if(bg.complete) g.drawImage(bg,0,0,RW,SCN_H);
  if(R.under) R.under(now); runAnims(now);
  // Flackern der Fenster
- if(ST.room==="auffahrt"&&Math.random()<0.02){ g.fillStyle="rgba(255,200,80,.05)"; g.fillRect(px(124),px(36),px(76),px(45)); }
+ if(ST.room==="auffahrt"&&Math.random()<0.02){ g.fillStyle="rgba(255,200,80,.05)"; g.fillRect(px(184),px(18),px(80),px(64)); }
  const list=Object.entries(actors).map(([id,a])=>({y:a.y,f:()=>drawActor(a,id,now)}));
  (EXTRAS[R.extras]||[]).forEach(e=>list.push({y:e.y,f:()=>drawExtra(e)}));
  if(R.props) R.props(now).forEach(o=>list.push(o));
@@ -2287,7 +2290,7 @@ async function tresorFinale(){
 async function parisEnde(){ if(ST.flags.parisEnde) return; ST.flags.parisEnde=1; ST.flags.prolog=1;
  await narr("Ich stecke die Einladung ein. Févriers Nichte Colette wird heute Abend in der Villa servieren. Ich werde sie nicht ansprechen. Sie wird mich finden.");
  await fadeOut(); await playCine("chartres",[{t0:0.6,t1:7.5,text:"Samstagabend. Ein gemieteter Wagen bringt mich nach Saint-Cloud. Auf der Einladung steht „M. Lambert“.",y:150,size:8,col:"#e8c44a"}],8,"zug");
- await chapterCard("Kapitel 1","Die Auffahrt"); await gotoRoom("auffahrt",[160,140],"back"); }
+ await chapterCard("Kapitel 1","Die Auffahrt"); await gotoRoom("auffahrt",[225,138],"back"); }
 
 ROOMS.keller={bg:"keller",music:"keller",musvol:1,name:"Keller unter dem Laden",
  walk:[[58,143],[300,143],[292,120],[70,120]], scale:[120,0.86,144,1.0],
