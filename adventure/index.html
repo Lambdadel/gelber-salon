@@ -4158,11 +4158,127 @@ ACT.vtheater["give:vautrinL:ehering"]=()=>loge("ehering"); ACT.vtheater["give:va
 /* Applaus im Saal: echte NPCs klatschen mit ihren Rückenansichten, die übrigen Gäste ebenfalls */
 { const _ap=applaus; applaus=async function(ms){ if(ST.room==="vtheater") SAAL_KLATSCH=performance.now()+ms; return _ap(ms); }; }
 
+/* ================= Paris: Café La Rotonde und die leeren Zimmer (Rue de la Gaîté 14) ================= */
+Object.assign(ITEMS,{
+ serviette:{n:"Serviette mit Türmen",icon:"zettel",look:"Eine Papierserviette aus der Rotonde. Jemand hat mit Bleistift Türme darauf gezeichnet – spitz, schief, hinter einem See. Darunter: „Carcosa, vu de la loge“."},
+ pensionschl:{n:"Schlüssel der Pension",icon:"schluessel",look:"Ein Ring mit vier kleinen Messingschlüsseln, nummeriert 1 bis 4. Madame Boissards Schlüssel zu den Dachzimmern."},
+ foto3:{n:"Foto der drei",icon:"theaterzettel",look:"Ein Foto: zwei junge Männer und eine Frau vor der Rotonde, lachend. Hinten: „Ninon, Théo, Paul – juin 1925“. Gesichter, die ich wiedererkennen würde."},
+ theobrief:{n:"Théos Brief",icon:"brief",look:"„Maman, wir proben etwas Wunderbares. Am Ende des zweiten Akts nimmt er die Maske ab, und dann sind wir alle frei.“ Nie abgeschickt."}});
+PARISORTE.push({k:"rotonde",n:"Café La Rotonde",x:96,y:132,pos:[24,134],face:"right"},{k:"gaite",n:"Rue de la Gaîté 14",x:60,y:162,pos:[40,130],face:"right",when:()=>!!ST.flags.gaiteAdr});
+{ const _sp=stadtplanPuz; const all=PARISORTE.slice(); stadtplanPuz=function(){ PARISORTE.length=0; all.forEach(o=>{ if(!o.when||o.when()) PARISORTE.push(o); }); return _sp(); }; }
+
+ROOMS.rotonde={bg:"rotonde",music:"paris",musvol:0.7,name:"Café La Rotonde",w:480,
+ walk:[[2,143],[478,143],[478,130],[330,128],[300,126],[200,126],[120,128],[48,130],[40,112],[2,112]], scale:[112,0.78,144,0.98],
+ actors:{brun:{spr:"brun",x:118,y:128,face:"right",name:"Anatole Brun",col:"#ff9a80"}},
+ hot:[
+  {id:"tuer",n:"Tür zum Boulevard",r:[0,0,44,130],walk:[24,134],face:"left",exit:true},
+  {id:"fenster",n:"Fenster",r:[58,0,166,66],walk:[110,132],face:"back"},
+  {id:"bilder",n:"Gemälde",r:[190,0,370,48],walk:[280,130],face:"back"},
+  {id:"serviette",n:"Serviette",r:[244,74,276,84],walk:[258,130],face:"back",when:()=>!ST.flags.servietteGen},
+  {id:"tische",n:"Marmortische",r:[80,60,350,124],walk:[220,132],face:"back"},
+  {id:"bar",n:"Zinktresen",r:[396,48,480,128],walk:[420,136],face:"right"},
+  {id:"brun",n:"Anatole Brun",actor:"brun",walk:[146,132],face:"left"}],
+ enter:async()=>{ if(!ST.flags.rotIntro){ ST.flags.rotIntro=1; await narr("Rauch, Gelächter, Maler aus aller Welt. An einem Tisch zeichnet jemand Türme auf eine Serviette – und steht auf, als ich hereinkomme."); } }};
+ACT.rotonde={
+ "use:tuer":()=>stadtplan(), "open:tuer":()=>stadtplan(), "look:tuer":()=>say(ME(),"Draußen der Boulevard du Montparnasse im Regen."),
+ "look:fenster":()=>say(ME(),"Regen auf dem Boulevard. Gegenüber leuchtet das Dôme. Ein Mann im Regenmantel steht unter der Laterne und sieht herein – dann ist er weg."),
+ "look:bilder":()=>say(ME(),"Bilder statt Bezahlung: Akte, Stillleben, ein Harlekin. Und eines, auf dem nur ein gelber Fleck in einem schwarzen Rahmen ist. Signiert „A. B.“."),
+ "look:serviette":()=>say(ME(),"Auf dem mittleren Tisch liegt eine Papierserviette. Darauf, mit Bleistift: Türme."),
+ "take:serviette":async()=>{ await walkTo(258,130); setFace("me","back"); ST.flags.servietteGen=1; addItem("serviette"); await say(ME(),"Türme hinter einem See. Darunter: „Carcosa, vu de la loge“ – Carcosa, von der Loge aus gesehen."); await sanity(1); note("Rotonde: Serviette mit gezeichneten Türmen – „Carcosa, vu de la loge“."); },
+ "look:tische":()=>say(ME(),"Runde Marmortische, Absinthgläser, Asche. Auf einem Tisch klebt ein Ring aus gelbem Wein."),
+ "look:bar":()=>say(ME(),"Ein Zinktresen mit einer messingnen Kaffeemaschine, die zischt wie eine Lokomotive. Der Garçon poliert Gläser und hört alles."),
+ "talk:bar":async()=>{ await say(ME(),"Einen Café, bitte. Und – kennen Sie Anatole Brun?"); await say(ME(),"Der Garçon nickt zum Tisch am Fenster. „Der Surrealist. Trinkt seit dem Sommer zu viel. Seit er in Saint-Cloud war.“"); },
+ "look:brun":()=>say(ME(),"Anatole Brun, der Surrealist. Farbe unter den Fingernägeln, ein Glas Pernod, das er nicht anrührt. Er zeichnet nicht mehr."),
+ "talk:brun":()=>talkBrunRot(),
+ "give:brun:serviette":async()=>{ await say("brun","„Ah. Meine Türme.“ Er schiebt die Serviette zurück, ohne sie anzufassen. „Behalten Sie sie. Ich zeichne sie jede Nacht. Ich will sie nicht mehr sehen.“"); }};
+async function talkBrunRot(){ const F=ST.flags;
+ await say(ME(),"Monsieur Brun?"); await say("brun","„Wenn Sie über Vautrins Theater reden wollen, zahlen Sie den nächsten Pernod.“");
+ const opts=[];
+ if(!F.brunNeun) opts.push({t:"(Charme) Ihre Bilder hier sind die besten im ganzen Café.",k:"charme"});
+ opts.push({t:"Sie waren bei einer Probe in Saint-Cloud?",k:"probe"});
+ opts.push({t:"Kennen Sie die Schauspieler?",k:"spieler"});
+ opts.push({t:"Gehen Sie am Samstag hin?",k:"samstag"});
+ opts.push({t:"Ich lasse Sie in Ruhe.",k:"bye"});
+ const k=await choose(opts);
+ if(k==="charme"||k==="probe"){ const ok=k==="probe"&&F.brunNeun?true:await skillOnce("brunCharme","Charme",{marchand:70,ashby:55}[ST.char]||45);
+  if(ok){ F.brunNeun=1; await say("brun","„Ich war bei einer Probe. Im Juli. Vautrin wollte, dass ich Kulissen male.“"); await say("brun","„Ich habe neun Schauspieler gezählt. Vautrin sagt, es seien acht.“ Er lacht, zu laut. „Der neunte stand immer da, wo das Licht nicht hinkam.“");
+   note("Rotonde: Anatole Brun zählte bei der Probe neun Schauspieler – Vautrin sagt, es seien acht."); await sanity(1); }
+  else { await say("brun","„Sie reden wie ein Kunstkritiker. Ich hasse Kunstkritiker.“ Er dreht sich zum Fenster."); }
+  return; }
+ if(k==="spieler"){ await say("brun","„Drei von ihnen waren Stammgäste hier. Ninon Valère, Théo Marchal, Paul Ressac. Keine Engagements, kein Geld, aber gute Gesichter.“");
+  await say("brun","„Seit dem Sommer kommen sie nicht mehr. Ihre Zimmer in der Rue de la Gaîté sind leer – Nummer 14, unterm Dach. Die Rechnungen hier hat jemand bezahlt.“");
+  if(!F.gaiteAdr){ F.gaiteAdr=1; note("Rotonde: Drei der Schauspieler (Ninon Valère, Théo Marchal, Paul Ressac) wohnten in der Rue de la Gaîté 14. Seit dem Sommer verschwunden."); await narr("Neuer Ort auf dem Stadtplan: Rue de la Gaîté 14."); } return; }
+ if(k==="samstag"){ await say("brun","„Ich bin eingeladen. Die Karte steckt in meiner Jacke wie ein Stein.“"); await say("brun","„Ich gehe hin. Man geht immer hin. Das ist das Schreckliche daran.“"); return; }
+ await say("brun","„Gehen Sie nicht nach Saint-Cloud. Das ist mein Rat, und er ist umsonst.“"); }
+
+ROOMS.gaite={bg:"gaite",music:"keller",musvol:0.45,name:"Rue de la Gaîté 14 · Dachgeschoss",w:480,
+ walk:[[70,143],[478,143],[478,108],[440,104],[60,104],[48,118]], scale:[104,0.74,144,1.0],
+ actors:{boissard:{spr:"boissard",x:136,y:112,face:"front",name:"Madame Boissard",col:"#d8d0e0"}},
+ hot:[
+  {id:"treppe",n:"Treppe hinunter",r:[0,10,64,130],walk:[56,124],face:"left",exit:true},
+  {id:"t1",n:"Zimmer 1",r:[84,16,120,102],walk:[102,108],face:"back"},
+  {id:"t2",n:"Zimmer 2",r:[158,20,194,102],walk:[176,108],face:"back"},
+  {id:"t3",n:"Zimmer 3",r:[224,28,256,100],walk:[240,108],face:"back"},
+  {id:"t4",n:"Zimmer 4",r:[294,36,326,100],walk:[310,108],face:"back"},
+  {id:"wc",n:"Waschraum",r:[398,30,428,100],walk:[412,108],face:"back"},
+  {id:"kammer",n:"Kammer",r:[446,52,474,100],walk:[460,108],face:"back"},
+  {id:"luke",n:"Dachfenster",r:[308,0,382,28],walk:[344,110],face:"back"},
+  {id:"boissard",n:"Madame Boissard",actor:"boissard",walk:[160,116],face:"left"}],
+ enter:async()=>{ if(!ST.flags.gaiteIntro){ ST.flags.gaiteIntro=1; await narr("Ein schmales Treppenhaus, das nach Kohl und Bohnerwachs riecht. Ganz oben, unter dem Dach, vier Türen. Es ist so still, dass ich den Regen auf den Ziegeln zählen könnte."); } }};
+async function gTuer(n,x){ await walkTo(x,108); setFace("me","back");
+ if(!ST.inv.includes("pensionschl")&&!ST.flags["gz"+n]){ sfx("klick"); return say(ME(),"Abgeschlossen. Madame Boissard hat die Schlüssel am Gürtel."); }
+ ST.flags["gz"+n]=1; sfx("knarr"); await tick(0); return true; }
+ACT.gaite={
+ "use:treppe":()=>stadtplan(), "look:treppe":()=>say(ME(),"Die Treppe hinunter, fünf Stockwerke. Im Licht der Glühbirne sehe ich Fußspuren im Staub – nackte Füße, nur abwärts."),
+ "look:luke":()=>say(ME(),"Ein Dachfenster. Regen. Dahinter, zwischen den Schornsteinen, ein Himmel, der zu tief hängt."),
+ "look:t1":()=>say(ME(),"Tür 1. Ninon Valère, steht auf einem Kärtchen."),"look:t2":()=>say(ME(),"Tür 2. Paul Ressac."),"look:t3":()=>say(ME(),"Tür 3. Kein Name, nur ein gelber Fingerabdruck auf der Klinke."),"look:t4":()=>say(ME(),"Tür 4. Théo Marchal."),
+ "open:t1":async()=>{ if(!await gTuer(1,102)) return; await narr("Zimmer 1. Das Bett gemacht, die Laken glatt gezogen, als hätte seit Monaten niemand darin gelegen. Staub auf der Fensterbank. Ein Paar Ballettschuhe unter dem Stuhl, ordentlich nebeneinander."); },
+ "open:t2":async()=>{ if(!await gTuer(2,176)) return; await narr("Zimmer 2. Nur der Schminkspiegel ist blank geputzt. Darauf, mit gelber Bühnenschminke, sauber und klein: „Avez-vous vu le Signe Jaune?“");
+  if(!ST.flags.gSpiegel){ ST.flags.gSpiegel=1; await narr("Am Kleiderständer: ein blasser Pierrot-Anzug, frisch gewaschen. Ein Namensschild: „Ressac – 2e acte“."); await say(ME(),"Haben Sie das Gelbe Zeichen gesehen? Dieselben Worte wie in Ashcombes letzter Notiz."); await sanity(1); note("Rue de la Gaîté, Zimmer 2: „Avez-vous vu le Signe Jaune?“ auf dem Spiegel. Kostüm „Ressac – 2e acte“ – der zweite Akt wurde nie gespielt."); } },
+ "open:t3":async()=>{ if(!await gTuer(3,240)) return; await narr("Zimmer 3. Sieben Handabdrücke an der Wand über dem Bett, in gelber Farbe, auf Kopfhöhe.");
+  if(!ST.flags.gHand){ ST.flags.gHand=1; if(await skill("Verborgenes erkennen",SPOT[ST.char]||45)) await say(ME(),"Sie stammen von nur zwei Händen. Ich lege meine eigene hinein – die Farbe ist noch feucht."); grusel(); await sanity(roll(1,4));
+   await narr("Auf dem Nachttisch: ein zerrissener Theaterzettel. „Le Roi en Jaune – représentation privée“. Neun Rollen, aber nur acht Namen. Die neunte Zeile ist ausgekratzt. Daneben ein Foto.");
+   addItem("foto3"); note("Rue de la Gaîté, Zimmer 3: Theaterzettel mit neun Rollen, acht Namen – wie Bruns „neun Schauspieler“. Foto von Ninon, Théo und Paul."); } },
+ "open:t4":async()=>{ if(!await gTuer(4,310)) return; if(ST.flags.gBrief) return say(ME(),"Der leere Schrank. Mehr gibt es hier nicht.");
+  await narr("Zimmer 4. Ein leerer Schrank, die Bügel noch daran.");
+  if(!await skill("Verborgenes erkennen",(SPOT[ST.char]||45)-15)) return say(ME(),"Nichts. Nur das Gefühl, dass ich etwas übersehe.");
+  ST.flags.gBrief=1; addItem("theobrief"); await narr("Hinter dem Schrank klemmt ein Brief, den Théo nie abgeschickt hat.");
+  await say(ME(),"„Maman, wir proben etwas Wunderbares. Am Ende des zweiten Akts nimmt er die Maske ab, und dann sind wir alle frei.“"); note("Théos Brief: „Am Ende des zweiten Akts nimmt er die Maske ab, und dann sind wir alle frei.“"); },
+ "open:wc":async()=>{ await walkTo(412,108); setFace("me","back"); await narr("Der Waschraum. Ein Becher mit acht Zahnbürsten – obwohl hier nur drei gewohnt haben.");
+  if(!ST.flags.gSumm){ ST.flags.gSumm=1; await narr("Ganz leise summt jemand unter dem Dach. Die Melodie aus dem Zug. Ich folge ihr – und stehe vor dem Spiegel über dem Becken. Vor mir selbst."); await sanity(roll(0,3)); } },
+ "open:kammer":async()=>{ await walkTo(460,108); setFace("me","back"); await say(ME(),"Eine Kammer mit Besen und einem Koffer. Leer – bis auf Reisig und eine Theaterkarte für Samstag, ohne Namen."); },
+ "look:wc":()=>say(ME(),"Die Tür zum Waschraum. Dahinter tropft ein Hahn – im Takt eines Walzers."),"look:kammer":()=>say(ME(),"Eine niedrige Tür zur Abstellkammer."),
+ "look:boissard":()=>say(ME(),"Die Wirtin. Sechzig, Witwe, ein Schlüsselbund wie eine Waffe. Sie mustert mich, als schuldete ich ihr Miete."),
+ "talk:boissard":()=>talkBoissard()};
+["t1","t2","t3","t4"].forEach(t=>{ ACT.gaite["use:"+t]=ACT.gaite["open:"+t]; ACT.gaite["use:"+t+":pensionschl"]=ACT.gaite["open:"+t]; });
+ACT.gaite["use:wc"]=ACT.gaite["open:wc"]; ACT.gaite["use:kammer"]=ACT.gaite["open:kammer"];
+ACT.gaite["give:boissard:foto3"]=async()=>{ await say("boissard","„Ninon …“ Ihr Mund wird weich. „Sie hat mir Suppe gebracht, als ich krank war. Kein Mieter bringt Suppe.“"); await say("boissard","„Wenn Sie sie finden – sagen Sie ihr, das Zimmer ist noch da.“"); };
+ACT.gaite["give:boissard:theobrief"]=async()=>{ await say("boissard","„Seine Mutter wohnt in Lille. Ich schicke ihn ab.“ Sie zögert. „Nein. Behalten Sie ihn. Sie soll das nicht lesen.“"); };
+async function talkBoissard(){ const F=ST.flags;
+ await say("boissard","„Zimmer sind keine frei. Und ich gebe keine Auskunft über meine Mieter.“");
+ const opts=[{t:"Ninon, Théo und Paul – wann haben Sie die drei zuletzt gesehen?",k:"wann"}];
+ if(!F.boiSchl) opts.push({t:"(Mitleid) Ihre Mieter sind in Gefahr, Madame. Ich will sie finden.",k:"mitleid"});
+ if(!F.boiSchl&&!tried("boiGeld")) opts.push({t:"(Überreden) Für Ihre Mühe, Madame … (Geld zeigen)",k:"geld"});
+ opts.push({t:"Wer bezahlt die Miete?",k:"miete"}); opts.push({t:"Verzeihen Sie die Störung.",k:"bye"});
+ const k=await choose(opts);
+ if(k==="wann"){ await say("boissard","„In der Nacht zum 21. Juni. Alle drei gleichzeitig, ohne Koffer.“");
+  if(F.boiWarm){ await say("boissard","„Sie sind die Treppe hinunter, ganz langsam, barfuß. Und sie haben gesungen. Ich habe die Melodie seitdem jede Nacht im Ohr.“"); note("Madame Boissard: Die drei gingen in der Nacht zum 21. Juni barfuß und singend die Treppe hinunter."); } return; }
+ if(k==="miete"){ await say("boissard","„Ein Herr aus Saint-Cloud. Im Voraus, jeden Monat, durch einen Boten.“"); await say("boissard","„Als kämen sie zurück. Ich will die Zimmer endlich wieder vermieten. Und dass niemand mehr singt.“"); note("Die Miete der drei zahlt seit Juli ein Herr aus Saint-Cloud im Voraus – Vautrin hält die Zimmer."); return; }
+ if(k==="mitleid"||k==="geld"){ const ok=k==="geld"?await skillOnce("boiGeld","Überreden",60):await skill("Psychologie",{albers:70,hale:50}[ST.char]||40);
+  if(!ok){ await say("boissard","„Das sagen alle. Die Polizei hat es auch gesagt, und dann ist sie gegangen.“"); await tick(1); return; }
+  F.boiWarm=1; F.boiSchl=1; addItem("pensionschl"); await say("boissard","„… Sehen Sie selbst nach. Aber fassen Sie nichts an. Und wenn Sie singen hören – gehen Sie nicht dem Gesang nach.“");
+  await narr("Sie löst einen kleinen Schlüsselring vom Bund und drückt ihn mir in die Hand."); return; }
+ await say("boissard","„Die Treppe ist dort.“"); }
+/* Im Theater: wer das Foto kennt, erkennt die Blassen */
+["blasser","blasser2"].forEach(id=>{ ACT.vtheater["give:"+id+":foto3"]=ACT.vtheater["use:"+id+":foto3"]=async()=>{ await say(ME(),"Paul? Paul Ressac?");
+  if(!ST.flags.blasserName){ ST.flags.blasserName=1; await narr("Für einen Herzschlag stockt der Blasse. Hinter der Schminke zuckt etwas Menschliches. Seine Lippen formen: „Maman …“ – dann spricht er weiter Cassildas Text."); await sanity(1); note("Theater: Einer der Blassen ist Paul Ressac. Mit seinem Namen angesprochen, reagiert er kurz."); }
+  else await say(ME(),"Er sieht durch mich hindurch."); }; });
+
 applySongFx(); applySong16();
 // Grafiken vorladen
-["auffahrt","halle","salon","club","ashcombe","speise","cine_london","cine_brief","cine_faehre","cine_zug","cine_zug_leer","titelbild","cine_meer","fx_schiff","fx_wellen","cine_bahn","fx_zug","zug","galerie","bibliothek","arbeitszimmer","wintergarten","fx_flamme_s","fx_flamme_l","cine_clubaussen","cine_lesezimmer","cine_ashcombe","cine_buch","cine_carcosa","mouffetard","mouffetard_offen","laden2","laden2_luke","laden","laden_luke","hinterzimmer","keller","galerie_offen","galerie_halb","pr_katze","pr_katze_sprung","pr_leiter","puz_regal","puz_schloss","puz_tresor","puz_buch0","puz_buch1","puz_buch2","puz_buch3","puz_buch4","puz_buch5","gare","quai","theater","puz_stadtplan","pr_pass1_a","pr_pass1_b","pr_pass2_a","pr_pass2_b","pr_crowd0","pr_crowd1","pr_crowd2","pr_crowd3","pr_taube0","pr_taube1","pr_taube2","pr_taube3","pr_taube4","pr_tflug0","pr_tflug1","pr_tflug2","pr_tflug3"].forEach(img); ["fevrier","picard","junge","gaspard","portier","hale_act","marchand_act","morrow_act","albers_act","albers_L","albers_actL","albers_put","ashby_act","hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs","colette"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
+["auffahrt","halle","salon","club","ashcombe","speise","cine_london","cine_brief","cine_faehre","cine_zug","cine_zug_leer","titelbild","cine_meer","fx_schiff","fx_wellen","cine_bahn","fx_zug","zug","galerie","bibliothek","arbeitszimmer","wintergarten","fx_flamme_s","fx_flamme_l","cine_clubaussen","cine_lesezimmer","cine_ashcombe","cine_buch","cine_carcosa","mouffetard","mouffetard_offen","laden2","laden2_luke","laden","laden_luke","hinterzimmer","keller","galerie_offen","galerie_halb","pr_katze","pr_katze_sprung","pr_leiter","puz_regal","puz_schloss","puz_tresor","puz_buch0","puz_buch1","puz_buch2","puz_buch3","puz_buch4","puz_buch5","gare","quai","theater","puz_stadtplan","pr_pass1_a","pr_pass1_b","pr_pass2_a","pr_pass2_b","pr_crowd0","pr_crowd1","pr_crowd2","pr_crowd3","pr_taube0","pr_taube1","pr_taube2","pr_taube3","pr_taube4","pr_tflug0","pr_tflug1","pr_tflug2","pr_tflug3"].forEach(img); ["fevrier","picard","junge","gaspard","portier","hale_act","marchand_act","morrow_act","albers_act","albers_L","albers_actL","albers_put","ashby_act","hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs","colette","boissard"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
 Object.entries(ITEMS).forEach(([k,I])=>img("it_"+(I.icon||k)));
-["kueche","garage","og_flur","og_vautrin","og_helene","og_gast","og_bad","og_dach","kellergang","kellergang_dunkel","probebuehne","kulissenlager","sicherungen","sicherungen_dunkel","it_kellerschl","it_helschl","it_totenschein","it_helbrief","it_mitgliedsbuch","cine_sturm","cine_explo_saal","cine_explo_villa","fx_landschaft","fx_bahnsteig","yard","leichenhalle","oxford","verlag","museum","highgate","puz_london","weinkeller2","pr_rollregal","theatergang","garderobe","unterbuehne","unterbuehne_dunkel","weinkeller","weinkeller_zu","vtheater_a","vtheater_a_akt1","vtheater_a_akt2","vtheater_a_dunkel","pub1@15","pub2@15","pub3@15","pub4@15","pub5@15","pub6@15","vtheater","vtheater_akt1","vtheater_akt2","vtheater_dunkel","puz_sicherung","puz_bombe","puz_souffleur"].forEach(n=>img(n));
+["kueche","garage","og_flur","og_vautrin","og_helene","og_gast","og_bad","og_dach","kellergang","kellergang_dunkel","probebuehne","kulissenlager","sicherungen","sicherungen_dunkel","it_kellerschl","it_helschl","it_totenschein","it_helbrief","it_mitgliedsbuch","cine_sturm","cine_explo_saal","cine_explo_villa","fx_landschaft","fx_bahnsteig","yard","leichenhalle","oxford","verlag","museum","highgate","puz_london","weinkeller2","pr_rollregal","theatergang","garderobe","unterbuehne","unterbuehne_dunkel","weinkeller","weinkeller_zu","rotonde","gaite","vtheater_a","vtheater_a_akt1","vtheater_a_akt2","vtheater_a_dunkel","pub1@15","pub2@15","pub3@15","pub4@15","pub5@15","pub6@15","vtheater","vtheater_akt1","vtheater_akt2","vtheater_dunkel","puz_sicherung","puz_bombe","puz_souffleur"].forEach(n=>img(n));
 document.fonts&&document.fonts.load(`${8*S}px Px`);
 requestAnimationFrame(loop);
 </script>
