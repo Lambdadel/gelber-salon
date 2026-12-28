@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="20261228c"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="20261228d"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -1387,7 +1387,7 @@ function ambDuck(k){ AMB.duck=k; if(AMB.on&&AMB.g&&MUS.ctx){ const t=MUS.ctx.cur
 function ambRoom(){ const R=ROOMS[ST.room]; const on=R&&(typeof R.amb==="function"?R.amb():R.amb); if(on) ambStart(); else ambStop(); }
 const MOUTH={};
 const MOUTHPOS={"adler":{"10":[0.4911,0.1026],"8":[0.5804,0.1154]},"albers":{"10":[0.5093,0.1154],"8":[0.6204,0.1154],"L8":[0.3426,0.1154]},"ashby":{"10":[0.5089,0.1154],"8":[0.5804,0.1154]},"brun":{"10":[0.5227,0.1538],"8":[0.6288,0.1558]},"castel":{"10":[0.5089,0.1282],"8":[0.6339,0.1184]},"chauffeur":{"10":[0.5083,0.1923],"8":[0.6583,0.1948]},"colette":{"10":[0.4929,0.1282],"8":[0.5071,0.1282]},"diener":{"10":[0.4919,0.1282],"8":[0.5887,0.1154]},"duclos":{"10":[0.5076,0.1795],"8":[0.6742,0.1558]},"ellery":{"10":[0.5089,0.1282],"8":[0.5268,0.1282]},"hale":{"10":[0.5078,0.1154],"8":[0.5859,0.1282]},"hobbs":{"10":[0.5081,0.1667],"8":[0.6532,0.1688]},"leib":{"10":[0.4932,0.141],"8":[0.6554,0.1299]},"marchand":{"10":[0.5081,0.1154],"8":[0.5726,0.1282]},"morrow":{"10":[0.5074,0.1282],"8":[0.5809,0.1282]},"oberle":{"10":[0.5083,0.1154],"8":[0.575,0.1154]},"orlow":{"10":[0.525,0.1282],"8":[0.675,0.1169]},"pembroke":{"10":[0.5081,0.141],"8":[0.7177,0.1169]},"riedel":{"10":[0.4891,0.1026],"8":[0.6196,0.1154]},"riviere":{"10":[0.5086,0.1282],"8":[0.5948,0.1429]},"summer":{"10":[0.5083,0.1282],"8":[0.575,0.1282]},"vautrin":{"10":[0.5089,0.1154],"8":[0.5982,0.1154]}};
-function mouthOf(sp,key,fr,FW,FH,spr,LS){ const k=key+":"+fr; if(k in MOUTH) return MOUTH[k]; const P=MOUTHPOS[spr]&&MOUTHPOS[spr][(LS?"L":"")+fr]; if(!P) return MOUTH[k]=null;
+function mouthOf(sp,key,fr,FW,FH,spr,LS){ if(!window.MOUTH_ON) return null; const k=key+":"+fr; if(k in MOUTH) return MOUTH[k]; const P=MOUTHPOS[spr]&&MOUTHPOS[spr][(LS?"L":"")+fr]; if(!P) return MOUTH[k]=null;
  try{ const c=document.createElement("canvas"); c.width=FW; c.height=FH; const x=c.getContext("2d"); x.drawImage(sp,fr*FW,0,FW,FH,0,0,FW,FH); const d=x.getImageData(0,0,FW,FH).data;
   let y0=-1,y1=-1; for(let yy=0;yy<FH;yy++){ let any=false; for(let xx=0;xx<FW;xx++) if(d[(yy*FW+xx)*4+3]>0){ any=true; break; } if(any){ if(y0<0) y0=yy; y1=yy; } }
   if(y0<0) return MOUTH[k]=null; const H=y1-y0+1; return MOUTH[k]={x:Math.floor(P[0]*FW), y:y0+Math.round(P[1]*H)}; } catch(e){ return MOUTH[k]=null; } }
@@ -1427,6 +1427,7 @@ function menuItems(){ const it=[]; if(karteDa()) it.push(["◈  Villa-Karte","K"
  it.push(["▤  Hinweismappe","N",()=>{ MENU=false; mode="mappe"; mappeSeite=0; }]);
  it.push(["⚙  Optionen","",()=>{ MENU=false; OPT_RET="play"; mode="opt"; }]);
  it.push(["▣  Speichern","F5",()=>{ MENU=false; save(); toastTxt="Gespeichert"; toastUntil=performance.now()+1500; }]);
+ it.push(["⏏  Beenden (zum Titel)","",()=>{ MENU=false; save(); mode="title"; musPlay("titel"); }]);
  it.push(["✕  Weiterspielen","Esc",()=>{ MENU=false; }]); return it; }
 function drawMenu(){ if(!MENU) return; const it=menuItems(), X=95, Y=30, Wd=130, Hh=22+it.length*15;
  g.fillStyle="rgba(0,0,0,.55)"; g.fillRect(0,0,px(320),px(150)); g.fillStyle="#120e16"; g.fillRect(px(X),px(Y),px(Wd),px(Hh)); g.fillStyle="#6a5a30"; g.fillRect(px(X),px(Y),px(Wd),px(1)); g.fillRect(px(X),px(Y+Hh-1),px(Wd),px(1));
@@ -1528,7 +1529,7 @@ addEventListener("wheel",e=>{ if(dlg&&dlg.opts.length>5){ dlg.off=Math.max(0,Mat
 let showHot=false;
 addEventListener("keyup",e=>{ if(e.key==="h"||e.key==="H"||e.key==="Tab") showHot=false; });
 addEventListener("blur",()=>{ showHot=false; });
-addEventListener("keydown",e=>{ if(e.key==="Tab"){ e.preventDefault(); } if(e.key==="Escape"&&mode==="play"&&!sayResolve&&!dlg){ MENU=!MENU; MENUHINT=0; return; } if(MENU&&mode!=="play") MENU=false; if((e.key==="h"||e.key==="H"||e.key==="Tab")&&mode==="play"){ showHot=true; return; } if((e.key==="n"||e.key==="N")&&(mode==="play"||mode==="mappe")&&!dlg&&!sayResolve&&!busy){ if(mode==="mappe") mode="play"; else { mode="mappe"; mappeSeite=0; } return; } if(e.key==="Escape"&&mode==="mappe"){ mode="play"; return; } if(e.key==="Escape"&&mode==="puz"){ closePuz(false); return; } if((e.key===" "||e.key==="Escape")&&mode==="cine"){ endCine(); return; } if(e.key===" "||e.key==="Escape"||e.key==="."){ if(sayResolve) sayResolve(); } if(e.key==="+"||e.key==="="){ setUserVol(MUS.user+0.1); } if(e.key==="-"||e.key==="_"){ setUserVol(MUS.user-0.1); } if(e.key==="m"||e.key==="M"){ MUS.on=!MUS.on; if(!MUS.on) musStop(); else musPlay(mode==="play"?ROOMS[ST.room].music:"titel"); toastTxt=MUS.on?"Musik an":"Musik aus"; toastUntil=performance.now()+1500; }
+addEventListener("keydown",e=>{ if(e.key==="Tab"){ e.preventDefault(); } if(e.key==="Escape"&&mode==="play"&&!sayResolve&&!dlg){ MENU=!MENU; MENUHINT=0; return; } if(MENU&&mode!=="play") MENU=false; if((e.key==="h"||e.key==="H"||e.key==="Tab")&&mode==="play"){ showHot=true; return; } if((e.key==="n"||e.key==="N")&&(mode==="play"||mode==="mappe")&&!dlg&&!sayResolve&&!busy){ if(mode==="mappe") mode="play"; else { mode="mappe"; mappeSeite=0; } return; } if(e.key==="Escape"&&mode==="mappe"){ mode="play"; return; } if(e.key==="Escape"&&mode==="puz"){ closePuz(false); return; } if(e.key===" "&&mode==="cine"){ skipCine(); return; } if(e.key==="Escape"&&mode==="cine"){ endCine(); return; } if(e.key===" "||e.key==="Escape"||e.key==="."){ if(sayResolve) sayResolve(); } if(e.key==="+"||e.key==="="){ setUserVol(MUS.user+0.1); } if(e.key==="-"||e.key==="_"){ setUserVol(MUS.user-0.1); } if(e.key==="m"||e.key==="M"){ MUS.on=!MUS.on; if(!MUS.on) musStop(); else musPlay(mode==="play"?ROOMS[ST.room].music:"titel"); toastTxt=MUS.on?"Musik an":"Musik aus"; toastUntil=performance.now()+1500; }
  if(e.key==="F5"&&mode==="play"){ e.preventDefault(); save(); toastTxt="Gespeichert"; toastUntil=performance.now()+1500; } });
 let unlocked=false; function unlock(){ if(unlocked) return; unlocked=true; try{ new Audio().play().catch(()=>{}); }catch(_){} if(mode==="title"||mode==="select") musPlay("titel"); }
 
@@ -1546,7 +1547,7 @@ function verbAt(x,y){ if(y<154||x>=170) return null; const col=Math.floor(x/56.6
 async function click(right){
  if(mode==="title"){ titleClick(); return; }
  if(mode==="select"){ selectClick(); return; }
- if(mode==="cine"){ endCine(); return; }
+ if(mode==="cine"){ skipCine(); return; }
  if(mode==="chap"){ chapClick(); return; }
  if(mode==="puz"){ if(PUZ) PUZ.click(mouse.x,mouse.y,right); return; }
  if(mode==="mappe"){ mappeClick(); return; }
@@ -1724,6 +1725,9 @@ function drawScene(now){
 /* ---------------- Bewegtbild: Intro London & Reise ---------------- */
 let cine=null;   // {kind, start, resolve, lines:[{t0,t1,text,y,size,col}]}
 function playCine(kind,lines,dur,song){ return new Promise(r=>{ ambStop(); if(song) musPlay(song); cine={kind,start:performance.now(),dur,lines,resolve:r}; mode="cine"; fade=0; fadeTarget=0; }); }
+const CINE_CUTS={london:[9,17,22,37,45,50,55],zug:[6.2,15.5]};
+function skipCine(){ if(!cine) return; const t=(performance.now()-cine.start)/1000, cuts=CINE_CUTS[cine.kind]||[], nx=cuts.find(c=>c>t+0.3);
+ if(nx===undefined) return endCine(); cine.start=performance.now()-nx*1000; }
 function endCine(){ if(!cine) return; const r=cine.resolve; cine=null; mode="play"; r&&r(); }
 const RAIN=Array.from({length:140},(_,i)=>({x:Math.random()*320,y:Math.random()*200,v:2.2+Math.random()*1.8,l:3+Math.random()*4}));
 function px1(x,y,w,h,c){ g.fillStyle=c; g.fillRect(px(Math.round(x)),px(Math.round(y)),px(w),px(h)); }
@@ -1856,7 +1860,7 @@ function drawCine(now){
   wrap(text,L.w||280,L.size||8).forEach((l,i)=>txt(l,L.x||160,L.y+i*((L.size||8)+3),L.col||"#e8e0c8",L.align||"center",L.size||8,!L.dark)); g.globalAlpha=1; });
  g.restore();
  if(t>C.dur) endCine();
- txt("Klick oder Leertaste: überspringen",316,192,"rgba(150,150,150,.6)","right",6,false); }
+ txt("Klick/Leertaste: nächstes Bild · Esc: alles überspringen",316,192,"rgba(150,150,150,.6)","right",6,false); }
 async function introLondon(){
  await playCine("london",[
   {t0:1,t1:8,text:"London, im Oktober 1925.",y:170,size:10,col:"#e8c44a"},
@@ -2106,7 +2110,7 @@ ROOMS.mouffetard={get bg(){ return ST&&ST.flags.ladenOffen?"mouffetard_offen":"m
   {id:"obst",n:"Gemüsestand",r:[420,56,460,116],walk:[440,122],face:"back"},{id:"saeule",n:"Litfaßsäule",r:[460,20,480,128],walk:[462,130],face:"right"},
   {id:"picard",n:"Madame Picard",actor:"picard",walk:[84,126],face:"left"}],
  under(now){ if(!ST.flags.laterneAus){ const fl=0.10+0.04*Math.sin(now/170)+0.03*Math.random(); g.fillStyle=`rgba(255,210,120,${fl})`; g.beginPath(); g.ellipse(300,28,16,14,0,0,7); g.fill(); g.fillStyle=`rgba(255,200,110,${fl*0.6})`; g.fillRect(286,120,30,20); } else { g.fillStyle="rgba(10,14,30,.5)"; g.fillRect(292,18,16,20); } },
- props(now){ const o=[...walkersProps([{s:"pass_arb",y:131,v:11,o:100,dir:1},{s:"pass_dame",y:141,v:10,o:10,dir:-1},{s:"pass_herr",y:126,v:8,o:300,dir:-1}],now)]; const K=ST.flags; if(!K.katzeWeg&&!K._katzeSpringt) o.push({y:96,f:()=>prop("pr_katze",228,98)}); return o; },
+ props(now){ const o=[...walkersProps([{s:"pass_arb",y:131,v:11,o:100,dir:1},{s:"pass_alte",y:141,v:7,o:10,dir:-1},{s:"pass_herr",y:126,v:8,o:300,dir:-1},{s:"pass_midi",y:136,v:11,o:520,dir:1}],now)]; const K=ST.flags; if(!K.katzeWeg&&!K._katzeSpringt) o.push({y:96,f:()=>prop("pr_katze",228,98)}); return o; },
  enter:async()=>{ if(ST.flags.parisIntro) return; ST.flags.parisIntro=1;
   await narr("Paris, Samstag, 17. Oktober 1925. Rue Mouffetard, kurz nach zehn Uhr morgens. Es nieselt.");
   await say(ME(),line({hale:"Le Chat Noir. Févriers Laden. Er sieht aus, als hätte ihn seit Tagen niemand mehr geöffnet.",marchand:"Die Mouffe. Hier habe ich mit sechzehn gesungen, für Kleingeld und Kastanien. Der Buchladen war damals schon alt.",morrow:"Rollläden halb unten, kein Licht. Sieht nicht nach einem Laden aus, der Kunden erwartet.",albers:"Der Absender des Briefes. Wenn Février noch lebt, ist er der einzige, der weiß, was Henry gelesen hat.",ashby:"Was für eine Fassade. Das Grün ist genau die Farbe von altem Kupfer, kurz bevor es zu Gift wird."}));
@@ -2434,8 +2438,8 @@ ROOMS.gare={bg:"gare",music:"paris",musvol:0.8,name:"Gare Montparnasse · Vorpla
   {id:"taxi",n:"Taxis",r:[230,62,296,98],walk:[262,112],face:"back"},
   {id:"weiter",n:"Zum Stadtplan",r:[310,104,320,144],walk:[314,130],face:"right",exit:true},
   {id:"junge",n:"Zeitungsjunge",actor:"junge",walk:[92,126],face:"left"}],
- props(now){ return [...walkersProps([{s:"pass_herr",y:126,v:9,o:0,dir:1},{s:"pass_arb",y:139,v:13,o:170,dir:-1},{s:"pass_dame",y:132,v:10,o:330,dir:1},{s:"pass_arb",y:121,v:12,o:520,dir:1}],now),
-  ...standersProps([{n:"pr_crowd3",x:250,y:110},{n:"pr_crowd0",x:206,y:107,flip:1},{s:"pass_dame",x:118,y:112},{s:"pass_herr",x:286,y:118,flip:1}]), ...taubenProps("tauben1",[[156,122,0],[164,124,1],[172,121,0],[182,125,1],[192,122,0]],now)]; },
+ props(now){ return [...walkersProps([{s:"pass_herr",y:126,v:9,o:0,dir:1},{s:"pass_arb",y:139,v:13,o:170,dir:-1},{s:"pass_dame",y:132,v:10,o:330,dir:1},{s:"pass_midi",y:121,v:12,o:520,dir:1},{s:"pass_gend",y:136,v:8,o:700,dir:-1},{s:"pass_alte",y:124,v:6,o:880,dir:-1}],now),
+  ...standersProps([{n:"pr_crowd3",x:250,y:110},{n:"pr_crowd0",x:206,y:107,flip:1},{s:"pass_midi",x:118,y:112},{s:"pass_herr",x:286,y:118,flip:1},{s:"pass_gend",x:330,y:114,flip:1}]), ...taubenProps("tauben1",[[156,122,0],[164,124,1],[172,121,0],[182,125,1],[192,122,0]],now)]; },
  enter:async()=>{ if(ST.flags.gareIntro) return; ST.flags.gareIntro=1;
   await narr("Paris, Samstag, 17. Oktober 1925. Gare Montparnasse, kurz nach zehn. Es nieselt.");
   await say(ME(),line({hale:"Paris. Ich war seit dem Krieg nicht mehr hier. Die Stadt hat sich erholt. Ich bin mir nicht sicher, ob ich es habe.",marchand:"Paris! Wie der Regen hier riecht – nach Kaffee und nassem Stein. Ich bin zu Hause und doch nicht.",morrow:"Taxis, Tauben, Zeitungsjungen. Und irgendwo da draußen ein Buchhändler, der seit Tagen kein Licht macht.",albers:"Février, Rue Mouffetard. Wenn ich mich recht erinnere, ist das nicht weit. Ein Blick auf den Stadtplan wird helfen.",ashby:"Paris im Regen. Wer das malen will, braucht kein Gelb. Nur Grau, tausend Sorten Grau."}));
@@ -2475,7 +2479,7 @@ ROOMS.quai={bg:"quai",music:"paris",musvol:0.8,name:"Quai des Grands-Augustins",
   {id:"laterne",n:"Laterne",r:[290,8,306,114],walk:[288,120],face:"right"},
   {id:"weiter",n:"Zum Stadtplan",r:[0,104,8,144],walk:[6,130],face:"left",exit:true},
   {id:"gaspard",n:"Bouquinist",actor:"gaspard",walk:[156,126],face:"left"}],
- props(now){ return [...walkersProps([{s:"pass_dame",y:128,v:10,o:40,dir:1},{s:"pass_herr",y:140,v:9,o:220,dir:-1},{s:"pass_arb",y:134,v:13,o:420,dir:-1}],now),
+ props(now){ return [...walkersProps([{s:"pass_dame",y:128,v:10,o:40,dir:1},{s:"pass_herr",y:140,v:9,o:220,dir:-1},{s:"pass_arb",y:134,v:13,o:420,dir:-1},{s:"pass_midi",y:131,v:11,o:640,dir:1}],now),
   ...standersProps([{n:"pr_crowd1",x:270,y:112,flip:1},{s:"pass_arb",x:96,y:116}]), ...taubenProps("tauben2",[[220,126,1],[230,128,0],[240,125,1],[250,129,0],[258,127,1]],now)]; },
  enter:async()=>{ if(ST.flags.quaiIntro) return; ST.flags.quaiIntro=1;
   await narr("Die grünen Kästen der Bouquinisten entlang der Seine. Bücher, Stiche, alte Karten – und ein alter Mann, der so aussieht, als hätte er sie alle gelesen."); }};
@@ -2513,7 +2517,7 @@ ROOMS.theater={bg:"theater",music:"laden",musvol:0.6,name:"Vor dem Théâtre de 
   {id:"cafe",n:"Café-Terrasse",r:[268,22,320,106],walk:[286,116],face:"right"},
   {id:"weiter",n:"Zum Stadtplan",r:[0,112,8,144],walk:[6,130],face:"left",exit:true},
   {id:"portier",n:"Portier",actor:"portier",walk:[212,126],face:"right"}],
- props(now){ return [...walkersProps([{s:"pass_arb",y:134,v:13,o:90,dir:1},{s:"pass_dame",y:128,v:10,o:300,dir:-1}],now), ...standersProps([{n:"pr_crowd2",x:292,y:110,flip:1}])]; },
+ props(now){ return [...walkersProps([{s:"pass_arb",y:134,v:13,o:90,dir:1},{s:"pass_dame",y:128,v:10,o:300,dir:-1},{s:"pass_gend",y:140,v:8,o:520,dir:1}],now), ...standersProps([{n:"pr_crowd2",x:292,y:110,flip:1}])]; },
  enter:async()=>{ if(ST.flags.theaterIntro) return; ST.flags.theaterIntro=1;
   await narr("Ein schmaler Bau mit Glasdach über dem Eingang. Die Türen sind geschlossen. Am Bühneneingang steht ein Portier und tut so, als bewache er etwas."); }};
 ACT.theater={
@@ -3310,8 +3314,7 @@ function optRows(){ return [
  ["Textgeschwindigkeit",OPT.txt>1.2?"langsam":OPT.txt<0.8?"schnell":"normal",()=>{ OPT.txt=OPT.txt>1.2?0.65:OPT.txt<0.8?1:1.5; optSave(); }],
  ["Sprechköpfe",OPT.heads===0?"aus":"an",()=>{ OPT.heads=OPT.heads===0?1:0; optSave(); }],
  ["Ausgänge markieren",OPT.marks===0?"aus":"an",()=>{ OPT.marks=OPT.marks===0?1:0; optSave(); }],
- ["Speichern","jetzt speichern (F5)",()=>{ save(); toastTxt="Gespeichert"; toastUntil=performance.now()+1500; }],
- ["Zum Titelbild","beenden",()=>{ save(); mode="title"; musPlay("titel"); }]].filter(r=>OPT_RET!=="title"||!["Speichern","Zum Titelbild"].includes(r[0])); }
+ ["Speichern","jetzt speichern (F5)",()=>{ save(); toastTxt="Gespeichert"; toastUntil=performance.now()+1500; }]].filter(r=>OPT_RET!=="title"||!["Speichern"].includes(r[0])); }
 function drawOpt(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); txt("Optionen",160,12,"#e8c44a","center",11,true);
  optRows().forEach(([n,v],i)=>{ const y=32+i*16, hl=mouse.y>=y-3&&mouse.y<y+14&&mouse.x>40&&mouse.x<280; g.fillStyle=hl?"#2a2440":"#17141f"; g.fillRect(px(40),px(y-3),px(240),px(17)); txt(n,52,y,"#e8e0c8","left",8,false); txt(v,268,y,hl?"#ffe060":"#9ad0ff","right",8,false); });
  txt("Tasten: H/Tab halten = Hervorheben · N = Mappe · Leertaste = Text weiter · M = Musik",160,166,"#a89a80","center",6,false);
@@ -4718,7 +4721,7 @@ PARISORTE_ALL.push(
  {k:"prefecture",n:"Préfecture de Police",x:134,y:88,pos:[30,98],face:"right"},
  {k:"bn",n:"Bibliothèque nationale",x:190,y:54,pos:[32,114],face:"right"},
  {k:"charenton",n:"Asile de Charenton",x:300,y:112,pos:[26,90],face:"right",when:()=>!!ST.flags.charentonAdr},
- {k:"stcloud",n:"Saint-Cloud (bei Tag)",x:12,y:110,pos:[466,124],face:"left"});
+ {k:"stcloud",n:"Saint-Cloud (bei Tag)",x:44,y:110,pos:[466,124],face:"left"});
 /* ---------- Hotel Lutetia, Suite 412 ---------- */
 let LUT_TUCH=null, LUT_PROJ=0;
 ROOMS.lutetia={bg:"lutetia",music:"paris",musvol:0.5,name:"Hotel Lutetia · Suite 412",w:480,
@@ -5235,10 +5238,10 @@ function drawTalkHead(now){ if(!talkText||talkText.who==="narr"||OPT.heads===0||
  g.save(); g.beginPath(); g.rect(px(bx+2),px(by+2),px(B-4),px(B-4)); g.clip(); g.imageSmoothingEnabled=false;
  const flip=a.face==="left"; if(flip){ g.translate(px(bx+2)*2+px(B-4),0); g.scale(-1,1); }
  g.drawImage(h.im,h.sx,h.sy,h.side,h.side,px(bx+2),px(by+2),px(B-4),px(B-4));
- const open=Math.floor(now/120)%3!==0 && !(curAudio&&curAudio.paused);
+ const open=window.MOUTH_ON&&Math.floor(now/120)%3!==0 && !(curAudio&&curAudio.paused);
  if(open){ const w=h.big?2:1; g.fillStyle="rgba(45,14,12,.95)"; g.fillRect(px(bx+2)+Math.round((h.mx-(w>1?1:0))*k*S),px(by+2)+Math.round(h.my*k*S),Math.max(S,Math.round(w*k*S)),Math.max(S,Math.round((Math.floor(now/120)%3===1?2:1)*k*S*0.8))); }
  // Blinzeln
- if((now/1000+a.x*0.13)%4.3<0.12){ g.fillStyle="rgba(60,40,30,.55)"; g.fillRect(px(bx+2)+Math.round((h.mx-3)*k*S),px(by+2)+Math.round((h.my-Math.max(2,h.side*0.18))*k*S),Math.round(7*k*S),Math.max(S,Math.round(k*S*0.8))); }
+ if(window.MOUTH_ON&&(now/1000+a.x*0.13)%4.3<0.12){ g.fillStyle="rgba(60,40,30,.55)"; g.fillRect(px(bx+2)+Math.round((h.mx-3)*k*S),px(by+2)+Math.round((h.my-Math.max(2,h.side*0.18))*k*S),Math.round(7*k*S),Math.max(S,Math.round(k*S*0.8))); }
  g.restore(); }
 
 /* ================= Navigation: logische Raumverknüpfung, sichtbare Ausgänge, breite Randzonen ================= */
@@ -5397,13 +5400,21 @@ async function neuerOrt(flag,name){ if(ST.flags[flag]) return; ST.flags[flag]=1;
 ACT.all["look:matin"]=async()=>{ await say(ME(),ITEMS.matin.look); await neuerOrt("lutetiaAdr","Hotel Lutetia"); };
 
 /* ================= Paris: echte Laufzyklen für Passanten, lebendige Statisten ================= */
-function sheetFrame(spr,s,fr,x,y,flip){ const want=76*s; let L=SPR_LV[0]; for(const v of SPR_LV) if(v<=76&&Math.abs(v-want)<Math.abs(L-want)) L=v; const im=img("spr_"+spr+"@"+L); if(!im.complete||!im.width) return false;
+function sheetFrame(spr,s,fr,x,y,flip){ const K=1.0, want=76*s*K; let L=SPR_LV[0]; for(const v of SPR_LV) if(Math.abs(v-want)<Math.abs(L-want)) L=v; const im=img("spr_"+spr+"@"+L); if(!im.complete||!im.width) return false; const yy=y;
  const FW=Math.round(im.width/NFR), FH=im.height; g.save(); g.imageSmoothingEnabled=false; g.fillStyle="rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(Math.round(x),Math.round(y),Math.round(7*s),2,0,0,7); g.fill();
- if(flip){ g.translate(Math.round(x)*2,0); g.scale(-1,1); } g.drawImage(im,fr*FW,0,FW,FH,Math.round(x-FW/2),Math.round(y-FH+2),FW,FH); g.restore(); return true; }
+ if(flip){ g.translate(Math.round(x)*2,0); g.scale(-1,1); } g.drawImage(im,fr*FW,0,FW,FH,Math.round(x-FW/2),Math.round(yy-FH+2),FW,FH); g.restore(); return true; }
 { const _wp=walkersProps; walkersProps=function(list,now){ const RWd=roomW(); const out=[]; const old=[];
-  list.forEach(p=>{ if(!p.s){ old.push(p); return; } const span=RWd+60, t=now/1000, d=t*p.v+p.o; let x=((d)%span+span)%span-30; if(p.dir<0) x=RWd-x; const s=roomScale(p.y); const fr=Math.floor(d/(6.2*s))%8;
-   out.push({y:p.y,f:()=>{ sheetFrame(p.s,s,fr,x,p.y,p.dir<0); }}); });
+  list.forEach(p=>{ if(!p.s){ old.push(p); return; } const span=RWd+60, t=now/1000, d=t*p.v*2.3+p.o; let x=((d)%span+span)%span-30; if(p.dir<0) x=RWd-x; const s=roomScale(p.y); const fr=Math.floor(d/(6.2*s))%8;
+   WALKP.push([x,p.y]); out.push({y:p.y,f:()=>{ sheetFrame(p.s,s,fr,x,p.y,p.dir<0); }}); });
   return out.concat(_wp(old,now)); }; }
+/* Tauben weichen Passanten aus: kurz auffliegen und ein Stück weiter landen */
+let WALKP=[], WALKP_T=0;
+{ const _tp=taubenProps; taubenProps=function(key,base,now){ if(ST.flags[key]===1) return _tp(key,base,now);
+  const ws=WALKP.slice(); if(now-WALKP_T>40){ WALKP_T=now; WALKP=[]; }
+  const me=actors.me; if(me) ws.push([me.x,me.y]);
+  return base.map((b,i)=>({y:b[1],f:()=>{ let best=99,dx=0; for(const w of ws){ const ddx=b[0]-w[0], ddy=Math.abs(b[1]-w[1]); if(ddy<12&&Math.abs(ddx)<best){ best=Math.abs(ddx); dx=ddx; } }
+   if(best<22){ const k=(22-best)/22, sgn=dx>=0?1:-1; spr76("pr_tflug"+((Math.floor(now/80)+i)%4),b[0]+sgn*k*20,b[1]-k*14,1,{flip:sgn<0}); return; }
+   const peck=Math.floor(now/(420+i*70)+i)%5===0; spr76("pr_taube"+(i%5),b[0]+(peck?1:0),b[1]+(peck?1:0),1,{flip:b[2]}); }})); }; }
 { const _sp=standersProps; standersProps=function(list){ return list.map((p,i)=>({y:p.y,f:()=>{ const now=performance.now(), t=now/1000; const s=roomScale(p.y);
   if(p.s){ const ph=(t+i*1.7)%7; const fr=ph<5?10:(ph<6?8:10); sheetFrame(p.s,s,fr,p.x,p.y,ph>=5&&ph<6?!p.flip:p.flip); return; }
   const br=Math.floor((t*0.9+i*0.7)%3)===0?1:0; const turn=((t+i*2.3)%9)>7.5; spr76(p.n,p.x,p.y+1-br*0.5,s,{flip:turn?!p.flip:p.flip}); }})); }; }
