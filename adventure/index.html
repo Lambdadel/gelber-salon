@@ -3029,6 +3029,11 @@ async function lichtAus(){ const F=ST.flags; F.dunkel=1; addItem("sicherung"); F
 async function souffleurkasten(){ const F=ST.flags; F.manuGesehen=1;
  await narr("Ich klettere die Leiter hinauf, drücke die Falltür auf und krieche im Dunkeln an der Bühnenkante entlang. Meine Hand findet Holz, ein Pult – und Leinen.");
  const r=await souffleurPuz(); if(!r) { F.manuGesehen=0; return; }
+ if(r==="brennen"&&!(F.berichtGen||F.anselmeLicht||ST.inv.includes("rollenheft")||ST.inv.includes("helexemplar")||F.brennVersuch)){ F.brennVersuch=1;
+  await narr("Ich halte die Flamme an das Papier. Es kräuselt sich, schwärzt sich – und glättet sich wieder. Die Seiten blättern von selbst um, zu einer Stelle, an der mein Name steht.");
+  await narr("Niemand hat mir gesagt, wie man dieses Buch vernichtet. Ich weiß nur, dass es nicht will.");
+  if(!await skill("Willenskraft",45)){ await sanity(roll(2,6)); await narr("Ich lasse das Streichholz fallen. Meine Finger zittern. Noch einmal. Ich muss es noch einmal versuchen."); F.manuGesehen=0; return souffleurkasten(); }
+  await narr("Ich zwinge die Flamme zurück auf das Papier und halte sie dort, bis meine Fingerkuppen Blasen werfen."); await sanity(roll(1,3)); }
  if(r==="brennen"){ F.manuBrennt=1; F.spielEnde=1; F.endeTyp=1;
   await narr("Das Papier fängt sofort, als hätte es darauf gewartet. Für einen Moment sehe ich im Feuerschein Worte über die Seiten laufen, die eben noch nicht da waren. Dann ist es nur Asche.");
   await narr("Es ist, als würde jemand ein Buch zuschlagen. Der Wind bricht ab. Die Sonnen verlöschen. Da, wo eben noch ein See war, ist nur eine staubige Holzwand mit einem Riss darin.");
@@ -3046,6 +3051,12 @@ function fluchtText(){ const F=ST.flags, w=F.flucht;
  else if(F.colTrust&&F.colVerrat) a.push("Am Pont de Sèvres steht niemand. Nur eine Zigarette, noch warm, auf dem Geländer.");
  if(F.bumm) a.push("Hinter uns brennt die Villa. Le Matin wird von Anarchisten schreiben, von vierzig Toten, vom schlimmsten Anschlag seit dem Krieg.");
  else if(F.bombeAus) a.push("Die Bombe liegt noch unter der Bühne, entschärft. Niemand wird je erfahren, wie nah es war.");
+ const drei=F.blasserName||F.boiWarm&&ST.inv.includes("foto3");
+ if(F.manuBrennt&&drei) a.push("Von den Blassen erholen sich drei. Ninon, Théo und Paul liegen eine Woche im Hôpital Cochin; dann kehren sie in die Rue de la Gaîté zurück. Madame Boissard hat die Zimmer nicht vermietet.");
+ else if(F.manuBrennt) a.push("Die Blassen haben keine Namen, als man sie abholt. Niemand fragt nach ihnen. In der Rue de la Gaîté vermietet eine Witwe drei Dachzimmer neu.");
+ else if(drei) a.push("Ich kenne die Namen von drei Blassen: Ninon, Théo, Paul. Ich schreibe sie auf, damit wenigstens jemand sie behält.");
+ if(ST.inv.includes("theobrief")) a.push(F.manuBrennt?"Théos Brief schicke ich doch nach Lille. Mit einem zweiten Blatt, auf dem steht, dass er lebt.":"Théos Brief nach Lille schicke ich nie ab.");
+ if(F.brunNeun&&F.manuBrennt) a.push("Anatole Brun malt wieder. Auf jedem Bild stehen acht Figuren. Er zählt sie jeden Morgen nach.");
  if(F.filmWeg) a.push("Oberles Film ist verbrannt. Was er gesehen hat, sieht niemand mehr.");
  else a.push("Oberles Filmkoffer ist verschwunden. Im Frühjahr läuft in einem Berliner Kino ein Film ohne Titel. Nach der dritten Vorstellung schließt das Kino, weil niemand mehr hinausgeht.");
  return a.join("\n\n"); }
@@ -4266,7 +4277,8 @@ ROOMS.gaite={bg:"gaite",music:"keller",musvol:0.45,name:"Rue de la Gaîté 14 ·
  walk:[[70,143],[478,143],[478,108],[440,104],[60,104],[48,118]], scale:[104,0.8,144,1.0],
  actors:{boissard:{spr:"boissard",x:136,y:112,face:"front",name:"Madame Boissard",col:"#d8d0e0"}},
  hot:[
-  {id:"treppe",n:"Treppe hinunter",r:[0,10,64,130],walk:[56,124],face:"left",exit:true},
+  {id:"dachtreppe",n:"Stiege zum Dachboden",r:[0,10,64,100],walk:[60,112],face:"left"},
+  {id:"treppe",n:"Treppenhaus hinunter",r:[0,100,44,144],walk:[56,128],face:"left",exit:true},
   {id:"t1",n:"Zimmer 1",r:[84,16,120,102],walk:[102,108],face:"back"},
   {id:"t2",n:"Zimmer 2",r:[158,20,194,102],walk:[176,108],face:"back"},
   {id:"t3",n:"Zimmer 3",r:[224,28,256,100],walk:[240,108],face:"back"},
@@ -4280,7 +4292,9 @@ async function gTuer(n,x){ await walkTo(x,108); setFace("me","back");
  if(!ST.inv.includes("pensionschl")&&!ST.flags["gz"+n]){ sfx("klick"); return say(ME(),"Abgeschlossen. Madame Boissard hat die Schlüssel am Gürtel."); }
  ST.flags["gz"+n]=1; sfx("knarr"); await tick(0); return true; }
 ACT.gaite={
- "use:treppe":()=>stadtplan(), "look:treppe":()=>say(ME(),"Die Treppe hinunter, fünf Stockwerke. Im Licht der Glühbirne sehe ich Fußspuren im Staub – nackte Füße, nur abwärts."),
+ "use:treppe":()=>stadtplan(), "look:treppe":()=>say(ME(),"Hinter dem Geländer geht es das Treppenhaus hinunter, fünf Stockwerke. Im Licht der Glühbirne sehe ich Fußspuren im Staub – nackte Füße, nur abwärts."),
+ "look:dachtreppe":()=>say(ME(),"Eine steile Stiege hinauf zum Dachboden. Im Staub auf den Stufen: Fußspuren nackter Füße – sie kommen von oben herunter."),
+ "use:dachtreppe":async()=>{ await walkTo(60,112); setFace("me","left"); await narr("Ich steige ein paar Stufen hinauf. Die Luke zum Dachboden ist mit einem neuen Vorhängeschloss gesichert. Dahinter: nichts als Taubengurren – und, ganz kurz, ein Summen."); },
  "look:luke":()=>say(ME(),"Ein Dachfenster. Regen. Dahinter, zwischen den Schornsteinen, ein Himmel, der zu tief hängt."),
  "look:t1":()=>say(ME(),"Tür 1. Ninon Valère, steht auf einem Kärtchen."),"look:t2":()=>say(ME(),"Tür 2. Paul Ressac."),"look:t3":()=>say(ME(),"Tür 3. Kein Name, nur ein gelber Fingerabdruck auf der Klinke."),"look:t4":()=>say(ME(),"Tür 4. Théo Marchal."),
  "open:t1":async()=>{ if(!await gTuer(1,102)) return; await narr("Zimmer 1. Das Bett gemacht, die Laken glatt gezogen, als hätte seit Monaten niemand darin gelegen. Staub auf der Fensterbank. Ein Paar Ballettschuhe unter dem Stuhl, ordentlich nebeneinander."); },
@@ -4302,7 +4316,7 @@ ACT.gaite={
  "look:boissard":()=>say(ME(),"Die Wirtin. Sechzig, Witwe, ein Schlüsselbund wie eine Waffe. Sie mustert mich, als schuldete ich ihr Miete."),
  "talk:boissard":()=>talkBoissard()};
 ["t1","t2","t3","t4"].forEach(t=>{ ACT.gaite["use:"+t]=ACT.gaite["open:"+t]; ACT.gaite["use:"+t+":pensionschl"]=ACT.gaite["open:"+t]; });
-ACT.gaite["use:wc"]=ACT.gaite["open:wc"]; ACT.gaite["use:kammer"]=ACT.gaite["open:kammer"];
+ACT.gaite["use:wc"]=ACT.gaite["open:wc"]; ACT.gaite["open:dachtreppe"]=ACT.gaite["use:dachtreppe"]; ACT.gaite["use:kammer"]=ACT.gaite["open:kammer"];
 ACT.gaite["give:boissard:foto3"]=async()=>{ const war=ST.flags.boiWarm; ST.flags.boiWarm=1; await say("boissard","„Ninon …“ Ihr Mund wird weich. „Sie hat mir Suppe gebracht, als ich krank war. Kein Mieter bringt Suppe.“"); await say("boissard","„Wenn Sie sie finden – sagen Sie ihr, das Zimmer ist noch da.“"); };
 ACT.gaite["give:boissard:theobrief"]=async()=>{ await say("boissard","„Seine Mutter wohnt in Lille. Ich schicke ihn ab.“ Sie zögert. „Nein. Behalten Sie ihn. Sie soll das nicht lesen.“"); };
 async function talkBoissard(){ const F=ST.flags;
