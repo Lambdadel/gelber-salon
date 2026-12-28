@@ -100,6 +100,12 @@ steps(['Mit <b>Madame Picard</b> (Fischstand) reden: „Gibt es einen Zweitschl�
  'Picard nach einem <b>Fisch für die Katze</b> fragen: Sardine.','Die Sardine der Katze geben – sie springt herunter und verschwindet.',
  'Den <b>Blumentopf</b> anheben: Ladenschlüssel. Ladentür benutzen.'])
 p('Über den Stadtplan erreicht man außerdem: Gare Montparnasse (Zeitungsjunge: Le Matin), Quai der Bouquinisten und das Théâtre de l\'Œuvre (Portier).')
+h2('Optional: Café La Rotonde und die leeren Zimmer')
+steps(['Über den Stadtplan ins <b>Café La Rotonde</b> (Montparnasse). Die <b>Serviette</b> mit den Türmen vom mittleren Tisch nehmen („Carcosa, vu de la loge“).',
+ 'Mit <b>Anatole Brun</b> reden: Charme (oder nach der Probe fragen) → „Ich habe <b>neun</b> Schauspieler gezählt.“ Nach den Schauspielern fragen → Adresse <b>Rue de la Gaîté 14</b> (neuer Ort auf dem Stadtplan).',
+ 'In der Pension mit <b>Madame Boissard</b> reden: Mitleid (Psychologie) oder Geld (Überreden) → <b>Schlüssel der Pension</b>. Danach erzählt sie von der Nacht zum 21. Juni.',
+ 'Zimmer 2: Spiegel „Avez-vous vu le Signe Jaune?“ · Zimmer 3: gelbe Handabdrücke, Theaterzettel mit neun Rollen und das <b>Foto der drei</b> · Zimmer 4: Verborgenes erkennen (schwer) → <b>Théos Brief</b> · Waschraum: acht Zahnbürsten.'])
+n('Das Foto kann man im Theater einem der Blassen zeigen (Gib/Benutze): Paul Ressac reagiert für einen Moment.')
 h2('Buchladen: das Regal-Rätsel (HASTUR)')
 steps(['Auf der Theke den <b>Umschlag</b> nehmen: Févriers Zettel mit sechs Regeln.','Die <b>Lücke im Regal</b> benutzen: sechs Bände, je zwei anklicken zum Tauschen. Unten „Zettel lesen“ zeigt die Regeln.'])
 box('<b>Herleitung:</b> (1) Der blaue Band (Bierce) steht ganz links → Platz 1. (2) Der rote (Baudelaire) direkt daneben → Platz 2. (5) Der braune (Hugo) lehnt an einer Seitenwand – links ist besetzt, also <b>Platz 6</b>. Übrig sind Platz 3–5 für Poe, Chambers, Nerval. (3) Chambers folgt direkt auf Poe und (4) Nerval steht rechts von Chambers → Poe 3, Chambers 4, Nerval 5.<br/><b>Reihenfolge: Bierce · Baudelaire · Poe · Chambers · Nerval · Hugo</b>. Auf den Rücken leuchten die Buchstaben <b>H A S T U R</b>.')
@@ -137,6 +143,7 @@ table([['Ort','Was es dort gibt'],
  ['Arbeitszimmer','Tür mit der <b>Haarnadel</b> öffnen (Schließtechnik). Schreibtisch: <b>Brieföffner</b> und <b>Notizblock</b>. Sekretär: mit Schließtechnik oder Brieföffner (laut!) öffnen → <b>Telegramm</b> und <b>Probenplan</b>. Schublade: Grammophonnadel und Platte ohne Etikett → Nadel und Platte ins Grammophon: Hélène singt Cassildas Lied.'],
  ['Notizblock + Bleistift','Kombinieren: <b>Durchreibung</b> – „Textbuch bleibt im Souffleurkasten … Schlüssel zur Theatertür: Henri, linke Brusttasche“.'],
  ['Kerze + Streichhölzer','<b>Brennende Kerze</b>. Im Wintergarten über den <b>Teich</b> halten: Auf dem Grund glänzt der <b>Ehering</b>. In den Teich waten und ihn herausholen („S. à H. 1901“).'],
+ ['Neue Ecken','Salon: <b>Flügel</b> spielen (Cassildas Lied), gelber Band im Regal · Halle: <b>Standuhr</b> öffnen (Verborgenes erkennen) – Strichlisten bis 23:30 · Speisesaal: im <b>Spiegel</b> sitzt ein dreizehnter Gast; rechts die Durchreiche zur Küche · Auffahrt: die <b>Limousine</b> (Fahrtenbuch „Gäste aus Carcosa“).'],
  ['Salon','Vautrin den Ehering zeigen (er verliert kurz die Fassung); Hélènes Tagebuch ist in Kapitel 6 der Schlüssel zum Ende „Hélène“. Rechts geht es in den <b>Speisesaal</b>.']],[38*mm,127*mm])
 h2('Wirtschaftsflügel, Obergeschoss und Keller')
 p('Die linke Tür der Halle führt in die <b>Küche</b>. Mit <b>K</b> (oder „◈ Karte“ oben) öffnet sich in der Villa eine Übersichtskarte mit Erdgeschoss, Obergeschoss und Keller; besuchte Räume sind beschriftet.')
@@ -149,6 +156,7 @@ table([['Ort','Was es dort gibt'],
  ['Gästezimmer / Bad','Madame Duclos’ Briefe „Bald, Henri. Am Samstag.“ · Die Wanne ohne Boden, der Spiegel: „Folge ihm nicht.“'],
  ['Dachboden','Leiter am Flurende. Werkzeugtaschen „L. ROUX“; die <b>Bauzeichnungen</b> zeigen Sicherungsraum, Falltür und den Tunnel hinter dem Weinkeller.'],
  ['Kellergang','Türen: Probebühne (Regiebuch: „Er kam von selbst“), <b>Kulissenlager</b>, <b>Sicherungsraum</b>, Weinkeller (Gitter: Kellerschlüssel, Haarnadel oder von innen), Gang zur Unterbühne.'],
+ ['Kulissenlager+','Die <b>Requisitentruhe</b> öffnen: Programmheft von 1895, dieselben Rollen. Leiter und Thronsaal-Leinwand zum Ansehen.'],
  ['Kulissenlager','Zwei tote Bühnenarbeiter. Lucien Roux’ Jacke durchsuchen → <b>Mitgliedsbuch</b> mit Foto: Colettes Bruder. Das Buch Colette <b>geben</b> → sie vertraut dir sofort (leichteres Überreden bei Louis).']],[38*mm,127*mm])
 h1('Kapitel 5 · Der Wintergarten (22:40–23:00)')
 bullets(['Madame Duclos steht im Teich und wird herausgeholt. Mit ihr reden: Um 23:50 erscheint der Fremde, und der <b>Souffleur lässt das Buch nur los, wenn das Licht ausgeht</b>.',

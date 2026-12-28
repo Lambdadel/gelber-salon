@@ -4164,7 +4164,7 @@ Object.assign(ITEMS,{
  pensionschl:{n:"Schlüssel der Pension",icon:"schluessel",look:"Ein Ring mit vier kleinen Messingschlüsseln, nummeriert 1 bis 4. Madame Boissards Schlüssel zu den Dachzimmern."},
  foto3:{n:"Foto der drei",icon:"theaterzettel",look:"Ein Foto: zwei junge Männer und eine Frau vor der Rotonde, lachend. Hinten: „Ninon, Théo, Paul – juin 1925“. Gesichter, die ich wiedererkennen würde."},
  theobrief:{n:"Théos Brief",icon:"brief",look:"„Maman, wir proben etwas Wunderbares. Am Ende des zweiten Akts nimmt er die Maske ab, und dann sind wir alle frei.“ Nie abgeschickt."}});
-PARISORTE.push({k:"rotonde",n:"Café La Rotonde",x:96,y:132,pos:[24,134],face:"right"},{k:"gaite",n:"Rue de la Gaîté 14",x:60,y:162,pos:[40,130],face:"right",when:()=>!!ST.flags.gaiteAdr});
+PARISORTE.push({k:"rotonde",n:"Café La Rotonde",x:120,y:124,pos:[24,134],face:"right"},{k:"gaite",n:"Rue de la Gaîté 14",x:60,y:162,pos:[40,130],face:"right",when:()=>!!ST.flags.gaiteAdr});
 { const _sp=stadtplanPuz; const all=PARISORTE.slice(); stadtplanPuz=function(){ PARISORTE.length=0; all.forEach(o=>{ if(!o.when||o.when()) PARISORTE.push(o); }); return _sp(); }; }
 
 ROOMS.rotonde={bg:"rotonde",music:"paris",musvol:0.7,name:"Café La Rotonde",w:480,
