@@ -2106,7 +2106,7 @@ ROOMS.mouffetard={get bg(){ return ST&&ST.flags.ladenOffen?"mouffetard_offen":"m
   {id:"obst",n:"Gemüsestand",r:[420,56,460,116],walk:[440,122],face:"back"},{id:"saeule",n:"Litfaßsäule",r:[460,20,480,128],walk:[462,130],face:"right"},
   {id:"picard",n:"Madame Picard",actor:"picard",walk:[84,126],face:"left"}],
  under(now){ if(!ST.flags.laterneAus){ const fl=0.10+0.04*Math.sin(now/170)+0.03*Math.random(); g.fillStyle=`rgba(255,210,120,${fl})`; g.beginPath(); g.ellipse(300,28,16,14,0,0,7); g.fill(); g.fillStyle=`rgba(255,200,110,${fl*0.6})`; g.fillRect(286,120,30,20); } else { g.fillStyle="rgba(10,14,30,.5)"; g.fillRect(292,18,16,20); } },
- props(now){ const o=[...walkersProps([{n:"pr_pass2",y:131,v:11,o:100,dir:1},{n:"pr_pass1",y:141,v:14,o:10,dir:-1}],now)]; const K=ST.flags; if(!K.katzeWeg&&!K._katzeSpringt) o.push({y:96,f:()=>prop("pr_katze",228,98)}); return o; },
+ props(now){ const o=[...walkersProps([{s:"pass_arb",y:131,v:11,o:100,dir:1},{s:"pass_dame",y:141,v:10,o:10,dir:-1},{s:"pass_herr",y:126,v:8,o:300,dir:-1}],now)]; const K=ST.flags; if(!K.katzeWeg&&!K._katzeSpringt) o.push({y:96,f:()=>prop("pr_katze",228,98)}); return o; },
  enter:async()=>{ if(ST.flags.parisIntro) return; ST.flags.parisIntro=1;
   await narr("Paris, Samstag, 17. Oktober 1925. Rue Mouffetard, kurz nach zehn Uhr morgens. Es nieselt.");
   await say(ME(),line({hale:"Le Chat Noir. Févriers Laden. Er sieht aus, als hätte ihn seit Tagen niemand mehr geöffnet.",marchand:"Die Mouffe. Hier habe ich mit sechzehn gesungen, für Kleingeld und Kastanien. Der Buchladen war damals schon alt.",morrow:"Rollläden halb unten, kein Licht. Sieht nicht nach einem Laden aus, der Kunden erwartet.",albers:"Der Absender des Briefes. Wenn Février noch lebt, ist er der einzige, der weiß, was Henry gelesen hat.",ashby:"Was für eine Fassade. Das Grün ist genau die Farbe von altem Kupfer, kurz bevor es zu Gift wird."}));
@@ -2434,8 +2434,8 @@ ROOMS.gare={bg:"gare",music:"paris",musvol:0.8,name:"Gare Montparnasse · Vorpla
   {id:"taxi",n:"Taxis",r:[230,62,296,98],walk:[262,112],face:"back"},
   {id:"weiter",n:"Zum Stadtplan",r:[310,104,320,144],walk:[314,130],face:"right",exit:true},
   {id:"junge",n:"Zeitungsjunge",actor:"junge",walk:[92,126],face:"left"}],
- props(now){ return [...walkersProps([{n:"pr_pass1",y:126,v:16,o:0,dir:1},{n:"pr_pass2",y:139,v:13,o:170,dir:-1}],now),
-  ...standersProps([{n:"pr_crowd3",x:250,y:110},{n:"pr_crowd0",x:206,y:107,flip:1}]), ...taubenProps("tauben1",[[156,122,0],[164,124,1],[172,121,0],[182,125,1],[192,122,0]],now)]; },
+ props(now){ return [...walkersProps([{s:"pass_herr",y:126,v:9,o:0,dir:1},{s:"pass_arb",y:139,v:13,o:170,dir:-1},{s:"pass_dame",y:132,v:10,o:330,dir:1},{s:"pass_arb",y:121,v:12,o:520,dir:1}],now),
+  ...standersProps([{n:"pr_crowd3",x:250,y:110},{n:"pr_crowd0",x:206,y:107,flip:1},{s:"pass_dame",x:118,y:112},{s:"pass_herr",x:286,y:118,flip:1}]), ...taubenProps("tauben1",[[156,122,0],[164,124,1],[172,121,0],[182,125,1],[192,122,0]],now)]; },
  enter:async()=>{ if(ST.flags.gareIntro) return; ST.flags.gareIntro=1;
   await narr("Paris, Samstag, 17. Oktober 1925. Gare Montparnasse, kurz nach zehn. Es nieselt.");
   await say(ME(),line({hale:"Paris. Ich war seit dem Krieg nicht mehr hier. Die Stadt hat sich erholt. Ich bin mir nicht sicher, ob ich es habe.",marchand:"Paris! Wie der Regen hier riecht – nach Kaffee und nassem Stein. Ich bin zu Hause und doch nicht.",morrow:"Taxis, Tauben, Zeitungsjungen. Und irgendwo da draußen ein Buchhändler, der seit Tagen kein Licht macht.",albers:"Février, Rue Mouffetard. Wenn ich mich recht erinnere, ist das nicht weit. Ein Blick auf den Stadtplan wird helfen.",ashby:"Paris im Regen. Wer das malen will, braucht kein Gelb. Nur Grau, tausend Sorten Grau."}));
@@ -2475,8 +2475,8 @@ ROOMS.quai={bg:"quai",music:"paris",musvol:0.8,name:"Quai des Grands-Augustins",
   {id:"laterne",n:"Laterne",r:[290,8,306,114],walk:[288,120],face:"right"},
   {id:"weiter",n:"Zum Stadtplan",r:[0,104,8,144],walk:[6,130],face:"left",exit:true},
   {id:"gaspard",n:"Bouquinist",actor:"gaspard",walk:[156,126],face:"left"}],
- props(now){ return [...walkersProps([{n:"pr_pass2",y:128,v:12,o:40,dir:1},{n:"pr_pass1",y:140,v:15,o:220,dir:-1}],now),
-  ...standersProps([{n:"pr_crowd1",x:270,y:112,flip:1}]), ...taubenProps("tauben2",[[220,126,1],[230,128,0],[240,125,1],[250,129,0],[258,127,1]],now)]; },
+ props(now){ return [...walkersProps([{s:"pass_dame",y:128,v:10,o:40,dir:1},{s:"pass_herr",y:140,v:9,o:220,dir:-1},{s:"pass_arb",y:134,v:13,o:420,dir:-1}],now),
+  ...standersProps([{n:"pr_crowd1",x:270,y:112,flip:1},{s:"pass_arb",x:96,y:116}]), ...taubenProps("tauben2",[[220,126,1],[230,128,0],[240,125,1],[250,129,0],[258,127,1]],now)]; },
  enter:async()=>{ if(ST.flags.quaiIntro) return; ST.flags.quaiIntro=1;
   await narr("Die grünen Kästen der Bouquinisten entlang der Seine. Bücher, Stiche, alte Karten – und ein alter Mann, der so aussieht, als hätte er sie alle gelesen."); }};
 ACT.quai={
@@ -2513,7 +2513,7 @@ ROOMS.theater={bg:"theater",music:"laden",musvol:0.6,name:"Vor dem Théâtre de 
   {id:"cafe",n:"Café-Terrasse",r:[268,22,320,106],walk:[286,116],face:"right"},
   {id:"weiter",n:"Zum Stadtplan",r:[0,112,8,144],walk:[6,130],face:"left",exit:true},
   {id:"portier",n:"Portier",actor:"portier",walk:[212,126],face:"right"}],
- props(now){ return [...walkersProps([{n:"pr_pass1",y:134,v:14,o:90,dir:1}],now), ...standersProps([{n:"pr_crowd2",x:292,y:110,flip:1}])]; },
+ props(now){ return [...walkersProps([{s:"pass_arb",y:134,v:13,o:90,dir:1},{s:"pass_dame",y:128,v:10,o:300,dir:-1}],now), ...standersProps([{n:"pr_crowd2",x:292,y:110,flip:1}])]; },
  enter:async()=>{ if(ST.flags.theaterIntro) return; ST.flags.theaterIntro=1;
   await narr("Ein schmaler Bau mit Glasdach über dem Eingang. Die Türen sind geschlossen. Am Bühneneingang steht ein Portier und tut so, als bewache er etwas."); }};
 ACT.theater={
@@ -4303,18 +4303,18 @@ ACT.gaite={
  "talk:boissard":()=>talkBoissard()};
 ["t1","t2","t3","t4"].forEach(t=>{ ACT.gaite["use:"+t]=ACT.gaite["open:"+t]; ACT.gaite["use:"+t+":pensionschl"]=ACT.gaite["open:"+t]; });
 ACT.gaite["use:wc"]=ACT.gaite["open:wc"]; ACT.gaite["use:kammer"]=ACT.gaite["open:kammer"];
-ACT.gaite["give:boissard:foto3"]=async()=>{ await say("boissard","„Ninon …“ Ihr Mund wird weich. „Sie hat mir Suppe gebracht, als ich krank war. Kein Mieter bringt Suppe.“"); await say("boissard","„Wenn Sie sie finden – sagen Sie ihr, das Zimmer ist noch da.“"); };
+ACT.gaite["give:boissard:foto3"]=async()=>{ const war=ST.flags.boiWarm; ST.flags.boiWarm=1; await say("boissard","„Ninon …“ Ihr Mund wird weich. „Sie hat mir Suppe gebracht, als ich krank war. Kein Mieter bringt Suppe.“"); await say("boissard","„Wenn Sie sie finden – sagen Sie ihr, das Zimmer ist noch da.“"); };
 ACT.gaite["give:boissard:theobrief"]=async()=>{ await say("boissard","„Seine Mutter wohnt in Lille. Ich schicke ihn ab.“ Sie zögert. „Nein. Behalten Sie ihn. Sie soll das nicht lesen.“"); };
 async function talkBoissard(){ const F=ST.flags;
- await say("boissard","„Zimmer sind keine frei. Und ich gebe keine Auskunft über meine Mieter.“");
+ F.boiN=(F.boiN||0)+1; if(F.boiWarm) await say("boissard",F.boiN%2?"„Ja? Haben Sie etwas über meine drei gehört?“":"„Sie schon wieder. Kommen Sie herein, es zieht.“"); else if(F.boiN===1) await say("boissard","„Zimmer sind keine frei. Und ich gebe keine Auskunft über meine Mieter.“"); else await say("boissard",F.boiN>3?"Sie verschränkt die Arme. „Ich habe Nein gesagt. Beim dritten Mal hole ich den Concierge.“":"„Sie schon wieder. Meine Antwort ist dieselbe.“");
  const opts=[{t:"Ninon, Théo und Paul – wann haben Sie die drei zuletzt gesehen?",k:"wann"}];
  if(!F.boiSchl) opts.push({t:"(Mitleid) Ihre Mieter sind in Gefahr, Madame. Ich will sie finden.",k:"mitleid"});
  if(!F.boiSchl&&!tried("boiGeld")) opts.push({t:"(Überreden) Für Ihre Mühe, Madame … (Geld zeigen)",k:"geld"});
  opts.push({t:"Wer bezahlt die Miete?",k:"miete"}); opts.push({t:"Verzeihen Sie die Störung.",k:"bye"});
  const k=await choose(opts);
- if(k==="wann"){ await say("boissard","„In der Nacht zum 21. Juni. Alle drei gleichzeitig, ohne Koffer.“");
+ if(k==="wann"){ if(!F.boiWarm){ await say("boissard","„Das geht Sie nichts an.“ Sie mustert mich. „Sind Sie von der Polizei? Nein. Dann erst recht nicht.“"); ST.asked&&delete ST.asked["Ninon, Théo und Paul – wann haben Sie die drei zuletzt gesehen?"]; return; } await say("boissard","„In der Nacht zum 21. Juni. Alle drei gleichzeitig, ohne Koffer.“");
   if(F.boiWarm){ await say("boissard","„Sie sind die Treppe hinunter, ganz langsam, barfuß. Und sie haben gesungen. Ich habe die Melodie seitdem jede Nacht im Ohr.“"); note("Madame Boissard: Die drei gingen in der Nacht zum 21. Juni barfuß und singend die Treppe hinunter."); } return; }
- if(k==="miete"){ await say("boissard","„Ein Herr aus Saint-Cloud. Im Voraus, jeden Monat, durch einen Boten.“"); await say("boissard","„Als kämen sie zurück. Ich will die Zimmer endlich wieder vermieten. Und dass niemand mehr singt.“"); note("Die Miete der drei zahlt seit Juli ein Herr aus Saint-Cloud im Voraus – Vautrin hält die Zimmer."); return; }
+ if(k==="miete"){ if(!F.boiWarm){ await say("boissard","„Bezahlt wird pünktlich. Mehr müssen Sie nicht wissen.“"); delete ST.asked["Wer bezahlt die Miete?"]; return; } await say("boissard","„Ein Herr aus Saint-Cloud. Im Voraus, jeden Monat, durch einen Boten.“"); await say("boissard","„Als kämen sie zurück. Ich will die Zimmer endlich wieder vermieten. Und dass niemand mehr singt.“"); note("Die Miete der drei zahlt seit Juli ein Herr aus Saint-Cloud im Voraus – Vautrin hält die Zimmer."); return; }
  if(k==="mitleid"||k==="geld"){ const ok=k==="geld"?await skillOnce("boiGeld","Überreden",60):await skill("Psychologie",{albers:70,hale:50}[ST.char]||40);
   if(!ok){ await say("boissard","„Das sagen alle. Die Polizei hat es auch gesagt, und dann ist sie gegangen.“"); await tick(1); return; }
   F.boiWarm=1; F.boiSchl=1; addItem("pensionschl"); await say("boissard","„… Sehen Sie selbst nach. Aber fassen Sie nichts an. Und wenn Sie singen hören – gehen Sie nicht dem Gesang nach.“");
@@ -5243,6 +5243,7 @@ function drawExitMarks(now){ if(OPT.marks===0||mode!=="play"||dlg) return; const
 
 /* ================= Besondere Leerlauf-Animationen wichtiger Figuren ================= */
 const IDLE_ANIM={
+ boissard:[[null,2400],["arme",2600],[null,1400],["schluessel",2200]],
  pembroke:[[null,2600],["haende",1800],[null,1400],["augen",1600]],
  hobbs:[[null,2800],["tuch",2000],[null,1500],["schluessel",1800]],
  barlow:[[null,2000],["pfeife",2600],[null,1200],["akte",2400]],
@@ -5297,6 +5298,12 @@ Object.assign(ROOMS.yard,{ walk:[[2,144],[478,144],[478,104],[444,100],[424,96],
 Object.assign(ROOMS.highgate,{ walk:[[2,112],[100,112],[104,121],[284,124],[282,100],[272,90],[236,86],[230,80],[268,78],[284,88],[292,112],[318,112],[318,143],[2,143]], scale:[78,0.36,144,1.0],
  obj:[{p:[[204,118],[204,94],[282,92],[284,112],[270,118]],y:118}] });
 ROOMS.highgate.hot.forEach(h=>{ if(h.id==="stelle") h.walk=[250,82]; if(h.id==="summer") h.walk=[240,84]; });
+umbau("rotonde",{bg:"rotonde2",w:480,
+ walk:[[2,143],[478,143],[478,126],[440,124],[398,114],[394,92],[160,92],[142,100],[96,100],[60,98],[42,104],[2,106]], scale:[82,0.48,144,1.0],
+ obj:[{p:[[94,94],[94,70],[136,70],[136,94]],y:94}],
+ hot:{tuer:{r:[0,0,42,106],walk:[24,116],face:"left"},fenster:{r:[44,0,160,64],walk:[100,104],face:"back"},bilder:{r:[176,0,396,48],walk:[280,98],face:"back"},
+  serviette:{r:[236,54,254,62],walk:[246,96],face:"back"},tische:{r:[96,52,370,92],walk:[220,98],face:"back"},bar:{r:[398,40,480,124],walk:[420,130],face:"right"},brun:{walk:[160,106],face:"left"}},
+ actors:{brun:{x:136,y:104,face:"front"}}, go:{"*":[24,118]}});
 
 addAmb("club",[{t:"fire",x:238,y:84,w:18}]);
 addAmb("salon",[{t:"fire",x:143,y:84,w:16}]);
@@ -5359,12 +5366,24 @@ async function neuerOrt(flag,name){ if(ST.flags[flag]) return; ST.flags[flag]=1;
  (window.PARISORTE_ALL||[]).forEach(o=>{ if(W[o.k]){ const old=o.when; o.when=()=>W[o.k]()&&(!old||old()); } }); })();
 ACT.all["look:matin"]=async()=>{ await say(ME(),ITEMS.matin.look); await neuerOrt("lutetiaAdr","Hotel Lutetia"); };
 
+/* ================= Paris: echte Laufzyklen für Passanten, lebendige Statisten ================= */
+function sheetFrame(spr,s,fr,x,y,flip){ const want=76*s; let L=SPR_LV[0]; for(const v of SPR_LV) if(v<=76&&Math.abs(v-want)<Math.abs(L-want)) L=v; const im=img("spr_"+spr+"@"+L); if(!im.complete||!im.width) return false;
+ const FW=Math.round(im.width/NFR), FH=im.height; g.save(); g.imageSmoothingEnabled=false; g.fillStyle="rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(Math.round(x),Math.round(y),Math.round(7*s),2,0,0,7); g.fill();
+ if(flip){ g.translate(Math.round(x)*2,0); g.scale(-1,1); } g.drawImage(im,fr*FW,0,FW,FH,Math.round(x-FW/2),Math.round(y-FH+2),FW,FH); g.restore(); return true; }
+{ const _wp=walkersProps; walkersProps=function(list,now){ const RWd=roomW(); const out=[]; const old=[];
+  list.forEach(p=>{ if(!p.s){ old.push(p); return; } const span=RWd+60, t=now/1000, d=t*p.v+p.o; let x=((d)%span+span)%span-30; if(p.dir<0) x=RWd-x; const s=roomScale(p.y); const fr=Math.floor(d/(6.2*s))%8;
+   out.push({y:p.y,f:()=>{ sheetFrame(p.s,s,fr,x,p.y,p.dir<0); }}); });
+  return out.concat(_wp(old,now)); }; }
+{ const _sp=standersProps; standersProps=function(list){ return list.map((p,i)=>({y:p.y,f:()=>{ const now=performance.now(), t=now/1000; const s=roomScale(p.y);
+  if(p.s){ const ph=(t+i*1.7)%7; const fr=ph<5?10:(ph<6?8:10); sheetFrame(p.s,s,fr,p.x,p.y,ph>=5&&ph<6?!p.flip:p.flip); return; }
+  const br=Math.floor((t*0.9+i*0.7)%3)===0?1:0; const turn=((t+i*2.3)%9)>7.5; spr76(p.n,p.x,p.y+1-br*0.5,s,{flip:turn?!p.flip:p.flip}); }})); }; }
+
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
 ["auffahrt","halle","salon","club","ashcombe","speise","cine_london","cine_brief","cine_faehre","cine_zug","cine_zug_leer","titelbild","cine_meer","fx_schiff","fx_wellen","cine_bahn","fx_zug","zug","galerie","bibliothek","arbeitszimmer","wintergarten","fx_flamme_s","fx_flamme_l","cine_clubaussen","cine_lesezimmer","cine_ashcombe","cine_buch","cine_carcosa","mouffetard","mouffetard_offen","laden2","laden2_luke","laden","laden_luke","hinterzimmer","keller","galerie_offen","galerie_halb","pr_katze","pr_katze_sprung","pr_leiter","puz_regal","puz_schloss","puz_tresor","puz_buch0","puz_buch1","puz_buch2","puz_buch3","puz_buch4","puz_buch5","gare","quai","theater","puz_stadtplan","pr_pass1_a","pr_pass1_b","pr_pass2_a","pr_pass2_b","pr_crowd0","pr_crowd1","pr_crowd2","pr_crowd3","pr_taube0","pr_taube1","pr_taube2","pr_taube3","pr_taube4","pr_tflug0","pr_tflug1","pr_tflug2","pr_tflug3"].forEach(img); ["fevrier","picard","junge","gaspard","portier","hale_act","marchand_act","morrow_act","albers_act","albers_L","albers_actL","albers_put","ashby_act","hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs","colette","boissard"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
 Object.entries(ITEMS).forEach(([k,I])=>img("it_"+(I.icon||k)));
-["kueche","garage","og_flur","og_vautrin","og_helene","og_gast","og_bad","og_dach","kellergang","kellergang_dunkel","probebuehne","kulissenlager","sicherungen","sicherungen_dunkel","it_kellerschl","it_helschl","it_totenschein","it_helbrief","it_mitgliedsbuch","cine_sturm","cine_explo_saal","cine_explo_villa","fx_landschaft","fx_bahnsteig","yard","leichenhalle","oxford","verlag","museum","highgate","puz_london","weinkeller2","pr_rollregal","theatergang","garderobe","unterbuehne","unterbuehne_dunkel","weinkeller","weinkeller_zu","rotonde","gaite","bibliothek2","ob_leiter","arbeitszimmer2","galerie2","kueche2","garderobe2","og_vautrin2","og_helene2","ob_staffelei_offen","ob_tuch","club2","ashcombe2","yard2","verlag2","oxford2","leichenhalle2","og_gast2","og_bad2","og_dach2","hinterzimmer2","keller2","lutetia","prefecture","bn","charenton","stcloud","seineufer","ob_projektor","ob_projektor_leer","ob_projektor_tuch","ob_brombeeren","ob_gitter_offen","vtheater_a","vtheater_a_akt1","vtheater_a_akt2","vtheater_a_dunkel","pub1@15","pub2@15","pub3@15","pub4@15","pub5@15","pub6@15","vtheater","vtheater_akt1","vtheater_akt2","vtheater_dunkel","puz_sicherung","puz_bombe","puz_souffleur"].forEach(n=>img(n));
+["kueche","garage","og_flur","og_vautrin","og_helene","og_gast","og_bad","og_dach","kellergang","kellergang_dunkel","probebuehne","kulissenlager","sicherungen","sicherungen_dunkel","it_kellerschl","it_helschl","it_totenschein","it_helbrief","it_mitgliedsbuch","cine_sturm","cine_explo_saal","cine_explo_villa","fx_landschaft","fx_bahnsteig","yard","leichenhalle","oxford","verlag","museum","highgate","puz_london","weinkeller2","pr_rollregal","theatergang","garderobe","unterbuehne","unterbuehne_dunkel","weinkeller","weinkeller_zu","rotonde","gaite","bibliothek2","ob_leiter","arbeitszimmer2","galerie2","kueche2","garderobe2","og_vautrin2","og_helene2","ob_staffelei_offen","ob_tuch","club2","ashcombe2","yard2","verlag2","oxford2","leichenhalle2","og_gast2","og_bad2","og_dach2","hinterzimmer2","keller2","rotonde2","ob_passant","ob_passantin","lutetia","prefecture","bn","charenton","stcloud","seineufer","ob_projektor","ob_projektor_leer","ob_projektor_tuch","ob_brombeeren","ob_gitter_offen","vtheater_a","vtheater_a_akt1","vtheater_a_akt2","vtheater_a_dunkel","pub1@15","pub2@15","pub3@15","pub4@15","pub5@15","pub6@15","vtheater","vtheater_akt1","vtheater_akt2","vtheater_dunkel","puz_sicherung","puz_bombe","puz_souffleur"].forEach(n=>img(n));
 document.fonts&&document.fonts.load(`${8*S}px Px`);
 requestAnimationFrame(loop);
 </script>
