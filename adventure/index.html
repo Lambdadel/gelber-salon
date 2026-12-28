@@ -5382,11 +5382,11 @@ addAmb("hinterzimmer",[{t:"glow",x:81,y:104,r:12,c:"255,90,30",a:0.8}]);
 function clubPassanten(u,dx){ const z=1.03, T=(x,y)=>[(x-160)*z+160+dx,(y-100)*z+100];
  const draw=(n,x,y,s,a,flip)=>{ const im=img(n); if(!im.complete||!im.width) return; const [X,Y]=T(x,y); const w=im.width*s*z, h=im.height*s*z; g.save(); g.globalAlpha=a; g.imageSmoothingEnabled=false; if(flip){ g.translate(px(X)*2,0); g.scale(-1,1); } g.drawImage(im,px(X-w/2),px(Y-h),px(w),px(h)); g.restore(); };
  // Dame geht im Vordergrund nach links über den Gehweg (echte Laufanimation)
- { const k=Math.min(1,u/8), x=338-k*230, y=177, s=0.58; const [X,Y]=T(x,y); const fr=Math.floor(k*230/(6.2*s))%8; sheetFrameZ("pass_dame",s,fr,X,Y,true); }
+ { const k=Math.min(1,u/8), x=338-k*230, y=177, s=0.58; const [X,Y]=T(x,y); const fr=Math.floor(k*230/(8.2*s))%8; sheetFrameZ("pass_dame",s,fr,X,Y,true); }
  // Herr eilt durch den Regen und die Treppe hinauf zur Tür (echte Laufanimation)
  // Gehweg: gleich groß; erst auf der Treppe (Rückenansicht, eigene Schritte) wird er kleiner
  const s0=0.6; let x,y,s,a=1,up=false,fr;
- if(u<3.4){ x=-16+u*41; y=168; s=s0; fr=Math.floor((u*41)/(6.2*s))%8; }
+ if(u<3.4){ x=-16+u*41; y=168; s=s0; fr=Math.floor((u*41)/(8.2*s))%8; }
  else if(u<6.4){ const k=(u-3.4)/3.0; x=124+k*22; y=165-k*34; s=s0-k*0.1; up=true; fr=Math.floor(k*6*2)%4; }
  else { x=146; y=131; s=s0-0.1; up=true; fr=1; a=Math.max(0,1-(u-6.4)/0.7); }
  if(a>0){ const [X,Y]=T(x,y); g.save(); g.globalAlpha=a; if(up) sheetFrameZ("pass_herr",s,fr,X,Y,false,"spr_pass_herr_up"); else sheetFrameZ("pass_herr",s,fr,X,Y); g.restore(); } }
@@ -5447,7 +5447,7 @@ function sheetFrame(spr,s,fr,x,y,flip){ const K=1.0, want=76*s*K; let L=SPR_LV[0
  const FW=Math.round(im.width/NFR), FH=im.height; g.save(); g.imageSmoothingEnabled=false; g.fillStyle="rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(Math.round(x),Math.round(y),Math.round(7*s),2,0,0,7); g.fill();
  if(flip){ g.translate(Math.round(x)*2,0); g.scale(-1,1); } g.drawImage(im,fr*FW,0,FW,FH,Math.round(x-FW/2),Math.round(yy-FH+2),FW,FH); g.restore(); return true; }
 { const _wp=walkersProps; walkersProps=function(list,now){ const RWd=roomW(); const out=[]; const old=[];
-  list.forEach(p=>{ if(!p.s){ old.push(p); return; } const span=RWd+60, t=now/1000, d=t*p.v*2.3+p.o; let x=((d)%span+span)%span-30; if(p.dir<0) x=RWd-x; const s=roomScale(p.y); const fr=Math.floor(d/(6.2*s))%8;
+  list.forEach(p=>{ if(!p.s){ old.push(p); return; } const span=RWd+60, t=now/1000, d=t*p.v*2.3+p.o; let x=((d)%span+span)%span-30; if(p.dir<0) x=RWd-x; const s=roomScale(p.y); const fr=Math.floor(d/(8.2*s))%8;
    WALKP.push([x,p.y]); out.push({y:p.y,f:()=>{ sheetFrame(p.s,s,fr,x,p.y,p.dir<0); }}); });
   return out.concat(_wp(old,now)); }; }
 /* Tauben weichen Passanten aus: kurz auffliegen und ein Stück weiter landen */
