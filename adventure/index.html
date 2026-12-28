@@ -1921,7 +1921,7 @@ function drawTitle(now){
  titleBtns=[["Neues Spiel","new",110,150],["Kapitel wählen","chap",210,150]]; if(has) titleBtns.push(["Weiterspielen","load",160,164]);
  titleBtns.push(["Optionen","opt",110,has?178:164],["Anleitung","help",210,has?178:164]);
  titleBtns.forEach(([t,k,x,y])=>{ const hl=Math.abs(mouse.x-x)<50&&mouse.y>=y&&mouse.y<y+12; txt(t,x,y,hl?"#ffe060":"#9ad0ff","center",10,false); });
- const E=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); txt("Gefundene Enden: "+E.length+" / 5",160,190,"#555","center",6,false);
+ const E=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); txt("Gefundene Enden: "+E.length+" / "+Object.keys(ENDINGS).length,160,190,"#555","center",6,false);
 }
 function titleClick(){ for(const [t,k,x,y] of titleBtns){ if(Math.abs(mouse.x-x)<50&&mouse.y>=y&&mouse.y<y+12){ if(k==="new"){ startAt="prolog"; mode="select"; } else if(k==="chap"){ mode="chap"; } else if(k==="load"){ load(); } else if(k==="opt"){ OPT_RET="title"; mode="opt"; } else if(k==="help"){ HELP_RET="title"; HELP_PAGE=0; mode="help"; } } } }
 let selBoxes=[];
@@ -1943,7 +1943,7 @@ function drawEnding(now){
  const a=Math.min(1,(now-E.start)/1200); g.globalAlpha=a;
  txt(E.title,160,16,"#e8c44a","center",13,true); txt(E.sub||"",160,36,"#c8c0a8","center",9,true);
  let y=56; E.text.split("\n").forEach(p=>{ if(!p.trim()){ y+=5; return; } wrap(p,280,7).forEach(l=>{ txt(l,160,y,"#e8e0c8","center",7,false); y+=9; }); });
- if(!E.demo){ txt("Gefundene Enden: "+(ST?ST.endings.length:0)+" / 7",160,182,"#777","center",7,false); }
+ if(!E.demo){ txt("Gefundene Enden: "+(ST?ST.endings.length:0)+" / "+Object.keys(ENDINGS).length,160,182,"#777","center",7,false); }
  txt("Klicken für das Titelbild",160,191,`rgba(154,208,255,${0.5+0.5*Math.sin(now/400)})`,"center",7,false);
  g.globalAlpha=1;
 }
