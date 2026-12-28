@@ -1,0 +1,15 @@
+{"room":"hinterzimmer","bg":"hinterzimmer3","bgsrc":"/home/claude/dl/rooms/hz_w.png","w":432,"br":1.45,
+ "scale":[93,0.76,144,1.08],
+ "walk":[[2,143],[430,143],[430,100],[392,93],[40,93],[2,100]],
+ "props":[
+  {"id":"tisch","src":"/home/claude/dl/rooms/hz_desk.png","x":196,"base":118,"h_m":1.25,"foot_d":12},
+  {"id":"korb","src":"/home/claude/dl/rooms/hz_korb.png","x":122,"base":106,"h_m":0.35,"foot_d":5}],
+ "hot":{"katzeS":{"r":[72,44,80,57],"walk":[86,100],"face":"back"},"katzeW":{"r":[81,44,90,57],"walk":[86,100],"face":"back"},"katzeG":{"r":[91,44,100,57],"walk":[86,100],"face":"back"},
+  "karte":{"r":[58,57,112,61],"walk":[86,100],"face":"back"},"kamin":{"r":[58,61,112,96],"walk":[86,100],"face":"back"},"korb":{"r":"korb","walk":[124,112],"face":"left"},
+  "hzlampe":{"p":"tisch","sub":[0.1,0.0,0.25,0.45],"walk":[188,126],"face":"back"},"maschine":{"p":"tisch","sub":[0.38,0.1,0.62,0.38],"walk":[196,126],"face":"back"},
+  "tresor":{"r":[138,41,171,71],"walk":[154,98],"face":"back"},"tisch":{"r":"tisch","walk":[196,126],"face":"back"},"fenster":{"r":[200,20,258,72],"walk":[230,98],"face":"back"},
+  "kalender":{"r":[276,30,298,64],"walk":[288,98],"face":"back"},"vorhang":{"r":[312,28,352,92],"walk":[332,96],"face":"back"}},
+ "amb":[{"t":"glow","x":86,"y":90,"r":14,"c":"255,90,30","a":0.8}],
+ "go":{"*":[332,98]},
+ "extra":"window.MANN_WIN={x:202,y:21,w:54,h:50,bars:[[228,21,3,51]]};\nROOMS.hinterzimmer.under=function(now){ const F=ST.flags; ambDraw(AMBX.hinterzimmer,now); if(F.hzLampeAus){ g.fillStyle='rgba(0,0,8,.45)'; g.fillRect(0,0,432,144); const e=0.6+0.4*Math.sin(now/400); g.fillStyle=`rgba(255,230,90,${e})`; g.fillRect(75,49,1,1); g.fillRect(77,49,1,1); } if(F.tresorOffen){ g.save(); g.translate(139,42); g.scale(31/51,29/50); g.translate(-125,-9); drawTresorOffen(); g.restore(); } if(F._mannImFenster) drawMannFenster(now-F._mannImFenster); };"
+}

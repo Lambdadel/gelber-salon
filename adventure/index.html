@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="20261228h"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612280949"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -1703,6 +1703,7 @@ function drawScene(now){
  if(R.obj) R.obj.forEach(o=>{ if(o.when&&!o.when()) return; list.push({y:o.y,f:()=>patchPoly(o.bg||R.bg,o.p)}); });
  if(R.sprites) R.sprites.forEach(o=>{ if(o.when&&!o.when()) return; const st=sprState(o,now); const im=img(st.img); if(!im.complete||!im.width) return; list.push({y:o.base+(st.dy||0)*0,f:()=>{ g.save(); if(st.alpha!=null) g.globalAlpha=st.alpha; g.imageSmoothingEnabled=false; g.drawImage(im,Math.round(st.x),Math.round(st.y)); g.restore(); }}); });
  list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
+ if(R.ambOver&&typeof ambDraw==="function") ambDraw(R.ambOver,now);
  if(R.fg){ const f=img(R.fg); if(f.complete) g.drawImage(f,0,0,RW,SCN_H); }
  drawExitMarks(now);
  if(showHot&&!dlg&&mode==="play") drawHotHints(now);
@@ -3154,7 +3155,7 @@ function mannSprossen(){ if(_mannSprossen) return _mannSprossen; const bg=img("h
  const c=document.createElement("canvas"); c.width=48; c.height=62; const x=c.getContext("2d"); x.drawImage(bg,272,0,48,62,0,0,48,62);
  const d=x.getImageData(0,0,48,62); for(let i=0;i<d.data.length;i+=4){ const l=(d.data[i]*0.3+d.data[i+1]*0.59+d.data[i+2]*0.11); if(l>60||d.data[i+2]>d.data[i]+4) d.data[i+3]=0; } x.putImageData(d,0,0); return _mannSprossen=c; }
 function drawMannFenster(t){ const im=img("spr_summer@31"); if(!im.complete||!im.width) return; const FW=Math.round(im.width/25), FH=im.height;
- if(ROOMS.hinterzimmer.bg==="hinterzimmer2") return drawMannFenster2(t,im,FW,FH);
+ if(ROOMS.hinterzimmer.bg!=="hinterzimmer") return drawMannFenster2(t,im,FW,FH);
  let fr=10, x=218, a=0.8;
  if(t<1500){ const q=t/1500; x=202+q*16; fr=Math.floor(t/140)%8; a=0.8*Math.min(1,q*1.6); }
  else if(t<3800){ fr=10; a=0.8; } else { fr=10; a=0.8*Math.max(0,1-(t-3800)/1200); }
@@ -3164,14 +3165,15 @@ function drawMannFenster(t){ const im=img("spr_summer@31"); if(!im.complete||!im
  g.globalAlpha=a*0.5; g.fillStyle="rgba(180,190,220,.35)"; for(let i=0;i<6;i++){ const rx=200+((i*37+t/9)%34), ry=((i*53+t/4)%64); g.fillRect(rx,ry,1,4); }
  g.restore(); g.globalAlpha=1; }
 
-function drawMannFenster2(t,im,FW,FH){ let fr=10, x=284, a=0.92;
- if(t<1500){ const q=t/1500; x=270+q*14; fr=Math.floor(t/140)%8; a=0.92*Math.min(1,q*1.6); }
+function drawMannFenster2(t,im,FW,FH){ const M=window.MANN_WIN||{x:272,y:0,w:46,h:58,bars:[[294,0,3,60],[272,16,46,2],[272,37,46,2]]}; const bgn=ROOMS.hinterzimmer.bg;
+ let fr=10, x=M.x+M.w*0.27, a=0.92;
+ if(t<1500){ const q=t/1500; x=M.x-2+q*(M.w*0.3); fr=Math.floor(t/140)%8; a=0.92*Math.min(1,q*1.6); }
  else if(t<3800){ fr=10; a=0.92; } else { fr=10; a=0.92*Math.max(0,1-(t-3800)/1200); }
  _mannCv.width=FW; _mannCv.height=FH; const c=_mannCv.getContext("2d"); c.imageSmoothingEnabled=false; c.clearRect(0,0,FW,FH); c.drawImage(im,fr*FW,0,FW,FH,0,0,FW,FH);
  c.globalCompositeOperation="source-atop"; c.fillStyle="rgba(40,46,70,.35)"; c.fillRect(0,0,FW,FH); c.globalCompositeOperation="source-over";
- g.save(); g.beginPath(); g.rect(272,0,46,58); g.clip(); g.globalAlpha=a; const sc=0.95; g.drawImage(_mannCv,Math.round(x-FW*sc/2),Math.round(56-FH*sc),Math.round(FW*sc),Math.round(FH*sc)); g.globalAlpha=1;
- { const bg=img("hinterzimmer2"); [[294,0,3,60],[272,16,46,2],[272,37,46,2]].forEach(r=>g.drawImage(bg,r[0],r[1],r[2],r[3],r[0],r[1],r[2],r[3])); }
- g.globalAlpha=a*0.5; g.fillStyle="rgba(180,190,220,.35)"; for(let i=0;i<6;i++){ const rx=274+((i*37+t/9)%44), ry=((i*53+t/4)%58); g.fillRect(rx,ry,1,4); }
+ g.save(); g.beginPath(); g.rect(M.x,M.y,M.w,M.h); g.clip(); g.globalAlpha=a; const sc=0.95*M.h/58; g.drawImage(_mannCv,Math.round(x-FW*sc/2),Math.round(M.y+M.h-2-FH*sc),Math.round(FW*sc),Math.round(FH*sc)); g.globalAlpha=1;
+ { const bg=img(bgn); M.bars.forEach(r=>g.drawImage(bg,r[0],r[1],r[2],r[3],r[0],r[1],r[2],r[3])); }
+ g.globalAlpha=a*0.5; g.fillStyle="rgba(180,190,220,.35)"; for(let i=0;i<6;i++){ const rx=M.x+2+((i*37+t/9)%(M.w-4)), ry=M.y+((i*53+t/4)%M.h); g.fillRect(rx,ry,1,4); }
  g.restore(); g.globalAlpha=1; }
 // Vautrin nimmt die geschwungene rechte Treppe: seitlich hinab zum Absatz, dann die Mitteltreppe herunter (und umgekehrt)
 function actorFade(id,to,ms){ const a=actors[id]; if(!a) return Promise.resolve(); const from=a.alpha??1; return anim(ms,p=>{ if(actors[id]) actors[id].alpha=from+(to-from)*p; }); }
@@ -5444,7 +5446,7 @@ function layerRoom(room,cfg){ const R=ROOMS[room]; R.layered=1;
  if(cfg.hot) (R.hot||[]).forEach(h=>{ const n=cfg.hot[h.id]; if(!n) return; const ow=h.walk; Object.assign(h,n); if(ow&&h.walk){ nm.push([ow[0],ow[1],h.walk[0],h.walk[1]]); oldMap.forEach(q=>{ if(Math.abs(q[2]-ow[0])<=1&&Math.abs(q[3]-ow[1])<=1) nm.push([q[0],q[1],h.walk[0],h.walk[1]]); }); } });
  cfg.walkmap=(cfg.walkmap||[]).concat(nm);
  if(cfg.actors) for(const [id,a] of Object.entries(cfg.actors)){ if(R.actors&&R.actors[id]) Object.assign(R.actors[id],a); }
- UMBAU_GO[room]=cfg.go||{}; UMBAU_WALK[room]=cfg.walkmap; }
+ if(cfg.amb){ AMBX[room]=cfg.amb; } if(cfg.ambOver) R.ambOver=cfg.ambOver; UMBAU_GO[room]=cfg.go||{}; UMBAU_WALK[room]=cfg.walkmap; }
 
 /*ROOMS_LAYER_START*/
 /* ---------- Neu aufgebaute Räume ---------- */
@@ -5456,6 +5458,19 @@ layerRoom("ashcombe",{bg:"ashcombe3",w:320,scale:[98,1.05,144,1.3],
   gramm:{r:[224,38,255,101],walk:[240,106],face:"back"},kalender:{r:[206,24,224,50],walk:[214,104],face:"back"},fleck:{r:[236,26,256,48],walk:[246,104],face:"back"},tuer:{r:[274,2,312,100],walk:[292,102],face:"back"},hobbs:{walk:[248,126],face:"right"}},
  actors:{hobbs:{x:276,y:124}}, go:{"*":[292,104]}});
 ROOMS.ashcombe.under=null;
+layerRoom("hinterzimmer",{"bg":"hinterzimmer3","w":432,"scale":[93,0.76,144,1.08],"walk":[[2,143],[430,143],[430,100],[392,93],[40,93],[2,100]],"props":[{"id":"tisch","img":"pl_hinterzimmer_tisch","x":160,"y":68,"base":118,"foot":[160,106,232,118]},{"id":"korb","img":"pl_hinterzimmer_korb","x":114,"y":93,"base":106,"foot":[114,101,130,106]}],"hot":{"katzeS":{"r":[72,44,80,57],"walk":[86,100],"face":"back"},"katzeW":{"r":[81,44,90,57],"walk":[86,100],"face":"back"},"katzeG":{"r":[91,44,100,57],"walk":[86,100],"face":"back"},"karte":{"r":[58,57,112,61],"walk":[86,100],"face":"back"},"kamin":{"r":[58,61,112,96],"walk":[86,100],"face":"back"},"korb":{"r":[114,93,131,106],"walk":[124,112],"face":"left"},"hzlampe":{"walk":[188,126],"face":"back","r":[167,68,178,90]},"maschine":{"walk":[196,126],"face":"back","r":[188,73,205,87]},"tresor":{"r":[138,41,171,71],"walk":[154,98],"face":"back"},"tisch":{"r":[160,68,233,118],"walk":[196,126],"face":"back"},"fenster":{"r":[200,20,258,72],"walk":[230,98],"face":"back"},"kalender":{"r":[276,30,298,64],"walk":[288,98],"face":"back"},"vorhang":{"r":[312,28,352,92],"walk":[332,96],"face":"back"}},"go":{"*":[332,98]},"amb":[{"t":"glow","x":86,"y":90,"r":14,"c":"255,90,30","a":0.8}]});
+window.MANN_WIN={x:202,y:21,w:54,h:50,bars:[[228,21,3,51]]};
+ROOMS.hinterzimmer.under=function(now){ const F=ST.flags; ambDraw(AMBX.hinterzimmer,now); if(F.hzLampeAus){ g.fillStyle='rgba(0,0,8,.45)'; g.fillRect(0,0,432,144); const e=0.6+0.4*Math.sin(now/400); g.fillStyle=`rgba(255,230,90,${e})`; g.fillRect(75,49,1,1); g.fillRect(77,49,1,1); } if(F.tresorOffen){ g.save(); g.translate(139,42); g.scale(31/51,29/50); g.translate(-125,-9); drawTresorOffen(); g.restore(); } if(F._mannImFenster) drawMannFenster(now-F._mannImFenster); };
+layerRoom("leichenhalle",{"bg":"leichenhalle3","w":432,"scale":[78,0.9,144,1.25],"walk":[[2,143],[430,143],[430,82],[44,79],[10,86]],"props":[{"id":"tisch","img":"pl_leichenhalle_tisch","x":166,"y":53,"base":112,"foot":[166,98,262,112]},{"id":"wagen","img":"pl_leichenhalle_wagen","x":288,"y":53,"base":96,"foot":[288,90,324,96]}],"hot":{"glaeser":{"r":[96,0,192,13],"walk":[144,86],"face":"back"},"schild":{"r":[150,14,186,26],"walk":[160,86],"face":"back"},"becken":{"r":[100,26,132,52],"walk":[116,86],"face":"back"},"abfluss":{"r":[126,113,310,120],"walk":[160,124],"face":"front"},"leiche":{"walk":[214,122],"face":"back","r":[174,53,253,82]},"wagen":{"r":[288,53,325,96],"walk":[306,102],"face":"back"},"faecher":{"r":[300,0,392,60],"walk":[350,86],"face":"back"},"lampe":{"r":[0,0,14,16],"walk":[30,90],"face":"back"},"tuer":{"r":[8,0,38,80],"walk":[26,86],"face":"left"},"ainsworth":{"walk":[300,112],"face":"right"}},"go":{"*":[26,88]},"amb":[{"t":"drip","x":118,"y0":50,"y1":70,"per":3.4},{"t":"flicker"}],"ambOver":[{"t":"glow","x":6,"y":6,"r":18,"c":"255,240,200"}]});
+ROOMS.leichenhalle.prep=function(){ if(!ST.flags.ainsWeg) mkActor('ainsworth',{spr:'ainsworth',x:328,y:112,face:'left',name:'Dr. Ainsworth',col:'#d0e0e8'}); else mkActor('ainsworth',{spr:'ainsworth',x:350,y:84,face:'back',name:'Dr. Ainsworth',col:'#d0e0e8'}); };
+{ const _wa=walkActor; walkActor=function(id,x,y,f){ if(ST&&ST.room==='leichenhalle'&&id==='ainsworth'&&x===384&&y===82){ x=350; y=84; } return _wa(id,x,y,f); }; }
+ROOMS.leichenhalle.under=function(now){ ambDraw(AMBX.leichenhalle,now); };
+layerRoom("oxford",{"bg":"oxford3","w":432,"scale":[96,0.8,144,1.12],"walk":[[2,143],[430,143],[430,100],[396,97],[104,97],[30,104],[30,118],[2,124]],"props":[{"id":"leiter","img":"pl_oxford_leiter","x":138,"y":-4,"base":98,"foot":[138,95,162,98]},{"id":"sessel","img":"pl_oxford_sessel","x":108,"y":72,"base":120,"foot":[108,110,148,120]},{"id":"beitisch","img":"pl_oxford_beitisch","x":150,"y":84,"base":117,"foot":[150,111,174,117]},{"id":"schreibtisch","img":"pl_oxford_schreibtisch","x":327,"y":70,"base":126,"foot":[327,114,397,126]}],"hot":{"leiter":{"r":[138,-4,162,98],"walk":[160,104],"face":"back"},"gemaelde":{"r":[400,8,430,50],"walk":[400,104],"face":"back"},"teppich":{"r":[132,136,340,144],"walk":[230,134],"face":"front"},"schreibtisch":{"r":[327,70,397,126],"walk":[362,134],"face":"back"},"kamin":{"r":[38,46,100,104],"walk":[70,112],"face":"back"},"glas":{"walk":[176,124],"face":"left","r":[151,84,172,99]},"sessel":{"r":[108,72,148,120],"walk":[150,126],"face":"left"},"fenster":{"r":[200,0,315,88],"walk":[258,104],"face":"back"},"briefe":{"walk":[350,134],"face":"back","r":[341,76,369,92]},"regal":{"r":[330,0,390,92],"walk":[360,102],"face":"back"},"tuer":{"r":[2,38,28,116],"walk":[34,116],"face":"left"},"pike":{"walk":[226,118],"face":"right"}},"go":{"*":[36,118]},"actors":{"pike":{"x":250,"y":114}},"amb":[{"t":"rain","x0":204,"y0":10,"x1":312,"y1":84},{"t":"glow","x":70,"y":92,"r":22,"c":"255,150,70"},{"t":"flame","x":68,"y":94,"r":12}]});
+
+layerRoom("verlag",{"bg":"verlag3","w":432,"scale":[100,1.12,144,1.32],"walk":[[2,143],[430,143],[430,104],[424,101],[2,101]],"props":[{"id":"archiv","img":"pl_verlag_archiv","x":86,"y":9,"base":103,"foot":[86,98,122,103]},{"id":"tisch","img":"pl_verlag_tisch","x":208,"y":53,"base":122,"foot":[208,110,292,122]},{"id":"mantel","img":"pl_verlag_mantel","x":344,"y":13,"base":104,"foot":[344,100,368,104]}],"hot":{"archiv":{"r":[86,9,122,103],"walk":[104,108],"face":"back"},"fenster":{"r":[118,0,212,74],"walk":[170,108],"face":"back"},"heizung":{"r":[118,74,212,98],"walk":[170,108],"face":"back"},"tisch":{"r":[208,53,291,122],"walk":[250,130],"face":"back"},"maschine":{"walk":[240,130],"face":"back","r":[233,60,250,77]},"lampe2":{"walk":[262,130],"face":"back","r":[250,53,259,74]},"regal":{"r":[268,0,330,96],"walk":[300,108],"face":"back"},"mantel":{"r":[344,13,369,104],"walk":[356,110],"face":"back"},"tuer":{"r":[380,0,422,100],"walk":[400,104],"face":"back"},"price":{"walk":[146,122],"face":"right"}},"go":{"*":[400,106]},"actors":{"price":{"x":124,"y":120}},"amb":[{"t":"rain","x0":120,"y0":2,"x1":210,"y1":72}],"ambOver":[{"t":"dust","x0":150,"y0":40,"x1":300,"y1":120,"n":10}]});
+
+layerRoom("yard",{"bg":"yard3","w":432,"scale":[100,1.1,144,1.32],"walk":[[2,143],[430,143],[430,104],[418,101],[362,101],[2,101]],"props":[{"id":"ofen","img":"pl_yard_ofen","x":48,"y":9,"base":104,"foot":[48,98,96,104]},{"id":"tisch","img":"pl_yard_tisch","x":168,"y":55,"base":120,"foot":[168,108,260,120]},{"id":"schrank","img":"pl_yard_schrank","x":282,"y":28,"base":103,"foot":[282,98,318,103]},{"id":"maschine","img":"pl_yard_maschine","x":318,"y":47,"base":106,"foot":[318,101,358,106]}],"hot":{"karte":{"r":[37,8,151,67],"walk":[100,110],"face":"back"},"ofen":{"r":[48,9,97,104],"walk":[96,112],"face":"left"},"tisch":{"r":[168,55,261,120],"walk":[214,128],"face":"back"},"fenster":{"r":[169,0,261,88],"walk":[214,128],"face":"back"},"schrank":{"r":[282,28,317,103],"walk":[300,110],"face":"back"},"tuer":{"r":[364,0,416,100],"walk":[390,104],"face":"back"},"tuer2":{"r":[0,100,8,144],"walk":[6,124],"face":"left"},"kalender":{"r":[286,17,322,61],"walk":[300,110],"face":"back"},"hut":{"r":[7,10,27,100],"walk":[26,108],"face":"left"},"maschine":{"r":[318,47,358,106],"walk":[338,112],"face":"back"},"barlow":{"walk":[240,130],"face":"right"}},"go":{"*":[390,106]},"actors":{"barlow":{"x":262,"y":126}},"amb":[{"t":"rain","x0":171,"y0":2,"x1":259,"y1":86}],"ambOver":[{"t":"glow","x":64,"y":64,"r":14,"c":"255,140,60"},{"t":"glow","x":190,"y":62,"r":10,"c":"200,255,190"}]});
+
 /*ROOMS_LAYER_END*/
 /*FIXES_END*/
 applySongFx(); applySong16();
