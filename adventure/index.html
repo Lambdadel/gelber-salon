@@ -212,7 +212,7 @@ const ITEMS={
 const ROOMS={};
 ROOMS.club={bg:"club",music:"london",musvol:1,name:"Reform Club · Lesezimmer",
  walk:[[2,144],[318,144],[318,108],[262,104],[60,104],[2,110]],
- scale:[104,0.64,144,1.0],
+ scale:[104,0.8,144,1.0],
  actors:{pembroke:{spr:"pembroke",x:224,y:114,face:"left",name:"Pembroke",col:"#d8c8a8"}},
  hot:[
   {id:"kamin",n:"Kamin",r:[122,50,194,100],walk:[160,110],face:"back"},
@@ -238,7 +238,7 @@ ROOMS.club={bg:"club",music:"london",musvol:1,name:"Reform Club · Lesezimmer",
   } }};
 ROOMS.ashcombe={bg:"ashcombe",music:"london",musvol:0.6,name:"Henry Ashcombes Arbeitszimmer",
  walk:[[2,144],[318,144],[318,112],[232,110],[40,114],[2,120]],
- scale:[110,0.68,144,1.0],
+ scale:[110,0.84,144,1.0],
  actors:{hobbs:{spr:"hobbs",x:268,y:126,face:"front",name:"Mrs. Hobbs",col:"#e0c8b0"}},
  hot:[
   {id:"brief",n:"Brief aus Paris",r:[174,64,194,77],walk:[176,114],face:"back",when:()=>!ST.inv.includes("brief")},
@@ -486,7 +486,7 @@ async function leaveAsh(){
  const k=await choose([{t:"Zum Bahnhof. Ich fahre nach Paris.",k:"weg"},{t:"Ich sehe mich noch um.",k:"no"}]);
  if(k==="no") return; await walkTo(292,118); await fadeOut(); return travel(); }
 ROOMS.speise={bg:"speise",music:"diner",musvol:0.8,name:"Speisesaal",w:480,get seated(){ return !(ST&&ST.flags.k4); },get extras(){ return ST&&ST.flags.k4?null:"speise"; },amb:()=>!ST.flags.k4,
- walk:[[2,144],[478,144],[478,108],[440,108],[438,115],[398,115],[396,108],[2,108]], scale:[108,0.8,144,1.0],
+ walk:[[2,144],[478,144],[478,108],[440,108],[438,115],[398,115],[396,108],[2,108]], scale:[108,0.7,144,1.0],
  actors:{
   vautrin:{spr:"vautrin",x:156,y:93,sc:0.52,clip:73,face:"front",name:"Vautrin",col:"#e8c44a"},
   castel:{spr:"castel",x:120,y:93,sc:0.52,clip:73,face:"front",name:"Minister",col:"#c8c8e8"},
@@ -596,7 +596,7 @@ async function dinerVerlassen(){
 async function dinerEnde(){ colRun++; await narr("Viertel vor zehn. Stühle rücken. Die Gäste verteilen sich in die Galerie, den Salon, den Wintergarten."); await fadeOut(); await k4Start(); }
 ROOMS.halle={bg:"halle",music:"halle",musvol:1,name:"Eingangshalle",w:480,idleTurn:true,amb:()=>!ST.flags.k4&&(ST.time||0)<60,
  walk:[[2,144],[478,144],[478,108],[440,106],[400,108],[330,110],[312,106],[290,104],[210,102],[110,102],[86,102],[40,112],[2,122]],
- scale:[100,0.5,144,1.0],
+ scale:[100,0.56,144,1.0],
  actors:{diener:{spr:"diener",x:46,y:120,face:"front",name:"Diener",col:"#b8e0c8"},leib:{spr:"leib",x:128,y:106,face:"front",name:"Leibwächter",col:"#c8c8d8",noTurn:1},leib2:{spr:"leib",x:192,y:106,face:"front",name:"Leibwächter",col:"#c8c8d8",noTurn:1},
   vautrin:{spr:"vautrin",x:160,y:106,face:"front",name:"Vautrin",col:"#e8c44a"},castel:{spr:"castel",x:92,y:118,face:"right",name:"Minister",col:"#c8c8e8"},duclos:{spr:"duclos",x:262,y:116,face:"left",name:"Madame Duclos",col:"#d0b0e8"},
   brun:{spr:"brun",x:100,y:122,face:"front",name:"Anatole Brun",col:"#ff9a80"},riviere:{spr:"riviere",x:222,y:126,face:"left",name:"Marthe Rivière",col:"#a8e0a0"},
@@ -811,7 +811,7 @@ async function leaveHouse(){
 
 ROOMS.salon={bg:"salon",music:"salon",musvol:1,name:"Großer Salon",extras:"salon",w:480,idleTurn:true,amb:()=>!!ST.flags.k4&&!ST.flags.rede,
  walk:[[2,144],[478,144],[478,114],[458,112],[430,104],[372,104],[312,106],[304,116],[236,116],[230,100],[60,98],[12,100],[2,106]],
- scale:[96,0.6,144,1.05],
+ scale:[96,0.74,144,1.05],
  actors:{},
  hot:[
   {id:"portrait",n:"Porträt",r:[126,12,166,52],walk:[146,104],face:"back"},
@@ -1049,7 +1049,7 @@ async function toGalerie(fromBib){ await fadeOut(); await gotoRoom("galerie",fro
 
 /* V5 Bibliothek */
 ROOMS.bibliothek={bg:"bibliothek",music:"erkunden",musvol:0.8,name:"Bibliothek",
- walk:[[2,144],[318,144],[318,136],[254,132],[248,114],[44,112],[2,118]], scale:[110,0.74,144,1.0],
+ walk:[[2,144],[318,144],[318,136],[254,132],[248,114],[44,112],[2,118]], scale:[110,0.88,144,1.0],
  actors:{},
  hot:[
   {id:"tagebuch",n:"Notizbuch mit Rose",r:[140,70,158,82],walk:[150,118],face:"back"},
@@ -1122,7 +1122,7 @@ async function arbeitTuer(){
  else { attention(1,"Ein Diener meldet dich Vautrin"); await say("diener","„Natürlich.“ Er geht. Zu schnell, und in Richtung Salon."); }
  await tick(2); }
 ROOMS.arbeitszimmer={bg:"arbeitszimmer",music:"arbeit",musvol:0.55,name:"Vautrins Arbeitszimmer",
- walk:[[2,144],[318,144],[318,110],[250,108],[250,118],[142,118],[142,108],[60,110],[2,114]], scale:[108,0.76,144,1.0],
+ walk:[[2,144],[318,144],[318,110],[250,108],[250,118],[142,118],[142,108],[60,110],[2,114]], scale:[108,0.85,144,1.0],
  actors:{},
  hot:[
   {id:"grammophon",n:"Grammophon",r:[52,48,78,84],walk:[70,116],face:"back"},
@@ -1186,7 +1186,7 @@ async function platteSpielen(){ if(ST.flags.platteGespielt) return say(ME(),"Ein
 
 /* V7 Wintergarten */
 ROOMS.wintergarten={bg:"wintergarten",music:"erkunden",musvol:0.7,name:"Wintergarten",
- walk:[[2,144],[318,144],[318,104],[250,102],[238,120],[80,120],[56,108],[2,112]], scale:[104,0.72,144,1.0],
+ walk:[[2,144],[318,144],[318,104],[250,102],[238,120],[80,120],[56,108],[2,112]], scale:[104,0.64,144,1.0],
  actors:{brun:{spr:"brun",x:286,y:116,face:"front",name:"Anatole Brun",col:"#ff9a80"}},
  hot:[
   {id:"teich",n:"Teich",r:[84,80,234,116],walk:[160,124],face:"back"},
@@ -2636,7 +2636,7 @@ async function untersuchDuclos(){ const F=ST.flags; if(F.duclosMed) return say(M
 
 /* ---------- Theatergang (V9) ---------- */
 ROOMS.theatergang={bg:"theatergang",music:"gang",musvol:0.7,name:"Theatergang",
- walk:[[2,93],[318,93],[318,143],[202,143],[200,102],[124,102],[122,143],[2,143]], scale:[93,0.62,144,1.0],
+ walk:[[2,93],[318,93],[318,143],[202,143],[200,102],[124,102],[122,143],[2,143]], scale:[93,0.75,144,1.0],
  prep(){ if(!ST.flags.k6) mkActor("henri",{spr:"leib",x:286,y:100,face:"front",name:"Henri",col:"#c8c8d8",noTurn:1}); },
  hot:[
   {id:"garderobe",n:"Garderobe",r:[18,0,64,92],walk:[42,98],face:"back"},
@@ -2813,7 +2813,7 @@ const STAGE_RECT=[88,22,147,71];
 ROOMS.vtheater={ name:"Theater",
  get bg(){ const F=ST.flags; if(F.dunkel) return "vtheater_dunkel"; if(!F.vorhangAuf) return "vtheater"; return STUFE()>=2?"vtheater_akt2":"vtheater_akt1"; },
  get music(){ const s=STUFE(); return ST.flags.dunkel||ST.flags.spielEnde?"unter":s>=3?"fremd":s===2?"akt2":ST.flags.vorhangAuf?"akt1":"gang"; }, musvol:0.8,
- walk:[[128,124],[256,124],[318,128],[318,143],[140,143]], scale:[96,0.5,144,1.0],
+ walk:[[128,124],[256,124],[318,128],[318,143],[140,143]], scale:[96,0.52,144,1.0],
  prep(){ const F=ST.flags, s=STUFE();
   mkActor("oberle",{spr:"oberle",x:300,y:96,face:"left",name:"Oberle",col:"#d8c8a0"});
   if(F.vorhangAuf&&!F.dunkel&&!F.spielEnde){ mkActor("cassilda",{spr:"cassilda",x:150,y:92,face:"front",name:"Cassilda",col:"#ffe68a"});
@@ -3698,7 +3698,7 @@ async function wagenSabotage(){ const F=ST.flags; if(F.autoSabot) return say(ME(
 
 /* ---------- O1 Galerieflur ---------- */
 ROOMS.og_flur={bg:"og_flur",music:"vautrin",musvol:0.45,name:"Galerieflur (OG)",
- walk:[[46,100],[318,100],[318,143],[46,143],[40,126]], scale:[100,0.78,144,1.04],
+ walk:[[46,100],[318,100],[318,143],[46,143],[40,126]], scale:[100,0.68,144,1.04],
  hot:[
   {id:"t1",n:"Tür: Vautrins Schlafzimmer",r:[46,30,70,96],walk:[58,104],face:"back"},
   {id:"t2",n:"Tür: Hélènes Zimmer",r:[98,30,121,96],walk:[110,104],face:"back"},
@@ -3909,7 +3909,7 @@ async function bauplaene(){ const F=ST.flags; if(F.plaeneGelesen) return say(ME(
 
 /* ---------- K1 Kellergang ---------- */
 ROOMS.kellergang={get bg(){ return ST.flags.dunkel?"kellergang_dunkel":"kellergang"; },music:"keller",musvol:0.7,name:"Kellergang",
- walk:[[2,100],[318,100],[318,143],[2,143]], scale:[100,0.78,144,1.04],
+ walk:[[2,100],[318,100],[318,143],[2,143]], scale:[100,0.67,144,1.04],
  hot:[
   {id:"wendel",n:"Wendeltreppe zur Küche",r:[0,14,30,100],walk:[26,110],face:"left"},
   {id:"laterne",n:"Petroleumlaterne",r:[36,24,48,46],walk:[42,104],face:"back"},
@@ -4115,7 +4115,7 @@ let SAAL_KLATSCH=0;
 { const _da=drawActor; drawActor=function(a,id,now){ if(ST.room==='vtheater'&&ST.flags.dunkel&&id!=='me'){ g.save(); g.filter='brightness(0.3)'; _da(a,id,now); g.restore(); } else _da(a,id,now); }; }
 Object.defineProperty(ROOMS.vtheater,"bg",{configurable:true,get(){ const F=ST&&ST.flags||{}; if(F.dunkel) return "vtheater_a_dunkel"; if(!F.vorhangAuf) return "vtheater_a"; return STUFE()>=2?"vtheater_a_akt2":"vtheater_a_akt1"; }});
 Object.assign(ROOMS.vtheater,{ w:480,
- walk:[[0,143],[0,97],[83,91],[87,99],[95,112],[150,122],[231,125],[233,91],[249,91],[251,125],[330,122],[386,112],[394,100],[402,101],[468,104],[480,104],[480,143]], scale:[84,0.46,144,0.98],
+ walk:[[0,143],[0,97],[83,91],[87,99],[95,112],[150,122],[231,125],[233,91],[249,91],[251,125],[330,122],[386,112],[394,100],[402,101],[468,104],[480,104],[480,143]], scale:[84,0.52,144,0.98],
  nav:[[241,128],[241,95],[60,128],[420,128],[78,100],[400,108]],
  prep(){ const F=ST.flags, s=STUFE();
   mkActor("oberle",{spr:"oberle",x:417,y:80,sc:0.47,face:"left",name:"Oberle",col:"#d8c8a0",noTurn:1});
@@ -4168,7 +4168,7 @@ PARISORTE.push({k:"rotonde",n:"Café La Rotonde",x:120,y:124,pos:[24,134],face:"
 { const _sp=stadtplanPuz; const all=PARISORTE.slice(); stadtplanPuz=function(){ PARISORTE.length=0; all.forEach(o=>{ if(!o.when||o.when()) PARISORTE.push(o); }); return _sp(); }; }
 
 ROOMS.rotonde={bg:"rotonde",music:"paris",musvol:0.7,name:"Café La Rotonde",w:480,
- walk:[[2,143],[478,143],[478,130],[330,128],[300,126],[200,126],[120,128],[48,130],[40,112],[2,112]], scale:[112,0.78,144,0.98],
+ walk:[[2,143],[478,143],[478,130],[330,128],[300,126],[200,126],[120,128],[48,130],[40,112],[2,112]], scale:[112,0.86,144,0.98],
  actors:{brun:{spr:"brun",x:118,y:128,face:"right",name:"Anatole Brun",col:"#ff9a80"}},
  hot:[
   {id:"tuer",n:"Tür zum Boulevard",r:[0,0,44,130],walk:[24,134],face:"left",exit:true},
@@ -4212,7 +4212,7 @@ async function talkBrunRot(){ const F=ST.flags;
  await say("brun","„Gehen Sie nicht nach Saint-Cloud. Das ist mein Rat, und er ist umsonst.“"); }
 
 ROOMS.gaite={bg:"gaite",music:"keller",musvol:0.45,name:"Rue de la Gaîté 14 · Dachgeschoss",w:480,
- walk:[[70,143],[478,143],[478,108],[440,104],[60,104],[48,118]], scale:[104,0.74,144,1.0],
+ walk:[[70,143],[478,143],[478,108],[440,104],[60,104],[48,118]], scale:[104,0.8,144,1.0],
  actors:{boissard:{spr:"boissard",x:136,y:112,face:"front",name:"Madame Boissard",col:"#d8d0e0"}},
  hot:[
   {id:"treppe",n:"Treppe hinunter",r:[0,10,64,130],walk:[56,124],face:"left",exit:true},
