@@ -5604,6 +5604,11 @@ drawExtra=function(e){ const s0=e.sc||roomScale(e.y); const want=76*s0; let L=SP
  g.save(); g.imageSmoothingEnabled=false; if(e.clip!=null){ g.beginPath(); g.rect(0,0,4000,e.clip); g.clip(); } else { g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(e.x),Math.round(e.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); }
  if(e.flip){ g.translate(x+W,0); g.scale(-1,1); g.translate(-x,0); }
  g.drawImage(sp,0,cut,W,H-cut,x,y+cut,W,H-cut); g.drawImage(sp,0,0,W,cut,x+sway,y-up,W,cut+up); g.restore(); };
+/* ---------- Statisten weichen Figuren aus (nicht ineinander stehen) ---------- */
+{ const _gr=gotoRoom; gotoRoom=async function(r,pos,face){ const res=_gr.apply(this,arguments); let tries=0; const go=()=>{ if(ST.room!==r&&tries++<60) return setTimeout(go,50); try{ const R=ROOMS[ST.room]; const ex=EXTRAS[R&&R.extras]; if(!ex) return;
+   const W=R.w||320, A=Object.values(actors);
+   for(const e of ex){ if(e.ox==null) e.ox=e.x; e.x=e.ox; for(let k=0;k<4;k++){ const s=e.sc||roomScale(e.y); const hit=A.find(a=>Math.abs(a.x-e.x)<15*s&&Math.abs(a.y-e.y)<7)||ex.find(o=>o!==e&&Math.abs(o.x-e.x)<11*s&&Math.abs(o.y-e.y)<5);
+     if(!hit) break; const d=e.x<hit.x?-1:1; const nx=e.x+d*16*s; if(nx<6||nx>W-6) e.x-=d*16*s; else e.x=nx; } } }catch(_){} }; setTimeout(go,50); return res; }; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
