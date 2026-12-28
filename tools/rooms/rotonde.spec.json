@@ -1,0 +1,11 @@
+{"room":"rotonde","bg":"rotonde3","bgsrc":"/home/claude/dl/rooms/rot_r.png","w":432,"br":1.0,"scale":[96,0.86,144,1.15],
+ "walk":[[2,143],[430,143],[430,134],[352,124],[352,98],[56,98],[46,120],[2,124]],
+ "props":[{"id":"t1","src":"/home/claude/dl/rooms/rot_tisch.png","x":150,"base":108,"h_m":1.0,"foot_d":7},
+  {"id":"t2","src":"/home/claude/dl/rooms/rot_tisch.png","x":236,"base":102,"h_m":1.0,"foot_d":6},
+  {"id":"t3","src":"/home/claude/dl/rooms/rot_tisch.png","x":300,"base":118,"h_m":1.0,"foot_d":8},
+  {"id":"h1","src":"/home/claude/dl/rooms/rot_hocker.png","x":346,"base":128,"h_m":0.8,"foot_d":4},
+  {"id":"h2","src":"/home/claude/dl/rooms/rot_hocker.png","x":368,"base":134,"h_m":0.8,"foot_d":4}],
+ "hot":{"fenster":{"r":[55,0,150,58],"walk":[100,104],"face":"back"},"bilder":{"r":[170,0,340,34],"walk":[260,106],"face":"back"},"serviette":{"p":"t2","sub":[0.35,0.2,0.65,0.42],"walk":[236,110],"face":"back"},
+  "tische":{"r":[118,64,334,118],"walk":[220,112],"face":"back"},"bar":{"r":[355,40,432,126],"walk":[388,138],"face":"back"},"brun":{"walk":[186,114],"face":"left"},"tuer":{"r":[4,40,46,124],"walk":[46,124],"face":"left"}},
+ "actors":{"brun":{"x":166,"y":112}},
+ "go":{"*":[48,126]}}
