@@ -628,7 +628,7 @@ ROOMS.halle={bg:"halle",music:"halle",musvol:1,name:"Eingangshalle",w:480,idleTu
   {id:"ellery",n:"Amerikanerin",actor:"ellery",walk:[270,136],face:"right"}],
  enter:async()=>{
   if(ST.time==null) ST.time=0;
-  if(actors.vautrin){ if(ST.flags.vautrinOben) delete actors.vautrin; else if(!ST.flags.salonIntro){ Object.assign(actors.vautrin,{x:206,y:33,face:"left",stairs:1,alpha:0}); } }
+  if(actors.vautrin){ if(ST.flags.vautrinOben) delete actors.vautrin; else if(!ST.flags.salonIntro){ Object.assign(actors.vautrin,{x:160,y:54,face:"front",stairs:1,alpha:0}); } }
   if(ST.flags.adlerDa){ mkActor("adler",{spr:"adler",x:212,y:130,face:"left",name:"Adler",col:"#e0d0a0"}); mkActor("oberle",{spr:"oberle",x:226,y:134,face:"left",name:"Oberle",col:"#d8c8a0"}); }
   if(ST.flags.elleryGeht) delete actors.ellery;
   if(!ST.flags.halleIntro){ ST.flags.halleIntro=1;
@@ -1342,7 +1342,7 @@ async function zugWeiter(){ if(!ST.inv.includes("zugkarte")) return say(ME(),"Er
 
 /* ---------------- Figuren vor dem ersten Bild richtig aufstellen ---------------- */
 ROOMS.halle.prep=()=>{ if(ST.flags.k4){ Object.keys(actors).forEach(k=>{ if(!["me","diener","leib"].includes(k)) delete actors[k]; }); return; }
- if(actors.vautrin){ if(ST.flags.vautrinOben) delete actors.vautrin; else if(!ST.flags.salonIntro) Object.assign(actors.vautrin,{x:206,y:33,face:"left",stairs:1,alpha:0}); }
+ if(actors.vautrin){ if(ST.flags.vautrinOben) delete actors.vautrin; else if(!ST.flags.salonIntro) Object.assign(actors.vautrin,{x:160,y:54,face:"front",stairs:1,alpha:0}); }
  if(ST.flags.adlerDa){ mkActor("adler",{spr:"adler",x:212,y:130,face:"left",name:"Adler",col:"#e0d0a0"}); mkActor("oberle",{spr:"oberle",x:226,y:134,face:"left",name:"Oberle",col:"#d8c8a0"}); }
  if(ST.flags.elleryGeht) delete actors.ellery; };
 ROOMS.salon.prep=()=>{ if(!ST.flags.k4) return;
@@ -3191,10 +3191,10 @@ function drawMannFenster2(t,im,FW,FH){ const M=window.MANN_WIN||{x:272,y:0,w:46,
  g.restore(); g.globalAlpha=1; }
 // Vautrin nimmt die geschwungene rechte Treppe: seitlich hinab zum Absatz, dann die Mitteltreppe herunter (und umgekehrt)
 function actorFade(id,to,ms){ const a=actors[id]; if(!a) return Promise.resolve(); const from=a.alpha??1; return anim(ms,p=>{ if(actors[id]) actors[id].alpha=from+(to-from)*p; }); }
-async function vautrinRunter(){ const a=actors.vautrin; if(!a) return; a.stairs=1; Object.assign(a,{x:206,y:33,face:"left"}); a.alpha=0;
- actorFade("vautrin",1,700); await walkActor("vautrin",176,51); await walkActor("vautrin",160,56); a.alpha=1; await walkActor("vautrin",160,106,"front"); }
-async function vautrinHoch(){ const a=actors.vautrin; if(!a) return; a.stairs=1; await walkActor("vautrin",160,104); await walkActor("vautrin",160,57); await walkActor("vautrin",176,51);
- const f=actorFade("vautrin",0,1300); await walkActor("vautrin",208,32); await f; }
+async function vautrinRunter(){ const a=actors.vautrin; if(!a) return; a.stairs=1; Object.assign(a,{x:160,y:54,face:"front"}); a.alpha=0;
+ await actorFade("vautrin",1,800); a.alpha=1; await walkActor("vautrin",160,106,"front"); }
+async function vautrinHoch(){ const a=actors.vautrin; if(!a) return; a.stairs=1; await walkActor("vautrin",160,104); await walkActor("vautrin",160,55); a.face="back";
+ await actorFade("vautrin",0,900); }
 
 // Duclos wird aus dem Teich geholt: Diener watet hinein, führt sie am Arm heraus, Wasser tropft
 const TEICH={cx:159,cy:99,rx:74,ry:16};
@@ -5378,9 +5378,13 @@ function clubPassanten(u,dx){ const z=1.03, T=(x,y)=>[(x-160)*z+160+dx,(y-100)*z
  const draw=(n,x,y,s,a,flip)=>{ const im=img(n); if(!im.complete||!im.width) return; const [X,Y]=T(x,y); const w=im.width*s*z, h=im.height*s*z; g.save(); g.globalAlpha=a; g.imageSmoothingEnabled=false; if(flip){ g.translate(px(X)*2,0); g.scale(-1,1); } g.drawImage(im,px(X-w/2),px(Y-h),px(w),px(h)); g.restore(); };
  // Dame mit Schirm wartet neben dem Wagen
  draw("ob_passantin",116,168+Math.sin(u*1.3)*0.3,1,1,false);
- // Herr eilt durch den Regen und die Treppe hinauf
- let x,y,s,a=1; if(u<3.2){ const k=u/3.2; x=-14+k*150; y=169; s=1; } else if(u<6.4){ const k=(u-3.2)/3.2; x=136+k*30; y=160-k*42; s=1-k*0.28; } else { x=166; y=118; s=0.72; a=Math.max(0,1-(u-6.4)/0.6); }
- const bob=Math.abs(Math.sin(u*9))*1.2; if(a>0) draw("ob_passant",x,y-bob,s,a,false); }
+ // Herr eilt durch den Regen und die Treppe hinauf zur Tür (echte Laufanimation)
+ const P=[[-16,171,0.62],[112,169,0.6],[128,156,0.54],[146,121,0.44]], seg=[3.0,0.9,2.6]; let x,y,s,a=1,k0=0,tt=u,i=0;
+ while(i<3&&tt>seg[i]){ tt-=seg[i]; i++; }
+ if(i>=3){ [x,y,s]=P[3]; a=Math.max(0,1-tt/0.7); } else { const k=tt/seg[i], A=P[i], B=P[i+1]; x=A[0]+(B[0]-A[0])*k; y=A[1]+(B[1]-A[1])*k; s=A[2]+(B[2]-A[2])*k; }
+ if(a>0){ const [X,Y]=T(x,y); const dist=u<3?u*43:129+(u-3)*16; const fr=i>=3?10:Math.floor(dist/(5.5*s))%8; g.save(); g.globalAlpha=a; sheetFrameZ("pass_herr",s*z,fr,X,Y); g.restore(); } }
+function sheetFrameZ(spr,s,fr,x,y){ const want=76*s; let L=SPR_LV[0]; for(const v of SPR_LV) if(Math.abs(v-want)<Math.abs(L-want)) L=v; const im=img("spr_"+spr+"@"+L); if(!im.complete||!im.width) return; const FW=Math.round(im.width/NFR), FH=im.height, k=want/L;
+ g.imageSmoothingEnabled=false; g.fillStyle="rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(px(x),px(y),px(7*s),px(1.6),0,0,7); g.fill(); g.drawImage(im,fr*FW,0,FW,FH,px(x-FW*k/2),px(y-FH*k+2),px(FW*k),px(FH*k)); }
 function ashcombeScheiben(t,dx){ const z=1.02, T=(x,y)=>[(x-160)*z+160+dx,(y-100)*z+100];
  const P=[[231,5,251,80],[259,3,280,80],[289,3,315,82]];
  g.save(); g.beginPath(); P.forEach(([x0,y0,x1,y1])=>{ const [a,b]=T(x0,y0),[c,d]=T(x1,y1); g.rect(px(a),px(b),px(c-a),px(d-b)); }); g.clip();
@@ -5583,6 +5587,17 @@ function drawBogen(now){ const c=BOGEN_CH, C=CHARS[c]; g.fillStyle="#0e0b08"; g.
 { const ds=drawSelect; drawSelect=function(now){ ds(now); selBoxes.forEach(([k,x,y])=>{ const hl=mouse.x>=x&&mouse.x<x+58&&mouse.y>=y+88&&mouse.y<y+100; g.fillStyle=hl?"#e8c44a":"#2a2440"; g.fillRect(px(x+12),px(y+89),px(34),px(9)); txt("Werte",x+29,y+90,hl?"#17141f":"#c8c0a8","center",6,false); }); };
   const sc=selectClick; selectClick=function(){ const hk=selBoxes.find(([k,x,y])=>mouse.x>=x&&mouse.x<x+58&&mouse.y>=y+88&&mouse.y<y+100); if(hk){ BOGEN_CH=hk[0]; BOGEN_RET="select"; mode="bogen"; return; } sc(); }; }
 addEventListener("keydown",e=>{ if((e.key==="c"||e.key==="C")&&mode==="play"&&!MENU&&!sayResolve&&!dlg&&ST){ BOGEN_CH=ST.char; BOGEN_RET="play"; mode="bogen"; } else if(mode==="bogen"&&(e.key==="Escape"||e.key==="c"||e.key==="C")){ mode=BOGEN_RET; } });
+/* ---------- NPCs tauchen nicht mehr „aus dem Nichts“ auf: sichtbares Erscheinen wird eingeblendet ---------- */
+{ const _mk=mkActor; mkActor=function(id,o){ const vis=id!=="me"&&mode==="play"&&fade<0.5&&ST&&!(o&&o.alpha!=null)&&!actors[id]; _mk(id,o); if(vis){ actors[id].alpha=0; actorFade(id,1,520); } }; }
+/* ---------- Statisten: Atmen/Gewicht verlagern, beim Applaus mitklatschen ---------- */
+let APPL_UNTIL=0; { const _ap2=applaus; applaus=async function(ms){ APPL_UNTIL=performance.now()+ms; return _ap2(ms); }; }
+drawExtra=function(e){ const s0=e.sc||roomScale(e.y); const want=76*s0; let L=SPR_LV[0]; for(const v of SPR_LV) if(Math.abs(v-want)<Math.abs(L-want)) L=v;
+ const sp=img("ex_"+e.n+"@"+L); if(!sp.complete||!sp.width) return; const now=performance.now(); const x=Math.round(e.x-sp.width/2), y=Math.round(e.y-sp.height+2);
+ const clap=now<APPL_UNTIL, ph=((now/1000+(e.x*0.37+e.y*0.11))%3.6), up=clap?Math.floor((now+e.x*41)/160)%2:(ph>1.8?1:0), sway=0;
+ const W=sp.width, H=sp.height, cut=Math.round(H*(clap?0.55:0.6));
+ g.save(); g.imageSmoothingEnabled=false; if(e.clip!=null){ g.beginPath(); g.rect(0,0,4000,e.clip); g.clip(); } else { g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(e.x),Math.round(e.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); }
+ if(e.flip){ g.translate(x+W,0); g.scale(-1,1); g.translate(-x,0); }
+ g.drawImage(sp,0,cut,W,H-cut,x,y+cut,W,H-cut); g.drawImage(sp,0,0,W,cut,x+sway,y-up,W,cut+up); g.restore(); };
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
