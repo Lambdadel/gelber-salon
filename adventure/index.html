@@ -211,7 +211,7 @@ const ITEMS={
 /* ---------------- Räume ---------------- */
 const ROOMS={};
 ROOMS.club={bg:"club",music:"london",musvol:1,name:"Reform Club · Lesezimmer",
- walk:[[2,144],[318,144],[318,108],[262,104],[60,104],[2,110]],
+ walk:[[2,144],[318,144],[318,108],[262,104],[240,104],[238,112],[188,112],[186,104],[142,104],[140,113],[106,113],[104,112],[68,112],[66,104],[40,104],[2,110]],
  scale:[104,0.8,144,1.0],
  actors:{pembroke:{spr:"pembroke",x:224,y:114,face:"left",name:"Pembroke",col:"#d8c8a8"}},
  hot:[
@@ -237,8 +237,8 @@ ROOMS.club={bg:"club",music:"london",musvol:1,name:"Reform Club · Lesezimmer",
    await say(ME(),line({hale:"Ashcombe? Der Ashcombe, der über das Pariser Theater der Jahrhundertwende geschrieben hat?",marchand:"Ich kannte ihn flüchtig. Er kam in den Club, wenn ich in London sang. Er hat nie applaudiert, nur zugehört.",morrow:"Mein Beileid, Professor. Sie wollen, dass ich jemanden finde – oder dass ich jemanden fahre?",albers:"Sie glauben nicht an Selbstmord. Das sehe ich Ihnen an.",ashby:"Er hat mir einmal ein Gedicht zurückgeschickt. Mit nur einem Wort am Rand: Nein."}));
   } }};
 ROOMS.ashcombe={bg:"ashcombe",music:"london",musvol:0.6,name:"Henry Ashcombes Arbeitszimmer",
- walk:[[2,144],[318,144],[318,112],[232,110],[40,114],[2,120]],
- scale:[110,0.84,144,1.0],
+ walk:[[2,144],[318,144],[318,114],[262,114],[226,114],[224,113],[104,113],[90,121],[34,122],[20,118],[2,120]],
+ scale:[112,0.95,144,1.05],
  actors:{hobbs:{spr:"hobbs",x:268,y:126,face:"front",name:"Mrs. Hobbs",col:"#e0c8b0"}},
  hot:[
   {id:"brief",n:"Brief aus Paris",r:[174,64,194,77],walk:[176,114],face:"back",when:()=>!ST.inv.includes("brief")},
@@ -442,7 +442,7 @@ async function leaveClub(){
  if(!ST.flags.pPlan) return say("pembroke","„Bitte – gehen Sie noch nicht. Hören Sie mich an.“");
  const k=await choose([{t:"Zu Henrys Wohnung, Gordon Square.",k:"ash"},{t:"Zum Bahnhof. Ich fahre nach Paris.",k:"weg"},{t:"Ich bleibe noch.",k:"no"}]);
  if(k==="no") return; await walkTo(296,116); await fadeOut();
- if(k==="ash") return gotoRoom("ashcombe",[290,138],"left");
+ if(k==="ash") return gotoRoom("ashcombe",[290,118],"left");
  return travel(); }
 ACT.ashcombe={
  "look:tisch":()=>say(ME(),ST.inv.includes("brief")?"Papiere, Bücher, eine leere Hülle aus Paris. Den Brief habe ich schon.":"Papiere, ein Tintenfass, ein Löschblatt. Obenauf ein Brief mit Pariser Briefmarke."),
@@ -1505,7 +1505,7 @@ async function startGame(ch){
  if(startAt==="k3"){ ST.flags.intro=1; ST.flags.halleIntro=1; ST.flags.salonIntro=1; ST.flags.adlerDa=1; ST.flags.gong=1; ST.time=60; ST.tmax=105; await gotoRoom("speise",[174,124],"back"); return; }
  if(startAt==="k2"){ ST.flags.intro=1; ST.flags.halleIntro=0; ST.time=0; ST.flags.hintertuer=1; await gotoRoom("halle",[160,140],"back"); return; }
  ST.inv=ST.inv.filter(k=>k!=="einladung"); ST.room="club";
- await introLondon(); await gotoRoom("club",[300,136],"left");
+ await introLondon(); await gotoRoom("club",[294,110],"left");
 }
 async function gotoRoom(r,pos,face){
  ST.room=r; const R=ROOMS[r]; Object.values(actors).forEach(a=>{ if(a.onArrive){ const f=a.onArrive; a.onArrive=null; try{ f(); }catch(_){} } }); if(walkResolve){ const f=walkResolve; walkResolve=null; f(); } actors={};
@@ -1695,6 +1695,7 @@ function drawScene(now){
  (EXTRAS[R.extras]||[]).forEach(e=>list.push({y:e.y,f:()=>drawExtra(e)}));
  if(R.props) R.props(now).forEach(o=>list.push(o));
  if(R.occ) R.occ.forEach(o=>list.push({y:o[4],f:()=>patch(R.bg,[o[0],o[1],o[2]-o[0],o[3]-o[1]])}));
+ if(R.obj) R.obj.forEach(o=>{ if(o.when&&!o.when()) return; list.push({y:o.y,f:()=>patchPoly(o.bg||R.bg,o.p)}); });
  list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  if(R.fg){ const f=img(R.fg); if(f.complete) g.drawImage(f,0,0,RW,SCN_H); }
  if(showHot&&!dlg&&mode==="play") drawHotHints(now);
@@ -1959,6 +1960,7 @@ function wipe(name,rect,dir,dur){ img(name); return anim(dur,p=>{ const im=img(n
   if(dir==="fade"){ g.globalAlpha=e; g.drawImage(im,x,y,w,h,x,y,w,h); g.globalAlpha=1; return; }
   let cx=x,cy=y,cw=w,ch=h; if(dir==="right") cw=Math.max(1,Math.round(w*e)); else if(dir==="left"){ cw=Math.max(1,Math.round(w*e)); cx=x+w-cw; } else if(dir==="down") ch=Math.max(1,Math.round(h*e)); else if(dir==="up"){ ch=Math.max(1,Math.round(h*e)); cy=y+h-ch; }
   g.drawImage(im,cx,cy,cw,ch,cx,cy,cw,ch); }); }
+function patchPoly(name,P){ const im=img(name); if(!im.complete||!im.width) return; g.save(); g.beginPath(); P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y)); g.closePath(); g.clip(); g.drawImage(im,0,0); g.restore(); }
 function patch(name,rect){ const im=img(name); if(!im.complete) return; const [x,y,w,h]=rect; g.drawImage(im,x,y,w,h,x,y,w,h); }
 function prop(name,x,y,o={}){ const im=img(name); if(!im.complete||!im.width) return; const w=im.width*(o.s||1), h=im.height*(o.s||1); g.save(); g.imageSmoothingEnabled=false; if(o.a!=null) g.globalAlpha=o.a;
   if(o.flip){ g.translate(Math.round(x+w/2),0); g.scale(-1,1); g.drawImage(im,0,Math.round(y-h),w,h); } else g.drawImage(im,Math.round(x-w/2),Math.round(y-h),w,h); g.restore(); }
@@ -3315,14 +3317,14 @@ ROOMS.theatergang.under=function(now){ const t=now/1000; [[76,22],[146,22],[206,
 const LBL=["Montag · Nachmittag","Montag · Abend","Dienstag · Vormittag","Dienstag · Nachmittag","Dienstag · Abend","Mittwoch · Vormittag","Mittwoch · Nachmittag","Mittwoch · Abend","Donnerstag · Vormittag","Donnerstag · Nachmittag","Donnerstag · Abend"];
 const lAbend=()=>LBL[ST.lb||0].endsWith("Abend");
 const LONDONORTE=[
- {k:"club",n:"Reform Club",x:110,y:94,pos:[290,134],face:"left",auf:()=>true},
- {k:"ashcombe",n:"Gordon Square 14",x:206,y:30,pos:[290,138],face:"left",auf:()=>true},
+ {k:"club",n:"Reform Club",x:110,y:94,pos:[294,110],face:"left",auf:()=>true},
+ {k:"ashcombe",n:"Gordon Square 14",x:206,y:30,pos:[290,118],face:"left",auf:()=>true},
  {k:"yard",n:"Scotland Yard",x:46,y:136,pos:[290,130],face:"left",auf:()=>!lAbend(),zu:"Abends ist Inspector Barlow nicht mehr im Haus."},
- {k:"leichenhalle",n:"St Pancras Mortuary",x:252,y:18,pos:[300,132],face:"left",auf:()=>!lAbend()&&(ST.lb||0)<5,zu:()=>(ST.lb||0)>=5?"Henry ist beerdigt. In der Leichenhalle ist er nicht mehr.":"Die Leichenhalle hat abends geschlossen."},
+ {k:"leichenhalle",n:"St Pancras Mortuary",x:252,y:18,pos:[14,132],face:"right",auf:()=>!lAbend()&&(ST.lb||0)<5,zu:()=>(ST.lb||0)>=5?"Henry ist beerdigt. In der Leichenhalle ist er nicht mehr.":"Die Leichenhalle hat abends geschlossen."},
  {k:"verlag",n:"Halloran & Price · Fleet Street",x:228,y:96,pos:[300,132],face:"left",auf:()=>!lAbend(),zu:"Der Verlag hat geschlossen."},
- {k:"museum",n:"British Museum",x:142,y:70,pos:[300,130],face:"left",auf:()=>!lAbend(),zu:"Der Lesesaal ist abends geschlossen."},
- {k:"highgate",n:"Highgate · Beerdigung",x:104,y:22,pos:[300,132],face:"left",auf:()=>(ST.lb||0)===5,zu:()=>(ST.lb||0)<5?"Die Beerdigung ist erst am Mittwochvormittag.":"Die Beerdigung ist vorbei."},
- {k:"oxford",n:"Paddington → Oxford",x:32,y:58,pos:[300,132],face:"left",auf:()=>(ST.lb||0)<=8,kosten:2,zu:"Für Oxford ist es zu spät."},
+ {k:"museum",n:"British Museum",x:142,y:70,pos:[300,137],face:"left",auf:()=>!lAbend(),zu:"Der Lesesaal ist abends geschlossen."},
+ {k:"highgate",n:"Highgate · Beerdigung",x:104,y:22,pos:[14,132],face:"right",auf:()=>(ST.lb||0)===5,zu:()=>(ST.lb||0)<5?"Die Beerdigung ist erst am Mittwochvormittag.":"Die Beerdigung ist vorbei."},
+ {k:"oxford",n:"Paddington → Oxford",x:32,y:58,pos:[14,132],face:"right",auf:()=>(ST.lb||0)<=8,kosten:2,zu:"Für Oxford ist es zu spät."},
  {k:"abfahrt",n:"Victoria · Nachtzug nach Paris",x:74,y:160,auf:()=>true}];
 function londonPuz(){ return openPuz({msg:"Wohin? Jeder Ort kostet einen Tagesabschnitt (Oxford zwei).",
  draw(now){ puzFrame(); pimg("puz_london",0,0,320,180); g.fillStyle="rgba(20,12,4,.22)"; g.fillRect(0,0,px(320),px(180));
@@ -3355,7 +3357,7 @@ Object.assign(ITEMS,{
 
 /* ---------- Scotland Yard ---------- */
 ROOMS.yard={bg:"yard",music:"london",musvol:0.6,name:"Scotland Yard · Whitehall",
- walk:[[2,113],[318,113],[318,143],[2,143]], scale:[112,0.8,144,1.0],
+ walk:[[2,143],[318,143],[318,124],[280,122],[280,110],[204,108],[202,126],[84,126],[82,110],[54,110],[54,112],[2,114]], scale:[108,0.92,144,1.05],
  actors:{barlow:{spr:"barlow",x:236,y:118,face:"left",name:"Inspector Barlow",col:"#d8c8a0"}},
  hot:[
   {id:"karte",n:"Stadtkarte",r:[50,0,130,50],walk:[90,116],face:"back"},
@@ -3403,7 +3405,7 @@ async function barlowEmpfehlung(){ const F=ST.flags;
 
 /* ---------- St Pancras Mortuary ---------- */
 ROOMS.leichenhalle={bg:"leichenhalle",music:"keller",musvol:0.6,name:"St Pancras Mortuary",
- walk:[[2,121],[318,121],[318,143],[2,143]], scale:[120,0.84,144,1.0],
+ walk:[[2,121],[318,121],[318,143],[2,143]], scale:[120,0.86,144,1.0],
  prep(){ if(!ST.flags.ainsWeg) mkActor("ainsworth",{spr:"ainsworth",x:204,y:126,face:"left",name:"Dr. Ainsworth",col:"#d0e0e8"}); else mkActor("ainsworth",{spr:"ainsworth",x:290,y:124,face:"back",name:"Dr. Ainsworth",col:"#d0e0e8"}); },
  hot:[
   {id:"leiche",n:"Henry Ashcombe",r:[65,68,175,98],walk:[120,124],face:"back"},
@@ -3449,7 +3451,7 @@ async function talkAinsworth(){ const F=ST.flags;
 
 /* ---------- Oxford · Magdalen College ---------- */
 ROOMS.oxford={bg:"oxford",music:"biblio",musvol:0.6,name:"Magdalen College · Pembrokes Räume",
- walk:[[2,114],[232,114],[248,128],[318,128],[318,143],[2,143]], scale:[112,0.82,144,1.0],
+ walk:[[2,143],[234,143],[238,134],[234,102],[120,100],[118,119],[54,119],[52,122],[2,124]], scale:[100,0.9,144,1.06],
  actors:{pike:{spr:"pike",x:182,y:122,face:"left",name:"Mr. Pike",col:"#e0d8c8"}},
  hot:[
   {id:"kamin",n:"Kamin",r:[0,60,50,112],walk:[46,120],face:"left"},
@@ -3483,15 +3485,15 @@ async function talkPike(){ const F=ST.flags;
   else if(k==="kamin"){ await say("pike","Er senkt die Stimme. „Papiere, Sir. Er hat einen versiegelten Umschlag dreimal geöffnet und wieder verklebt. Dann hat er geschrieben, die ganze Nacht. Am Morgen war alles im Kamin.“"); }
   else return; } }
 // Pembroke damit konfrontieren
-{ const _tp=talkPembroke; talkPembroke=async function(){ if(ST.inv.includes("seiten")&&!ST.flags.pGest){ const k=await choose([{t:"(Die halb verbrannten Seiten zeigen) Sie haben es gelesen.",k:"gest",silent:1},{t:"Etwas anderes …",k:"x"}]);
+{ const _tp=talkPembroke; talkPembroke=async function(){ if((ST.inv.includes("seiten")||ST.inv.includes("pembnotiz"))&&!ST.flags.pGest){ const k=await choose([{t:"(Die halb verbrannten Seiten zeigen) Sie haben es gelesen.",k:"gest",silent:1},{t:"Etwas anderes …",k:"x"}]);
   if(k==="gest"){ ST.flags.pGest=1; await say(ME(),"Ihre Handschrift, Professor. Aus Ihrem Kamin."); const p1="„Ja. Ich habe es gelesen. Ich wollte nur verstehen, was Henry gesehen hat.“"; await say("pembroke",p1,{voice:"pembroke_gestaendnis",parts:[[0,p1],[6.5,"„Bringen Sie mir das Manuskript. Ich muss wissen, wie es endet.“"]]});
    await narr("Er sieht dich an, und zum ersten Mal ist da etwas Gieriges in seinem Blick. Er will das Manuskript nicht vernichten. Er will es besitzen."); note("Pembroke hat gestanden: Er hat die Übersetzung gelesen und will das Manuskript für sich."); await sanity(1); return; } }
   return _tp(); }; }
-ACT.club["give:pembroke:seiten"]=()=>talkPembroke();
+ACT.club["give:pembroke:seiten"]=()=>talkPembroke(); ACT.club["give:pembroke:pembnotiz"]=()=>talkPembroke();
 
 /* ---------- Halloran & Price · Fleet Street ---------- */
 ROOMS.verlag={bg:"verlag",music:"london",musvol:0.5,name:"Halloran & Price · Fleet Street",
- walk:[[2,118],[318,118],[318,143],[2,143]], scale:[116,0.84,144,1.0],
+ obj:[{p:[[122,80],[150,73],[200,71],[242,76],[252,96],[254,142],[120,142],[118,100]],y:136}], walk:[[2,112],[110,112],[118,102],[252,100],[262,110],[318,110],[318,143],[254,143],[254,112],[244,108],[126,108],[118,116],[118,143],[2,143]], scale:[100,0.84,144,1.05],
  actors:{price:{spr:"price",x:84,y:124,face:"right",name:"Mr. Price",col:"#e8d8b0"}},
  hot:[
   {id:"archiv",n:"Archivschrank",r:[5,15,60,112],walk:[40,122],face:"left"},
@@ -3530,7 +3532,7 @@ function archivPuz(){ const M=["Jan.","Feb.","März","April","Mai","Juni","Juli"
 
 /* ---------- British Museum · Lesesaal ---------- */
 ROOMS.museum={bg:"museum",music:"biblio",musvol:0.55,name:"British Museum · Lesesaal",
- walk:[[150,100],[318,100],[318,143],[162,143]], scale:[98,0.7,144,1.0],
+ walk:[[160,108],[236,108],[240,132],[318,132],[318,143],[162,143]], scale:[98,0.7,144,1.0],
  hot:[
   {id:"katalog",n:"Katalogtheke",r:[125,70,195,95],walk:[170,104],face:"back"},
   {id:"zeitungen",n:"Gebundene Zeitungen",r:[0,110,75,138],walk:[160,128],face:"left"},
@@ -3552,7 +3554,7 @@ async function bmZeitung(){ const F=ST.flags; if(F.bm1896) return say(ME(),"„�
 
 /* ---------- Highgate · Beerdigung (Mittwoch Vormittag) ---------- */
 ROOMS.highgate={bg:"highgate",music:"erkunden",musvol:0.6,name:"Highgate Cemetery",
- walk:[[2,112],[92,112],[98,120],[204,120],[208,114],[318,112],[318,143],[2,143]], scale:[100,0.66,144,1.0],
+ walk:[[2,112],[100,112],[104,121],[284,124],[290,112],[318,112],[318,143],[2,143]], scale:[100,0.66,144,1.0],
  prep(){ mkActor("pembroke",{spr:"pembroke",x:88,y:124,face:"right",name:"Pembroke",col:"#d8c8a8"}); mkActor("hobbs",{spr:"hobbs",x:228,y:126,face:"left",name:"Mrs. Hobbs",col:"#e0c8b0"});
   if(!ST.flags.grauWeg) mkActor("summer",{spr:"summer",x:252,y:78,sc:0.34,face:"front",name:"Mann in Grau",col:"#c0c0c8",noTurn:1}); },
  hot:[
@@ -4420,6 +4422,74 @@ addProps("kulissenlager",now=>{ const out=[{y:80,f:()=>{ g.fillStyle="#8a7a5a"; 
   if(bg.complete&&bg.width&&h<84) g.drawImage(bg,296,h,77,84-h,px(296),px(0),px(77),px(84-h));
   g.fillStyle="#3a2a20"; g.fillRect(px(294),px(Math.max(0,84-h-3)),px(81),px(4)); }});
  return out; });
+
+/* ================= London: Rätsel (Löschpapier, Zettelkatalog, Pembrokes Schublade) ================= */
+Object.assign(ITEMS,{
+ loeschpapier:{n:"Löschpapier",icon:"zettel",look:"Henrys Löschpapier, voller verkehrter Tintenspuren. Gegen das Licht gehalten könnte man es vielleicht lesen."},
+ leihschein:{n:"Leihschein",icon:"zettel",look:"Ein ausgefüllter Leihschein des British Museum: Signatur „11795.k.31“ – „Théâtre de l'Œuvre. Programmes et catalogue, 1895–1896“."},
+ katalog1896:{n:"Katalog von 1896",icon:"theaterzettel",look:"„Vente aux enchères – Décors et accessoires du Théâtre de l'Œuvre, mars 1896.“ Los 9: „Masque blanc, porcelaine, avec étui“. Mit Bleistift daneben: „adjugé – S. Vautrin“."},
+ pembnotiz:{n:"Pembrokes Notizbuch",icon:"brief",look:"Pembrokes Notizbuch. Die letzten Seiten: „Ich habe es gelesen. Bis zum Ende des ersten Akts. Ich darf Henry nicht sagen, dass ich weiß, wie der zweite beginnt.“"}});
+
+/* --- Gordon Square: Löschpapier gegen das Fensterlicht --- */
+ACT.ashcombe["take:loesch"]=async()=>{ if(ST.inv.includes("loeschpapier")||ST.flags.loeschGelesen) return say(ME(),"Das Löschpapier habe ich schon."); await walkTo(145,114); setFace("me","back"); addItem("loeschpapier"); await say(ME(),"Ich ziehe das Löschpapier aus der Schreibunterlage. Verkehrte Schrift, ganz verwischt."); };
+function loeschPuz(){ let flip=false, done=0;
+ const L=["Février – „Le Chat Noir“","Rue Mouffetard · Paris","","INTERDIT · 13.XII.1895","nur zwei Akte –","der zweite nie gespielt","","Gordon Sq. 14"];
+ return openPuz({msg:"Verkehrte Schrift. Vielleicht hilft das Fensterlicht.",
+  draw(now){ puzFrame(); const lit=flip; g.fillStyle="#1a1a24"; g.fillRect(0,0,px(320),px(180));
+   g.fillStyle=lit?"#e8e4d0":"#cfc6b0"; g.fillRect(px(50),px(14),px(220),px(150)); if(lit){ g.fillStyle="rgba(255,255,230,.35)"; g.fillRect(px(50),px(14),px(220),px(150)); }
+   g.save(); if(!flip){ g.translate(px(320),0); g.scale(-1,1); } L.forEach((l,i)=>txt(l,160,24+i*15,lit?"rgba(30,30,70,.85)":"rgba(40,40,80,.45)","center",8,false)); g.restore();
+   g.save(); g.globalAlpha=lit?0.9:0.35; if(!flip){ g.translate(px(320),0); g.scale(-1,1); } g.strokeStyle="#9a7a10"; g.lineWidth=px(1.4); const cx=230,cy=140; g.beginPath(); g.arc(px(cx),px(cy),px(9),0.6,5.4); g.stroke(); g.beginPath(); g.moveTo(px(cx),px(cy-12)); g.quadraticCurveTo(px(cx+14),px(cy),px(cx),px(cy+12)); g.stroke(); g.restore();
+   puzFoot(); if(!done){ const hl=mouse.y>=166&&mouse.y<178&&mouse.x>=100&&mouse.x<220; g.fillStyle=hl?"#3a3446":"#2a2636"; g.fillRect(px(100),px(166),px(120),px(12)); txt("Gegen das Licht halten",160,168,hl?"#ffe060":"#9ad0ff","center",8,false); }
+   if(done&&now-done>2600) closePuz(true); },
+  click(x,y){ if(done) return; if(puzBack(x,y)) return; if(y>=166&&y<178&&x>=100&&x<220){ flip=!flip; sfx("tick"); if(flip){ done=performance.now(); PUZ.msg="Gegen das Licht wird die Schrift lesbar – und das Zeichen darunter."; } } } }); }
+async function loeschLesen(){ if(ST.flags.loeschGelesen) return say(ME(),"„INTERDIT · 13.XII.1895“ und das Zeichen. Ich habe es gelesen.");
+ await walkTo(152,114); setFace("me","back"); const ok=await loeschPuz(); if(!ok) return; ST.flags.loeschGelesen=1;
+ await say(ME(),"Henry hat sich Notizen über Février und das Verbot von 1895 gemacht – und darunter, unwillkürlich, das Zeichen gemalt."); await sanity(1);
+ note("Henrys Löschpapier (gegen das Licht): „Février – Le Chat Noir, Rue Mouffetard“ · „INTERDIT 13.XII.1895“ · „nur zwei Akte“ · „Gordon Sq. 14“."); }
+ACT.ashcombe["use:fenster:loeschpapier"]=ACT.ashcombe["use:loeschpapier:fenster"]=loeschLesen;
+ACT.ashcombe["use:loeschpapier"]=loeschLesen;
+
+/* --- British Museum: Zettelkatalog --- */
+const KAT={ "A–F":[["Baudelaire, Ch.","Les Fleurs du mal · 1857 · 11475.c.4"],["Bierce, A.","Can such things be? · 1893 · 12703.f.9"],["Chambers, R. W.","The King in Yellow · 1895 · 012627.e.33"],["Charenton, Asile de","Rapports annuels · s. Médecine"],["Figaro, Le","Jahrgänge 1854–1925 · Zeitungslesesaal"]],
+ "G–N":[["Gautier, Th.","Le Roman de la momie · 1858"],["Hugo, V.","Hernani · 1830"],["Jarry, A.","Ubu Roi · 1896 · Théâtre de l'Œuvre"],["Lugné-Poe, A.","Directeur du Théâtre de l'Œuvre → s. Œuvre"],["Nerval, G. de","Aurélia · 1855"]],
+ "O–R":[["Œuvre, Théâtre de l'","Programmes et catalogue, 1895–1896 · 11795.k.31",1],["Poe, E. A.","Tales · 1845"],["Rachilde","Madame la Mort · 1891"],["Roi en Jaune, Le","drame en deux actes · anonym · → s. Œuvre, Théâtre de l'"],["Roux, L.","—"]],
+ "S–Z":[["Shakespeare, W.","Hamlet"],["Swinburne, A. Ch.","Poems and Ballads"],["Théâtre, interdit","→ s. Figaro, Le, Dez. 1895"],["Vautrin, S.","Mécène · Saint-Cloud · keine Werke verzeichnet"],["Wilde, O.","Salomé · 1893"]] };
+function katalogPuz(){ let lade=null, karte=null, done=0; const L=Object.keys(KAT);
+ return openPuz({msg:"Eine Schublade wählen, dann eine Karte anklicken.",
+  draw(now){ puzFrame(); g.fillStyle="#2a1a10"; g.fillRect(0,0,px(320),px(180));
+   L.forEach((k,i)=>{ const x=22+i*72, hl=mouse.x>=x&&mouse.x<x+64&&mouse.y>=10&&mouse.y<38; g.fillStyle=lade===k?"#6a4a28":hl?"#5a3a20":"#4a2e18"; g.fillRect(px(x),px(10),px(64),px(28)); g.fillStyle="#c8a860"; g.fillRect(px(x+24),px(28),px(16),px(4)); txt(k,x+32,15,"#f0dca8","center",8,true); });
+   if(lade){ KAT[lade].forEach((c,i)=>{ const y=48+i*24, hl=mouse.x>=30&&mouse.x<290&&mouse.y>=y&&mouse.y<y+20; g.fillStyle=karte===i?"#fffbe8":hl?"#f4ecd4":"#e8dec4"; g.fillRect(px(30),px(y),px(260),px(20)); txt(c[0],38,y+3,"#2a1c10","left",7,true); if(karte===i) txt(c[1],38,y+12,"#5a3a20","left",6,false); else txt("…",38,y+11,"#8a7a60","left",6,false); }); }
+   else txt("Le Roi en Jaune · 1895 · Paris – wo steht das Stück?",160,90,"#c8b898","center",7,false);
+   puzFoot(); if(done&&now-done>2200) closePuz(true); },
+  click(x,y){ if(done) return; if(puzBack(x,y)) return; const i=L.findIndex((k,j)=>x>=22+j*72&&x<86+j*72&&y>=10&&y<38); if(i>=0){ lade=L[i]; karte=null; sfx("klack"); return; }
+   if(lade){ const j=Math.floor((y-48)/24); if(j>=0&&j<KAT[lade].length&&x>=30&&x<290){ karte=j; sfx("tick"); if(KAT[lade][j][2]){ done=performance.now(); PUZ.msg="Signatur 11795.k.31. Ich fülle einen Leihschein aus."; } } } } }); }
+ACT.museum["look:katalog"]=()=>say(ME(),"Der Zettelkatalog: Holzkästen voller Karteikarten, alphabetisch. Irgendwo hier muss das Stück verzeichnet sein.");
+ACT.museum["use:katalog"]=ACT.museum["open:katalog"]=async()=>{ await walkTo(176,110); setFace("me","back"); if(ST.inv.includes("leihschein")||ST.flags.katGeholt) return say(ME(),"Ich habe die Signatur schon: 11795.k.31.");
+ const ok=await katalogPuz(); if(!ok) return; addItem("leihschein"); await say(ME(),"Jetzt den Leihschein an einem der Pulte abgeben."); };
+ACT.museum["use:pulte"]=ACT.museum["give:pulte:leihschein"]=ACT.museum["use:pulte:leihschein"]=ACT.museum["use:leihschein:pulte"]=async()=>{ await walkTo(250,134); setFace("me","back");
+ if(!ST.inv.includes("leihschein")) return ST.flags.katGeholt?say(ME(),"Der Saaldiener hat mir den Band schon gebracht."):say(ME(),"Ohne Leihschein bringt mir hier niemand etwas.");
+ ST.inv=ST.inv.filter(i=>i!=="leihschein"); ST.flags.katGeholt=1; await narr("Ein Saaldiener nimmt den Schein, verschwindet zwischen den Regalen und kommt nach einer Ewigkeit mit einer Mappe zurück."); await tick(0);
+ ST.flags.bm1896=1; addItem("katalog1896");
+ await narr("Programme des Théâtre de l'Œuvre. Ein Zettel vom 13. Dezember 1895: „Le Roi en Jaune“, dazu ein Ausschnitt: drei Zuschauer der Premiere kamen nach Charenton.");
+ await narr("Ganz hinten ein Auktionskatalog vom März 1896. Los 9: eine weiße Porzellanmaske. Daneben, in Bleistift: „adjugé – S. Vautrin“.");
+ await say(ME(),"Vautrin hat die Maske gekauft. Vor dreißig Jahren."); note("British Museum, Katalog von 1896: Vautrin ersteigerte 1896 die weiße Maske aus der verbotenen Aufführung. Drei Premierenzuschauer kamen nach Charenton."); };
+ACT.museum["look:pulte"]=()=>say(ME(),"Lesepulte mit grünen Lampen. Ein Student schläft über einem Atlas. Hier gibt man Leihscheine ab.");
+
+/* --- Oxford: Pembrokes Schreibtisch (Zahlenschloss 1908) --- */
+ROOMS.oxford.hot.splice(0,0,{id:"schreibtisch",n:"Pembrokes Schreibtisch",r:[236,82,320,142],walk:[228,128],face:"right"});
+function zahlenPuz(n,loes,titel){ const st=Array(n).fill(0), WX=Array.from({length:n},(_,i)=>160-(n-1)*15+i*30); let done=0;
+ return openPuz({msg:"Rädchen oben klicken: vorwärts · unten: rückwärts.",
+  draw(now){ puzFrame(); g.fillStyle="#1a120c"; g.fillRect(0,0,px(320),px(180)); g.fillStyle="#3a2414"; g.fillRect(px(60),px(40),px(200),px(100)); g.fillStyle="#8a6a30"; g.fillRect(px(WX[0]-22),px(64),px(WX[n-1]-WX[0]+44),px(44)); txt(titel,160,122,"#c8a860","center",7,true);
+   WX.forEach((x,i)=>{ const v=st[i]; g.fillStyle="#c8b070"; g.fillRect(px(x-10),px(70),px(20),px(32)); txt(String((v+9)%10),x,71,"rgba(60,40,20,.45)","center",6,false); txt(String(v),x,80,"#2a1808","center",12,false); txt(String((v+1)%10),x,95,"rgba(60,40,20,.45)","center",6,false); });
+   puzFoot(); if(done&&now-done>1300) closePuz(true); },
+  click(x,y){ if(done) return; if(puzBack(x,y)) return; const i=WX.findIndex(wx=>Math.abs(x-wx)<12); if(i<0||y<62||y>112) return; st[i]=(st[i]+(y<86?1:9))%10; sfx("tick");
+   if(st.join("")===loes){ done=performance.now(); sfx("klick"); PUZ.msg="Klick. Die Schublade gibt nach."; } } }); }
+ACT.oxford["look:schreibtisch"]=()=>say(ME(),ST.flags.pembLade?"Die Schublade ist offen und leer.":"Pembrokes Schreibtisch. Eine Schublade hat ein Messingschloss mit vier Zahlenrädchen. Eingraviert: „Seit wir schreiben“.");
+ACT.oxford["open:schreibtisch"]=ACT.oxford["use:schreibtisch"]=async()=>{ await walkTo(228,128); setFace("me","right"); if(ST.flags.pembLade) return say(ME(),"Leer.");
+ if(!ST.flags.oxBriefe) await say(ME(),"„Seit wir schreiben“ … Mit wem schreibt er? Vielleicht verraten es die Briefe auf dem Tisch.");
+ const ok=await zahlenPuz(4,"1908","SEIT WIR SCHREIBEN"); if(!ok) return; ST.flags.pembLade=1; addItem("pembnotiz");
+ await narr("Siebzehn Jahre vor 1925: 1908. In der Schublade liegt Pembrokes Notizbuch."); await say(ME(),"„Ich habe es gelesen. Bis zum Ende des ersten Akts.“ Er hat es also gewusst."); note("Oxford: Pembrokes Notizbuch – er hat das Stück selbst bis zum Ende des ersten Akts gelesen."); };
+{ const s=talkPembroke.toString(); }
 
 applySongFx(); applySong16();
 // Grafiken vorladen
