@@ -1731,7 +1731,7 @@ function drawScene(now){
 /* ---------------- Bewegtbild: Intro London & Reise ---------------- */
 let cine=null;   // {kind, start, resolve, lines:[{t0,t1,text,y,size,col}]}
 function playCine(kind,lines,dur,song){ return new Promise(r=>{ ambStop(); if(song) musPlay(song); cine={kind,start:performance.now(),dur,lines,resolve:r}; mode="cine"; fade=0; fadeTarget=0; }); }
-const CINE_CUTS={london:[9,17,22,37,45,50,55],zug:[6.2,15.5]};
+const CINE_CUTS={london:[9,17,22,37,45,50,55],zug:[6.2,15.5],wagen:[7.2]};
 function skipCine(){ if(!cine) return; const t=(performance.now()-cine.start)/1000, cuts=CINE_CUTS[cine.kind]||[], nx=cuts.find(c=>c>t+0.3);
  if(nx===undefined) return endCine(); cine.start=performance.now()-nx*1000; }
 function endCine(){ if(!cine) return; const r=cine.resolve; cine=null; mode="play"; r&&r(); }
@@ -1847,6 +1847,13 @@ function drawCine(now){
     puff(ex+dx,ey+dy,3+k*13*(born<1.4?1.6:1),0.75*(1-k)); }
    if(t<1.6){ const k=t/1.6; puff(tx+tr.width*0.9,ty+tr.height+2,10+k*14,0.5*(1-k)); puff(tx+tr.width*0.7,ty-2,8+k*12,0.4*(1-k)); } }
   px1(0,140,320,60,"rgba(6,6,10,.25)"); }
+ else if(C.kind==="wagen"){ const glow=(x,y,r,al,c)=>{ const gr=g.createRadialGradient(px(x),px(y),0,px(x),px(y),px(r)); gr.addColorStop(0,`rgba(${c},${Math.max(0,al)})`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.beginPath(); g.arc(px(x),px(y),px(r),0,7); g.fill(); };
+  if(t<7.2){ const sh=Math.sin(t*17)*0.3; if(!pic("cine_wagen1",2-t*0.35,sh*0.3,1.04+t*0.004)) drawTrain(t); else { const dx=2-t*0.35; glow(140+dx,116,16,0.22+0.05*Math.sin(t*13),"255,220,150"); glow(165+dx,124,28,0.08,"255,210,140"); for(let i=0;i<14;i++){ const k=(t*2.2+i*0.071)%1; px1(56+dx-k*14+Math.sin(i*5)*3,134-k*6-Math.sin(k*3)*3,1,1,`rgba(200,210,230,${0.45*(1-k)})`); } drawRain(t,{ground:170,wind:0.35}); } }
+  else { const u=t-7.2, sh=Math.sin(t*21)*0.35; if(!pic("cine_wagen2",0,sh,1.04+u*0.006)) drawTrain(t); else {
+   for(let i=0;i<46;i++){ const k=(i*0.37+u*0.25)%1, x=40+((i*53)%240), y=30+((i*37)%70); px1(x,y+k*3,1,2,`rgba(190,205,230,${0.35*(1-k)})`); }
+   glow(164,149,10,0.10+0.04*Math.sin(t*9),"255,180,90"); } }
+  if(t>6.6&&t<7.8){ g.fillStyle=`rgba(0,0,0,${1-Math.abs(t-7.2)/0.6})`; g.fillRect(0,0,px(320),px(200)); }
+  if(t<1){ g.fillStyle=`rgba(0,0,0,${1-t})`; g.fillRect(0,0,px(320),px(200)); } }
  else if(C.kind==="chartres"){ const sh=Math.sin(t*23)*0.4; if(!pic("cine_zug_leer",sh,Math.abs(Math.sin(t*11))*0.6,1.02)) drawTrain(t); else { zugFenster(t); for(let i=0;i<4;i++){ const x=((i*97-t*160)%260+260)%260+66; px1(x,46,2,58,"rgba(20,24,40,.35)"); } if(t<1.2){ g.fillStyle=`rgba(0,0,0,${1-t/1.2})`; g.fillRect(0,0,px(320),px(200)); } } px1(0,140,320,60,"rgba(6,4,4,.6)"); }
  else if(C.kind==="london"){ const glow=(x,y,r,a,c)=>{ const gr=g.createRadialGradient(px(x),px(y),0,px(x),px(y),px(r)); gr.addColorStop(0,`rgba(${c},${Math.max(0,a)})`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.beginPath(); g.arc(px(x),px(y),px(r),0,7); g.fill(); };
   if(t<9){ if(!pic("cine_london",-t*0.5,0,1.02)) drawLondon(t); else { drawRain(t,{ground:150}); glow(290,40,26,0.06+0.04*Math.sin(t*9),"255,200,110"); for(let i=0;i<3;i++){ const x=((t*8*(i+1))%480)-160; px1(x,118+i*8,220,6,"rgba(140,150,170,.06)"); } } }
@@ -2345,7 +2352,7 @@ async function tresorFinale(){
  if(!ST.flags.febGesprochen) await say(ME(),"Ich sollte Février finden, bevor ich gehe. Wenn er noch lebt, ist er irgendwo hier. Unten vielleicht."); else await parisEnde(); }
 async function parisEnde(){ if(ST.flags.parisEnde) return; ST.flags.parisEnde=1; ST.flags.prolog=1;
  await narr("Ich stecke die Einladung ein. Févriers Nichte Colette wird heute Abend in der Villa servieren. Ich werde sie nicht ansprechen. Sie wird mich finden.");
- await fadeOut(); await playCine("chartres",[{t0:0.6,t1:7.5,text:"Samstagabend. Ein gemieteter Wagen bringt mich nach Saint-Cloud. Auf der Einladung steht „M. Lambert“.",y:150,size:8,col:"#e8c44a"}],8,"zug");
+ await fadeOut(); await playCine("wagen",[{t0:1.0,t1:6.8,text:"Samstagabend. Ein gemieteter Wagen bringt mich die Seine hinunter nach Saint-Cloud.",y:178,size:8,col:"#e8c44a"},{t0:7.8,t1:13.4,text:"Der Chauffeur spricht kein Wort. Auf der Einladung steht „M. Lambert“.",y:178,size:8,col:"#e8c44a"}],14,"auffahrt");
  await chapterCard("Kapitel 4","Die Auffahrt"); await gotoRoom("auffahrt",[225,138],"back"); }
 
 ROOMS.keller={bg:"keller",music:"keller",musvol:1,name:"Keller unter dem Laden",
