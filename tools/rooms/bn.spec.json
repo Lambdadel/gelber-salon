@@ -1,9 +1,1 @@
-{"room":"bn","bg":"bn3","bgsrc":"/home/claude/dl/rooms/bn_r.png","w":432,"br":1.25,"scale":[96,0.88,144,1.15],
- "walk":[[2,143],[430,143],[430,100],[418,96],[60,96],[50,104],[2,106]],
- "props":[{"id":"lesetisch","src":"/home/claude/dl/rooms/bn_tisch.png","x":150,"base":118,"h_m":1.25,"foot_d":10},
-  {"id":"theke","src":"/home/claude/dl/rooms/bn_theke.png","x":362,"base":114,"h_m":1.25,"foot_d":10}],
- "hot":{"student":{"p":"lesetisch","sub":[0.38,0.0,0.62,0.5],"walk":[150,126],"face":"back"},"kaefig":{"r":[190,22,245,96],"walk":[218,100],"face":"back"},"lesetisch":{"r":"lesetisch","walk":[150,126],"face":"back"},
-  "regale":{"r":[86,10,182,92],"walk":[134,100],"face":"back"},"aushang":{"r":[262,40,282,62],"walk":[272,100],"face":"back"},"theke":{"r":"theke","walk":[330,124],"face":"right"},"biblio":{"walk":[330,124],"face":"right"},
-  "tuer":{"r":[12,18,60,100],"walk":[56,106],"face":"left"}},
- "actors":{"biblio":{"x":372,"y":104}},
- "go":{"*":[56,108]}}
+{"room": "bn", "bg": "bn3", "bgsrc": "/home/claude/dl/rooms/bn_r.png", "w": 432, "br": 1.25, "scale": [96, 0.757, 144, 0.989], "walk": [[2, 143], [430, 143], [430, 100], [418, 96], [60, 96], [50, 104], [2, 106]], "props": [{"id": "lesetisch", "src": "/home/claude/dl/rooms/bn_tisch.png", "x": 150, "base": 118, "h_m": 1.25, "foot_d": 10}, {"id": "theke", "src": "/home/claude/dl/rooms/bn_theke.png", "x": 362, "base": 114, "h_m": 1.25, "foot_d": 10}], "hot": {"student": {"p": "lesetisch", "sub": [0.38, 0.0, 0.62, 0.5], "walk": [150, 126], "face": "back"}, "kaefig": {"r": [190, 22, 245, 96], "walk": [218, 100], "face": "back"}, "lesetisch": {"r": "lesetisch", "walk": [150, 126], "face": "back"}, "regale": {"r": [86, 10, 182, 92], "walk": [134, 100], "face": "back"}, "aushang": {"r": [262, 40, 282, 62], "walk": [272, 100], "face": "back"}, "theke": {"r": "theke", "walk": [330, 124], "face": "right"}, "biblio": {"walk": [330, 124], "face": "right"}, "tuer": {"r": [12, 18, 60, 100], "walk": [56, 106], "face": "left"}}, "actors": {"biblio": {"x": 372, "y": 104}}, "go": {"*": [56, 108]}, "_scaled": 1}

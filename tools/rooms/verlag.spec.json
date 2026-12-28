@@ -1,14 +1,1 @@
-{"room":"verlag","bg":"verlag3","bgsrc":"/home/claude/dl/rooms/verlag.png","w":432,"br":1.3,
- "scale":[100,1.12,144,1.32],
- "walk":[[2,143],[430,143],[430,104],[424,101],[2,101]],
- "props":[
-  {"id":"archiv","src":"/home/claude/dl/rooms/verlag_archiv.png","x":104,"base":103,"h_m":1.9,"foot_d":5},
-  {"id":"tisch","src":"/home/claude/dl/rooms/verlag_desk.png","x":250,"base":122,"h_m":1.3,"foot_d":12},
-  {"id":"mantel","src":"/home/claude/dl/rooms/verlag_mantel.png","x":356,"base":104,"h_m":1.85,"foot_d":4}],
- "hot":{"archiv":{"r":"archiv","walk":[104,108],"face":"back"},"fenster":{"r":[118,0,212,74],"walk":[170,108],"face":"back"},"heizung":{"r":[118,74,212,98],"walk":[170,108],"face":"back"},
-  "tisch":{"r":"tisch","walk":[250,130],"face":"back"},"maschine":{"p":"tisch","sub":[0.3,0.1,0.5,0.35],"walk":[240,130],"face":"back"},"lampe2":{"p":"tisch","sub":[0.5,0.0,0.62,0.3],"walk":[262,130],"face":"back"},
-  "regal":{"r":[268,0,330,96],"walk":[300,108],"face":"back"},"mantel":{"r":"mantel","walk":[356,110],"face":"back"},"tuer":{"r":[380,0,422,100],"walk":[400,104],"face":"back"},"price":{"walk":[146,122],"face":"right"}},
- "actors":{"price":{"x":124,"y":120}},
- "amb":[{"t":"rain","x0":120,"y0":2,"x1":210,"y1":72}],
- "ambOver":[{"t":"dust","x0":150,"y0":40,"x1":300,"y1":120,"n":10}],
- "go":{"*":[400,106]}}
+{"room": "verlag", "bg": "verlag3", "bgsrc": "/home/claude/dl/rooms/verlag.png", "w": 432, "br": 1.3, "scale": [100, 0.963, 144, 1.135], "walk": [[2, 143], [430, 143], [430, 104], [424, 101], [2, 101]], "props": [{"id": "archiv", "src": "/home/claude/dl/rooms/verlag_archiv.png", "x": 104, "base": 103, "h_m": 1.9, "foot_d": 5}, {"id": "tisch", "src": "/home/claude/dl/rooms/verlag_desk.png", "x": 250, "base": 122, "h_m": 1.3, "foot_d": 12}, {"id": "mantel", "src": "/home/claude/dl/rooms/verlag_mantel.png", "x": 356, "base": 104, "h_m": 1.85, "foot_d": 4}], "hot": {"archiv": {"r": "archiv", "walk": [104, 108], "face": "back"}, "fenster": {"r": [118, 0, 212, 74], "walk": [170, 108], "face": "back"}, "heizung": {"r": [118, 74, 212, 98], "walk": [170, 108], "face": "back"}, "tisch": {"r": "tisch", "walk": [250, 130], "face": "back"}, "maschine": {"p": "tisch", "sub": [0.3, 0.1, 0.5, 0.35], "walk": [240, 130], "face": "back"}, "lampe2": {"p": "tisch", "sub": [0.5, 0.0, 0.62, 0.3], "walk": [262, 130], "face": "back"}, "regal": {"r": [268, 0, 330, 96], "walk": [300, 108], "face": "back"}, "mantel": {"r": "mantel", "walk": [356, 110], "face": "back"}, "tuer": {"r": [380, 0, 422, 100], "walk": [400, 104], "face": "back"}, "price": {"walk": [146, 122], "face": "right"}}, "actors": {"price": {"x": 124, "y": 120}}, "amb": [{"t": "rain", "x0": 120, "y0": 2, "x1": 210, "y1": 72}], "ambOver": [{"t": "dust", "x0": 150, "y0": 40, "x1": 300, "y1": 120, "n": 10}], "go": {"*": [400, 106]}, "_scaled": 1}

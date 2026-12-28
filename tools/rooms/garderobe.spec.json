@@ -1,7 +1,1 @@
-{"room":"garderobe","bg":"garderobe3","bgsrc":"/home/claude/dl/rooms/gard_r.png","w":432,"br":1.0,"scale":[98,1.0,144,1.25],
- "walk":[[2,143],[430,143],[430,100],[372,98],[40,98],[34,110],[2,112]],
- "props":[{"id":"tisch","src":"/home/claude/dl/rooms/gard_tisch.png","x":220,"base":112,"h_m":1.0,"foot_d":8}],
- "hot":{"spiegel":{"r":[100,8,300,68],"walk":[200,120],"face":"back"},"spiegel9":{"r":[302,8,340,68],"walk":[320,104],"face":"back"},"masken":{"p":"tisch","sub":[0.55,0.1,0.95,0.45],"walk":[260,120],"face":"back"},
-  "kostueme":{"r":[50,15,100,95],"walk":[76,104],"face":"back"},"tisch":{"r":"tisch","walk":[220,120],"face":"back"},"tuch":{"p":"tisch","sub":[0.02,0.05,0.18,0.45],"walk":[170,120],"face":"back"},
-  "gang":{"r":[5,0,40,110],"walk":[44,112],"face":"left"}},
- "go":{"*":[44,114]}}
+{"room": "garderobe", "bg": "garderobe3", "bgsrc": "/home/claude/dl/rooms/gard_r.png", "w": 432, "br": 1.0, "scale": [98, 0.86, 144, 1.075], "walk": [[2, 143], [430, 143], [430, 100], [372, 98], [40, 98], [34, 110], [2, 112]], "props": [{"id": "tisch", "src": "/home/claude/dl/rooms/gard_tisch.png", "x": 220, "base": 112, "h_m": 1.0, "foot_d": 8}], "hot": {"spiegel": {"r": [100, 8, 300, 68], "walk": [200, 120], "face": "back"}, "spiegel9": {"r": [302, 8, 340, 68], "walk": [320, 104], "face": "back"}, "masken": {"p": "tisch", "sub": [0.55, 0.1, 0.95, 0.45], "walk": [260, 120], "face": "back"}, "kostueme": {"r": [50, 15, 100, 95], "walk": [76, 104], "face": "back"}, "tisch": {"r": "tisch", "walk": [220, 120], "face": "back"}, "tuch": {"p": "tisch", "sub": [0.02, 0.05, 0.18, 0.45], "walk": [170, 120], "face": "back"}, "gang": {"r": [5, 0, 40, 110], "walk": [44, 112], "face": "left"}}, "go": {"*": [44, 114]}, "_scaled": 1}
