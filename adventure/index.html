@@ -2134,9 +2134,9 @@ ACT.mouffetard={
  "take:topf":()=>topfHeben(), "push:topf":()=>topfHeben(), "pull:topf":()=>topfHeben(), "use:topf":()=>topfHeben(),
  "look:fermé":()=>say(ME(),"„FERMÉ“. Darunter, mit zittriger Hand: „Pour M. A. – vous savez où.“ – Für M. A. – Sie wissen, wo."),
  "take:fermé":()=>say(ME(),"Das Schild lasse ich hängen. Es ist für Henry. Vielleicht ist es jetzt für mich."),
- "look:tuer":()=>say(ME(),ST.flags.ladenOffen?"Die Tür steht offen. Drinnen riecht es nach Papier, Staub und kaltem Tabak.":"Eine grün gestrichene Glastür. Abgeschlossen. Hinter dem Glas ist alles dunkel."),
- "open:tuer":()=>ST.flags.ladenOffen?gotoRoom("laden",[30,126],"right"):say(ME(),"Abgeschlossen."),
- "use:tuer":()=>ST.flags.ladenOffen?gotoRoom("laden",[30,126],"right"):say(ME(),"Abgeschlossen. Ich bräuchte einen Schlüssel."),
+ "look:tuer":()=>{ if(!ST.flags.ladenOffen) ST.flags.ladenZu=1; return say(ME(),ST.flags.ladenOffen?"Die Tür steht offen. Drinnen riecht es nach Papier, Staub und kaltem Tabak.":"Eine grün gestrichene Glastür. Abgeschlossen. Hinter dem Glas ist alles dunkel."); },
+ "open:tuer":()=>{ if(!ST.flags.ladenOffen) ST.flags.ladenZu=1; return ST.flags.ladenOffen?gotoRoom("laden",[30,126],"right"):say(ME(),"Abgeschlossen."); },
+ "use:tuer":()=>{ if(!ST.flags.ladenOffen) ST.flags.ladenZu=1; return ST.flags.ladenOffen?gotoRoom("laden",[30,126],"right"):say(ME(),"Abgeschlossen. Ich bräuchte einen Schlüssel."); },
  "push:tuer":()=>say(ME(),"Ich drücke dagegen. Das Schloss hält, das Glas zittert."),
  "use:tuer:ladenschluessel":()=>ladenAuf(), "use:ladenschluessel:tuer":()=>ladenAuf(),
  "look:schaufenster":()=>say(ME(),"Bücher, vergilbte Stiche, ein ausgestopfter Rabe. Ganz hinten, im Halbdunkel, steht ein aufgeschlagenes Buch auf einem Ständer. Die Seiten wirken leer – oder gelb."),
@@ -2150,7 +2150,7 @@ ACT.mouffetard={
  "look:picard":()=>say(ME(),"Eine kräftige Frau mit roten Händen und einer Schürze, die schon viele Fische überlebt hat."),
  "talk:picard":()=>talkPicard(),
  "give:picard:brief":()=>say("picard","„Févriers Krakelei. Die kenn ich. Dann sind Sie wohl der Engländer, auf den er gewartet hat. Oder einer davon.“")};
-async function katzeFaucht(){ if(ST.flags.katzeWeg) return; sfx("fauch"); await narr("Die Katze faucht. Eine Pfote schnellt vor – die Krallen sind schneller als meine Hand."); await say(ME(),line({morrow:"Schon gut, schon gut. Ich hab im Krieg gelernt, wann man sich zurückzieht.",default:"Schon gut. Ich habe verstanden."})); }
+async function katzeFaucht(){ if(ST.flags.katzeWeg) return; sfx("fauch"); await narr("Die Katze faucht. Eine Pfote schnellt vor – die Krallen sind schneller als meine Hand."); await say(ME(),line({morrow:"Schon gut, schon gut. Ich hab im Krieg gelernt, wann man sich zurückzieht.",default:"Schon gut. Ich habe verstanden."})); if(!ST.flags.katzeProb){ ST.flags.katzeProb=1; await say(ME(),"Mit leeren Händen bekomme ich sie da nicht weg. Vielleicht mit etwas, das sie lieber mag als ihren Stein."); } }
 async function katzeFuettern(){ if(ST.flags.katzeWeg) return say(ME(),"Die Katze ist fort."); removeItem("sardine");
  await narr("Ich lege die Sardine auf das Pflaster vor den Topf. Die Katze sieht erst mich an, dann den Fisch. Dann springt sie.");
  ST.flags._katzeSpringt=1; sfx("tick");
@@ -2167,8 +2167,8 @@ async function ladenAuf(){ if(ST.flags.ladenOffen) return say(ME(),"Die Tür ist
  await narr("Der Schlüssel dreht sich schwer. Eine Glocke über der Tür bimmelt – viel zu laut in der stillen Straße."); }
 async function talkPicard(){ const F=ST.flags;
  if(!F.picard1){ F.picard1=1; await say("picard","„Sie stehen jetzt seit fünf Minuten vor Févriers Laden. Kaufen werden Sie da heute nichts. Der Alte hat seit zwei Tagen zu.“"); }
- while(true){ const o=[{t:"Kennen Sie Monsieur Février gut?",k:"wer"},{t:"Gibt es einen Zweitschlüssel?",k:"schl"}];
-  if(F.picSchl&&!F.picFisch&&!F.katzeWeg) o.push({t:"Könnte ich einen Fisch für die Katze bekommen?",k:"fisch"});
+ while(true){ const o=[{t:"Kennen Sie Monsieur Février gut?",k:"wer"}]; if(F.ladenZu||F.picSchl) o.push({t:"Gibt es einen Zweitschlüssel?",k:"schl"});
+  if(F.picSchl&&F.katzeProb&&!F.picFisch&&!F.katzeWeg) o.push({t:"Könnte ich einen Fisch für die Katze bekommen?",k:"fisch"});
   o.push({t:"Ist Ihnen in den letzten Nächten etwas aufgefallen?",k:"nacht"},{t:"Danke, Madame.",k:"bye"});
   const k=await choose(o);
   if(k==="wer"){ await say("picard","„Seit dreißig Jahren verkauft er Bücher, die keiner liest, an Leute, die keiner kennt. Er grüßt immer. Seit Dienstag grüßt er nicht mehr. Und er hat seine Katze nicht gefüttert. Das hat er noch nie vergessen.“"); }
@@ -2203,7 +2203,7 @@ ROOMS.laden={get bg(){ return ST&&ST.flags.teppich?"laden2_luke":"laden2"; },mus
  under(now){ const F=ST.flags; if(F.uhrLaeuft){ const a=Math.sin(now/520)*0.38; g.strokeStyle="#c8a050"; g.lineWidth=1; g.beginPath(); g.moveTo(142,12); g.lineTo(142+Math.sin(a)*7,12+Math.cos(a)*7); g.stroke(); g.fillStyle="#e0b860"; g.fillRect(Math.round(142+Math.sin(a)*7)-1,Math.round(12+Math.cos(a)*7)-1,3,3); if(Math.floor(now/520)!==F._tk){ F._tk=Math.floor(now/520); sfx("tick"); } }
   if(F.ladenLampeAus){ g.fillStyle="rgba(0,0,8,.42)"; g.fillRect(0,0,320,144); } else { const fl=0.06+0.015*Math.sin(now/300); g.fillStyle=`rgba(255,230,140,${fl})`; g.beginPath(); g.ellipse(231,62,36,9,0,0,7); g.fill(); g.fillStyle=`rgba(255,220,130,${fl*0.8})`; g.beginPath(); g.ellipse(231,54,14,8,0,0,7); g.fill(); }
   if(F.lukeOffen){ g.fillStyle="#070503"; g.fillRect(130,113,54,20); for(let i=0;i<4;i++){ g.fillStyle=`rgba(${120+i*25},${80+i*18},${40+i*8},${0.35+i*0.12})`; g.fillRect(136+i*2,116+i*4,42-i*4,2); } const fl=0.08+0.04*Math.sin(now/180)+0.02*Math.random(); g.fillStyle=`rgba(255,180,80,${fl})`; g.fillRect(132,115,50,17); g.fillStyle="#3a2412"; g.fillRect(126,111,62,2); } },
- props(now){ const o=[]; if(!ST.flags._leiterAnim) o.push({y:98,f:()=>prop("pr_leiter",ST.flags.leiterR?123:71,98)}); return o; },
+ props(now){ const o=[]; const lx=ST.flags._leiterAnim?(window.LEITER_X||71):(ST.flags.leiterR?123:71); o.push({y:98,f:()=>prop("pr_leiter",lx,98)}); return o; },
  enter:async()=>{ if(ST.flags.ladenIntro) return; ST.flags.ladenIntro=1;
   await narr("Drinnen ist es still wie in einer Kirche, in der niemand mehr betet. Regale bis unter die Decke, eine Theke, eine stehen gebliebene Uhr.");
   await say(ME(),line({hale:"Ein Chambers in Erstausgabe, ein Nerval mit Widmung … Février hat einen ausgezeichneten Geschmack. Und einen furchtbaren.",albers:"Kein Staub auf der Theke. Jemand war vor kurzem noch hier.",default:"Monsieur Février? … Niemand antwortet."})); }};
@@ -2260,7 +2260,7 @@ async function schlossBenutzen(){ if(ST.flags.hzOffen) return gotoRoom("hinterzi
  await walkTo(276,104); setFace("me","back"); const ok=await schlossPuz(); if(!ok) return;
  ST.flags.hzOffen=1; sfx("knarr"); await narr("Der Bügel springt auf. Hinter dem Vorhang knarrt eine Tür, als hätte sie lange darauf gewartet."); }
 async function leiterSchieben(){ const toR=!ST.flags.leiterR; ST.flags._leiterAnim=1; sfx("knarr");
- await anim(1400,p=>{ const e=p<0.5?2*p*p:1-Math.pow(-2*p+2,2)/2; const x=toR?71+52*e:123-52*e; prop("pr_leiter",x,98); });
+ window.LEITER_X=toR?71:123; await anim(1400,p=>{ const e=p<0.5?2*p*p:1-Math.pow(-2*p+2,2)/2; window.LEITER_X=Math.round(toR?71+52*e:123-52*e); });
  delete ST.flags._leiterAnim; ST.flags.leiterR=toR?1:0;
  await say(ME(),toR?"Die Leiter rollt quietschend nach rechts, bis unter das oberste Brett über der Lücke.":"Ich schiebe die Leiter wieder zurück."); }
 async function leiterSteigen(){ if(!ST.flags.leiterR) return say(ME(),"Hier oben gibt es nur Staub und Balzac. Ich schiebe die Leiter besser woandershin."); return obenGreifen(true); }
@@ -5288,6 +5288,7 @@ function drawExitMarks(now){ if(OPT.marks===0||mode!=="play"||dlg) return; const
 
 /* ================= Besondere Leerlauf-Animationen wichtiger Figuren ================= */
 const IDLE_ANIM={
+ picard:[[null,2600],["arme",2400],[null,1800],["fisch",2000]],
  boissard:[[null,2400],["arme",2600],[null,1400],["schluessel",2200]],
  pembroke:[[null,2600],["haende",1800],[null,1400],["augen",1600]],
  hobbs:[[null,2800],["tuch",2000],[null,1500],["schluessel",1800]],
