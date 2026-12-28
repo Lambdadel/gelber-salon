@@ -1,0 +1,310 @@
+{
+"az_sekretaer": [
+2.0,
+0.75
+],
+"az_gramm": [
+1.3,
+0.6
+],
+"az_tisch": [
+1.1,
+1.4
+],
+"bib_sessel": [
+1.1,
+0.85
+],
+"bib_tisch": [
+1.25,
+0.6
+],
+"bib_desk": [
+1.3,
+1.1
+],
+"bn_tisch": [
+1.2,
+2.9
+],
+"bn_theke": [
+1.2,
+2.0
+],
+"ch_schrank": [
+1.9,
+0.75
+],
+"ch_tisch": [
+0.95,
+1.75
+],
+"ch_klavier": [
+1.35,
+1.5
+],
+"ch_sessel": [
+1.0,
+0.8
+],
+"club_sessel": [
+1.05,
+1.2
+],
+"club_tisch": [
+0.65,
+0.6
+],
+"club_lampe": [
+1.7,
+0.5
+],
+"gz_bett": [
+1.05,
+1.0
+],
+"gz_stuhl": [
+0.95,
+0.55
+],
+"gz_schmink": [
+1.55,
+1.0
+],
+"gz_kostuem": [
+1.7,
+0.9
+],
+"gz_nacht": [
+0.75,
+0.5
+],
+"gz_schrank": [
+1.95,
+1.25
+],
+"gal_kisten": [
+1.0,
+0.6
+],
+"gal_staffel": [
+1.75,
+0.8
+],
+"gal_landschaft": [
+1.75,
+0.9
+],
+"gal_portraet": [
+1.75,
+0.8
+],
+"gal_diptychon": [
+1.75,
+1.1
+],
+"gal_dame": [
+1.75,
+0.8
+],
+"gal_ikone3": [
+1.75,
+0.6
+],
+"gal_stadt": [
+1.75,
+0.9
+],
+"gal_tuch": [
+1.8,
+0.9
+],
+"gard_tisch": [
+1.0,
+2.6
+],
+"hz_desk": [
+1.25,
+1.8
+],
+"hz_korb": [
+0.35,
+0.4
+],
+"keller_presse": [
+1.6,
+1.5
+],
+"keller_kisten": [
+1.3,
+0.9
+],
+"k_schrank": [
+1.9,
+1.2
+],
+"k_tisch": [
+0.9,
+2.8
+],
+"leich_tisch": [
+1.2,
+2.0
+],
+"leich_wagen": [
+1.0,
+1.0
+],
+"lut_sofa": [
+1.2,
+1.8
+],
+"lut_sessel": [
+0.95,
+0.85
+],
+"lut_tisch": [
+0.7,
+1.1
+],
+"lut_desk": [
+1.2,
+1.5
+],
+"lut_koffer": [
+0.6,
+0.95
+],
+"bad_becken": [
+1.0,
+0.6
+],
+"bad_wanne": [
+0.75,
+1.6
+],
+"gast_nacht": [
+0.75,
+0.5
+],
+"gast_bett": [
+1.25,
+1.4
+],
+"gast_kommode": [
+1.45,
+1.2
+],
+"oh_bett": [
+2.2,
+1.6
+],
+"oh_frisier": [
+1.45,
+1.0
+],
+"oh_klavier": [
+1.4,
+1.5
+],
+"ov_schrank": [
+2.0,
+1.2
+],
+"ov_bett": [
+1.0,
+1.6
+],
+"ox_leiter": [
+2.9,
+0.6
+],
+"ox_sessel": [
+1.1,
+0.85
+],
+"ox_beitisch": [
+0.8,
+0.5
+],
+"ox_desk": [
+1.3,
+1.5
+],
+"pref_bank": [
+1.0,
+2.6
+],
+"pref_schrank": [
+1.3,
+2.2
+],
+"verlag_mantel": [
+1.85,
+0.6
+],
+"pref_desk": [
+1.3,
+1.6
+],
+"rot_tisch": [
+0.95,
+1.25
+],
+"rot_hocker": [
+0.8,
+0.4
+],
+"sal_sofa": [
+1.0,
+2.0
+],
+"sal_tisch": [
+0.95,
+0.6
+],
+"sal_palme": [
+1.9,
+1.0
+],
+"sal_quartett": [
+1.3,
+2.4
+],
+"sal_fluegel": [
+1.6,
+2.0
+],
+"verlag_archiv": [
+1.9,
+0.75
+],
+"verlag_desk": [
+1.3,
+1.6
+],
+"yard_ofen": [
+1.95,
+1.0
+],
+"yard_desk": [
+1.25,
+1.5
+],
+"yard_schrank": [
+1.55,
+0.75
+],
+"yard_maschine": [
+1.2,
+0.8
+],
+"ov_bett2": [
+1.2,
+1.7
+],
+"bad_wanne2": [
+0.8,
+1.65
+]
+}
