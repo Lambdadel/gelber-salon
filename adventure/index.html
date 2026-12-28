@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="20261228e"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="20261228f"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -1949,7 +1949,7 @@ function loop(now){
   for(const id in actors){ const m=actors[id]; if(!m.walking) continue; const dx=m.tx-m.x, dy=m.ty-m.y, d=Math.hypot(dx,dy); const sp=0.05*dt*(0.45+roomScale(m.y)*0.9);
    if(d<=sp&&m.path&&m.path.length){ m.x=m.tx; m.y=m.ty; const nx=m.path.shift(); m.tx=nx[0]; m.ty=nx[1]; }
    else if(d<=sp){ m.x=m.tx; m.y=m.ty; m.walking=false; m.dist=0; m.path=null; if(id==="me"&&walkResolve){ const r=walkResolve; walkResolve=null; r(); } if(m.onArrive){ const r=m.onArrive; m.onArrive=null; r(); } }
-   else { const vx=dx/d*sp, vy=dy/d*sp*0.8; m.x+=vx; m.y+=vy; m.dist=(m.dist||0)+Math.hypot(vx,vy)/Math.max(0.3,roomScale(m.y)); if(Math.abs(dx)>Math.abs(dy)*0.6) m.face=dx<0?"left":"right"; else m.face=dy<0?"back":"front"; } }
+   else { const vx=dx/d*sp, vy=dy/d*sp*0.8; m.x+=vx; m.y+=vy; m.dist=(m.dist||0)+Math.hypot(vx,vy)/Math.max(0.3,roomScale(m.y)); if(Math.abs(dx)>Math.abs(dy)*0.6||(!FBN[m.spr]&&Math.abs(dx)>0.5)) m.face=dx<0?"left":"right"; else if(FBN[m.spr]) m.face=dy<0?"back":"front"; else if(m.face!=="left"&&m.face!=="right") m.face=dx<0?"left":"right"; } }
   idleLook(now);
   // Hover
   const h=(!dlg&&!sayResolve&&mouse.y<SCN_H)?hotAt(mouse.x,mouse.y):null; const iv=(!dlg&&mouse.y>=SCN_H)?invAt(mouse.x,mouse.y):null;
@@ -3466,7 +3466,7 @@ ROOMS.leichenhalle={bg:"leichenhalle",music:"keller",musvol:0.6,name:"St Pancras
   {id:"tuer",n:"Zum Stadtplan",r:[0,112,8,144],walk:[6,132],face:"left",exit:true},
   {id:"ainsworth",n:"Dr. Ainsworth",actor:"ainsworth",walk:[176,128],face:"right"}],
  enter:async()=>{ if(ST.flags.lhIntro) return; ST.flags.lhIntro=1; await narr("Gekachelte Wände, Karbolgeruch, eine Gaslampe, die zischt. Der Polizeiarzt Dr. Ainsworth zieht ein Laken zurück. Henry Ashcombe sieht jünger aus als auf seinen Fotos."); await narr("Er lächelt."); }};
-ROOMS.leichenhalle.under=function(now){ const a=0.06+0.04*Math.sin(now/90)+0.02*Math.sin(now/37); g.fillStyle=`rgba(255,240,180,${a})`; g.beginPath(); g.arc(130,30,26,0,7); g.fill(); };
+ROOMS.leichenhalle.under=function(now){ const a=0.06+0.04*Math.sin(now/90)+0.02*Math.sin(now/37); g.fillStyle=`rgba(255,240,180,${a})`; g.beginPath(); if(ROOMS.leichenhalle.bg==="leichenhalle2") g.arc(238,22,30,0,7); else g.arc(130,30,26,0,7); g.fill(); };
 ACT.leichenhalle={ "use:tuer":()=>londonPlan(),
  "look:leiche":()=>leicheSehen(), "use:leiche":()=>leicheSehen(), "use:leiche:lupe":()=>leicheLupe(),
  "look:wagen":()=>say(ME(),ST.inv.includes("lupe")?"Skalpelle, Pinzetten, eine leere Stelle, wo die Lupe lag.":"Skalpelle, Pinzetten, eine Messinglupe. Ainsworth behält den Wagen im Auge."),
@@ -5127,7 +5127,7 @@ addDetail("yard",[
  "take:hut":DL("Ich glaube nicht, dass Barlow es schätzt, wenn ich mit seinem Hut gehe."),
  "look:maschine":DL("Ein Bericht in dreifacher Ausfertigung. „Ashcombe, H. – Freitod.“ Das Wort „Freitod“ ist zweimal durchgestrichen.")});
 
-addAmb("oxford",[{t:"glow",x:88,y:92,r:20,c:"255,150,70"},{t:"flame",x:86,y:92,r:12},{t:"snow",x0:230,y0:4,x1:344,y1:72,n:22},{t:"dust",x0:230,y0:60,x1:350,y1:130,n:12}]);
+addAmb("oxford",[{t:"glow",x:88,y:92,r:20,c:"255,150,70"},{t:"flame",x:86,y:92,r:12},{t:"rain",x0:230,y0:4,x1:344,y1:72},{t:"dust",x0:230,y0:60,x1:350,y1:130,n:12}]);
 addDetail("oxford",[
  {id:"leiter",n:"Bibliotheksleiter",r:[192,16,214,96],walk:[204,104],face:"back"},
  {id:"gemaelde",n:"Gemälde",r:[434,8,474,42],walk:[440,126],face:"back"},
@@ -5232,7 +5232,15 @@ function headInfo(spr){ if(spr in HEADC) return HEADC[spr]; let key="spr_"+spr+"
   if(y0<0) return HEADC[spr]=null; const H=y1-y0+1; const P=(MOUTHPOS[spr]&&MOUTHPOS[spr]["10"])||[0.5,0.112];
   const mx=Math.floor(P[0]*FW), my=y0+Math.round(P[1]*H); const side=Math.max(12,Math.round(H*0.25)); const cx=Math.round((x0+x1)/2*0.4+mx*0.6);
   return HEADC[spr]={im,FW,sx:fr*FW+cx-Math.round(side/2),sy:Math.max(0,y0-2),side,mx:mx-(cx-Math.round(side/2)),my:my-Math.max(0,y0-2),big:H>=60}; } catch(e){ return HEADC[spr]=null; } }
-function drawTalkHead(now){ if(!talkText||talkText.who==="narr"||OPT.heads===0||mode!=="play") return; const a=actors[talkText.who]; if(!a||!a.spr) return;
+window.HD_LIST=["adler", "ainsworth", "albers", "anselme", "ashby", "barlow", "bibliothekarin", "boissard", "brun", "cassilda", "castel", "chauffeur", "colette", "diener", "duclos", "ellery", "fevrier", "fremder", "gaertner", "gaspard", "hale", "hobbs", "junge", "koch", "lavergne", "louis", "marchand", "morrow", "oberle", "orlow", "pembroke", "picard", "pike", "portier", "price", "riedel", "riviere", "souffleur", "summer", "vautrin"];
+const HD_HAS=new Set(window.HD_LIST||[]);
+function drawTalkHead(now){ if(!talkText||talkText.who==="narr"||OPT.heads===0||mode!=="play") return; let a=actors[talkText.who]; if(!a||!a.spr){ const sp={biblio:"bibliothekarin",henri:"leib",leib2:"leib",souff:"souffleur"}[talkText.who]||talkText.who; if(!HD_HAS.has(sp)) return; a={spr:sp,x:a?a.x:240,col:a&&a.col}; }
+ if(HD_HAS.has(a.spr)){ const i0=img("hd_"+a.spr+"_0"), i1=img("hd_"+a.spr+"_1"); if(i0.complete&&i0.width){ const B=46, sx=a.x-Math.round(camX), bx=sx>160?3:W-B-3, by=12;
+   const el=now-talkText.start, ph=Math.floor(el/110), speaking=el<talkText.text.length*45*(OPT.txt||1)&&!(curAudio&&curAudio.paused&&audioOn);
+   const ch=talkText.text[Math.min(talkText.text.length-1,Math.floor(el/45))]||" "; const open=speaking&&!/[ .,;:!?…–]/.test(ch)&&(ph*7919%5)>1;
+   g.fillStyle="rgba(10,8,14,.92)"; g.fillRect(px(bx),px(by),px(B),px(B)); g.strokeStyle=a.col||"#e8d8a0"; g.lineWidth=S; g.strokeRect(px(bx)+S/2,px(by)+S/2,px(B)-S,px(B)-S);
+   g.save(); g.imageSmoothingEnabled=false; const flip=sx>160; if(flip){ g.translate(px(bx+2)*2+px(B-4),0); g.scale(-1,1); }
+   g.drawImage(open&&i1.complete?i1:i0,px(bx+2),px(by+2),px(B-4),px(B-4)); g.restore(); return; } }
  const h=headInfo(a.spr); if(!h) return; const B=40, sx=a.x-Math.round(camX), bx=sx>160?4:W-B-4, by=14, k=(B-4)/h.side;
  g.fillStyle="rgba(10,8,14,.88)"; g.fillRect(px(bx),px(by),px(B),px(B)); g.strokeStyle=a.col||"#e8d8a0"; g.lineWidth=S; g.strokeRect(px(bx)+S/2,px(by)+S/2,px(B)-S,px(B)-S);
  g.save(); g.beginPath(); g.rect(px(bx+2),px(by+2),px(B-4),px(B-4)); g.clip(); g.imageSmoothingEnabled=false;
