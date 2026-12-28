@@ -1421,6 +1421,23 @@ function removeItem(k){ ST.inv=ST.inv.filter(x=>x!==k); }
 let flashInv=0;
 async function skill(name,val){ const r=1+Math.floor(Math.random()*100); const ok=r<=val; toastTxt=(ok?"✓ ":"✗ ")+name+" "+val+" % – gewürfelt: "+r; toastUntil=performance.now()+2600; await sleep(900); return ok; }
 let toastTxt="", toastUntil=0;
+let MENU=false, MENUHINT=0;
+function menuItems(){ const it=[]; if(karteDa()) it.push(["◈  Villa-Karte","K",()=>{ MENU=false; karteOeffnen(); }]);
+ it.push(["▤  Hinweismappe","N",()=>{ MENU=false; mode="mappe"; mappeSeite=0; }]);
+ it.push(["⚙  Optionen","",()=>{ MENU=false; mode="opt"; }]);
+ it.push(["▣  Speichern","F5",()=>{ MENU=false; save(); toastTxt="Gespeichert"; toastUntil=performance.now()+1500; }]);
+ it.push(["✕  Weiterspielen","Esc",()=>{ MENU=false; }]); return it; }
+function drawMenu(){ if(!MENU) return; const it=menuItems(), X=95, Y=30, Wd=130, Hh=22+it.length*15;
+ g.fillStyle="rgba(0,0,0,.55)"; g.fillRect(0,0,px(320),px(150)); g.fillStyle="#120e16"; g.fillRect(px(X),px(Y),px(Wd),px(Hh)); g.fillStyle="#6a5a30"; g.fillRect(px(X),px(Y),px(Wd),px(1)); g.fillRect(px(X),px(Y+Hh-1),px(Wd),px(1));
+ txt("Menü",160,Y+5,"#e8c44a","center",9,true);
+ it.forEach((m,i)=>{ const y=Y+20+i*15, hl=mouse.x>=X&&mouse.x<X+Wd&&mouse.y>=y-2&&mouse.y<y+12; if(hl){ g.fillStyle="rgba(255,224,96,.12)"; g.fillRect(px(X+4),px(y-2),px(Wd-8),px(13)); }
+  txt(m[0],X+10,y,hl?"#ffe060":"#d8d0b8","left",8,false); if(m[1]) txt(m[1],X+Wd-8,y,"#8a8070","right",7,false); }); }
+function menuClick(){ const it=menuItems(), X=95, Y=30, Wd=130; const i=Math.floor((mouse.y-Y-18)/15); if(mouse.x>=X&&mouse.x<X+Wd&&i>=0&&i<it.length){ it[i][2](); return; } MENU=false; }
+function drawMenuHint(){ if(ST&&ST.flags&&!ST.flags.menuHint&&!sayResolve&&!busy){ ST.flags.menuHint=1; MENUHINT=performance.now()+10000; } if(!MENUHINT||performance.now()>MENUHINT||MENU) return; const a=Math.min(1,(MENUHINT-performance.now())/600);
+ g.globalAlpha=a; g.fillStyle="rgba(10,8,14,.92)"; g.fillRect(px(40),px(14),px(240),px(40)); g.fillStyle="#6a5a30"; g.fillRect(px(40),px(14),px(240),px(1));
+ txt("Menü mit Karte, Hinweismappe, Optionen und Speichern:",160,19,"#e8d8b0","center",7,false);
+ txt("Taste Esc  oder  ≡  ganz oben links.",160,30,"#ffe060","center",8,true);
+ txt("Direkt:  N = Mappe  ·  K = Villa-Karte  ·  H/Tab = Hotspots  ·  F5 = Speichern",160,42,"#a89a80","center",6,false); g.globalAlpha=1; }
 async function sanity(n,txt){ ST.sta=Math.max(0,ST.sta-n); shake=performance.now(); toastTxt="Stabilität −"+n+" (jetzt "+ST.sta+")"; toastUntil=performance.now()+2200; if(txt) await say(ME(),txt); }
 let shake=0;
 
@@ -1510,7 +1527,7 @@ addEventListener("wheel",e=>{ if(dlg&&dlg.opts.length>5){ dlg.off=Math.max(0,Mat
 let showHot=false;
 addEventListener("keyup",e=>{ if(e.key==="h"||e.key==="H"||e.key==="Tab") showHot=false; });
 addEventListener("blur",()=>{ showHot=false; });
-addEventListener("keydown",e=>{ if(e.key==="Tab"){ e.preventDefault(); } if((e.key==="h"||e.key==="H"||e.key==="Tab")&&mode==="play"){ showHot=true; return; } if((e.key==="n"||e.key==="N")&&(mode==="play"||mode==="mappe")&&!dlg&&!sayResolve&&!busy){ if(mode==="mappe") mode="play"; else { mode="mappe"; mappeSeite=0; } return; } if(e.key==="Escape"&&mode==="mappe"){ mode="play"; return; } if(e.key==="Escape"&&mode==="puz"){ closePuz(false); return; } if((e.key===" "||e.key==="Escape")&&mode==="cine"){ endCine(); return; } if(e.key===" "||e.key==="Escape"||e.key==="."){ if(sayResolve) sayResolve(); } if(e.key==="+"||e.key==="="){ setUserVol(MUS.user+0.1); } if(e.key==="-"||e.key==="_"){ setUserVol(MUS.user-0.1); } if(e.key==="m"||e.key==="M"){ MUS.on=!MUS.on; if(!MUS.on) musStop(); else musPlay(mode==="play"?ROOMS[ST.room].music:"titel"); toastTxt=MUS.on?"Musik an":"Musik aus"; toastUntil=performance.now()+1500; }
+addEventListener("keydown",e=>{ if(e.key==="Tab"){ e.preventDefault(); } if(e.key==="Escape"&&mode==="play"&&!sayResolve&&!dlg){ MENU=!MENU; MENUHINT=0; return; } if(MENU&&mode!=="play") MENU=false; if((e.key==="h"||e.key==="H"||e.key==="Tab")&&mode==="play"){ showHot=true; return; } if((e.key==="n"||e.key==="N")&&(mode==="play"||mode==="mappe")&&!dlg&&!sayResolve&&!busy){ if(mode==="mappe") mode="play"; else { mode="mappe"; mappeSeite=0; } return; } if(e.key==="Escape"&&mode==="mappe"){ mode="play"; return; } if(e.key==="Escape"&&mode==="puz"){ closePuz(false); return; } if((e.key===" "||e.key==="Escape")&&mode==="cine"){ endCine(); return; } if(e.key===" "||e.key==="Escape"||e.key==="."){ if(sayResolve) sayResolve(); } if(e.key==="+"||e.key==="="){ setUserVol(MUS.user+0.1); } if(e.key==="-"||e.key==="_"){ setUserVol(MUS.user-0.1); } if(e.key==="m"||e.key==="M"){ MUS.on=!MUS.on; if(!MUS.on) musStop(); else musPlay(mode==="play"?ROOMS[ST.room].music:"titel"); toastTxt=MUS.on?"Musik an":"Musik aus"; toastUntil=performance.now()+1500; }
  if(e.key==="F5"&&mode==="play"){ e.preventDefault(); save(); toastTxt="Gespeichert"; toastUntil=performance.now()+1500; } });
 let unlocked=false; function unlock(){ if(unlocked) return; unlocked=true; try{ new Audio().play().catch(()=>{}); }catch(_){} if(mode==="title"||mode==="select") musPlay("titel"); }
 
@@ -1519,7 +1536,7 @@ function hotAt(x,y){ if(y>=SCN_H) return null; const R=ROOMS[ST.room]; x+=camX;
  for(let i=R.hot.length-1;i>=0;i--){ const h=R.hot[i]; if(h.when&&!h.when()) continue; if(h.actor){ const a=actors[h.actor]; if(!a) continue; const s=a.sc||roomScale(a.y); const w=10*s, hh=78*s; if(x>a.x-w&&x<a.x+w&&y>a.y-hh&&y<Math.min(a.y,a.clip??999)) return h; } }
  for(const h of R.hot){ if(h.when&&!h.when()) continue; if(h.r&&x>=h.r[0]&&x<=h.r[2]&&y>=h.r[1]&&y<=h.r[3]) return h; }
  const ex=(EXTRAS[R.extras]||[]).slice().sort((a,b)=>b.y-a.y).find(e=>{ const s=e.sc||roomScale(e.y); return x>e.x-9*s&&x<e.x+9*s&&y>e.y-76*s&&y<Math.min(e.y,e.clip??999); });
- if(ex) return {id:"gaeste",n:"Gäste",walk:[Math.max(4,Math.min(316,ex.x+(ex.x<160?16:-16))),Math.min(142,ex.y+4)],face:ex.x<160?"left":"right"};
+ if(ex) return {id:"gaeste",n:"Gäste",walk:[Math.max(4,Math.min(roomW()-4,ex.x+(ex.x<roomW()/2?16:-16))),Math.min(142,ex.y+4)],face:ex.x<roomW()/2?"left":"right"};
  return null; }
 function invAt(x,y){ if(y<154||x<172) return null; if(x<186){ return y<177?"up":"down"; } const col=Math.floor((x-188)/33), row=Math.floor((y-155)/22); if(col<0||col>3||row<0||row>1) return null; const i=invScroll*4+row*4+col; return ST.inv[i]?{item:ST.inv[i]}:null; }
 function verbAt(x,y){ if(y<154||x>=170) return null; const col=Math.floor(x/56.6), row=Math.floor((y-154)/15); if(row<0||row>2||col>2) return null; return VERBS[row*3+col][0]; }
@@ -1532,12 +1549,12 @@ async function click(right){
  if(mode==="puz"){ if(PUZ) PUZ.click(mouse.x,mouse.y,right); return; }
  if(mode==="mappe"){ mappeClick(); return; }
  if(mode==="karte"){ karteClick(); return; }
- if(mode==="play"&&mouse.y<11&&mouse.x>=104&&mouse.x<146&&!dlg&&!busy&&karteDa()){ karteOeffnen(); return; }
+ if(mode==="play"&&MENU){ menuClick(); return; }
+ if(mode==="play"&&MENUHINT&&performance.now()<MENUHINT){ MENUHINT=0; return; }
+ if(mode==="play"&&mouse.y<11&&mouse.x<11&&!dlg&&!sayResolve){ MENU=true; return; }
  if(mode==="opt"){ optClick(); return; }
  if(mode==="ending"){ if(performance.now()-endingShow.start>1200){ const r=endingShow.resolve; endingShow=null; if(curAudio){ curAudio.pause(); curAudio=null; } mode="title"; r&&r(); } return; }
  if(sayResolve){ if(performance.now()-talkText.start>250) sayResolve(); return; }
- if(mode==="play"&&mouse.y<11&&mouse.x>=150&&mouse.x<200&&!dlg&&!busy){ mode="mappe"; mappeSeite=0; return; }
- if(mode==="play"&&mouse.y<11&&mouse.x>=238&&mouse.x<272&&!dlg&&!busy){ mode="opt"; return; }
  if(dlg){ const N=5, off=dlg.off||0; if(dlg.opts.length>N&&mouse.x>=300&&mouse.y>=150){ dlg.off=mouse.y<172?Math.max(0,off-1):Math.min(dlg.opts.length-N,off+1); return; } const i=Math.floor((mouse.y-150)/9)+off; if(mouse.y>=150&&i>=off&&i<Math.min(dlg.opts.length,off+N)) dlg.resolve(dlg.opts[i].k); return; }
  { const hh=mouse.y<SCN_H?hotAt(mouse.x,mouse.y):null, nowc=performance.now();
    if(hh&&hh.exit&&lastClick.h===hh&&nowc-lastClick.t<420&&walkPhase&&actors.me&&actors.me.walking){ const m=actors.me; if(m.path&&m.path.length){ const L=m.path[m.path.length-1]; m.tx=L[0]; m.ty=L[1]; } m.path=null; m.x=m.tx; m.y=m.ty; m.walking=false; m.dist=0; if(walkResolve){ const f=walkResolve; walkResolve=null; f(); } lastClick={h:null,t:0}; return; }
@@ -1683,7 +1700,7 @@ function drawScene(now){
  if(showHot&&!dlg&&mode==="play") drawHotHints(now);
  g.restore(); g=G0; S=4; g.imageSmoothingEnabled=false; g.drawImage(scv,Math.round(camX),0,W,SCN_H,px(ox),0,px(W),px(SCN_H));
  // Stabilität
- if(ST){ const c=CHARS[ST.char]; if(ST.time!=null||ST.lb!=null) txt(clockTxt()+(ST.att?"  ·  Aufmerksamkeit "+ST.att:""),4,2,"#c8c0a8","left",7,true); { const hl=mouse.y<11&&mouse.x>=238&&mouse.x<272; txt("⚙ Optionen",268,2,hl?"#ffe060":"#8a9ab0","right",7,true); } txt("STA "+ST.sta,316,2,ST.sta<CHARS[ST.char].sta-3?"#ff9a80":"#c8c0a8","right",7,true); }
+ if(ST){ const c=CHARS[ST.char]; if(ST.time!=null||ST.lb!=null) txt(clockTxt()+(ST.att?"  ·  Aufmerksamkeit "+ST.att:""),14,2,"#c8c0a8","left",7,true); if(mode==="play"&&!dlg){ const hl=mouse.y<11&&mouse.x<11; txt("≡",4,1,hl||MENU?"#ffe060":"rgba(168,154,128,.55)","left",8,true); } txt("STA "+ST.sta,316,2,ST.sta<CHARS[ST.char].sta-3?"#ff9a80":"#c8c0a8","right",7,true); }
  // Sprechtext
  if(talkText){ const a=actors[talkText.who]; const col=talkText.who==="narr"?"#e8e0c8":(a?a.col:"#fff");
   const lines=wrap(talkText.text,talkText.who==="narr"?280:220,8);
@@ -1923,7 +1940,7 @@ function loop(now){
   drawScene(now); drawUI(now);
   if(showHot&&!dlg&&mode==="play"){ HOTLBL.forEach(([n,x,y,ex])=>{ g.font=`${5*S}px Px, monospace`; const w=g.measureText(n).width/S+4; g.fillStyle="rgba(0,0,0,.62)"; g.fillRect(px(x-w/2),px(y),px(w),px(7)); txt(n,x,y+0.5,ex?"#bfe6ff":"#ffe68a","center",5,false); }); }
   if(hoverHot&&hoverHot.exit&&!dlg&&mode==="play"){ const a=exitArrow(hoverHot); txt(a,mouse.x+(a==="◀"?-7:a==="▶"?7:0),mouse.y+(a==="▼"?5:a==="▲"?-12:-4),"#ffe060","center",11,true); }
-  if(mode==="play"&&!dlg){ const hl=mouse.y<11&&mouse.x>=150&&mouse.x<200; txt("▤ Mappe",175,2,hl?"#ffe060":"#a89a80","center",7,true); if(ST.notes&&ST.notes.length&&performance.now()-(window._noteT||0)<2500) txt("▤ Mappe",175,2,"#ffe060","center",7,true); if(karteDa()){ const hk=mouse.y<11&&mouse.x>=104&&mouse.x<146; txt("◈ Karte",125,2,hk?"#ffe060":"#a89a80","center",7,true); } }
+  if(mode==="play"&&!dlg){ if(ST.notes&&ST.notes.length&&performance.now()-(window._noteT||0)<2500) txt("▤ Neuer Hinweis in der Mappe (N)",160,2,"#ffe060","center",7,true); drawMenu(); drawMenuHint(); }
  }
  fade+=(fadeTarget-fade)*Math.min(1,dt/120); if(fade>0.01){ g.fillStyle=`rgba(0,0,0,${fade})`; g.fillRect(0,0,px(W),px(H)); }
  drawCursor();
@@ -3136,15 +3153,20 @@ async function duclosRetten(){ const d=actors.duclos, dn=actors.diener; teichWat
 /* ---------- Zug: fahrende Landschaft im Fenster, Bahnsteig beim Halt ---------- */
 ROOMS.zug.under=function(now){ const t=now/1000; g.save(); g.beginPath(); const X=101,Y=6,Wd=99,Hd=57; if(g.roundRect) g.roundRect(X,Y,Wd,Hd,6); else g.rect(X,Y,Wd,Hd); g.clip();
  if(!ST.flags.chartres){ const im=img("fx_landschaft"); if(im.complete&&im.width){ const sw=im.width, off=(t*14)%sw; for(let k=-1;k<2;k++) g.drawImage(im,Math.round(X-off+k*sw),Y-1+Math.round(Math.sin(t*9)*0.6)); }
+  drawMoon(X+Wd*0.7,Y+9,3.4,1);
   // nahe Telegrafenmasten und Büsche rauschen vorbei
   for(let i=0;i<3;i++){ const px2=X+Wd+20-((t*95+i*70)%(Wd+60)); g.fillStyle="rgba(8,10,16,.85)"; g.fillRect(Math.round(px2),Y+8,2,Hd); g.fillRect(Math.round(px2)-5,Y+12,12,1); }
   for(let i=0;i<5;i++){ const bx=X+Wd+30-((t*60+i*53)%(Wd+80)); g.fillStyle="rgba(6,12,10,.9)"; g.beginPath(); g.ellipse(bx,Y+Hd-2,9+(i%3)*3,6,0,0,7); g.fill(); }
   if(Math.random()<0.004) g.fillStyle="rgba(255,240,200,.08)", g.fillRect(X,Y,Wd,Hd);
  } else { const im=img("fx_bahnsteig"); if(im.complete&&im.width) g.drawImage(im,X,Y-1); g.fillStyle="rgba(170,180,200,.18)"; g.fillRect(X,Y,Wd,Hd); }
  g.restore(); };
+let MOONC=null; function drawMoon(x,y,r,k){ const R=Math.ceil(r)+2; if(!MOONC||MOONC.r!==R){ MOONC=document.createElement("canvas"); MOONC.r=R; MOONC.width=MOONC.height=R*2; }
+ const c=MOONC.getContext("2d"); c.clearRect(0,0,R*2,R*2); c.globalCompositeOperation="source-over"; c.fillStyle="rgba(240,236,200,.95)"; c.beginPath(); c.arc(R,R,r,0,7); c.fill();
+ c.globalCompositeOperation="destination-out"; c.beginPath(); c.arc(R+r*0.45,R-r*0.25,r*0.88,0,7); c.fill(); c.globalCompositeOperation="source-over"; g.drawImage(MOONC,Math.round(x-R),Math.round(y-R)); }
 function zugFenster(t){ const im=img("fx_landschaft"); if(!(im.complete&&im.width)) return; const X=75,Y=35,Wd=171,Hd=74, k=Hd/im.height, sw=im.width*k, off=(t*38)%sw;
  g.save(); g.beginPath(); if(g.roundRect) g.roundRect(px(X),px(Y),px(Wd),px(Hd),px(4)); else g.rect(px(X),px(Y),px(Wd),px(Hd)); g.clip(); g.imageSmoothingEnabled=false;
  for(let i=-1;i<3;i++) g.drawImage(im,px(X-off+i*sw),px(Y+Math.sin(t*9)*0.4),px(sw)+1,px(Hd));
+ drawMoon(px(X+Wd*0.72),px(Y+9),px(4),S);
  for(let i=0;i<6;i++){ const bx=X+Wd+30-((t*130+i*61)%(Wd+90)); g.fillStyle="rgba(10,14,22,.85)"; g.beginPath(); g.ellipse(px(bx),px(Y+Hd-3),px(12+(i%3)*4),px(8),0,0,7); g.fill(); }
  const gr=g.createLinearGradient(px(X),px(Y),px(X+Wd),px(Y+Hd)); gr.addColorStop(0,"rgba(160,175,230,.22)"); gr.addColorStop(.5,"rgba(120,135,200,.08)"); gr.addColorStop(1,"rgba(160,175,230,.2)"); g.fillStyle=gr; g.fillRect(px(X),px(Y),px(Wd),px(Hd));
  g.restore(); }
@@ -4273,6 +4295,106 @@ async function talkBoissard(){ const F=ST.flags;
 ["blasser","blasser2"].forEach(id=>{ ACT.vtheater["give:"+id+":foto3"]=ACT.vtheater["use:"+id+":foto3"]=async()=>{ await say(ME(),"Paul? Paul Ressac?");
   if(!ST.flags.blasserName){ ST.flags.blasserName=1; await narr("Für einen Herzschlag stockt der Blasse. Hinter der Schminke zuckt etwas Menschliches. Seine Lippen formen: „Maman …“ – dann spricht er weiter Cassildas Text."); await sanity(1); note("Theater: Einer der Blassen ist Paul Ressac. Mit seinem Namen angesprochen, reagiert er kurz."); }
   else await say(ME(),"Er sieht durch mich hindurch."); }; });
+
+/* ================= Rätselkette Villa: Palme → Standuhr → Flügel → Loge ; Paris: Koffer in der Pension ================= */
+Object.assign(ITEMS,{
+ uhrschl:{n:"Messingschlüsselchen",icon:"schluessel",look:"Ein winziger Messingschlüssel mit einem eingravierten Pendel. Er steckte in der Erde des Palmenkübels."},
+ notenblatt:{n:"Letzte Notenseite",icon:"zettel",look:"„Cassildas Lied – Schluss.“ Unter der letzten Zeile, in Hélènes Schrift, fünf Noten: H · A · D · E · S. Daneben: „Rückwärts, wie alles in Carcosa.“"},
+ logenschl:{n:"Logenschlüssel",icon:"schluessel",look:"Ein flacher Schlüssel mit Samtband, Aufschrift „LOGE · ESCALIER PRIVÉ“. Er lag im Flügel, auf den Saiten."},
+ rollenheft:{n:"Ninons Rollenheft",icon:"brief",look:"Ninons Rollenheft, Rolle: „Camilla“. Am Rand, mit Bleistift: „Der Souffleur gibt das Buch nie aus der Hand. Nur wenn das Licht ausgeht – dann hat er Angst.“ Und, zitternd: „Ich will die Maske nicht sehen.“"}});
+
+function addProps(room,fn){ const R=ROOMS[room], old=R.props; R.props=function(now){ const a=old?old.call(this,now)||[]:[]; return a.concat(fn(now)||[]); }; }
+const RT={};   // Animationszeitpunkte
+
+/* --- Salon: Palme --- */
+ACT.salon["look:palme"]=()=>ST.flags.palmeGes?say(ME(),"Die Kentiapalme. Die Erde ist aufgewühlt, wo das Schlüsselchen steckte."):say(ME(),"Eine Kentiapalme in einem Kübel aus Sèvres-Porzellan. Zwischen den Wurzeln blitzt etwas Messing."); 
+ACT.salon["take:palme"]=ACT.salon["use:palme"]=ACT.salon["open:palme"]=async()=>{ await walkTo(410,108); setFace("me","back");
+ if(ST.flags.palmeGes) return say(ME(),"Nur noch Erde und Wurzeln.");
+ ST.flags.palmeGes=1; sfx("klack"); await narr("Ich grabe mit zwei Fingern in der feuchten Erde. Ein winziger Messingschlüssel, das Griffstück ein Pendel."); addItem("uhrschl");
+ await say(ME(),"Jemand hat ihn hier versteckt – jemand, der nicht wollte, dass die Uhr wieder geöffnet wird."); };
+
+/* --- Halle: Standuhr (animierte Tür + Pendel) --- */
+ACT.halle["look:uhr"]=()=>ST.flags.uhrGes?say(ME(),"Die Tür des Gehäuses steht offen. Das Pendel schwingt wieder – obwohl die Zeiger auf halb zwölf stehenbleiben."):say(ME(),"Eine Standuhr aus Nussbaum. Stehengeblieben auf zwölf. Das Gehäuse hat ein winziges Schlüsselloch, kaum größer als ein Reiskorn.");
+async function uhrAuf(){ await walkTo(380,110); setFace("me","back"); const F=ST.flags;
+ if(F.uhrGes) return F.notenGen?say(ME(),"Im Gehäuse nur das Pendel und die Strichlisten."):uhrNoten();
+ if(!ST.inv.includes("uhrschl")){ sfx("nein"); return say(ME(),"Abgeschlossen. Das Schlüsselloch ist winzig – ein ganz kleiner Schlüssel. Wer versteckt so etwas? Jemand, der Pflanzen gießt …"); }
+ F.uhrGes=1; RT.uhr=performance.now(); sfx("knarr"); await sleep(900);
+ await narr("Das Schlüsselchen passt. Die Gehäusetür schwingt auf – und das Pendel beginnt von selbst zu schwingen. Auf der Innenseite der Tür: Strichlisten in Bleistift, Jahrzehnte davon. Jede endet um 23:30.");
+ note("Halle, Standuhr: innen Strichlisten über Jahrzehnte, jede endet um 23:30."); await sanity(1); return uhrNoten(); }
+async function uhrNoten(){ ST.flags.notenGen=1; addItem("notenblatt"); await narr("Hinter dem Pendel klemmt ein gefaltetes Notenblatt. Die letzte Seite von „Cassildas Lied“."); await say(ME(),"Die fehlende Seite vom Flügel im Salon."); }
+ACT.halle["open:uhr"]=ACT.halle["use:uhr"]=ACT.halle["use:uhr:uhrschl"]=uhrAuf;
+addProps("halle",now=>{ if(!ST.flags.uhrGes) return []; return [{y:105,f:()=>{ const t=RT.uhr?Math.min(1,(now-RT.uhr)/800):1;
+  g.fillStyle="#0c0806"; g.fillRect(px(373),px(52),px(15),px(44));
+  const a=Math.sin(now/520)*0.32; const ox=380.5, oy=54; g.strokeStyle="#c8a050"; g.lineWidth=px(1); g.beginPath(); g.moveTo(px(ox),px(oy)); const ex=ox+Math.sin(a)*32, ey=oy+Math.cos(a)*32; g.lineTo(px(ex),px(ey)); g.stroke();
+  g.fillStyle="#e0b860"; g.beginPath(); g.arc(px(ex),px(ey),px(3.2),0,7); g.fill(); g.fillStyle="#7a5a20"; g.beginPath(); g.arc(px(ex),px(ey),px(1.6),0,7); g.fill();
+  const dw=15*(1-t)+3*t; g.fillStyle="#4a2c18"; g.fillRect(px(373-(15-dw)*0+(t>0.5?-dw+1:0)),px(52),px(dw),px(44)); g.fillStyle="#6a4026"; g.fillRect(px(373+(t>0.5?-dw+1:0)),px(52),px(1),px(44)); }}]; });
+
+/* --- Salon: Flügel mit Klavier-Rätsel (animierter Deckel) --- */
+const KLAV=[{n:"C",f:261.6,w:1},{n:"Cis",f:277.2},{n:"D",f:293.7,w:1},{n:"Es",f:311.1},{n:"E",f:329.6,w:1},{n:"F",f:349.2,w:1},{n:"Fis",f:370},{n:"G",f:392,w:1},{n:"Gis",f:415.3},{n:"A",f:440,w:1},{n:"B",f:466.2},{n:"H",f:493.9,w:1},{n:"C'",f:523.3,w:1}];
+const KLAV_LOES=["Es","E","D","A","H"];
+function klavTon(f){ try{ if(!MUS.ctx) return; tone(MUS.ctx.currentTime,f,0.9,{wave:"tri",v:0.22,r:0.5,lp:1800}); tone(MUS.ctx.currentTime,f*2,0.5,{wave:"sine",v:0.05,r:0.4}); }catch(e){} }
+function klavierPuz(){ let seq=[], done=0, flash=null, showNote=false;
+ const whites=KLAV.filter(k=>k.w), WX0=40, KW=30;
+ const keyPos=k=>{ const wi=whites.indexOf(k); if(k.w) return {x:WX0+wi*KW,y:70,w:KW-1,h:90}; const prev=KLAV[KLAV.indexOf(k)-1]; const pi=whites.indexOf(prev); return {x:WX0+(pi+1)*KW-9,y:70,w:18,h:54}; };
+ return openPuz({msg:"Tasten anklicken. Fünf Töne – dann lauscht der Flügel.",
+  draw(now){ puzFrame(); g.fillStyle="#120c0a"; g.fillRect(0,0,px(320),px(180)); g.fillStyle="#050405"; g.fillRect(px(30),px(26),px(260),px(140)); g.fillStyle="#2a1a10"; g.fillRect(px(30),px(26),px(260),px(40));
+   txt("PLEYEL",160,34,"#c8a860","center",8,true);
+   KLAV.filter(k=>k.w).concat(KLAV.filter(k=>!k.w)).forEach(k=>{ const p=keyPos(k), on=flash&&flash.k===k&&now-flash.t<250; const hov=mouse.x>=p.x&&mouse.x<p.x+p.w&&mouse.y>=p.y&&mouse.y<p.y+p.h;
+    g.fillStyle=k.w?(on?"#e8d890":hov?"#fffbe8":"#eee6d4"):(on?"#806030":hov?"#3a3030":"#141014"); g.fillRect(px(p.x),px(p.y),px(p.w),px(p.h));
+    if(k.w){ g.fillStyle="#9a9080"; g.fillRect(px(p.x+p.w-1),px(p.y),px(1),px(p.h)); txt(k.n,p.x+p.w/2,p.y+p.h-12,"#6a5a48","center",7,false); } else txt(k.n,p.x+p.w/2,p.y+p.h-10,"#8a8070","center",6,false); });
+   // gespielte Töne
+   seq.forEach((n,i)=>txt(n,110+i*22,48,done?"#ffe68a":"#e8d8b0","center",9,true));
+   for(let i=seq.length;i<5;i++) txt("·",110+i*22,48,"#6a5a48","center",9,true);
+   if(showNote){ g.fillStyle="rgba(232,222,196,.97)"; g.fillRect(px(40),px(30),px(240),px(70)); ["Cassildas Lied – Schluss","","   H  ·  A  ·  D  ·  E  ·  S","","„Rückwärts, wie alles in Carcosa.“ – H."].forEach((l,i)=>txt(l,160,38+i*11,"#2a1c10","center",8,false)); }
+   puzFoot(); if(ST.inv.includes("notenblatt")&&!PUZ.msg){ const hl=mouse.y>=182&&mouse.x>=120&&mouse.x<210; txt("Notenblatt lesen",150,184,hl?"#ffe060":"#9ad0ff","left",8,false); }
+   if(ST.inv.includes("notenblatt")&&PUZ.msg){ const hl=mouse.y>=182&&mouse.x>=210&&mouse.x<268; txt("Noten",230,184,hl?"#ffe060":"#9ad0ff","left",8,false); }
+   if(done&&now-done>2400) closePuz(true); },
+  click(x,y){ if(done) return; if(showNote){ showNote=false; return; } if(y>=182&&ST.inv.includes("notenblatt")&&((!PUZ.msg&&x>=120&&x<268)||(PUZ.msg&&x>=210&&x<268))){ showNote=true; return; } if(puzBack(x,y)) return;
+   const order=KLAV.filter(k=>!k.w).concat(KLAV.filter(k=>k.w)); const k=order.find(k=>{ const p=keyPos(k); return x>=p.x&&x<p.x+p.w&&y>=p.y&&y<p.y+p.h; }); if(!k) return;
+   klavTon(k.f); flash={k,t:performance.now()}; seq.push(k.n.replace("'",""));
+   if(seq.length===5){ if(seq.join()===KLAV_LOES.join()){ done=performance.now(); PUZ.msg="Der letzte Ton hängt im Raum. Unter dem Deckel klickt etwas."; sfx("ok"); }
+    else { PUZ.msg="Die Töne klingen falsch – wie ein Lied, das jemand verkehrt herum summt."; setTimeout(()=>{ if(PUZ&&!done){ seq=[]; } },700); } }
+   else PUZ.msg=""; } }); }
+ACT.salon["look:fluegel"]=()=>say(ME(),ST.flags.fluegelAuf?"Der Deckel des Flügels steht offen. Auf den Saiten lag der Logenschlüssel.":"Ein schwarzer Pleyel-Flügel, der Deckel verschlossen. Auf dem Notenpult: „Cassildas Lied“, handschriftlich. Die letzte Seite fehlt.");
+async function fluegelSpielen(){ await walkTo(340,110); setFace("me","back"); const F=ST.flags;
+ if(F.fluegelAuf) return say(ME(),"Ich lasse die Finger von den Tasten. Einmal hat gereicht.");
+ if(!ST.inv.includes("notenblatt")){ if(!F.fluegelGesp){ F.fluegelGesp=1; sfx("tick"); await narr("Ich schlage die ersten Takte an. Der Ton klingt nach – länger, als er dürfte."); await say(ME(),"Das Lied bricht ab, wo die Seite fehlt. Irgendwo muss der Schluss sein."); await sanity(1); note("Salon: „Cassildas Lied“ auf dem Flügel – die letzte Seite fehlt."); return; } }
+ const ok=await klavierPuz(); if(!ok) return;
+ F.fluegelAuf=1; RT.fluegel=performance.now(); sfx("knarr"); await sleep(1100);
+ await narr("Der Deckel des Flügels hebt sich von selbst, eine Handbreit, dann ganz. Auf den Saiten liegt ein flacher Schlüssel mit Samtband."); addItem("logenschl");
+ await say(ME(),"„LOGE · ESCALIER PRIVÉ“. Ein Aufgang zur Loge, an dem keine Wachen stehen."); note("Salon: Im Flügel lag der Logenschlüssel (privater Aufgang zur Loge – ohne Adlers Hilfe)."); await sanity(1); }
+ACT.salon["use:fluegel"]=ACT.salon["open:fluegel"]=fluegelSpielen; ACT.salon["use:fluegel:notenblatt"]=fluegelSpielen;
+addProps("salon",now=>{ if(!ST.flags.fluegelAuf) return []; return [{y:104,f:()=>{ const t=RT.fluegel?Math.min(1,(now-RT.fluegel)/1000):1; const h=22*t;
+  g.fillStyle="#08080c"; g.beginPath(); g.moveTo(px(316),px(64)); g.lineTo(px(368),px(62)); g.lineTo(px(350),px(62-h)); g.closePath(); g.fill();
+  g.strokeStyle="#3a3a48"; g.lineWidth=px(1); g.beginPath(); g.moveTo(px(316),px(64)); g.lineTo(px(350),px(62-h)); g.stroke();
+  g.strokeStyle="#806030"; g.beginPath(); g.moveTo(px(344),px(63)); g.lineTo(px(346),px(63-h*0.85)); g.stroke(); }}]; });
+
+/* --- Theater: privater Logenaufgang --- */
+{ const _loge=loge; loge=async function(it){ const F=ST.flags; if(F.k6&&!F.spielEnde&&!F.logeFrei&&!F.adlerLoge&&ST.inv.includes("logenschl")){ F.logeFrei=1; F.logeSchl=1; sfx("klick");
+   await narr("Neben dem bewachten Aufgang: eine Tapetentür, kaum zu sehen. Der Logenschlüssel passt. Eine enge Wendeltreppe führt hinauf – die Wachen merken nichts."); }
+  return _loge(it); }; }
+ACT.vtheater["use:loge:logenschl"]=()=>loge();
+
+/* --- Paris: Koffer in der Kammer (Zahlenschloss 2-1-6) --- */
+ACT.gaite["look:t1"]=()=>say(ME(),"Tür 1. Ninon Valère, steht auf einem Kärtchen.");
+{ const o1=ACT.gaite["open:t1"]; ACT.gaite["open:t1"]=ACT.gaite["use:t1"]=ACT.gaite["use:t1:pensionschl"]=async()=>{ const was=ST.flags.gz1; await o1(); if(!ST.flags.gz1) return;
+  if(!ST.flags.gSchuh){ ST.flags.gSchuh=1; await narr("In einem der Ballettschuhe steckt ein gefalteter Zettel: „Für den Koffer, falls ich es vergesse: unsere Nacht. Erst der Tag, dann der Monat. – N.“"); note("Zimmer 1, Ninons Ballettschuh: Kofferzahlen = „unsere Nacht – erst der Tag, dann der Monat“."); } }; }
+function kofferPuz(){ ST.koffer=ST.koffer||[0,0,0]; const WX=[130,160,190]; let done=0;
+ return openPuz({msg:"Rädchen oben klicken: vorwärts · unten: rückwärts.",
+  draw(now){ puzFrame(); g.fillStyle="#2a1a10"; g.fillRect(px(40),px(40),px(240),px(100)); g.fillStyle="#3c2616"; g.fillRect(px(46),px(46),px(228),px(88)); g.fillStyle="#8a6a30"; g.fillRect(px(110),px(66),px(100),px(40));
+   txt("N. V.",160,120,"#c8a860","center",8,true);
+   WX.forEach((x,i)=>{ const v=ST.koffer[i], hl=Math.abs(mouse.x-x)<12&&mouse.y>64&&mouse.y<110; g.fillStyle=hl?"#d8c080":"#c8b070"; g.fillRect(px(x-10),px(70),px(20),px(32));
+    txt(String((v+9)%10),x,71,"rgba(60,40,20,.45)","center",6,false); txt(String(v),x,80,"#2a1808","center",12,false); txt(String((v+1)%10),x,95,"rgba(60,40,20,.45)","center",6,false); });
+   puzFoot(); if(done&&now-done>1300) closePuz(true); },
+  click(x,y){ if(done) return; if(puzBack(x,y)) return; const i=WX.findIndex(wx=>Math.abs(x-wx)<12); if(i<0||y<62||y>112) return;
+   ST.koffer[i]=(ST.koffer[i]+(y<86?1:9))%10; sfx("tick"); if(ST.koffer.join("")==="216"){ done=performance.now(); sfx("klick"); PUZ.msg="Klack – die Schlösser springen auf."; } } }); }
+ACT.gaite["open:kammer"]=ACT.gaite["use:kammer"]=async()=>{ await walkTo(460,108); setFace("me","back"); const F=ST.flags;
+ if(F.kofferAuf) return say(ME(),"Die Kammer mit Besen und dem offenen Koffer.");
+ await say(ME(),"Eine Kammer mit Besen und einem Koffer mit Zahlenschloss, drei Rädchen. Auf dem Anhänger: „N. V.“"); if(!F.gSchuh) await say(ME(),"Drei Ziffern. Ohne Hinweis probiere ich hier bis morgen.");
+ const ok=await kofferPuz(); if(!ok) return; F.kofferAuf=1;
+ await narr("Im Koffer: Kleider, sorgfältig gefaltet, als hätte sie gleich verreisen wollen. Obenauf ihr Rollenheft."); addItem("rollenheft");
+ await say(ME(),"„Nur wenn das Licht ausgeht – dann hat er Angst.“ Der Souffleur."); note("Ninons Rollenheft: Der Souffleur gibt das Buch nur aus der Hand, wenn das Licht ausgeht."); };
+ACT.gaite["open:kammer:x"]=null; delete ACT.gaite["open:kammer:x"];
 
 applySongFx(); applySong16();
 // Grafiken vorladen

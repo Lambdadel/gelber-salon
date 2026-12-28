@@ -94,6 +94,7 @@ steps(['Mrs. Hobbs ansprechen – sie summt die Melodie.','Den <b>Mann in Grau</
 h1('Prolog · Die Reise')
 p('Fähre und Nachtzug. Im Abteil sitzt der summende Mann. Mit ihm reden; Psychologie verrät, dass er jeden im Zug beobachtet. Nach Chartres liegt auf dem Tischchen die gelbe <b>Theaterkarte (Reihe 9, Platz 9)</b> – mitnehmen, sie öffnet später die Villa. Hat man den Manschettenknopf, ihn dem Mann geben.')
 
+box('<b>Bedienung:</b> Karte, Hinweismappe, Optionen und Speichern liegen im <b>Menü</b>: Taste <b>Esc</b> oder das kleine <b>≡</b> ganz oben links. Direkt: N = Mappe, K = Villa-Karte, H/Tab = Hotspots zeigen, F5 = Speichern.')
 h1('Prolog · Paris – Le Chat Noir')
 h2('Rue Mouffetard: in den Laden kommen')
 steps(['Mit <b>Madame Picard</b> (Fischstand) reden: „Gibt es einen Zweitschlüssel?“ – unter dem Blumentopf, aber die Katze Mephisto sitzt daneben.',
@@ -105,6 +106,7 @@ steps(['Über den Stadtplan ins <b>Café La Rotonde</b> (Montparnasse). Die <b>S
  'Mit <b>Anatole Brun</b> reden: Charme (oder nach der Probe fragen) → „Ich habe <b>neun</b> Schauspieler gezählt.“ Nach den Schauspielern fragen → Adresse <b>Rue de la Gaîté 14</b> (neuer Ort auf dem Stadtplan).',
  'In der Pension mit <b>Madame Boissard</b> reden: Mitleid (Psychologie) oder Geld (Überreden) → <b>Schlüssel der Pension</b>. Danach erzählt sie von der Nacht zum 21. Juni.',
  'Zimmer 2: Spiegel „Avez-vous vu le Signe Jaune?“ · Zimmer 3: gelbe Handabdrücke, Theaterzettel mit neun Rollen und das <b>Foto der drei</b> · Zimmer 4: Verborgenes erkennen (schwer) → <b>Théos Brief</b> · Waschraum: acht Zahnbürsten.'])
+steps(['<b>Koffer in der Kammer</b> (Zahlenschloss): In Zimmer 1 steckt in Ninons Ballettschuh der Zettel „unsere Nacht – erst der Tag, dann der Monat“. Madame Boissard nennt die Nacht zum <b>21. Juni</b> → Rädchen auf <b>2 – 1 – 6</b>. Im Koffer: <b>Ninons Rollenheft</b> (Hinweis: Der Souffleur lässt das Buch nur los, wenn das Licht ausgeht).'])
 n('Das Foto kann man im Theater einem der Blassen zeigen (Gib/Benutze): Paul Ressac reagiert für einen Moment.')
 h2('Buchladen: das Regal-Rätsel (HASTUR)')
 steps(['Auf der Theke den <b>Umschlag</b> nehmen: Févriers Zettel mit sechs Regeln.','Die <b>Lücke im Regal</b> benutzen: sechs Bände, je zwei anklicken zum Tauschen. Unten „Zettel lesen“ zeigt die Regeln.'])
@@ -145,6 +147,12 @@ table([['Ort','Was es dort gibt'],
  ['Kerze + Streichhölzer','<b>Brennende Kerze</b>. Im Wintergarten über den <b>Teich</b> halten: Auf dem Grund glänzt der <b>Ehering</b>. In den Teich waten und ihn herausholen („S. à H. 1901“).'],
  ['Neue Ecken','Salon: <b>Flügel</b> spielen (Cassildas Lied), gelber Band im Regal · Halle: <b>Standuhr</b> öffnen (Verborgenes erkennen) – Strichlisten bis 23:30 · Speisesaal: im <b>Spiegel</b> sitzt ein dreizehnter Gast; rechts die Durchreiche zur Küche · Auffahrt: die <b>Limousine</b> (Fahrtenbuch „Gäste aus Carcosa“).'],
  ['Salon','Vautrin den Ehering zeigen (er verliert kurz die Fassung); Hélènes Tagebuch ist in Kapitel 6 der Schlüssel zum Ende „Hélène“. Rechts geht es in den <b>Speisesaal</b>.']],[38*mm,127*mm])
+h2('Rätselkette: Palme – Standuhr – Flügel – Loge')
+steps(['Salon: Die <b>Palme</b> nehmen/benutzen → in der Erde steckt das <b>Messingschlüsselchen</b>.',
+ 'Halle: Mit dem Schlüsselchen die <b>Standuhr</b> öffnen. Die Tür schwingt auf, das Pendel läuft wieder; dahinter die <b>letzte Notenseite</b> von „Cassildas Lied“.',
+ 'Salon: Den <b>Flügel</b> benutzen. Es öffnet sich die Klaviatur. Auf dem Notenblatt (unten „Notenblatt lesen“) stehen fünf Noten <b>H · A · D · E · S</b> und der Hinweis „Rückwärts, wie alles in Carcosa.“',
+ 'Also rückwärts spielen: <b>Es – E – D – A – H</b> (Es ist die schwarze Taste zwischen D und E). Der Deckel hebt sich: <b>Logenschlüssel</b>.',
+ 'Kapitel 6: Mit dem Logenschlüssel kommt man über die Tapetentür in die <b>Loge</b> – auch ohne Adlers Handel und an den Wachen vorbei.'])
 h2('Wirtschaftsflügel, Obergeschoss und Keller')
 p('Die linke Tür der Halle führt in die <b>Küche</b>. Mit <b>K</b> (oder „◈ Karte“ oben) öffnet sich in der Villa eine Übersichtskarte mit Erdgeschoss, Obergeschoss und Keller; besuchte Räume sind beschriftet.')
 table([['Ort','Was es dort gibt'],
