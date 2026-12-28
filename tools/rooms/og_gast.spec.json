@@ -1,0 +1,9 @@
+{"room":"og_gast","bg":"og_gast3","bgsrc":"/home/claude/dl/rooms/gast_r.png","w":432,"br":1.25,"scale":[86,0.98,144,1.25],
+ "walk":[[2,143],[430,143],[430,98],[420,88],[42,88],[34,100],[2,104]],
+ "props":[{"id":"nacht","src":"/home/claude/dl/rooms/gast_nacht.png","x":208,"base":94,"h_m":0.75,"foot_d":5},
+  {"id":"bett","src":"/home/claude/dl/rooms/gast_bett.png","x":268,"base":116,"h_m":1.25,"foot_d":22},
+  {"id":"kommode","src":"/home/claude/dl/rooms/gast_kommode.png","x":382,"base":98,"h_m":1.45,"foot_d":6}],
+ "hot":{"spiegel":{"r":[212,0,245,38],"walk":[228,94],"face":"back"},"vase":{"p":"kommode","sub":[0.25,0.0,0.75,0.4],"walk":[382,104],"face":"back"},"teppich":{"r":[110,120,330,144],"walk":[200,132],"face":"front"},
+  "bett":{"r":"bett","walk":[268,124],"face":"back"},"nacht":{"r":"nacht","walk":[196,98],"face":"back"},"kommode":{"r":"kommode","walk":[382,104],"face":"back"},"blumen":{"r":[392,0,410,30],"walk":[400,96],"face":"back"},
+  "fenster":{"r":[108,0,182,82],"walk":[146,94],"face":"back"},"flur":{"r":[4,0,38,104],"walk":[40,104],"face":"left"}},
+ "go":{"*":[42,106]}}
