@@ -3058,7 +3058,7 @@ function sicherungPuz(){ ST.fuse=ST.fuse||[1,1,1,1,1,1]; let showPlan=false, don
 /* ---------- Rätsel: Bombe entschärfen ---------- */
 const WIRES=[{c:"grün",x:76,y:88,col:"#4a8a4a"},{c:"gelb",x:212,y:78,col:"#d8a040"},{c:"rot",x:162,y:68,col:"#c83030"},{c:"schwarz",x:272,y:122,col:"#202020"}];
 function bombePuz(){ ST.cut=ST.cut||[]; let showCard=false, done=0, res=null;
- return openPuz({msg:ST.inv.includes("schere")?"Mit der Schere einen Draht anklicken, um ihn durchzuschneiden.":"Ohne Werkzeug komme ich an die Drähte nicht heran.",
+ return openPuz({msg:hatSchneide()?"Mit Schere oder Zange einen Draht anklicken, um ihn durchzuschneiden.":"Ohne Werkzeug komme ich an die Drähte nicht heran.",
   draw(now){ puzFrame(); pimg("puz_bombe",0,0,320,180);
    const left=Math.max(0,(ST.bombAt||215)-ST.time); g.fillStyle="rgba(0,0,0,.6)"; g.fillRect(px(4),px(4),px(96),px(12)); txt("Zündung: "+clockOf(ST.bombAt||215)+"  ("+left+" Min.)",8,6,left<=10?"#ff8060":"#f0e0b0","left",7,false);
    WIRES.forEach((w,i)=>{ const cut=ST.cut.includes(i), hl=Math.hypot(mouse.x-w.x,mouse.y-w.y)<10;
@@ -3070,7 +3070,7 @@ function bombePuz(){ ST.cut=ST.cut||[]; let showCard=false, done=0, res=null;
   click(x,y){ if(done) return; if(showCard){ showCard=false; return; } if(puzBack(x,y)) return;
    if(y>=182&&x>=130&&x<200&&ST.inv.includes("drahtkarte")){ showCard=true; return; }
    const i=WIRES.findIndex(w=>Math.hypot(x-w.x,y-w.y)<10); if(i<0||ST.cut.includes(i)) return;
-   if(!ST.inv.includes("schere")){ sfx("nein"); PUZ.msg="Mit bloßen Fingern? Die Drähte sind fest verschraubt. Ich brauche etwas Scharfes."; return; }
+   if(!hatSchneide()){ sfx("nein"); PUZ.msg="Mit bloßen Fingern? Die Drähte sind fest verschraubt. Ich brauche etwas Scharfes."; return; }
    const need=ST.cut.length; sfx("klick");
    if(i===need){ ST.cut.push(i); if(ST.cut.length===4){ done=performance.now(); res="aus"; sfx("ok"); PUZ.msg="Der letzte Draht. Der Wecker tickt weiter – ins Leere."; } else PUZ.msg="Schnipp. Nichts passiert. Gut."; }
    else { ST.cut=[]; ST.bombAt=(ST.bombAt||215)-10; sfx("nein"); PUZ.msg="Der Zeiger des Weckers springt vor! Zehn Minuten weniger. Die Drähte sind wieder verbunden – nein, Unsinn. Ich muss von vorn anfangen."; if(ST.bombAt<=ST.time){ done=performance.now(); res="bumm"; } } } }); }
@@ -4395,6 +4395,31 @@ ACT.gaite["open:kammer"]=ACT.gaite["use:kammer"]=async()=>{ await walkTo(460,108
  await narr("Im Koffer: Kleider, sorgfältig gefaltet, als hätte sie gleich verreisen wollen. Obenauf ihr Rollenheft."); addItem("rollenheft");
  await say(ME(),"„Nur wenn das Licht ausgeht – dann hat er Angst.“ Der Souffleur."); note("Ninons Rollenheft: Der Souffleur gibt das Buch nur aus der Hand, wenn das Licht ausgeht."); };
 ACT.gaite["open:kammer:x"]=null; delete ACT.gaite["open:kammer:x"];
+
+/* ================= Kulissenlager: Seilzug hebt die Thronsaal-Leinwand → Nische mit Werkzeugtasche ================= */
+Object.assign(ITEMS,{ zange:{n:"Kneifzange",icon:"schere",look:"Eine schwere Kneifzange, in den Griff geritzt: „L. ROUX“. Luciens Werkzeug. Damit bekommt man jeden Draht durch."} });
+function hatSchneide(){ return ST.inv.includes("schere")||ST.inv.includes("zange"); }
+ROOMS.kulissenlager.hot.splice(0,0,{id:"nische",n:"Werkzeugtasche in der Nische",r:[322,46,348,82],walk:[336,98],face:"back",when:()=>ST.flags.seilZug&&!ST.flags.zangeGen},
+ {id:"seil",n:"Seilzug",r:[372,8,380,74],walk:[378,98],face:"back"});
+ACT.kulissenlager["look:seil"]=()=>say(ME(),ST.flags.seilZug?"Das Seil ist an der Klampe festgezurrt. Die Leinwand hängt oben unter der Decke.":"Ein Seil läuft von der Decke herab und ist an einer Klampe festgemacht. Es trägt die Thronsaal-Leinwand.");
+ACT.kulissenlager["use:seil"]=ACT.kulissenlager["pull:seil"]=ACT.kulissenlager["open:seil"]=async()=>{ await walkTo(378,98); setFace("me","back"); const F=ST.flags;
+ if(F.seilZug) return say(ME(),"Die Leinwand ist schon oben.");
+ F.seilZug=1; RT.seil=performance.now(); sfx("knarr"); await sleep(1600);
+ await narr("Ich löse das Seil und ziehe. Knarrend rollt sich der Thronsaal nach oben. Dahinter: nackte Ziegel – und eine Nische, in die jemand eine Werkzeugtasche geschoben hat."); };
+ACT.kulissenlager["look:nische"]=()=>say(ME(),"Eine Werkzeugtasche aus Segeltuch, versteckt hinter der Kulisse. „L. R.“ ist darauf gestickt.");
+ACT.kulissenlager["take:nische"]=ACT.kulissenlager["open:nische"]=async()=>{ await walkTo(336,98); setFace("me","back"); ST.flags.zangeGen=1; addItem("zange");
+ await narr("In der Tasche: Hammer, Nägel, eine Kneifzange. Und ein Zettel in ungelenker Schrift: „Wenn mir etwas passiert – die Kiste unter der Bühne ist nicht für die Arbeiter. Colette muss es wissen.“");
+ note("Kulissenlager, hinter der Thronsaal-Leinwand: Luciens Werkzeugtasche (Kneifzange) und sein Zettel über die Kiste unter der Bühne."); };
+ACT.kulissenlager["look:leinwand2"]=()=>say(ME(),ST.flags.seilZug?"Die Thronsaal-Leinwand hängt aufgerollt unter der Decke.":"Ein Thronsaal in Gold und Purpur, an einem Seilzug aufgehängt. Der Thron ist leer – aber jemand hat einen Schatten darauf gemalt, der nicht zur Lichtquelle passt.");
+ACT.kulissenlager["use:leinwand2"]=ACT.kulissenlager["pull:leinwand2"]=()=>ACT.kulissenlager["use:seil"]();
+addProps("kulissenlager",now=>{ const out=[{y:80,f:()=>{ g.fillStyle="#8a7a5a"; g.fillRect(px(375),px(0),px(1),px(ST.flags.seilZug?72:70)); g.fillStyle="#5a4a30"; g.fillRect(px(373),px(70),px(5),px(3)); }}];
+ if(ST.flags.seilZug) out.push({y:85,f:()=>{ const t=RT.seil?Math.min(1,(now-RT.seil)/1500):1, h=Math.round(66*t); const bg=img(ROOMS.kulissenlager.bg);
+  g.fillStyle="#1a1412"; g.fillRect(px(296),px(0),px(77),px(85)); g.fillStyle="#2a1e18"; for(let y=2;y<85;y+=6) for(let x=296+((y/6)%2?0:5);x<373;x+=10) g.fillRect(px(x),px(y),px(9),px(5));
+  g.fillStyle="#060405"; g.fillRect(px(322),px(48),px(26),px(34)); g.beginPath(); g.arc(px(335),px(48),px(13),Math.PI,0); g.fill();
+  if(!ST.flags.zangeGen){ g.fillStyle="#5a4630"; g.fillRect(px(326),px(70),px(18),px(11)); g.fillStyle="#7a6040"; g.fillRect(px(328),px(67),px(14),px(4)); g.fillStyle="#9a9aa0"; g.fillRect(px(331),px(64),px(2),px(4)); }
+  if(bg.complete&&bg.width&&h<84) g.drawImage(bg,296,h,77,84-h,px(296),px(0),px(77),px(84-h));
+  g.fillStyle="#3a2a20"; g.fillRect(px(294),px(Math.max(0,84-h-3)),px(81),px(4)); }});
+ return out; });
 
 applySongFx(); applySong16();
 // Grafiken vorladen
