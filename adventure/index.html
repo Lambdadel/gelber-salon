@@ -2052,8 +2052,8 @@ if(ROOMS.bibliothek) ROOMS.bibliothek.music="biblio";
 if(ROOMS.wintergarten) ROOMS.wintergarten.music="winter";
 
 /* ---------- Räume ---------- */
-ROOMS.mouffetard={get bg(){ return ST&&ST.flags.ladenOffen?"mouffetard_offen":"mouffetard"; },music:"paris",musvol:0.9,name:"Rue Mouffetard",
- walk:[[4,143],[316,143],[316,117],[4,117]], scale:[117,0.68,144,0.82],
+ROOMS.mouffetard={get bg(){ return ST&&ST.flags.ladenOffen?"mouffetard_offen":"mouffetard"; },music:"paris",musvol:0.9,name:"Rue Mouffetard",w:480,
+ walk:[[4,143],[476,143],[476,118],[4,117]], scale:[117,0.68,144,0.82],
  actors:{picard:{spr:"picard",x:60,y:123,face:"front",name:"Madame Picard",col:"#f0c8a0"}},
  hot:[
   {id:"katze",n:"Schwarze Katze",r:[220,78,236,99],walk:[206,121],face:"right",when:()=>!ST.flags.katzeWeg},
@@ -2066,6 +2066,8 @@ ROOMS.mouffetard={get bg(){ return ST&&ST.flags.ladenOffen?"mouffetard_offen":"m
   {id:"bogen",n:"Torbogen zum Hof",r:[230,34,288,108],walk:[258,119],face:"back"},
   {id:"laterne",n:"Gaslaterne",r:[292,14,308,115],walk:[290,126],face:"right"},
   {id:"weiter",n:"Zum Stadtplan",r:[0,112,8,144],walk:[6,130],face:"left",exit:true},
+  {id:"cafe",n:"Café du Marché",r:[334,22,418,82],walk:[376,121],face:"back"},{id:"stuehle",n:"Gestapelte Stühle",r:[340,82,380,116],walk:[360,122],face:"back"},
+  {id:"obst",n:"Gemüsestand",r:[420,56,460,116],walk:[440,122],face:"back"},{id:"saeule",n:"Litfaßsäule",r:[460,20,480,128],walk:[462,130],face:"right"},
   {id:"picard",n:"Madame Picard",actor:"picard",walk:[84,126],face:"left"}],
  under(now){ if(!ST.flags.laterneAus){ const fl=0.10+0.04*Math.sin(now/170)+0.03*Math.random(); g.fillStyle=`rgba(255,210,120,${fl})`; g.beginPath(); g.ellipse(300,28,16,14,0,0,7); g.fill(); g.fillStyle=`rgba(255,200,110,${fl*0.6})`; g.fillRect(286,120,30,20); } else { g.fillStyle="rgba(10,14,30,.5)"; g.fillRect(292,18,16,20); } },
  props(now){ const o=[...walkersProps([{n:"pr_pass2",y:131,v:11,o:100,dir:1},{n:"pr_pass1",y:141,v:14,o:10,dir:-1}],now)]; const K=ST.flags; if(!K.katzeWeg&&!K._katzeSpringt) o.push({y:96,f:()=>prop("pr_katze",228,98)}); return o; },
@@ -2075,6 +2077,12 @@ ROOMS.mouffetard={get bg(){ return ST&&ST.flags.ladenOffen?"mouffetard_offen":"m
   note("Paris: Févriers Buchladen „Le Chat Noir“ in der Rue Mouffetard ist verschlossen."); }};
 
 ACT.mouffetard={
+ "look:cafe":()=>say(ME(),"Das Café du Marché. Geschlossen, die Stühle hochgestellt. Hinter der Scheibe brennt eine einzelne Kerze auf dem Tresen."),
+ "open:cafe":()=>say(ME(),"Verriegelt. Auf einem Zettel: „Fermé pour deuil“ – wegen Trauerfall geschlossen."),
+ "look:stuehle":()=>say(ME(),"Gestapelte Bistrostühle, nass vom Regen. Auf einer Lehne hat jemand mit Kreide ein Zeichen gemalt – drei verschlungene Haken."),
+ "look:obst":()=>say(ME(),"Ein Gemüsestand unter einer gestreiften Markise. Die Äpfel sind alle angebissen – ein einziger Biss, immer an derselben Stelle."),
+ "take:obst":()=>say(ME(),"Ich lasse die Äpfel liegen."),
+ "look:saeule":async()=>{ await say(ME(),"Eine Litfaßsäule voller Plakate: Mistinguett im Casino de Paris, ein Boxkampf, ein Zirkus."); if(!ST.flags.saeuleSp){ ST.flags.saeuleSp=1; await say(ME(),"Darunter, halb abgerissen, ein älteres Plakat: „LE ROI EN JAUNE – une seule représentation – Villa Claire, Saint-Cloud“. Kein Datum."); note("Rue Mouffetard, Litfaßsäule: altes Plakat „Le Roi en Jaune – une seule représentation – Villa Claire, Saint-Cloud“."); } },
  "use:weiter":()=>stadtplan(),
  "look:katze":()=>say(ME(),"Eine schwarze Katze thront auf dem Prellstein neben dem Blumentopf, als hätte sie die ganze Straße gekauft. Sie sieht mich an, ohne zu blinzeln."),
  "take:katze":()=>katzeFaucht(), "push:katze":()=>katzeFaucht(), "pull:katze":()=>katzeFaucht(), "use:katze":()=>katzeFaucht(),
@@ -2351,7 +2359,7 @@ async function talkFevrier(){ const F=ST.flags;
 function spr76(name,x,y,sc,o={}){ const im=img(name); if(!im.complete||!im.width) return; const h=Math.round(im.height*sc), w=Math.round(im.width*sc); g.save(); g.imageSmoothingEnabled=false; if(o.a!=null) g.globalAlpha=o.a;
  if(o.flip){ g.translate(Math.round(x+w/2),0); g.scale(-1,1); g.drawImage(im,0,Math.round(y-h),w,h); } else g.drawImage(im,Math.round(x-w/2),Math.round(y-h),w,h); g.restore(); }
 // Passanten laufen quer durchs Bild (zwei Posen im Wechsel), Statisten stehen
-function walkersProps(list,now){ return list.map(p=>{ const span=360, t=now/1000; let x=((t*p.v+p.o)%span+span)%span-20; if(p.dir<0) x=320-x; const fr=Math.floor((t*p.v+p.o)/7)%2;
+function walkersProps(list,now){ const RWd=roomW(); return list.map(p=>{ const span=RWd+40, t=now/1000; let x=((t*p.v+p.o)%span+span)%span-20; if(p.dir<0) x=RWd-x; const fr=Math.floor((t*p.v+p.o)/7)%2;
  return {y:p.y,f:()=>{ const s=roomScale(p.y); g.fillStyle="rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(Math.round(x),p.y,Math.round(7*s),2,0,0,7); g.fill(); spr76(p.n+(fr?"_b":"_a"),x,p.y+1,s,{flip:p.dir<0}); }}; }); }
 function standersProps(list){ return list.map(p=>({y:p.y,f:()=>{ const s=roomScale(p.y); spr76(p.n,p.x,p.y+1,s,{flip:p.flip}); }})); }
 // Tauben: picken, flattern auf, kommen später wieder
