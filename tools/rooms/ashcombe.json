@@ -1,0 +1,7 @@
+{"room":"ashcombe","scale":[98,1.05,144,1.3],"props":[
+ {"id":"regal","src":"/home/claude/dl/rooms/ash_regal.png","x":34,"base":100,"h_m":2.0,"foot_d":5},
+ {"id":"gramm","src":"/home/claude/dl/rooms/ash_gramm.png","x":240,"base":101,"h_m":1.35,"foot_d":5},
+ {"id":"tisch","src":"/home/claude/dl/rooms/ash_desk.png","x":158,"base":110,"h_m":0.95,"foot_d":12},
+ {"id":"korb","src":"/home/claude/dl/rooms/ash_korb.png","x":218,"base":112,"h_m":0.45,"foot_d":5},
+ {"id":"sessel","src":"/home/claude/dl/rooms/ash_sessel.png","x":82,"base":120,"h_m":1.1,"foot_d":10}
+]}
