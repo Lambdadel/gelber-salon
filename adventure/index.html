@@ -1586,9 +1586,10 @@ async function click(right){
 }
 
 const ACTSPR={hale:1,marchand:1,morrow:1,albers:1,ashby:1}, FBN={hale:4,marchand:4,morrow:4,albers:4,ashby:4,vautrin:4,summer:9.2,riedel:4,diener:4,adler:4,oberle:4,colette:4,ellery:4}, LEFTSET={albers:1};
+const NOHIGH={stcloud:1,seineufer:1,auffahrt:1,quai:1,gare:1,theater:1,highgate:1};
 const ACT2={hale:1,marchand:1,morrow:1,albers:1,ashby:1};
 async function gesture(t,v){ const m=actors.me; if(!m||!ACTSPR[m.spr]||!t.r) return;
- { const s=roomScale(m.y), cy=(t.r[1]+t.r[3])/2, high=t.r[3]<m.y-60*s||cy<m.y-70*s, push=v==="push"||v==="pull"||(v==="open"&&t.r[3]-t.r[1]>50*s);
+ { const s=roomScale(m.y), cy=(t.r[1]+t.r[3])/2, high=t.r[3]<m.y-58*s&&t.r[3]>m.y-115*s&&(t.r[3]-t.r[1])<55*s&&!NOHIGH[ST.room], push=v==="push"||v==="pull"||(v==="open"&&t.r[3]-t.r[1]>50*s);
    if((high||push)&&ACT2[m.spr]&&m.face!=="front"){ m.act={k2:push?1:0}; await sleep(push?760:680); m.act=null; await sleep(120); return; } }
  const low=t.r[1]>=m.y-14*roomScale(m.y); const put=PUTSPR[m.spr]&&(m.face==="left"||m.face==="right");
  if(put){ m.act={put:1}; await sleep(260); } m.act={k:low?1:0}; await sleep(low?650:520); if(put){ m.act={put:1}; await sleep(260); } m.act=null; await sleep(120); }
