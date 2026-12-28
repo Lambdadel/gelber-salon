@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="20261228f"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="20261228g"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -4600,7 +4600,8 @@ function umbau(room,cfg){ const R=ROOMS[room]; const map=UMBAU_WALK[room]=UMBAU_
  if(cfg.occ===null) delete R.occ;
  if(cfg.actors) Object.entries(cfg.actors).forEach(([id,v])=>{ if(R.actors&&R.actors[id]) Object.assign(R.actors[id],v); });
 }
-{ const _w=walkTo; walkTo=function(x,y){ const m=ST&&UMBAU_WALK[ST.room]; if(m){ const e=m.find(q=>Math.abs(q[0]-x)<=1&&Math.abs(q[1]-y)<=1); if(e){ x=e[2]; y=e[3]; } } return _w(x,y); }; }
+{ const _w=walkTo; walkTo=function(x,y){ const m=ST&&UMBAU_WALK[ST.room]; if(m&&m.length){ let e=m.find(q=>Math.abs(q[0]-x)<=1&&Math.abs(q[1]-y)<=1);
+   if(e){ x=e[2]; y=e[3]; } else if(!window.WALK_RAW){ let best=null,bd=40; for(const q of m){ const d=Math.hypot(q[0]-x,q[1]-y); if(d<bd){ bd=d; best=q; } } if(best){ x=best[2]+(x-best[0])*0.5; y=best[3]+(y-best[1])*0.5; } } } return _w(x,y); }; }
 { const _g=gotoRoom; gotoRoom=function(r,pos,face){ const m=UMBAU_GO[r]; if(m&&pos&&!window.NAV_FINAL){ const k=pos[0]+","+pos[1]; if(m[k]) pos=m[k]; else if(m["*"]) pos=m["*"]; } return _g(r,pos,face); }; }
 
 umbau("arbeitszimmer",{bg:"arbeitszimmer2",w:480,occ:null,
@@ -5232,7 +5233,7 @@ function headInfo(spr){ if(spr in HEADC) return HEADC[spr]; let key="spr_"+spr+"
   if(y0<0) return HEADC[spr]=null; const H=y1-y0+1; const P=(MOUTHPOS[spr]&&MOUTHPOS[spr]["10"])||[0.5,0.112];
   const mx=Math.floor(P[0]*FW), my=y0+Math.round(P[1]*H); const side=Math.max(12,Math.round(H*0.25)); const cx=Math.round((x0+x1)/2*0.4+mx*0.6);
   return HEADC[spr]={im,FW,sx:fr*FW+cx-Math.round(side/2),sy:Math.max(0,y0-2),side,mx:mx-(cx-Math.round(side/2)),my:my-Math.max(0,y0-2),big:H>=60}; } catch(e){ return HEADC[spr]=null; } }
-window.HD_LIST=["adler", "ainsworth", "albers", "anselme", "ashby", "barlow", "bibliothekarin", "boissard", "brun", "cassilda", "castel", "chauffeur", "colette", "diener", "duclos", "ellery", "fevrier", "fremder", "gaertner", "gaspard", "hale", "hobbs", "junge", "koch", "lavergne", "louis", "marchand", "morrow", "oberle", "orlow", "pembroke", "picard", "pike", "portier", "price", "riedel", "riviere", "souffleur", "summer", "vautrin"];
+window.HD_LIST=["adler", "ainsworth", "albers", "anselme", "ashby", "barlow", "bibliothekarin", "boissard", "brun", "cassilda", "castel", "chauffeur", "colette", "diener", "duclos", "ellery", "fevrier", "fremder", "gaertner", "gaspard", "hale", "hobbs", "junge", "koch", "lavergne", "leib", "louis", "marchand", "morrow", "oberle", "orlow", "pembroke", "picard", "pike", "portier", "price", "riedel", "riviere", "souffleur", "summer", "vautrin"];
 const HD_HAS=new Set(window.HD_LIST||[]);
 function drawTalkHead(now){ if(!talkText||talkText.who==="narr"||OPT.heads===0||mode!=="play") return; let a=actors[talkText.who]; if(!a||!a.spr){ const sp={biblio:"bibliothekarin",henri:"leib",leib2:"leib",souff:"souffleur"}[talkText.who]||talkText.who; if(!HD_HAS.has(sp)) return; a={spr:sp,x:a?a.x:240,col:a&&a.col}; }
  if(HD_HAS.has(a.spr)){ const i0=img("hd_"+a.spr+"_0"), i1=img("hd_"+a.spr+"_1"); if(i0.complete&&i0.width){ const B=46, sx=a.x-Math.round(camX), bx=sx>160?3:W-B-3, by=12;
