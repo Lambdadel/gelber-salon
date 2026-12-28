@@ -4203,7 +4203,7 @@ PARISORTE.push({k:"rotonde",n:"Café La Rotonde",x:120,y:124,pos:[24,134],face:"
 
 ROOMS.rotonde={bg:"rotonde",music:"paris",musvol:0.7,name:"Café La Rotonde",w:480,
  walk:[[2,143],[478,143],[478,130],[330,128],[300,126],[200,126],[120,128],[48,130],[40,112],[2,112]], scale:[112,0.86,144,0.98],
- actors:{brun:{spr:"brun",x:118,y:128,face:"right",name:"Anatole Brun",col:"#ff9a80"}},
+ actors:{brun:{spr:"brun",x:118,y:128,face:"front",name:"Anatole Brun",col:"#ff9a80"}},
  hot:[
   {id:"tuer",n:"Tür zum Boulevard",r:[0,0,44,130],walk:[24,134],face:"left",exit:true},
   {id:"fenster",n:"Fenster",r:[58,0,166,66],walk:[110,132],face:"back"},
@@ -4566,7 +4566,7 @@ umbau("kueche",{bg:"kueche2",w:480,occ:null,
  hot:{herd:{r:[155,40,218,78],walk:[186,90]},toepfe:{r:[214,2,282,26]},tisch:{r:[204,56,330,100],walk:[266,106]},brett:{r:[70,26,98,52],walk:[84,88]},schrank:{r:[102,8,152,76],walk:[126,86]},
   fenster:{r:[302,2,368,38],walk:[334,106]},wendel:{r:[364,0,422,96],walk:[392,104],face:"back"},garage:{r:[26,12,64,82],walk:[44,88],face:"left"},halle:{r:[444,16,480,96],walk:[458,102],face:"right"},koch:{walk:[208,94]}},
  go:{"26,108":[46,90],"262,130":[392,106],"300,132":[456,104],"*":[456,104]}});
-ROOMS.kueche.prep=function(){ if(kochDa()&&!ST.flags.k6) mkActor("koch",{spr:"koch",x:186,y:86,face:"right",name:"Koch",col:"#f0e0c0"}); };
+ROOMS.kueche.prep=function(){ if(kochDa()&&!ST.flags.k6) mkActor("koch",{spr:"koch",x:186,y:86,face:"front",name:"Koch",col:"#f0e0c0"}); };
 
 umbau("galerie",{bg:"galerie2",w:480,
  walk:[[2,144],[478,144],[478,104],[432,100],[404,88],[358,88],[356,96],[326,96],[324,88],[60,88],[50,100],[2,104]], scale:[88,0.6,144,0.88],
