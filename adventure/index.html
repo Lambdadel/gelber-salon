@@ -3130,7 +3130,7 @@ function souffleurPuz(){ let res=null, done=0;
 
 
 // Brief auf Ashcombes Schreibtisch gut sichtbar
-ROOMS.ashcombe.under=function(now){ if(ST.inv.includes("brief")) return; const x=178,y=68;
+ROOMS.ashcombe.under=function(now){ if(ST.inv.includes("brief")) return; const neu=ROOMS.ashcombe.bg==="ashcombe2", x=neu?226:178, y=neu?41:68;
  g.fillStyle="rgba(0,0,0,.35)"; g.fillRect(x+1,y+1,14,8); g.fillStyle="#efe4c8"; g.fillRect(x,y,14,8); g.fillStyle="#c9b890"; g.fillRect(x,y+7,14,1);
  g.fillStyle="#b9a67c"; for(let i=0;i<7;i++){ g.fillRect(x+i,y+i*0.5|0,1,1); g.fillRect(x+13-i,y+i*0.5|0,1,1); }
  g.fillStyle="#c03028"; g.fillRect(x+10,y+1,3,3); g.fillStyle="#2a2a50"; g.fillRect(x+2,y+5,6,1);
@@ -4651,7 +4651,7 @@ umbau("club",{bg:"club2",w:480,
   sessel:{r:[156,64,202,100],walk:[176,106]},sessel2:{r:[268,64,312,100],walk:[290,106]},karaffe:{r:[194,58,206,72]},zeitung:{r:[204,70,220,80],walk:[210,104]},lampe:{r:[316,36,334,94],walk:[324,104]},tuer:{r:[370,12,432,98],walk:[400,104],face:"back"},pembroke:{walk:[318,110]}},
  actors:{pembroke:{x:300,y:106}}, go:{"*":[400,108]}});
 umbau("ashcombe",{bg:"ashcombe2",w:480,
- walk:[[2,144],[478,144],[478,88],[440,86],[400,84],[314,86],[312,92],[186,92],[184,96],[108,96],[100,86],[2,90]], scale:[86,0.7,144,0.94],
+ walk:[[2,144],[478,144],[478,88],[440,86],[400,84],[314,86],[312,92],[186,92],[184,96],[108,96],[100,86],[2,90]], scale:[86,0.95,144,1.2],
  hot:{brief:{r:[222,38,246,50],walk:[234,96]},loesch:{r:[258,40,284,50],walk:[270,96]},tisch:{r:[186,40,296,90],walk:[240,98]},korb:{r:[292,54,314,86],walk:[302,94]},fenster:{r:[210,0,280,38],walk:[244,98]},regal:{r:[28,0,102,82],walk:[64,94]},
   sessel:{r:[108,26,166,94],walk:[138,100]},bild:{r:[146,0,174,14]},gramm:{r:[162,20,184,72],walk:[172,98]},kalender:{r:[302,0,328,30],walk:[314,94]},fleck:{r:[346,4,372,32],walk:[358,92]},tuer:{r:[398,0,442,84],walk:[420,90],face:"back"},hobbs:{walk:[384,104]}},
  actors:{hobbs:{x:362,y:102}}, walkmap:[[145,114,262,98],[152,114,262,98]], go:{"*":[420,94]}});
@@ -5419,6 +5419,9 @@ let WALKP=[], WALKP_T=0;
   if(p.s){ const ph=(t+i*1.7)%7; const fr=ph<5?10:(ph<6?8:10); sheetFrame(p.s,s,fr,p.x,p.y,ph>=5&&ph<6?!p.flip:p.flip); return; }
   const br=Math.floor((t*0.9+i*0.7)%3)===0?1:0; const turn=((t+i*2.3)%9)>7.5; spr76(p.n,p.x,p.y+1-br*0.5,s,{flip:turn?!p.flip:p.flip}); }})); }; }
 
+/* Figurengröße an Türhöhe kalibriert: hinten stärker, vorne schwächer angehoben */
+{ const SF={oxford:1.4,yard:1.35,leichenhalle:1.15,verlag:1.4,laden:1.2,bibliothek:1.2,galerie:1.1,arbeitszimmer:1.3,hinterzimmer:1.25,gaite:1.25,og_gast:1.25,og_bad:1.3,kulissenlager:1.2};
+  for(const [r,k] of Object.entries(SF)){ const R=ROOMS[r]; if(!R||!R.scale) continue; const s=R.scale; R.scale=[s[0],+(s[1]*k).toFixed(3),s[2],+(s[3]*(1+k)/2).toFixed(3)]; } }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
