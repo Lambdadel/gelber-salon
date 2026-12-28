@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612281351"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612281413"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -5611,6 +5611,8 @@ drawExtra=function(e){ const s0=e.sc||roomScale(e.y); const want=76*s0; let L=SP
    const W=R.w||320, A=Object.values(actors);
    for(const e of ex){ if(e.ox==null) e.ox=e.x; e.x=e.ox; for(let k=0;k<4;k++){ const s=e.sc||roomScale(e.y); const hit=A.find(a=>Math.abs(a.x-e.x)<15*s&&Math.abs(a.y-e.y)<7)||ex.find(o=>o!==e&&Math.abs(o.x-e.x)<11*s&&Math.abs(o.y-e.y)<5);
      if(!hit) break; const d=e.x<hit.x?-1:1; const nx=e.x+d*16*s; if(nx<6||nx>W-6) e.x-=d*16*s; else e.x=nx; } } }catch(_){} }; setTimeout(go,50); return res; }; }
+/* ---------- eigene Icons für bisher geteilte Items ---------- */
+["matin","platte2","sicherungsplan","drahtkarte","akte","empfehlung","lupe","seiten","knopf","serviette","pensionschl","foto3","theobrief","uhrschl","notenblatt","logenschl","rollenheft","zange","loeschpapier","leihschein","katalog1896","pembnotiz","helexemplar","passierschein","bauakte","polizeibericht","flachmann","riechsalz","einladung2"].forEach(k=>{ if(ITEMS[k]) ITEMS[k].icon=k; });
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
