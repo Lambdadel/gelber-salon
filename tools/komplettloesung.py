@@ -73,6 +73,7 @@ bullets(['<b>Brief aus Paris</b> auf dem Schreibtisch nehmen (Pflicht: Kontakt z
  'Papierkorb: zerrissene Entwürfe (Stabilität). Grammophon: Henrys Platte.',
  'Mrs. Hobbs fragen: an jenem Abend / Besuch (ein Deutscher fragte nach ihm).',
  'Kalender, Fensterbrett, Loch in der Wand ansehen. <b>Wichtig für Paris:</b> Die Hausnummer ist <b>14</b>.'])
+n('<b>Rätsel Löschpapier:</b> Das Löschpapier vom Schreibtisch <b>nehmen</b> und benutzen (oder auf das Fenster benutzen): „Gegen das Licht halten“ – die Spiegelschrift wird lesbar: Février, Le Chat Noir, „INTERDIT · 13.XII.1895“, „nur zwei Akte“, „Gordon Sq. 14“ – also schon drei Hinweise auf den Tresorcode.')
 h3('Scotland Yard – Inspector Barlow')
 steps(['„Es geht um Henry Ashcombe“: Selbstmord, eindeutig – nur das Lachen gefällt ihm nicht.',
  '„Dürfen wir die Akte sehen?“ – gelingt sofort, wenn man den Brief aus Paris hat (sonst Überzeugen). Man erhält das <b>Polizeifoto</b> und den Hinweis auf Dr. Ainsworth und die Beerdigung.',
@@ -83,11 +84,14 @@ steps(['Ainsworth nach der Todesursache fragen.','Den Toten ansehen: Unter den N
 h3('Oxford – Magdalen College (zwei Abschnitte)')
 steps(['Mit <b>Mr. Pike</b> über den Professor reden (Überreden): Pembroke schläft nicht und summt.','Danach Pike fragen, was im Kamin verbrannt wurde.',
  'Den <b>Kamin</b> untersuchen (nach Pikes Hinweis leichter): <b>halb verbrannte Seiten</b> – Pembroke hat die Übersetzung selbst gelesen.','Briefbündel lesen (17 Jahre Briefe mit Février).',
- 'Zurück im Reform Club Pembroke die Seiten zeigen: Er gesteht und will das Manuskript für sich.'])
+ '<b>Alternative:</b> Pembrokes <b>Schreibtisch</b> hat ein Zahlenschloss „Seit wir schreiben“. Die Briefe verraten 17 Jahre Korrespondenz: 1925 − 17 = <b>1908</b>. In der Schublade: <b>Pembrokes Notizbuch</b>.',
+ 'Zurück im Reform Club Pembroke die Seiten <b>oder</b> das Notizbuch zeigen: Er gesteht und will das Manuskript für sich.'])
 h3('Halloran &amp; Price, Fleet Street – Archiv-Rätsel')
 p('Mr. Price fragen, woran Henry arbeitete, dann nach Interessenten (Charme). Alternativ den <b>Archivschrank</b> öffnen. Lösung: Der Brief kam, „als der Drucker streikte“; der Streik war „zwei Monate vor der Sommerpause“, die Sommerpause ist im August → <b>Schublade Juni</b>. Inhalt: Adler wollte eine englische Fassung des Stücks für Filmzwischentitel.')
 h3('British Museum')
 p('Die gebundenen Zeitungen vorn links lesen (Bibliotheksnutzung): Das Stück wurde 1895 nach einer Vorstellung verboten, drei Zuschauer kamen nach Charenton.')
+steps(['<b>Rätsel Zettelkatalog</b> (ohne Würfelwurf): Den Katalog benutzen. Unter <b>O–R</b> steht „Roi en Jaune, Le … → s. Œuvre, Théâtre de l\'“. Die Karte „Œuvre, Théâtre de l\'“ in derselben Schublade nennt die Signatur <b>11795.k.31</b> → <b>Leihschein</b>.',
+ 'Den Leihschein an den <b>Lesepulten</b> abgeben: Programme von 1895 (Verbot, Charenton) und der <b>Katalog von 1896</b> – Vautrin ersteigerte damals die weiße Maske.'])
 h3('Highgate – Beerdigung (nur Mittwochvormittag)')
 steps(['Mrs. Hobbs ansprechen – sie summt die Melodie.','Den <b>Mann in Grau</b> anklicken: Er zieht den Hut und verschwindet.','Die Stelle, wo er stand, untersuchen: <b>Manschettenknopf</b>. Im Zug kann man ihn dem summenden Mann zeigen.'])
 
