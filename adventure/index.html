@@ -5015,6 +5015,152 @@ ACT.all["give:castel:bauakte"]=async()=>{ await say("castel","Der Minister sieht
  if(F.riviereAkte) pre.push("Am Montag druckt Le Matin die Bauakte. Minister Castel tritt am Dienstag zurück.");
  return (pre.length?pre.join("\n\n")+"\n\n":"")+s; }; }
 
+/* ================= Mehr Details: Umgebungsanimationen + zusätzliche Hotspots ================= */
+const AMBX={};
+function ambDraw(list,now){ for(const e of list){ if(e.when&&!e.when()) continue; const t=now/1000;
+ if(e.t==="glow"){ const f=0.10+0.05*Math.sin(t*2.3+e.x)+0.03*Math.sin(t*7.1+e.y)+(Math.random()<0.04?0.04:0); const c=e.c||"255,200,120"; const r=e.r||12;
+  const gr=g.createRadialGradient(e.x,e.y,0,e.x,e.y,r); gr.addColorStop(0,`rgba(${c},${(f*(e.a||1)).toFixed(3)})`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.fillRect(e.x-r,e.y-r,r*2,r*2); }
+ else if(e.t==="flame"){ const h=2+Math.sin(t*13+e.x)*0.8+Math.random()*0.8; g.fillStyle="rgba(255,190,80,.9)"; g.fillRect(Math.round(e.x),Math.round(e.y-h),1,Math.round(h)); g.fillStyle="rgba(255,240,180,.9)"; g.fillRect(Math.round(e.x),Math.round(e.y-1),1,1);
+  const gr=g.createRadialGradient(e.x,e.y-1,0,e.x,e.y-1,e.r||9); gr.addColorStop(0,`rgba(255,180,90,${0.22+0.06*Math.sin(t*9+e.y)})`); gr.addColorStop(1,"rgba(255,180,90,0)"); g.fillStyle=gr; const r=e.r||9; g.fillRect(e.x-r,e.y-1-r,r*2,r*2); }
+ else if(e.t==="smoke"||e.t==="steam"){ const n=6; for(let i=0;i<n;i++){ const p=((t*0.25+i/n)%1); const x=e.x+Math.sin(p*6+i)*3*p, y=e.y-p*(e.h||24); g.fillStyle=e.t==="steam"?`rgba(230,230,240,${0.22*(1-p)})`:`rgba(150,145,140,${0.25*(1-p)})`; g.beginPath(); g.arc(x,y,1+p*3,0,7); g.fill(); } }
+ else if(e.t==="drip"){ const per=e.per||2.6; const p=((t+e.x*0.37)%per)/per; if(p<0.7){ const y=e.y0+(e.y1-e.y0)*Math.pow(p/0.7,2); g.fillStyle="rgba(190,210,230,.8)"; g.fillRect(Math.round(e.x),Math.round(y),1,2); } else { const q=(p-0.7)/0.3; g.strokeStyle=`rgba(190,210,230,${0.5*(1-q)})`; g.lineWidth=0.6; g.beginPath(); g.ellipse(e.x,e.y1+1,1+q*4,0.5+q,0,0,7); g.stroke(); } }
+ else if(e.t==="dust"){ const n=e.n||14; for(let i=0;i<n;i++){ const sx=(i*73.13)%1, sy=(i*37.71)%1; const x=e.x0+(e.x1-e.x0)*((sx+Math.sin(t*0.13+i)*0.05+t*0.004*(i%3+1))%1); const y=e.y0+(e.y1-e.y0)*((sy+t*0.012*(i%4+1))%1); g.fillStyle=`rgba(${e.c||"255,240,200"},${0.25+0.25*Math.sin(t*1.7+i)})`; g.fillRect(Math.round(x),Math.round(y),1,1); } }
+ else if(e.t==="rain"){ g.save(); g.beginPath(); g.rect(e.x0,e.y0,e.x1-e.x0,e.y1-e.y0); g.clip(); g.strokeStyle="rgba(190,205,230,.35)"; g.lineWidth=0.6; for(let i=0;i<(e.n||16);i++){ const x=e.x0+((i*41.3+t*6)%(e.x1-e.x0)); const y=e.y0+((i*23.7+t*60)%(e.y1-e.y0+8))-4; g.beginPath(); g.moveTo(x,y); g.lineTo(x-0.8,y+4); g.stroke(); } g.restore(); }
+ else if(e.t==="snow"){ g.save(); g.beginPath(); g.rect(e.x0,e.y0,e.x1-e.x0,e.y1-e.y0); g.clip(); g.fillStyle="rgba(255,255,255,.75)"; for(let i=0;i<(e.n||18);i++){ const x=e.x0+((i*29.1+Math.sin(t+i)*3)%(e.x1-e.x0)); const y=e.y0+((i*17.3+t*8*(1+i%3))%(e.y1-e.y0)); g.fillRect(Math.round(x),Math.round(y),1,1); } g.restore(); }
+ else if(e.t==="ripple"){ for(let i=0;i<3;i++){ const p=((t*0.35+i/3)%1); g.strokeStyle=`rgba(${e.c||"200,215,230"},${0.28*(1-p)})`; g.lineWidth=0.6; g.beginPath(); g.ellipse(e.x+((i*37)%(e.w||20))-(e.w||20)/2,e.y,1+p*7,0.5+p*1.6,0,0,7); g.stroke(); } }
+ else if(e.t==="sheen"){ const p=(t*0.15)%1; g.fillStyle=`rgba(255,255,255,${0.05+0.04*Math.sin(t*2)})`; for(let i=0;i<5;i++){ const x=e.x0+((i*0.21+p)%1)*(e.x1-e.x0); g.fillRect(Math.round(x),e.y0+i*((e.y1-e.y0)/5),6,1); } }
+ else if(e.t==="mouse"){ const per=e.per||17, p=((t+e.x0)%per)/per; if(p<0.22){ const q=p/0.22; const x=e.x0+(e.x1-e.x0)*q; g.fillStyle="rgba(40,32,28,.95)"; g.fillRect(Math.round(x),e.y-1,3,2); g.fillRect(Math.round(x)+(e.x1>e.x0?3:-1),e.y-1,1,1); g.fillStyle="rgba(40,32,28,.6)"; g.fillRect(Math.round(x)+(e.x1>e.x0?-2:3),e.y,2,1); } }
+ else if(e.t==="moth"){ const a=t*3.1, x=e.x+Math.cos(a)*(e.r||5)+Math.sin(a*2.7)*2, y=e.y+Math.sin(a*1.3)*(e.r||5)*0.6; g.fillStyle="rgba(230,220,190,.85)"; g.fillRect(Math.round(x),Math.round(y),1+(Math.sin(t*30)>0?1:0),1); }
+ else if(e.t==="birds"){ const per=e.per||22, p=((t)%per)/per; if(p<0.5){ const q=p/0.5; for(let i=0;i<3;i++){ const x=e.x0+(e.x1-e.x0)*q+i*6, y=e.y+Math.sin(q*9+i)*2+i*2; const w=Math.sin(t*12+i)>0?1:0; g.fillStyle="rgba(30,30,35,.8)"; g.fillRect(Math.round(x)-1,Math.round(y)-w,1,1); g.fillRect(Math.round(x),Math.round(y),1,1); g.fillRect(Math.round(x)+1,Math.round(y)-w,1,1); } } }
+ else if(e.t==="flicker"){ if(Math.sin(t*1.3)>0.985||Math.random()<0.004){ g.fillStyle="rgba(0,0,0,.35)"; g.fillRect(0,0,roomW(),144); } }
+ else if(e.t==="spark"){ const per=e.per||9, p=((t)%per)/per; if(p<0.04){ g.fillStyle="rgba(255,250,200,.95)"; for(let i=0;i<4;i++) g.fillRect(Math.round(e.x+Math.random()*6-3),Math.round(e.y+Math.random()*6-3),1,1); } }
+ else if(e.t==="sway"){ const dx=Math.sin(t*0.9+e.x)*0.8; g.fillStyle=`rgba(0,0,0,${0.06+0.03*Math.sin(t*0.9)})`; g.fillRect(Math.round(e.x0+dx),e.y0,e.x1-e.x0,e.y1-e.y0); }
+} }
+function addAmb(room,list){ AMBX[room]=(AMBX[room]||[]).concat(list); const R=ROOMS[room]; if(!R||R._ambW) return; R._ambW=1; const u=R.under; R.under=function(now){ if(u) u.call(this,now); ambDraw(AMBX[room],now); }; }
+function addDetail(room,hots,acts){ const R=ROOMS[room]; if(!R) return; R.hot=R.hot||[]; hots.slice().reverse().forEach(h=>{ if(!R.hot.find(x=>x.id===h.id)) R.hot.unshift(h); }); ACT[room]=ACT[room]||{}; Object.entries(acts).forEach(([k,v])=>{ if(!ACT[room][k]) ACT[room][k]=v; }); }
+const DL=(t)=>()=>say(ME(),t);
+async function onceNote(flag,txt,n){ if(ST.flags[flag]) return; ST.flags[flag]=1; if(n) note(n); if(txt) await narr(txt); }
+
+/* --- London --- */
+addAmb("verlag",[{t:"glow",x:250,y:34,r:14},{t:"rain",x0:134,y0:2,x1:232,y1:50},{t:"dust",x0:150,y0:50,x1:230,y1:110,n:10}]);
+addDetail("verlag",[
+ {id:"lampe2",n:"Messinglampe",r:[244,24,258,40],walk:[248,104],face:"back"},
+ {id:"maschine",n:"Schreibmaschine",r:[226,40,252,52],walk:[236,104],face:"back"},
+ {id:"heizung",n:"Heizkörper",r:[128,54,182,76],walk:[156,96],face:"back"},
+ {id:"mantel",n:"Mantel am Haken",r:[364,18,394,80],walk:[380,90],face:"back"}],{
+ "look:lampe2":DL("Eine Messinglampe mit grünem Schirm. Sie brennt, obwohl niemand am Tisch sitzt."),
+ "look:maschine":async()=>{ await say(ME(),"Eine Underwood. Im Papier steckt ein halber Satz: „Die Übersetzung des zweiten Akts ist abzulehnen, weil –“"); await onceNote("vMasch",null,"Verlag: In der Schreibmaschine ein abgebrochener Satz – „Die Übersetzung des zweiten Akts ist abzulehnen, weil –“"); },
+ "use:maschine":DL("Ich tippe das Ende des Satzes nicht. Irgendetwas in mir weiß, wie er weitergeht."),
+ "look:heizung":DL("Ein Rippenheizkörper, lauwarm. Darauf trocknen Druckfahnen, gewellt vom Dampf."),
+ "look:mantel":DL("Ein schwarzer Mantel, viel zu dünn für London. In der Tasche ein Rückfahrschein nach Dover – nie benutzt.")});
+
+addAmb("yard",[{t:"glow",x:62,y:66,r:16,c:"255,140,60"},{t:"smoke",x:62,y:36,h:30},{t:"rain",x0:224,y0:2,x1:306,y1:56},{t:"glow",x:180,y:46,r:10,c:"200,255,190"}]);
+addDetail("yard",[
+ {id:"kalender",n:"Kalender",r:[184,0,206,22],walk:[196,104],face:"back"},
+ {id:"hut",n:"Hutständer",r:[10,0,40,62],walk:[30,100],face:"back"},
+ {id:"maschine",n:"Schreibmaschine",r:[386,40,412,56],walk:[396,98],face:"back"}],{
+ "look:kalender":DL("Ein Abreißkalender von Scotland Yard. Jemand hat den Samstag rot eingekreist – und daneben ein Fragezeichen gemalt."),
+ "look:hut":DL("Barlows Melone und ein Regenschirm, der seit Tagen nicht trocken geworden ist."),
+ "take:hut":DL("Ich glaube nicht, dass Barlow es schätzt, wenn ich mit seinem Hut gehe."),
+ "look:maschine":DL("Ein Bericht in dreifacher Ausfertigung. „Ashcombe, H. – Freitod.“ Das Wort „Freitod“ ist zweimal durchgestrichen.")});
+
+addAmb("oxford",[{t:"glow",x:88,y:92,r:20,c:"255,150,70"},{t:"flame",x:86,y:92,r:12},{t:"snow",x0:230,y0:4,x1:344,y1:72,n:22},{t:"dust",x0:230,y0:60,x1:350,y1:130,n:12}]);
+addDetail("oxford",[
+ {id:"leiter",n:"Bibliotheksleiter",r:[192,16,214,96],walk:[204,104],face:"back"},
+ {id:"gemaelde",n:"Gemälde",r:[434,8,474,42],walk:[440,126],face:"back"},
+ {id:"teppich",n:"Teppich",r:[130,118,370,144],walk:[250,130],face:"front"}],{
+ "look:leiter":DL("Eine Rollleiter aus Eiche. Ganz oben steht ein Buch verkehrt herum: „The King in Yellow“, englische Ausgabe, 1895."),
+ "use:leiter":async()=>{ await say(ME(),"Ich steige hinauf und ziehe das verkehrte Buch heraus. Leer. Nur der Umschlag – die Seiten sind herausgeschnitten."); await onceNote("oxLeer",null,"Oxford: Pembrokes Exemplar von „The King in Yellow“ ist leer – die Seiten herausgeschnitten."); },
+ "look:gemaelde":DL("Ein Ölbild: das Magdalen College im Schnee. In einem Fenster steht eine kleine gelbe Gestalt, die da nicht hingehört."),
+ "look:teppich":DL("Ein Perserteppich. An einer Stelle ist er abgetreten – genau vor dem Kamin, wo jemand nächtelang auf und ab gegangen ist.")});
+
+addAmb("leichenhalle",[{t:"glow",x:238,y:12,r:18,c:"230,255,220"},{t:"drip",x:128,y0:52,y1:68,per:3.4},{t:"flicker"}]);
+addDetail("leichenhalle",[
+ {id:"glaeser",n:"Präparategläser",r:[108,0,188,24],walk:[150,80],face:"back"},
+ {id:"schild",n:"Schild",r:[154,26,188,40],walk:[168,80],face:"back"},
+ {id:"abfluss",n:"Bodenrinne",r:[144,100,336,112],walk:[240,116],face:"front"}],{
+ "look:glaeser":DL("Präparate in Formalin. Ein Herz, eine Hand, und ein Glas, auf dessen Etikett nur „Paris, 1896“ steht. Es ist leer – bis auf eine gelbe Trübung."),
+ "look:schild":DL("„Ruhe den Toten. Und den Lebenden.“ – Dr. Ainsworth hat Sinn für Humor. Oder auch nicht."),
+ "look:abfluss":DL("Eine Rinne im Boden. Es riecht nach Karbol und etwas Süßem darunter.")});
+
+addAmb("museum",[{t:"dust",x0:60,y0:10,x1:260,y1:110,n:24},{t:"glow",x:106,y:92,r:12}]);
+addDetail("museum",[
+ {id:"lampe2",n:"Leselampe",r:[100,86,114,100],walk:[170,112],face:"left"},
+ {id:"tinte",n:"Tintenfass",r:[104,108,120,122],walk:[170,120],face:"left"},
+ {id:"galerie",n:"Galerie",r:[0,30,320,78],walk:[200,112],face:"back"}],{
+ "look:lampe2":DL("Eine Leselampe mit grünem Schirm. Daneben hat jemand „Silence“ in die Tischplatte geritzt – und darunter, kleiner: „Il chante“."),
+ "look:tinte":DL("Ein Tintenfass. Die Tinte darin ist nicht schwarz, sondern von einem schmutzigen Gelb."),
+ "look:galerie":DL("Drei Galerien voller Bücher, rund wie ein Auge. Wer hier oben steht, sieht auf alle Leser hinab.")});
+
+/* --- Paris --- */
+addAmb("keller",[{t:"flame",x:103,y:52,r:14},{t:"dust",x0:330,y0:0,x1:366,y1:96,n:10,c:"220,230,255"},{t:"drip",x:300,y0:8,y1:96,per:4.1},{t:"mouse",x0:300,x1:440,y:100,per:19}]);
+addDetail("keller",[
+ {id:"fass",n:"Fass",r:[408,82,442,104],walk:[420,108],face:"back"},
+ {id:"platten",n:"Druckplatten",r:[142,64,172,98],walk:[160,104],face:"back"}],{
+ "look:fass":DL("Ein Fass mit Druckerschwärze. Jemand hat mit dem Finger eine Spirale in den Deckel gemalt."),
+ "look:platten":DL("Bleiplatten, schon gesetzt. Spiegelverkehrt lese ich: „AVEZ-VOUS VU LE SIGNE JAUNE?“ – in hundertfacher Auflage."),
+ "take:platten":DL("Zu schwer. Und ich will diese Worte nicht in der Tasche tragen.")});
+
+addAmb("lutetia",[{t:"glow",x:52,y:18,r:16},{t:"glow",x:150,y:16,r:14},{t:"glow",x:250,y:12,r:12},{t:"glow",x:470,y:10,r:12},{t:"moth",x:150,y:18,r:5}]);
+addAmb("prefecture",[{t:"rain",x0:362,y0:2,x1:426,y1:58,n:14},{t:"glow",x:316,y:36,r:12,c:"170,255,170"},{t:"glow",x:4,y:18,r:10}]);
+addDetail("prefecture",[{id:"telefon",n:"Telefon",r:[366,42,382,52],walk:[376,108],face:"back"}],{
+ "look:telefon":DL("Ein schwarzes Telefon. Daneben ein Zettel: „Castel – Rückruf!!“ Der Hörer ist noch warm."),
+ "use:telefon":async()=>{ if(actors.lavergne) return say("lavergne","„Das ist mein Apparat. Und meine Leitung wird abgehört.“"); }});
+addAmb("bn",[{t:"dust",x0:100,y0:0,x1:300,y1:100,n:24,c:"220,230,240"},...[120,148,176,206,236,264].map(x=>({t:"glow",x,y:52,r:8,c:"190,255,210"}))]);
+addDetail("bn",[{id:"student",n:"Schlafender Student",r:[214,70,238,86],walk:[226,112],face:"back"}],{
+ "look:student":DL("Ein Student schläft über Kant. Auf seinem Block hat er im Schlaf immer denselben Buchstaben gemalt: ein gelbes Y."),
+ "talk:student":DL("Er murmelt: „… Carcosa …“ und dreht sich auf die andere Wange. Ich lasse ihn schlafen.")});
+addAmb("charenton",[{t:"dust",x0:140,y0:0,x1:240,y1:90,n:14},{t:"dust",x0:356,y0:0,x1:460,y1:90,n:14},{t:"flicker",when:()=>!ST.flags.ansRuhig}]);
+addDetail("charenton",[{id:"kreuz",n:"Kruzifix",r:[284,2,298,18],walk:[290,90],face:"back"},{id:"bild",n:"Bild",r:[86,0,104,18],walk:[96,92],face:"back"}],{
+ "look:kreuz":DL("Ein Kruzifix. Darunter hat jemand mit dem Fingernagel eine Krone in den Putz gekratzt."),
+ "look:bild":DL("Eine Kirche im Nebel. Die Türme sind übermalt – schief, zu hoch, wie die auf Bruns Serviette.")});
+addAmb("stcloud",[{t:"ripple",x:212,y:74,w:120},{t:"birds",x0:-20,x1:500,y:18,per:24},{t:"sheen",x0:100,y0:66,x1:320,y1:80}]);
+addDetail("stcloud",[{id:"bau",n:"Fensterloser Bau",r:[290,0,380,26],walk:[340,76],face:"back"}],{
+ "look:bau":async()=>{ await say(ME(),"Ein weißer Kubus hinter der Villa, ohne ein einziges Fenster. Das Theater. Bei Tag sieht es aus wie ein Grabmal, das jemand zu groß geraten ist."); }});
+addAmb("seineufer",[{t:"ripple",x:100,y:70,w:150,c:"230,200,190"},{t:"ripple",x:60,y:100,w:60},{t:"birds",x0:500,x1:-20,y:12,per:30},{t:"sheen",x0:20,y0:52,x1:190,y1:80}]);
+
+/* --- Villa --- */
+addAmb("arbeitszimmer",[{t:"glow",x:188,y:28,r:12},{t:"glow",x:312,y:28,r:12},{t:"dust",x0:10,y0:20,x1:110,y1:140,n:16,c:"180,200,255"}]);
+addDetail("arbeitszimmer",[
+ {id:"wandlampe",n:"Wandleuchter",r:[180,18,196,38],walk:[190,94],face:"back"},
+ {id:"teppich",n:"Teppich",r:[100,110,380,144],walk:[240,128],face:"front"}],{
+ "look:wandlampe":DL("Ein Wandleuchter in Form einer Hand, die eine Kerze hält. Die Finger sind einer zu viel."),
+ "look:teppich":async()=>{ await say(ME(),"Das Muster im Teppich … wenn man es lange genug ansieht, ist es kein Muster. Es ist ein Zeichen. Gelb auf Blau, und es dreht sich, wenn man blinzelt."); if(!ST.flags.azTeppich){ ST.flags.azTeppich=1; await sanity(1); } }});
+addAmb("og_gast",[{t:"glow",x:210,y:42,r:14},{t:"moth",x:210,y:40,r:6},{t:"sway",x:120,x0:118,y0:0,x1:192,y1:84}]);
+addDetail("og_gast",[
+ {id:"spiegel",n:"Spiegel",r:[382,6,414,40],walk:[392,96],face:"back"},
+ {id:"vase",n:"Vase",r:[320,38,344,82],walk:[330,98],face:"back"},
+ {id:"teppich",n:"Teppich",r:[100,114,380,144],walk:[240,128],face:"front"}],{
+ "look:spiegel":async()=>{ await say(ME(),"Ein Frisierspiegel. Mein Gesicht – und für einen Moment hinter mir ein Bett, in dem jemand liegt. Ich drehe mich um. Das Bett ist leer."); if(!ST.flags.gastSp){ ST.flags.gastSp=1; grusel(); await sanity(1); } },
+ "look:vase":DL("Getrocknete Rosen. Sie riechen noch – nach etwas, das nicht Rosen ist."),
+ "look:teppich":DL("Ein heller Teppich. Vor dem Bett zwei feuchte Fußabdrücke, als wäre jemand aus dem Teich gestiegen.")});
+addAmb("og_bad",[{t:"drip",x:310,y0:42,y1:58,per:2.2},{t:"dust",x0:196,y0:0,x1:286,y1:90,n:16,c:"200,220,255"}]);
+addDetail("og_bad",[
+ {id:"handtuch",n:"Handtuch",r:[172,38,198,64],walk:[184,82],face:"back"},
+ {id:"hahn",n:"Wasserhahn",r:[300,18,318,42],walk:[300,86],face:"back"},
+ {id:"kacheln",n:"Kacheln",r:[396,0,480,90],walk:[440,96],face:"right"}],{
+ "look:handtuch":DL("Ein Handtuch mit Monogramm „S. V.“. Es ist feucht – und gelb verfärbt, wo man sich das Gesicht abwischt."),
+ "look:hahn":DL("Der Hahn tropft. Im Takt. Eins, zwei, drei – eins, zwei, drei. Ein Walzer."),
+ "use:hahn":async()=>{ await say(ME(),"Ich drehe ihn fest zu. Er tropft weiter. Im selben Takt."); },
+ "look:kacheln":DL("Weiße Kacheln. In den Fugen, wenn man genau hinsieht, kleine gelbe Spiralen, wie mit einer Nadel geritzt.")});
+addAmb("og_dach",[{t:"dust",x0:196,y0:20,x1:296,y1:84,n:20,c:"200,215,255"},{t:"drip",x:112,y0:22,y1:62,per:3.8},{t:"mouse",x0:160,x1:320,y:86,per:21}]);
+addDetail("og_dach",[
+ {id:"eimer",n:"Eimer",r:[100,56,124,72],walk:[112,90],face:"back"},
+ {id:"seile",n:"Seile",r:[434,0,454,42],walk:[440,108],face:"back"}],{
+ "look:eimer":DL("Ein Eimer unter einem Leck im Dach. Das Wasser darin ist nicht klar – es schimmert gelblich im Mondlicht."),
+ "look:seile":DL("Aufgerollte Bühnenseile, wie im Kulissenlager. Eines ist zu einer Schlinge geknotet. Ich knote sie auf.")});
+addAmb("garage",[{t:"dust",x0:96,y0:16,x1:184,y1:92,n:16},{t:"drip",x:206,y0:90,y1:98,per:5.2},{t:"glow",x:140,y:10,r:18}]);
+addDetail("garage",[{id:"werkzeug",n:"Werkzeug",r:[2,30,40,62],walk:[30,108],face:"back"}],{
+ "look:werkzeug":DL("Schraubenschlüssel, Zangen, ein Kanister Benzin. Alles ordentlich aufgehängt – bis auf eine Lücke in Form einer Brechstange.")});
+addAmb("sicherungen",[{t:"spark",x:166,y:44,per:11},{t:"flicker"},{t:"mouse",x0:20,x1:120,y:131,per:23}]);
+addDetail("sicherungen",[{id:"kabel",n:"Kabel",r:[170,0,212,36],walk:[166,116],face:"back"},{id:"schaufel",n:"Schaufel",r:[30,66,46,124],walk:[86,130],face:"left"}],{
+ "look:kabel":DL("Dicke Kabel, notdürftig an die Decke genagelt. Eines summt, als würde es eine Melodie halten."),
+ "look:schaufel":DL("Eine Kohlenschaufel. Sie ist sauber. Zu sauber für einen Kohlenkeller.")});
+addAmb("theatergang",[{t:"flame",x:73,y:20},{t:"flame",x:150,y:20},{t:"flame",x:207,y:20},{t:"dust",x0:40,y0:0,x1:260,y1:90,n:12}]);
+addDetail("theatergang",[{id:"leuchter",n:"Wandleuchter",r:[64,8,82,30],walk:[74,96],face:"back"},{id:"teppich",n:"Läufer",r:[0,92,320,110],walk:[160,100],face:"front"}],{
+ "look:leuchter":DL("Gaslampen hinter Milchglas. Ihr Flackern ist gleichmäßig – wie ein Atem."),
+ "look:teppich":DL("Ein roter Läufer, abgetreten in einer Spur, die geradewegs zur Bühnentür führt.")});
+
 applySongFx(); applySong16();
 // Grafiken vorladen
 ["auffahrt","halle","salon","club","ashcombe","speise","cine_london","cine_brief","cine_faehre","cine_zug","cine_zug_leer","titelbild","cine_meer","fx_schiff","fx_wellen","cine_bahn","fx_zug","zug","galerie","bibliothek","arbeitszimmer","wintergarten","fx_flamme_s","fx_flamme_l","cine_clubaussen","cine_lesezimmer","cine_ashcombe","cine_buch","cine_carcosa","mouffetard","mouffetard_offen","laden2","laden2_luke","laden","laden_luke","hinterzimmer","keller","galerie_offen","galerie_halb","pr_katze","pr_katze_sprung","pr_leiter","puz_regal","puz_schloss","puz_tresor","puz_buch0","puz_buch1","puz_buch2","puz_buch3","puz_buch4","puz_buch5","gare","quai","theater","puz_stadtplan","pr_pass1_a","pr_pass1_b","pr_pass2_a","pr_pass2_b","pr_crowd0","pr_crowd1","pr_crowd2","pr_crowd3","pr_taube0","pr_taube1","pr_taube2","pr_taube3","pr_taube4","pr_tflug0","pr_tflug1","pr_tflug2","pr_tflug3"].forEach(img); ["fevrier","picard","junge","gaspard","portier","hale_act","marchand_act","morrow_act","albers_act","albers_L","albers_actL","albers_put","ashby_act","hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs","colette","boissard"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
