@@ -145,7 +145,7 @@ h1('Kapitel 4 · Die Villa erkunden (21:45–22:30)')
 p('Jeder Raumwechsel kostet Zeit. Um 22:30 hält Vautrin im Salon seine Rede; dann folgt Kapitel 5.')
 table([['Ort','Was es dort gibt'],
  ['Galerie','Bild mit zwei Sonnen (Tuch vom Staffelei-Bild ziehen), Ikone, Zimmermannsbleistift „L. G.“ auf den Kisten.'],
- ['Bibliothek','Schublade: <b>Haarnadel</b>. Kaminsims: <b>Kerze</b>. Hélènes <b>Tagebuch</b> (Bibliotheksnutzung beschleunigt).'],
+ ['Bibliothek','Schublade im <b>Schreibtisch</b> am Kamin: <b>Haarnadel</b>. Kaminsims: <b>Kerze</b>. Hélènes <b>Tagebuch</b> (Bibliotheksnutzung beschleunigt). <b>Leiter-Rätsel:</b> Die Regale ansehen – ganz rechts am Ende der Schiene steht ein grüner Band. Die Leiter zweimal <b>schieben</b> (bis ans Ende der Schiene), dann <b>benutzen</b>: <b>Hélènes Textbuch</b> („Der Souffleur lässt das Buch nur los, wenn das Licht ausgeht.“).'],
  ['Arbeitszimmer','Tür mit der <b>Haarnadel</b> öffnen (Schließtechnik). Schreibtisch: <b>Brieföffner</b> und <b>Notizblock</b>. Sekretär: mit Schließtechnik oder Brieföffner (laut!) öffnen → <b>Telegramm</b> und <b>Probenplan</b>. Schublade: Grammophonnadel und Platte ohne Etikett → Nadel und Platte ins Grammophon: Hélène singt Cassildas Lied.'],
  ['Notizblock + Bleistift','Kombinieren: <b>Durchreibung</b> – „Textbuch bleibt im Souffleurkasten … Schlüssel zur Theatertür: Henri, linke Brusttasche“.'],
  ['Kerze + Streichhölzer','<b>Brennende Kerze</b>. Im Wintergarten über den <b>Teich</b> halten: Auf dem Grund glänzt der <b>Ehering</b>. In den Teich waten und ihn herausholen („S. à H. 1901“).'],

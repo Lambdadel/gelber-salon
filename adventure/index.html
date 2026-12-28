@@ -1042,7 +1042,7 @@ async function ikoneOrlow(){ removeItem("ikone"); ST.flags.ikoneOrlow=1;
  await say(ME(),"Durchlaucht. Ich glaube, die gehört Ihnen."); await narr("Orlow nimmt die Ikone mit beiden Händen. Lange sagt er nichts.");
  await say("orlow","„Wenn es heute Nacht brennt, Monsieur – und es wird brennen –, dann kommen Sie zu mir. Ich kenne einen Weg durch den Park. Mein Chauffeur wartet.“");
  note("Orlow ist dein Verbündeter: Er kennt einen Weg durch den Park, sein Chauffeur wartet."); await tick(2); }
-async function toBiblio(){ await walkTo(6,134); await fadeOut(); await gotoRoom("bibliothek",[160,138],"back"); }
+async function toBiblio(){ await walkTo(6,134); await fadeOut(); await gotoRoom("bibliothek",[240,140],"back"); }
 async function toHalleK4(){ await walkTo(314,132); await fadeOut(); await gotoRoom("speise",[14,126],"right"); }
 async function speiseZuHalle(){ await walkTo(258,112); await fadeOut(); await gotoRoom("halle",[70,112],"front"); }
 async function toGalerie(fromBib){ await fadeOut(); await gotoRoom("galerie",fromBib?[14,132]:[300,128],fromBib?"right":"left"); }
@@ -1148,7 +1148,7 @@ ACT.arbeitszimmer={
  "take:tisch":async()=>{ if(ST.flags.azTake) return say(ME(),"Mehr brauche ich vom Schreibtisch nicht."); ST.flags.azTake=1; addItem("brieffoeffner"); addItem("notizblock"); await say(ME(),"Ich nehme den Brieföffner und den Notizblock. Das oberste Blatt ist leer, aber es hat Rillen."); },
  "look:lampe":()=>say(ME(),"Eine grüne Bankierslampe. Ihr Licht fällt nur auf die leere Zeile."),
  "look:fenster":()=>say(ME(),"Mondlicht. Unten, im Park, sehe ich das Glasdach des Wintergartens. Darunter etwas Schwarzes, Rundes."),
- "use:tuer":async()=>{ await walkTo(290,114); await fadeOut(); await gotoRoom("bibliothek",[34,120],"right"); }, "open:tuer":()=>ACT.arbeitszimmer["use:tuer"](),
+ "use:tuer":async()=>{ await walkTo(290,114); await fadeOut(); await gotoRoom("bibliothek",[30,116],"right"); }, "open:tuer":()=>ACT.arbeitszimmer["use:tuer"](),
 };
 async function sekretaer(){ if(ST.flags.sekOffen) return say(ME(),"Der Sekretär ist offen. Ich habe, was ich brauche.");
  if(ST.rolls&&ST.rolls.sek===false&&ST.rolls.sekGewalt!==undefined) return say(ME(),"Zu riskant. Noch ein Versuch, und das ganze Haus hört es.");
@@ -1534,6 +1534,7 @@ let unlocked=false; function unlock(){ if(unlocked) return; unlocked=true; try{ 
 let camX=0, camRoom=null; function roomW(){ const R=ST&&ROOMS[ST.room]; return (R&&R.w)||320; }
 function hotAt(x,y){ if(y>=SCN_H) return null; const R=ROOMS[ST.room]; x+=camX;
  for(let i=R.hot.length-1;i>=0;i--){ const h=R.hot[i]; if(h.when&&!h.when()) continue; if(h.actor){ const a=actors[h.actor]; if(!a) continue; const s=a.sc||roomScale(a.y); const w=10*s, hh=78*s; if(x>a.x-w&&x<a.x+w&&y>a.y-hh&&y<Math.min(a.y,a.clip??999)) return h; } }
+ for(const h of R.hot){ if(h.when&&!h.when()) continue; if(h.sprite&&R.sprites){ const o=R.sprites.find(q=>q.id===h.sprite); if(o&&(!o.when||o.when())){ const r=sprRect(o); if(x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3]) return h; } } }
  for(const h of R.hot){ if(h.when&&!h.when()) continue; if(h.r&&x>=h.r[0]&&x<=h.r[2]&&y>=h.r[1]&&y<=h.r[3]) return h; }
  const ex=(EXTRAS[R.extras]||[]).slice().sort((a,b)=>b.y-a.y).find(e=>{ const s=e.sc||roomScale(e.y); return x>e.x-9*s&&x<e.x+9*s&&y>e.y-76*s&&y<Math.min(e.y,e.clip??999); });
  if(ex) return {id:"gaeste",n:"Gäste",walk:[Math.max(4,Math.min(roomW()-4,ex.x+(ex.x<roomW()/2?16:-16))),Math.min(142,ex.y+4)],face:ex.x<roomW()/2?"left":"right"};
@@ -1696,6 +1697,7 @@ function drawScene(now){
  if(R.props) R.props(now).forEach(o=>list.push(o));
  if(R.occ) R.occ.forEach(o=>list.push({y:o[4],f:()=>patch(R.bg,[o[0],o[1],o[2]-o[0],o[3]-o[1]])}));
  if(R.obj) R.obj.forEach(o=>{ if(o.when&&!o.when()) return; list.push({y:o.y,f:()=>patchPoly(o.bg||R.bg,o.p)}); });
+ if(R.sprites) R.sprites.forEach(o=>{ if(o.when&&!o.when()) return; const st=sprState(o,now); const im=img(st.img); if(!im.complete||!im.width) return; list.push({y:o.base+(st.dy||0)*0,f:()=>{ g.save(); if(st.alpha!=null) g.globalAlpha=st.alpha; g.imageSmoothingEnabled=false; g.drawImage(im,Math.round(st.x),Math.round(st.y)); g.restore(); }}); });
  list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  if(R.fg){ const f=img(R.fg); if(f.complete) g.drawImage(f,0,0,RW,SCN_H); }
  if(showHot&&!dlg&&mode==="play") drawHotHints(now);
@@ -1960,6 +1962,8 @@ function wipe(name,rect,dir,dur){ img(name); return anim(dur,p=>{ const im=img(n
   if(dir==="fade"){ g.globalAlpha=e; g.drawImage(im,x,y,w,h,x,y,w,h); g.globalAlpha=1; return; }
   let cx=x,cy=y,cw=w,ch=h; if(dir==="right") cw=Math.max(1,Math.round(w*e)); else if(dir==="left"){ cw=Math.max(1,Math.round(w*e)); cx=x+w-cw; } else if(dir==="down") ch=Math.max(1,Math.round(h*e)); else if(dir==="up"){ ch=Math.max(1,Math.round(h*e)); cy=y+h-ch; }
   g.drawImage(im,cx,cy,cw,ch,cx,cy,cw,ch); }); }
+function sprState(o,now){ const a=o.anim?o.anim(now,o)||{}:{}; return {img:a.img||o.img,x:o.x+(a.dx||0),y:o.y+(a.dy||0),alpha:a.alpha}; }
+function sprRect(o){ const st=sprState(o,performance.now()), im=img(st.img); return [st.x,st.y,st.x+(im.width||0),st.y+(im.height||0)]; }
 function patchPoly(name,P){ const im=img(name); if(!im.complete||!im.width) return; g.save(); g.beginPath(); P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y)); g.closePath(); g.clip(); g.drawImage(im,0,0); g.restore(); }
 function patch(name,rect){ const im=img(name); if(!im.complete) return; const [x,y,w,h]=rect; g.drawImage(im,x,y,w,h,x,y,w,h); }
 function prop(name,x,y,o={}){ const im=img(name); if(!im.complete||!im.width) return; const w=im.width*(o.s||1), h=im.height*(o.s||1); g.save(); g.imageSmoothingEnabled=false; if(o.a!=null) g.globalAlpha=o.a;
@@ -4491,11 +4495,50 @@ ACT.oxford["open:schreibtisch"]=ACT.oxford["use:schreibtisch"]=async()=>{ await 
  await narr("Siebzehn Jahre vor 1925: 1908. In der Schublade liegt Pembrokes Notizbuch."); await say(ME(),"„Ich habe es gelesen. Bis zum Ende des ersten Akts.“ Er hat es also gewusst."); note("Oxford: Pembrokes Notizbuch – er hat das Stück selbst bis zum Ende des ersten Akts gelesen."); };
 { const s=talkPembroke.toString(); }
 
+/* ================= Bibliothek neu: weiter Raum, bewegliche Leiter (Objekt-Sprite) ================= */
+Object.assign(ITEMS,{ helexemplar:{n:"Hélènes Textbuch",icon:"brief",look:"Hélènes Exemplar von „Le Roi en Jaune“, voller Randnotizen. Neben Cassildas letzter Zeile: „Der Souffleur lässt das Buch nur los, wenn das Licht ausgeht.“ Auf dem Vorsatzblatt: „Folge mir nicht, S.“"} });
+const LEITER_STOPS=[124,212,322]; let LEITER_ANIM=null;
+Object.assign(ROOMS.bibliothek,{ bg:"bibliothek2", w:480,
+ walk:[[2,144],[478,144],[478,124],[424,124],[420,112],[364,112],[362,103],[40,102],[30,112],[2,116]], scale:[100,0.58,144,0.82],
+ obj:[{p:[[193,101],[193,70],[198,64],[214,64],[220,72],[223,76],[226,73],[226,59],[237,59],[237,73],[246,72],[248,66],[266,64],[272,70],[274,101]],y:101}],
+ sprites:[{id:"leiter",img:"ob_leiter",x:LEITER_STOPS[0],y:13,base:99,anim:(now,o)=>{ const p=ST.flags.leiterPos||0; let x=LEITER_STOPS[p];
+   if(LEITER_ANIM){ const t=Math.min(1,(now-LEITER_ANIM.t)/1100); const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2; x=LEITER_ANIM.from+(LEITER_STOPS[p]-LEITER_ANIM.from)*e; if(t>=1) LEITER_ANIM=null; } return {dx:x-o.x}; }}],
+ hot:[
+  {id:"tagebuch",n:"Notizbuch mit Rose",r:[228,76,244,84],walk:[234,106],face:"back"},
+  {id:"foto",n:"Foto",r:[217,70,227,80],walk:[224,106],face:"back"},
+  {id:"lampe",n:"Lampe",r:[226,58,237,71]},
+  {id:"tisch",n:"Beistelltisch",r:[214,84,252,100],walk:[234,106],face:"back"},
+  {id:"sessel",n:"Sessel",r:[192,64,220,100],walk:[206,106],face:"back"},
+  {id:"sessel2",n:"Sessel",r:[246,64,274,100],walk:[260,106],face:"back"},
+  {id:"leiter",n:"Bibliotheksleiter",sprite:"leiter",walk:[230,104],face:"back"},
+  {id:"uhr",n:"Wanduhr",r:[217,22,231,40]},
+  {id:"regal",n:"Regale",r:[100,0,362,96],walk:[230,104],face:"back"},
+  {id:"regal2",n:"Regale",r:[412,0,480,76],walk:[440,126],face:"back"},
+  {id:"kerzen",n:"Kerzen auf dem Sims",r:[370,30,414,48],walk:[360,114],face:"right"},
+  {id:"kamin",n:"Kamin",r:[366,48,416,110],walk:[360,114],face:"right"},
+  {id:"schreibtisch",n:"Schreibtisch",r:[424,78,480,120],walk:[420,126],face:"right"},
+  {id:"tuer",n:"Verbindungstür",def:"open",r:[0,10,40,112],walk:[30,116],face:"left"},
+  {id:"galerie",n:"Zur Galerie",r:[100,138,380,144],walk:[240,141],face:"front",exit:true}]});
+ACT.bibliothek["look:schreibtisch"]=()=>say(ME(),"Ein zierlicher Damenschreibtisch mit einer Schublade.");
+ACT.bibliothek["open:schreibtisch"]=ACT.bibliothek["open:tisch"]; ACT.bibliothek["use:schreibtisch"]=ACT.bibliothek["open:tisch"];
+ACT.bibliothek["open:tisch"]=()=>say(ME(),"Das Tischchen hat keine Schublade. Der Schreibtisch am Kamin schon.");
+ACT.bibliothek["look:uhr"]=()=>say(ME(),"Eine Wanduhr zwischen den Regalen, stehengeblieben auf halb zwölf.");
+ACT.bibliothek["look:regal"]=()=>say(ME(),"Deckenhohe Regale. Ganz rechts im obersten Fach, wo die Messingschiene endet, steht ein einzelner Band mit grünem Rücken – viel zu hoch, um ihn vom Boden zu erreichen.");
+ACT.bibliothek["look:leiter"]=()=>say(ME(),"Eine Bibliotheksleiter auf einer Messingschiene. Man kann sie an den Regalen entlangschieben.");
+async function leiterSchieben(){ const o=ROOMS.bibliothek.sprites[0], p=ST.flags.leiterPos||0, x=LEITER_STOPS[p]+12; await walkTo(Math.max(60,x-16),104); setFace("me","right");
+ const np=(p+1)%LEITER_STOPS.length; LEITER_ANIM={t:performance.now(),from:LEITER_STOPS[p]}; ST.flags.leiterPos=np; sfx("knarr"); await sleep(1150); await say(ME(),np===0?"Ich schiebe die Leiter zurück an den Anfang der Schiene.":"Ich schiebe die Leiter ein Stück weiter."); }
+async function leiterSteigen(){ const p=ST.flags.leiterPos||0, x=LEITER_STOPS[p]+12; await walkTo(x,104); setFace("me","back");
+ if(p===2&&!ST.flags.helExGen){ ST.flags.helExGen=1; sfx("klack"); await narr("Ich steige ganz hinauf, ans Ende der Schiene. Im obersten Fach: der Band mit grünem Rücken. Kein Titel – nur eine gepresste Margerite zwischen den Seiten.");
+  addItem("helexemplar"); await say(ME(),"Hélènes eigenes Textbuch des Stücks. Am Rand: „Der Souffleur lässt das Buch nur los, wenn das Licht ausgeht.“"); note("Bibliothek, oberstes Fach am Ende der Leiterschiene: Hélènes Textbuch – „Der Souffleur lässt das Buch nur los, wenn das Licht ausgeht.“"); await sanity(1); return; }
+ if(p===2) return say(ME(),"Oben ist das Fach jetzt leer.");
+ await say(ME(),"Ich klettere hinauf. Nur Bücher mit gelbem Rücken, alle ohne Titel. Den grünen Band ganz rechts am Ende der Schiene erreiche ich von hier nicht."); }
+ACT.bibliothek["push:leiter"]=ACT.bibliothek["pull:leiter"]=leiterSchieben; ACT.bibliothek["use:leiter"]=leiterSteigen; ACT.bibliothek["open:leiter"]=leiterSteigen;
+
 applySongFx(); applySong16();
 // Grafiken vorladen
 ["auffahrt","halle","salon","club","ashcombe","speise","cine_london","cine_brief","cine_faehre","cine_zug","cine_zug_leer","titelbild","cine_meer","fx_schiff","fx_wellen","cine_bahn","fx_zug","zug","galerie","bibliothek","arbeitszimmer","wintergarten","fx_flamme_s","fx_flamme_l","cine_clubaussen","cine_lesezimmer","cine_ashcombe","cine_buch","cine_carcosa","mouffetard","mouffetard_offen","laden2","laden2_luke","laden","laden_luke","hinterzimmer","keller","galerie_offen","galerie_halb","pr_katze","pr_katze_sprung","pr_leiter","puz_regal","puz_schloss","puz_tresor","puz_buch0","puz_buch1","puz_buch2","puz_buch3","puz_buch4","puz_buch5","gare","quai","theater","puz_stadtplan","pr_pass1_a","pr_pass1_b","pr_pass2_a","pr_pass2_b","pr_crowd0","pr_crowd1","pr_crowd2","pr_crowd3","pr_taube0","pr_taube1","pr_taube2","pr_taube3","pr_taube4","pr_tflug0","pr_tflug1","pr_tflug2","pr_tflug3"].forEach(img); ["fevrier","picard","junge","gaspard","portier","hale_act","marchand_act","morrow_act","albers_act","albers_L","albers_actL","albers_put","ashby_act","hale","marchand","morrow","albers","ashby","riedel","chauffeur","vautrin","diener","leib","castel","duclos","adler","oberle","brun","riviere","orlow","ellery","pembroke","hobbs","colette","boissard"].forEach(k=>SPR_LV.forEach(L=>img("spr_"+k+"@"+L)));
 Object.entries(ITEMS).forEach(([k,I])=>img("it_"+(I.icon||k)));
-["kueche","garage","og_flur","og_vautrin","og_helene","og_gast","og_bad","og_dach","kellergang","kellergang_dunkel","probebuehne","kulissenlager","sicherungen","sicherungen_dunkel","it_kellerschl","it_helschl","it_totenschein","it_helbrief","it_mitgliedsbuch","cine_sturm","cine_explo_saal","cine_explo_villa","fx_landschaft","fx_bahnsteig","yard","leichenhalle","oxford","verlag","museum","highgate","puz_london","weinkeller2","pr_rollregal","theatergang","garderobe","unterbuehne","unterbuehne_dunkel","weinkeller","weinkeller_zu","rotonde","gaite","vtheater_a","vtheater_a_akt1","vtheater_a_akt2","vtheater_a_dunkel","pub1@15","pub2@15","pub3@15","pub4@15","pub5@15","pub6@15","vtheater","vtheater_akt1","vtheater_akt2","vtheater_dunkel","puz_sicherung","puz_bombe","puz_souffleur"].forEach(n=>img(n));
+["kueche","garage","og_flur","og_vautrin","og_helene","og_gast","og_bad","og_dach","kellergang","kellergang_dunkel","probebuehne","kulissenlager","sicherungen","sicherungen_dunkel","it_kellerschl","it_helschl","it_totenschein","it_helbrief","it_mitgliedsbuch","cine_sturm","cine_explo_saal","cine_explo_villa","fx_landschaft","fx_bahnsteig","yard","leichenhalle","oxford","verlag","museum","highgate","puz_london","weinkeller2","pr_rollregal","theatergang","garderobe","unterbuehne","unterbuehne_dunkel","weinkeller","weinkeller_zu","rotonde","gaite","bibliothek2","ob_leiter","vtheater_a","vtheater_a_akt1","vtheater_a_akt2","vtheater_a_dunkel","pub1@15","pub2@15","pub3@15","pub4@15","pub5@15","pub6@15","vtheater","vtheater_akt1","vtheater_akt2","vtheater_dunkel","puz_sicherung","puz_bombe","puz_souffleur"].forEach(n=>img(n));
 document.fonts&&document.fonts.load(`${8*S}px Px`);
 requestAnimationFrame(loop);
 </script>
