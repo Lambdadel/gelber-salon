@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="20261228g"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="20261228h"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -5431,6 +5431,32 @@ let WALKP=[], WALKP_T=0;
 /* Figurengröße an Türhöhe kalibriert: hinten stärker, vorne schwächer angehoben */
 { const SF={oxford:1.4,yard:1.35,leichenhalle:1.15,verlag:1.4,laden:1.2,bibliothek:1.2,galerie:1.1,arbeitszimmer:1.3,hinterzimmer:1.25,gaite:1.25,og_gast:1.25,og_bad:1.3,kulissenlager:1.2};
   for(const [r,k] of Object.entries(SF)){ const R=ROOMS[r]; if(!R||!R.scale) continue; const s=R.scale; R.scale=[s[0],+(s[1]*k).toFixed(3),s[2],+(s[3]*(1+k)/2).toFixed(3)]; } }
+/* ================= Räume mit Möbel-Ebenen: leerer Hintergrund + einzelne Möbel (y-sortiert, blockieren den Laufweg) ================= */
+{ const _ip=inPoly; inPoly=function(x,y,P){ if(!_ip(x,y,P)) return false; const R=ST&&ROOMS[ST.room]; if(R&&R.blocks&&P===R.walk){ for(const b of R.blocks){ if(b.when&&!b.when()) continue; if(x>b.r[0]&&x<b.r[2]&&y>b.r[1]&&y<b.r[3]) return false; } } return true; };
+  const _cw=clampWalk; clampWalk=function(x,y){ const R=ROOMS[ST.room]; if(R.blocks){ for(const b of R.blocks){ if(b.when&&!b.when()) continue; if(x>b.r[0]&&x<b.r[2]&&y>b.r[1]&&y<b.r[3]){ const c=[[x,b.r[3]+1.5],[b.r[0]-1.5,y],[b.r[2]+1.5,y],[x,b.r[1]-1.5]].filter(p=>inPoly(p[0],p[1],R.walk)); if(c.length){ c.sort((p,q)=>Math.hypot(p[0]-x,p[1]-y)-Math.hypot(q[0]-x,q[1]-y)); return c[0]; } } } } return _cw(x,y); }; }
+function layerRoom(room,cfg){ const R=ROOMS[room]; R.layered=1;
+ if(cfg.bg){ if(Object.getOwnPropertyDescriptor(R,"bg")&&Object.getOwnPropertyDescriptor(R,"bg").get) Object.defineProperty(R,"bg",{configurable:true,writable:true,value:cfg.bg}); else R.bg=cfg.bg; }
+ ["w","walk","scale"].forEach(k=>{ if(cfg[k]!==undefined) R[k]=cfg[k]; }); R.obj=[];
+ R.sprites=(R.sprites||[]).filter(o=>!o.layer).concat(cfg.props.map(p=>({layer:1,id:p.id,img:p.img,x:p.x,y:p.y,base:p.base,when:p.when})));
+ R.blocks=cfg.props.filter(p=>p.foot).map(p=>({r:[p.foot[0],p.foot[1],p.foot[2],p.foot[3]+2],when:p.when}));
+ const nav=[]; R.blocks.forEach(b=>{ const [x0,y0,x1,y1]=b.r; [[x0-3,y1+3],[x1+3,y1+3],[x0-3,y0-3],[x1+3,y0-3]].forEach(q=>nav.push(q)); }); R.nav=(cfg.nav||[]).concat(nav);
+ const oldMap=UMBAU_WALK[room]||[], nm=[];
+ if(cfg.hot) (R.hot||[]).forEach(h=>{ const n=cfg.hot[h.id]; if(!n) return; const ow=h.walk; Object.assign(h,n); if(ow&&h.walk){ nm.push([ow[0],ow[1],h.walk[0],h.walk[1]]); oldMap.forEach(q=>{ if(Math.abs(q[2]-ow[0])<=1&&Math.abs(q[3]-ow[1])<=1) nm.push([q[0],q[1],h.walk[0],h.walk[1]]); }); } });
+ cfg.walkmap=(cfg.walkmap||[]).concat(nm);
+ if(cfg.actors) for(const [id,a] of Object.entries(cfg.actors)){ if(R.actors&&R.actors[id]) Object.assign(R.actors[id],a); }
+ UMBAU_GO[room]=cfg.go||{}; UMBAU_WALK[room]=cfg.walkmap; }
+
+/*ROOMS_LAYER_START*/
+/* ---------- Neu aufgebaute Räume ---------- */
+layerRoom("ashcombe",{bg:"ashcombe3",w:320,scale:[98,1.05,144,1.3],
+ walk:[[4,143],[316,143],[316,104],[302,100],[272,100],[14,100],[4,106]],
+ props:[{"id": "regal", "img": "pl_ashcombe_regal", "x": 10, "y": 8, "base": 100, "foot": [10, 95, 58, 100]}, {"id": "gramm", "img": "pl_ashcombe_gramm", "x": 224, "y": 38, "base": 101, "foot": [224, 96, 256, 101]}, {"id": "tisch", "img": "pl_ashcombe_tisch", "x": 114, "y": 64, "base": 110, "foot": [114, 98, 202, 110]}, {"id": "korb", "img": "pl_ashcombe_korb", "x": 210, "y": 90, "base": 112, "foot": [210, 107, 226, 112]}, {"id": "sessel", "img": "pl_ashcombe_sessel", "x": 62, "y": 64, "base": 120, "foot": [62, 110, 102, 120]}, {"id": "brief", "img": "pl_ashcombe_brief", "x": 170, "y": 66, "base": 110.5, "foot": null, "when": ()=>!ST.inv.includes("brief")}],
+ hot:{brief:{r:[168,64,186,76],walk:[176,114],face:"back"},loesch:{r:[130,66,166,72],walk:[148,114],face:"back"},tisch:{r:[114,64,201,110],walk:[158,114],face:"back"},korb:{r:[210,90,225,112],walk:[218,116],face:"back"},
+  fenster:{r:[133,0,197,62],walk:[160,114],face:"back"},regal:{r:[10,8,58,100],walk:[48,106],face:"left"},sessel:{r:[62,64,102,120],walk:[108,124],face:"left"},bild:{r:[85,19,108,40],walk:[100,104],face:"back"},
+  gramm:{r:[224,38,255,101],walk:[240,106],face:"back"},kalender:{r:[206,24,224,50],walk:[214,104],face:"back"},fleck:{r:[236,26,256,48],walk:[246,104],face:"back"},tuer:{r:[274,2,312,100],walk:[292,102],face:"back"},hobbs:{walk:[248,126],face:"right"}},
+ actors:{hobbs:{x:276,y:124}}, go:{"*":[292,104]}});
+ROOMS.ashcombe.under=null;
+/*ROOMS_LAYER_END*/
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
