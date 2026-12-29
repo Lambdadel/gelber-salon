@@ -5441,7 +5441,7 @@ talkPike=async function(){ const F=ST.flags;
   return _p(); }; }
 /* ================= Hinweise schalten Orte frei ================= */
 async function neuerOrt(flag,name){ if(ST.flags[flag]) return; ST.flags[flag]=1; await narr("Neuer Ort auf dem Stadtplan: "+name+"."); }
-(function(){ const W={rotonde:()=>ST.flags.rotondeAdr, lutetia:()=>ST.flags.lutetiaAdr||ST.inv.includes("matin"), prefecture:()=>ST.flags.prefAdr||ST.inv.includes("empfehlung")||ST.flags.boiWarm, bn:()=>ST.flags.bnAdr||ST.inv.includes("katalog1896")||ST.flags.lavOk};
+(function(){ const W={lutetia:()=>ST.flags.lutetiaAdr||ST.inv.includes("matin"), prefecture:()=>ST.flags.prefAdr||ST.inv.includes("empfehlung")||ST.flags.boiWarm, bn:()=>ST.flags.bnAdr||ST.inv.includes("katalog1896")||ST.flags.lavOk};
  (window.PARISORTE_ALL||[]).forEach(o=>{ if(W[o.k]){ const old=o.when; o.when=()=>W[o.k]()&&(!old||old()); } }); })();
 ACT.all["look:matin"]=async()=>{ await say(ME(),ITEMS.matin.look); await neuerOrt("lutetiaAdr","Hotel Lutetia"); };
 
