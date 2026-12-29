@@ -3446,7 +3446,10 @@ ACT.yard={ "use:tuer":()=>londonPlan(), "use:tuer2":()=>londonPlan(),
  "look:tisch":()=>say(ME(),"Akten, Teetassen, ein Telefon. Obenauf ein Deckel: „ASHCOMBE, H. – Freitod“."),
  "take:tisch":()=>say("barlow","„Die Akte bleibt hier, Sir. Fragen Sie, dann sehen wir weiter.“"),
  "look:fenster":()=>say(ME(),"Regen auf Whitehall. Ein Polizist stellt den Kragen hoch."),
- "look:schrank":()=>say(ME(),"Aktenschränke, alphabetisch. Bei „A“ klemmt die Schublade."),
+ "look:schrank":()=>say(ME(),"Aktenschränke, alphabetisch. Bei „A“ klemmt die Schublade."), "use:schrank":()=>ACT.yard["open:schrank"](), "pull:schrank":()=>ACT.yard["open:schrank"](),
+ "open:schrank":async()=>{ const F=ST.flags; await walkTo(262,116); setFace("me","back"); if(F.barlowAkte) return say(ME(),"Unter „A“ ist die Lücke immer noch da. Die Akte Ashcombe hat Barlow mir ja gezeigt.");
+  if(!F.yardSchrank){ F.yardSchrank=1; await narr("Ich rüttle an der Schublade „A“. Sie gibt mit einem Ruck nach. Abercrombie, Allen, Ansell … dann eine Lücke, wo „Ashcombe“ stehen müsste."); }
+  await say(ME(),"Die Akte ist nicht hier. Sie liegt wohl noch auf Inspector Barlows Schreibtisch – ich muss ihn danach fragen."); },
  "look:barlow":()=>say(ME(),"Detective Inspector Barlow. Graue Schnurrbartspitzen, ein Anzug, der zu oft im Regen war."),
  "talk:barlow":()=>talkBarlow(), "give:barlow:brief":()=>barlowBeweis("brief"), "give:barlow:abschrift":()=>barlowBeweis("abschrift")};
 async function talkBarlow(){ const F=ST.flags;
@@ -5630,6 +5633,20 @@ function wahnStufe(){ if(!ST||!ST.char||ST.sta==null) return 0; const r=ST.sta/C
 function wahnBg(bg,now){ const w=WAHN[bg]; if(!w) return bg; const st=wahnStufe(); if(st===2) return w; if(st===0) return bg;
  if(now>WAHN_NEXT){ WAHN_UNTIL=now+120+Math.random()*180; WAHN_NEXT=now+7000+Math.random()*9000; }
  return now<WAHN_UNTIL?w:bg; }
+/* ---------- Behälter, die bisher nur „lässt sich nicht öffnen“ sagten ---------- */
+{ const O={
+  mouffetard:{"fermé":"Das Schild hängt an einem Nagel: „Fermé“. Umdrehen würde daran nichts ändern."},
+  quai:{kisten2:"Ich wühle in den Bücherkisten: Groschenromane, ein Atlas ohne Deckel, Gedichte von Baudelaire. Nichts, was mir weiterhilft."},
+  yard:{tisch:"Das sind Barlows Akten. Wenn ich darin wühle, sitze ich gleich selbst in einer Zelle. Ich frage ihn lieber."},
+  og_gast:{kommode:"Gästewäsche, ordentlich gefaltet, und ein Lavendelsäckchen. Sonst nichts."},
+  og_dach:{kisten:"Alte Kostüme, von Motten zerfressen. Ganz unten eine Maske aus Pappmaché – ohne Gesicht. Ich lege sie schnell zurück."},
+  kulissenlager:{kisten:"Requisiten: Holzschwerter, eine Pappkrone, Federboas. Alles riecht nach Staub und Leim."},
+  sicherungen:{kohle:"Kohle. Danach sind meine Hände schwarz, sonst finde ich nichts.",kisten:"Eingemachtes, Weinflaschen, Kerzen. Vorräte für einen langen Winter."},
+  lutetia:{balkon:"Kalte Nachtluft, unter mir die Lichter von Paris. Ich schließe die Tür wieder."},
+  prefecture:{turm:"Tausende Karteikarten. Ohne Erlaubnis darf ich hier nichts anfassen – und Lavergne sieht zu.",regal:"Aktenordner bis unter die Decke. Ohne Nummer finde ich hier nie etwas – ich muss Lavergne fragen."} };
+  for(const [r,M] of Object.entries(O)) for(const [id,t] of Object.entries(M)){ ACT[r]=ACT[r]||{}; const f=async()=>{ const hh=(ROOMS[r].hot||[]).find(q=>q.id===id); if(hh&&hh.walk){ await walkTo(hh.walk[0],hh.walk[1]); if(hh.face) setFace("me",hh.face); } await say(ME(),t); };
+    ["open","use"].forEach(v=>{ if(!ACT[r][v+":"+id]) ACT[r][v+":"+id]=f; }); }
+  if(ACT.lutetia&&!ACT.lutetia["open:filmdose"]&&ACT.lutetia["look:filmdose"]) ACT.lutetia["open:filmdose"]=ACT.lutetia["look:filmdose"]; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
