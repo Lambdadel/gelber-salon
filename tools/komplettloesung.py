@@ -107,6 +107,7 @@ steps(['Mit <b>Madame Picard</b> (Fischstand) reden: „Gibt es einen Zweitschl�
  'Den <b>Blumentopf</b> anheben: Ladenschlüssel. Ladentür benutzen.'])
 p('<b>Reisekasse:</b> Am Gare Montparnasse findet man Pembrokes Umschlag mit 60 Francs (Inventar). Zeitung 1 F, Café in der Rotonde 2 F, Pernod für Brun 5 F, Bestechung von Madame Boissard 10–50 F. Das Geld reicht für alles Nötige; wer klug spart, kann die sichere 50-Francs-Bestechung nehmen.')
 p('Über den Stadtplan erreicht man außerdem: Gare Montparnasse (Zeitungsjunge: Le Matin), Quai der Bouquinisten und das Théâtre de l\'Œuvre (Portier).')
+p('<b>Neue Orte auf dem Stadtplan:</b> Café La Rotonde ist von Anfang an da. Hotel Lutetia erscheint, wenn man „Le Matin“ liest oder Février nach den Proben fragt. Die Préfecture, wenn Février nach einem ehrlichen Polizisten gefragt wird (oder mit der Empfehlung von Scotland Yard). Die Bibliothèque nationale, wenn Février nach 1896 gefragt wird. Die Rue de la Gaîté nennt Anatole Brun in der Rotonde.')
 h2('Optional: Café La Rotonde und die leeren Zimmer')
 steps(['Über den Stadtplan ins <b>Café La Rotonde</b> (Montparnasse). Die <b>Serviette</b> mit den Türmen vom mittleren Tisch nehmen („Carcosa, vu de la loge“).',
  'Mit <b>Anatole Brun</b> reden: Charme (oder nach der Probe fragen) → „Ich habe <b>neun</b> Schauspieler gezählt.“ Nach den Schauspielern fragen → Adresse <b>Rue de la Gaîté 14</b> (neuer Ort auf dem Stadtplan).',
