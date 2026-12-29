@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612282110"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612291647"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -5526,7 +5526,7 @@ function layerRoom(room,cfg){ const R=ROOMS[room]; R.layered=1;
 layerRoom("ashcombe",{bg:"ashcombe3",w:320,scale:[98,0.9,144,1.1],
  walk:[[4,143],[316,143],[316,104],[302,100],[272,100],[14,100],[4,106]],
  props:[{"id": "regal", "img": "pl_ashcombe_regal", "x": 13, "y": 21, "base": 100, "foot": [13, 95, 55, 100]}, {"id": "gramm", "img": "pl_ashcombe_gramm", "x": 227, "y": 47, "base": 101, "foot": [227, 96, 253, 101]}, {"id": "tisch", "img": "pl_ashcombe_tisch", "x": 121, "y": 71, "base": 110, "foot": [121, 98, 195, 110]}, {"id": "korb", "img": "pl_ashcombe_korb", "x": 212, "y": 93, "base": 112, "foot": [212, 107, 224, 112]}, {"id": "sessel", "img": "pl_ashcombe_sessel", "x": 64, "y": 72, "base": 120, "foot": [64, 110, 100, 120]}, {"id": "brief", "img": "pl_ashcombe_brief", "x": 167, "y": 73, "base": 110.5, "foot": null, "when": ()=>!ST.inv.includes("brief")}],
- hot:{brief:{r:[165,71,183,83],walk:[176,114],face:"back"},loesch:{r:[130,66,166,72],walk:[148,114],face:"back"},tisch:{r:[121, 71, 195, 110],walk:[158,114],face:"back"},korb:{r:[212, 93, 225, 112],walk:[218,116],face:"back"},
+ hot:{brief:{r:[165,71,183,83],walk:[176,114],face:"back"},loesch:{r:[128,73,164,82],walk:[148,114],face:"back"},tisch:{r:[121, 71, 195, 110],walk:[158,114],face:"back"},korb:{r:[212, 93, 225, 112],walk:[218,116],face:"back"},
   fenster:{r:[133,0,197,62],walk:[160,114],face:"back"},regal:{r:[13, 21, 55, 100],walk:[48,106],face:"left"},sessel:{r:[64, 72, 99, 120],walk:[108,124],face:"left"},bild:{r:[85,19,108,40],walk:[100,104],face:"back"},
   gramm:{r:[227, 47, 253, 101],walk:[240,106],face:"back"},kalender:{r:[206,24,224,50],walk:[214,104],face:"back"},fleck:{r:[236,26,256,48],walk:[246,104],face:"back"},tuer:{r:[274,2,312,100],walk:[292,102],face:"back"},hobbs:{walk:[248,126],face:"right"}},
  actors:{hobbs:{x:276,y:124}}, go:{"*":[292,104]}});
