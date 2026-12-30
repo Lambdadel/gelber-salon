@@ -1429,7 +1429,8 @@ function menuItems(){ const it=[]; if(karteDa()) it.push(["◈  Villa-Karte","K"
  it.push(["▤  Hinweismappe","N",()=>{ MENU=false; mode="mappe"; mappeSeite=0; }]);
  it.push(["☰  Charakterbogen","C",()=>{ MENU=false; BOGEN_CH=ST.char; BOGEN_RET="play"; mode="bogen"; }]);
  it.push(["⚙  Optionen","",()=>{ MENU=false; OPT_RET="play"; mode="opt"; }]);
- it.push(["▣  Speichern","F5",()=>{ MENU=false; save(); toastTxt="Gespeichert"; toastUntil=performance.now()+1500; }]);
+ it.push(["▣  Speichern …","F5",()=>{ MENU=false; save(); slotOpen("save","play"); }]);
+ it.push(["⟲  Laden …","",()=>{ MENU=false; slotOpen("load","play"); }]);
  it.push(["⏏  Beenden (zum Titel)","",()=>{ MENU=false; save(); mode="title"; musPlay("titel"); }]);
  it.push(["✕  Weiterspielen","Esc",()=>{ MENU=false; }]); return it; }
 function drawMenu(){ if(!MENU) return; const it=menuItems(), X=95, Y=30, Wd=130, Hh=22+it.length*15;
@@ -1533,7 +1534,7 @@ let showHot=false;
 addEventListener("keyup",e=>{ if(e.key==="h"||e.key==="H"||e.key==="Tab") showHot=false; });
 addEventListener("blur",()=>{ showHot=false; });
 addEventListener("keydown",e=>{ if(e.key==="Tab"){ e.preventDefault(); } if(e.key==="Escape"&&mode==="play"&&!sayResolve&&!dlg){ MENU=!MENU; MENUHINT=0; return; } if(MENU&&mode!=="play") MENU=false; if((e.key==="h"||e.key==="H"||e.key==="Tab")&&mode==="play"){ showHot=true; return; } if((e.key==="n"||e.key==="N")&&(mode==="play"||mode==="mappe")&&!dlg&&!sayResolve&&!busy){ if(mode==="mappe") mode="play"; else { mode="mappe"; mappeSeite=0; } return; } if(e.key==="Escape"&&mode==="mappe"){ mode="play"; return; } if(e.key==="Escape"&&mode==="puz"){ closePuz(false); return; } if(e.key===" "&&mode==="cine"){ skipCine(); return; } if(e.key==="Escape"&&mode==="cine"){ endCine(); return; } if(e.key===" "||e.key==="Escape"||e.key==="."){ if(sayResolve) sayResolve(); } if(e.key==="+"||e.key==="="){ setUserVol(MUS.user+0.1); } if(e.key==="-"||e.key==="_"){ setUserVol(MUS.user-0.1); } if(e.key==="m"||e.key==="M"){ MUS.on=!MUS.on; if(!MUS.on) musStop(); else musPlay(mode==="play"?ROOMS[ST.room].music:"titel"); toastTxt=MUS.on?"Musik an":"Musik aus"; toastUntil=performance.now()+1500; }
- if(e.key==="F5"&&mode==="play"){ e.preventDefault(); save(); toastTxt="Gespeichert"; toastUntil=performance.now()+1500; } });
+ if(e.key==="F5"&&mode==="play"){ e.preventDefault(); save(); slotOpen("save","play"); } else if(e.key==="Escape"&&mode==="slots"){ mode=SLOT_RET; } });
 let unlocked=false; function unlock(){ if(unlocked) return; unlocked=true; try{ new Audio().play().catch(()=>{}); }catch(_){} if(mode==="title"||mode==="select") musPlay("titel"); }
 
 let camX=0, camRoom=null; function roomW(){ const R=ST&&ROOMS[ST.room]; return (R&&R.w)||320; }
@@ -1929,12 +1930,12 @@ function drawTitle(now){
  txt("Eine Nacht in Saint-Cloud",160,36,"#e8e0c8","center",9,true);
  txt("Ein Abenteuer nach Robert W. Chambers' „Der König in Gelb“",160,47,"#a89a80","center",6,true);
  const has=!!localStorage.getItem("gs-adv-save");
- titleBtns=[["Neues Spiel","new",110,150],["Kapitel wählen","chap",210,150]]; if(has) titleBtns.push(["Weiterspielen","load",160,164]);
- titleBtns.push(["Optionen","opt",110,has?178:164],["Anleitung","help",210,has?178:164]);
+ titleBtns=[["Neues Spiel","new",110,150],["Kapitel wählen","chap",210,150]]; const anyS=slotAny(); if(has) titleBtns.push(["Weiterspielen","load",anyS?110:160,164]); if(anyS) titleBtns.push(["Spielstand laden","slots",has?210:160,164]);
+ const y3=(has||anyS)?178:164; titleBtns.push(["Optionen","opt",110,y3],["Anleitung","help",210,y3]);
  titleBtns.forEach(([t,k,x,y])=>{ const hl=Math.abs(mouse.x-x)<50&&mouse.y>=y&&mouse.y<y+12; txt(t,x,y,hl?"#ffe060":"#9ad0ff","center",10,false); });
  const E=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); txt("Gefundene Enden: "+E.length+" / "+Object.keys(ENDINGS).length,160,190,"#555","center",6,false);
 }
-function titleClick(){ for(const [t,k,x,y] of titleBtns){ if(Math.abs(mouse.x-x)<50&&mouse.y>=y&&mouse.y<y+12){ if(k==="new"){ startAt="prolog"; mode="select"; } else if(k==="chap"){ mode="chap"; } else if(k==="load"){ load(); } else if(k==="opt"){ OPT_RET="title"; mode="opt"; } else if(k==="help"){ HELP_RET="title"; HELP_PAGE=0; mode="help"; } } } }
+function titleClick(){ for(const [t,k,x,y] of titleBtns){ if(Math.abs(mouse.x-x)<50&&mouse.y>=y&&mouse.y<y+12){ if(k==="new"){ startAt="prolog"; mode="select"; } else if(k==="chap"){ mode="chap"; } else if(k==="load"){ load(); } else if(k==="slots"){ slotOpen("load","title"); } else if(k==="opt"){ OPT_RET="title"; mode="opt"; } else if(k==="help"){ HELP_RET="title"; HELP_PAGE=0; mode="help"; } } } }
 let selBoxes=[];
 function drawSelect(now){
  g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H));
@@ -1970,6 +1971,7 @@ function loop(now){
  else if(mode==="cine"&&cine) drawCine(now);
  else if(mode==="chap") drawChap(now);
  else if(mode==="neu") drawNeu(now);
+ else if(mode==="slots") drawSlots(now);
  else if(mode==="puz"&&PUZ) PUZ.draw(now);
  else if(mode==="mappe") drawMappe(now);
  else if(mode==="bogen") drawBogen(now);
@@ -6163,6 +6165,7 @@ const NEU=[
  ["Leerlauf-Animationen","Alle Figuren mit eigenen Posen nebeneinander",async()=>{ await neuBase(4); await neuGo("halle",[40,140],"right"); neuFiguren(); }],
  ["Masken vor dem Theater","Kapitel 9: Diener gibt die Masken an der Theatertür aus",async()=>{ await neuBase(5); ST.flags._k6go=1; ST.time=180; await neuGo("theatergang",[270,104],"front"); await k6Start(); }],
  ["Theatergang (neu)","Wendeltreppe jetzt im Bogen der Rückwand, Boden frei",async()=>{ await neuBase(5); await neuGo("theatergang",[160,120],"back"); }],
+ ["Speicherplätze","3 feste Plätze (im Testfeld wird nichts gespeichert – im echten Spiel über Menü/F5 und „Spielstand laden“ im Titel)",async()=>{ await neuBase(4); await neuGo("halle",[160,138],"back"); slotOpen("save","play"); }],
  ["Film: Ankunft","Zwischensequenz an der Auffahrt",()=>neuCine("ankunft","Das Tor öffnet sich, bevor der Wagen hält.",6,"auffahrt")],
  ["Film: Treppe","Vautrin auf der Treppe",()=>neuCine("treppe","An seiner Hand glänzt ein Ring mit einem gelben Stein.",6,"vautrin")],
  ["Film: Chartres","Halt im Nebel",()=>neuCine("chartres2","Ein Ruck. Draußen ein Schild im Nebel.",6)],
@@ -6204,6 +6207,36 @@ Object.assign(IDLE_ANIM,{
  oberle:[[null,2400],["idle",2200],[null,2600]],
  summer:[[null,2000],["idle",3000],[null,1400],["idle",1600]]});
 for(const [k,sq] of Object.entries(IDLE_ANIM)) IDLE_T[k]=sq.reduce((a,b)=>a+b[1],0);
+
+/* ================= 3 feste Speicherplätze (bleiben bei Neuladen und Spiel-Updates erhalten) ================= */
+const SLOT_N=3; let SLOT_MODE="save", SLOT_RET="play", SLOT_ASK=-1, slotBoxes=[];
+const slotKey=i=>"gs-adv-slot"+(i+1);
+function slotGet(i){ try{ return JSON.parse(localStorage.getItem(slotKey(i))||"null"); }catch(_){ return null; } }
+function slotAny(){ for(let i=0;i<SLOT_N;i++) if(slotGet(i)) return true; return false; }
+function slotOpen(m,ret){ SLOT_MODE=m; SLOT_RET=ret; SLOT_ASK=-1; mode="slots"; }
+function slotInfo(d){ const S=d.ST||{}, c=CHARS[S.char], r=ROOMS[S.room]; const k=S.flags&&S.flags.kapNr; const t=S.time!=null&&typeof clockStr==="function"?clockStr(S.time):"";
+  return [(c?c.n:"?")+(k?" · Kapitel "+k:""), (r&&r.name?r.name:S.room||"")+(S.sta!=null?" · STA "+S.sta:""), d.when||""]; }
+function slotSave(i){ if(!ST) return; const d={ST,pos:actors.me?[Math.round(actors.me.x),Math.round(actors.me.y)]:null,when:new Date().toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})};
+  localStorage.setItem(slotKey(i),JSON.stringify(d)); toastTxt=TEST?"Im Testfeld wird nicht gespeichert":"Gespeichert auf Platz "+(i+1); toastUntil=performance.now()+1800; mode=SLOT_RET; }
+async function slotLoad(i){ const d=slotGet(i); if(!d||!d.ST) return; TEST=false; HINT_OPEN=false; MENU=false; ST=JSON.parse(JSON.stringify(d.ST)); ST.flags=ST.flags||{}; ST.flags.intro=1; busy=false; dlg=null;
+  await gotoRoom(ST.room,d.pos||[160,140]); toastTxt="Platz "+(i+1)+" geladen"; toastUntil=performance.now()+1800; }
+function drawSlots(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); slotBoxes=[];
+ txt(SLOT_MODE==="save"?"Spielstand speichern":"Spielstand laden",160,8,"#e8c44a","center",11,true);
+ txt(SLOT_MODE==="save"?"Wähle einen Platz. Ein belegter Platz wird erst nach Bestätigung überschrieben.":"Wähle einen Spielstand.",160,24,"#887","center",6,false);
+ for(let i=0;i<SLOT_N;i++){ const d=slotGet(i), y=38+i*42, hl=mouse.x>=40&&mouse.x<280&&mouse.y>=y&&mouse.y<y+36, dis=SLOT_MODE==="load"&&!d;
+  px1(40,y,240,36,hl&&!dis?"rgba(232,196,74,.16)":"rgba(255,255,255,.05)"); px1(40,y,240,1,"#6a5a30"); px1(40,y+35,240,1,"#6a5a30"); px1(40,y,1,36,"#6a5a30"); px1(279,y,1,36,"#6a5a30");
+  txt("Platz "+(i+1),48,y+4,dis?"#555":"#e8c44a","left",8,true);
+  if(d){ const L=slotInfo(d); txt(L[0],108,y+4,"#e8e0c8","left",7,false); txt(L[1],108,y+15,"#a89a80","left",6,false); txt(L[2],108,y+25,"#776","left",6,false); }
+  else txt("– leer –",108,y+14,"#555","left",7,false);
+  if(SLOT_ASK===i) { px1(41,y+1,238,34,"rgba(60,10,10,.85)"); txt("Platz "+(i+1)+" überschreiben? Zum Bestätigen nochmal klicken.",160,y+14,"#ffd0a0","center",6,false); }
+  slotBoxes.push([i,y]); }
+ const hl=mouse.y>=176; txt("Zurück",160,180,hl?"#ffe060":"#9ad0ff","center",9,false); }
+async function slotClick(){ if(mouse.y>=174){ mode=SLOT_RET; SLOT_ASK=-1; return; }
+ const b=slotBoxes.find(([i,y])=>mouse.x>=40&&mouse.x<280&&mouse.y>=y&&mouse.y<y+36); if(!b){ SLOT_ASK=-1; return; } const i=b[0], d=slotGet(i);
+ if(SLOT_MODE==="save"){ if(d&&SLOT_ASK!==i){ SLOT_ASK=i; return; } SLOT_ASK=-1; slotSave(i); }
+ else if(d){ await slotLoad(i); } }
+{ const _c=click; click=async function(right){ if(mode==="slots") return slotClick(); return _c(right); }; }
+{ const _set=localStorage.setItem; localStorage.setItem=(k,v)=>{ if(TEST&&/^gs-adv-slot/.test(k)) return; _set(k,v); }; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
