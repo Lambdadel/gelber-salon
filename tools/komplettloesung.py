@@ -190,7 +190,8 @@ table([['Ort','Was es dort gibt'],
  ['Dachboden','Leiter am Flurende. Werkzeugtaschen „L. ROUX“; die <b>Bauzeichnungen</b> zeigen Sicherungsraum, Falltür und den Tunnel hinter dem Weinkeller.'],
  ['Kellergang','Türen: Probebühne (Regiebuch: „Er kam von selbst“), <b>Kulissenlager</b>, <b>Sicherungsraum</b>, Weinkeller (Gitter: Kellerschlüssel, Haarnadel oder von innen), Gang zur Unterbühne.'],
  ['Kulissenlager+','Die <b>Requisitentruhe</b> öffnen: Programmheft von 1895. Den <b>Seilzug</b> neben der Leiter benutzen: Die Thronsaal-Leinwand rollt sich hoch, dahinter eine Nische mit Luciens Werkzeugtasche → <b>Kneifzange</b> (schneidet die Bombendrähte genauso wie die Schminkschere) und sein Zettel über die Kiste.'],
- ['Kulissenlager','Zwei tote Bühnenarbeiter. Lucien Roux’ Jacke durchsuchen → <b>Mitgliedsbuch</b> mit Foto: Colettes Bruder. Das Buch Colette <b>geben</b> → sie vertraut dir sofort (leichteres Überreden bei Louis).']],[38*mm,127*mm])
+ ['Galerie (Parkett)','Aus dem <b>Fenster</b> sehen – beim Zurücktreten knarrt das Parkett. Inschrift am Diptychon: „dem Licht zu Füßen“. <b>Brieföffner</b>, Brecheisen oder Schere auf das <b>Parkett</b> benutzen → Riechsalz und Hélènes Zettel („Neun Schritte von der Tür bis zur Bühne“).'],
+ ['Kulissenlager','Zwei tote Bühnenarbeiter: Lucien sitzt vor den Kisten, Jacques liegt auf dem Boden. Lucien Roux’ Jacke durchsuchen → <b>Mitgliedsbuch</b> mit Foto: Colettes Bruder. Das Buch Colette <b>geben</b> → sie vertraut dir sofort (leichteres Überreden bei Louis).']],[38*mm,127*mm])
 h2('Wortgefecht und Zitat-Duell')
 steps(['<b>Wintergarten – Anatole Brun:</b> Nach dem ersten Gespräch bietet er ein <b>Wortgefecht</b> an. Er spottet, man antwortet. Drei Treffer gewinnen, zwei Fehler verlieren. Wer verliert, lernt die richtige Antwort – beim nächsten Mal steht sie zur Wahl.',
  'Die Paare: Rahmen → „Und Sie wie jemand, der sie nach dem Preis malt.“ · englischer Sommer → „Immerhin regnet es bei mir nicht ins Atelier.“ · Pinselstrich ohne Farbe → „Dafür trocknen sie schneller als Ihre.“ · Teich klüger → „Dann sollten Sie aufhören, mit ihm zu reden.“ · Hunde mit Gespür für Farbe → „Kein Wunder, dass Sie sie so gern malen.“ · Paris war schöner → „Paris war auch schöner, bevor Sie es gezeichnet haben.“',
@@ -205,7 +206,7 @@ bullets(['Madame Duclos steht im Teich und wird herausgeholt. Mit ihr reden: Um 
  '<b>Weinkeller</b> (Eisentür): Das Rollregal wegschieben → <b>Schmugglertunnel</b> zur Seine.',
  'Henri an der Theatertür: mit der Durchreibung und Überreden bekommt man den <b>Theaterschlüssel</b> (Ausgang nach 23:30).'])
 h1('Kapitel 9 · Die Aufführung (23:00–24:00)')
-p('Stufen: 23:00 erster Akt · 23:30 Türen verriegelt, zweiter Akt (See, zwei Sonnen) · 23:50 der Fremde · 24:00 Demaskierung = Ende 4. Mit dem Seidentuch (Benutzen) verliert man weniger Stabilität.')
+p('Stufen: 23:00 erster Akt · 23:30 Türen verriegelt, zweiter Akt (See, zwei Sonnen) · 23:50 der Fremde · 24:00 Demaskierung = Ende 4. Mit dem Seidentuch (Benutzen) verliert man weniger Stabilität. Solange das Licht brennt, kann man nicht einfach zur Bühne laufen – erst im Dunkeln erreicht man Souffleurkasten und Bühne. Den eigenen Platz benutzen = hinsetzen und zusehen.')
 h2('Die Bombe entschärfen (sonst um 23:35 Ende 2)')
 steps(['Ab 23:15 bewacht <b>Petit Louis</b> die Kiste: „Colette will nicht, dass du hier stirbst. Geh.“ (Überreden; leichter, wenn Colette dir vertraut) oder als Morrow „Gib mir das Messer.“',
  'Kiste öffnen, die <b>Karte im Deckel</b> nehmen, mit der <b>Schminkschere</b> die Drähte schneiden.'])

@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612301602"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612301619"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -1331,7 +1331,7 @@ async function talkSummer(){ const a=actors.summer; if(!a) return; a.face=actors
  else { if(await skillOnce("summerPsy","Psychologie",PSY[ST.char])){ await say(ME(),"Er hat mich die ganze Zeit angesehen. Im Fenster. Er weiß, wo jeder in diesem Zug sitzt."); note("Der summende Mann im Zug weiß, wo jeder sitzt – er sieht alles im Spiegel der Scheibe."); await sanity(1); } else await say(ME(),"Graue Augen. Höflich. Leer wie ein Bahnsteig um vier Uhr früh."); }
  a.face="back"; await narr("Er dreht sich wieder zum Fenster."); zugSumm(true); await narr("Und summt weiter, genau an der Stelle, an der er aufgehört hat."); await say(ME(),line({hale:"Bis Paris sind es noch Stunden. Ich sollte mich setzen, statt ihn anzustarren.",marchand:"Ich setze mich lieber. Wer steht, wird angesehen.",morrow:"Hinsetzen, Jack. Augen zu. Das hat im Graben auch geholfen.",albers:"Ich sollte mich setzen und ein wenig schlafen. Ärztliche Anordnung.",default:"Bis Paris ist es noch weit. Ich sollte mich setzen."})); }
 async function zugSitzen(){ if(ST.flags.chartres) return say(ME(),"Paris ist nicht mehr weit. Ich bleibe lieber stehen.");
- await walkTo(actors.me.x<160?96:208,124); await narr("Ich setze mich. Das Summen und das Rattern der Schienen werden eins. Ich schließe die Augen …"); await zugChartres(); }
+ { const L=actors.me.x<160; await walkTo(L?96:208,124); await setzen(L?70:244,126,!L); } await narr("Ich setze mich. Das Summen und das Rattern der Schienen werden eins. Ich schließe die Augen …"); await zugChartres(); }
 async function zugChartres(){ await fadeOut(); ST.flags.chartres=1; await sleep(600);
  await narr("… ein Ruck. Der Zug steht. Draußen ein Schild im Nebel: CHARTRES."); fade=0; fadeTarget=0;
  const a=actors.summer; if(a){ zugSumm(false); a.pose="hut"; a.poseFlip=false; await say("summer","Der Mann nimmt seinen Hut ab, verbeugt sich vor dem leeren Abteil und geht zur Tür."); a.pose=null; await walkActor("summer",300,124,"right"); delete actors.summer; }
@@ -2974,7 +2974,7 @@ async function fremderSehen(){ if(blind()) return say(ME(),"Ich sehe ihn nicht. 
  await say(ME(),"Er steht einfach da. Und er wartet nicht auf mich. Er wartet auf Mitternacht."); if(erstmals("fremdLook")) await sanity(2); }
 async function blasse(){ if(STUFE()<2) return say(ME(),"Höflinge, kalkweiß geschminkt. Sie bewegen sich, als hätten sie das hier schon tausendmal gespielt. Vielleicht haben sie das."); return say(ME(),"Die Blassen stehen jetzt an der Bühnenkante. Sie sehen niemanden an. Aber wer zur Bühne will, kommt nicht an ihnen vorbei."); }
 async function zusehen(){ if(!ST.flags.k6||ST.flags.spielEnde) return say(ME(),"Ich setze mich nicht. Nicht jetzt.");
- await walkTo(241,128); await say(ME(),line({hale:"Ich setze mich. Ich kenne den Text. Ich kenne ihn besser als ich sollte.",marchand:"Ich setze mich und höre zu. Diese Stimme … so möchte ich singen können. Gott bewahre.",morrow:"Ich setze mich. Wie im Graben: warten, bis es losgeht.",albers:"Ich setze mich und zähle meinen Puls. Er wird langsamer, wie bei allen hier.",ashby:"Ich setze mich. Die Farben auf der Bühne sind nicht von dieser Welt. Ich will sie malen. Ich will sie nie wieder sehen."}));
+ await walkTo(241,128); await setzen(241,128,false); await say(ME(),line({hale:"Ich setze mich. Ich kenne den Text. Ich kenne ihn besser als ich sollte.",marchand:"Ich setze mich und höre zu. Diese Stimme … so möchte ich singen können. Gott bewahre.",morrow:"Ich setze mich. Wie im Graben: warten, bis es losgeht.",albers:"Ich setze mich und zähle meinen Puls. Er wird langsamer, wie bei allen hier.",ashby:"Ich setze mich. Die Farben auf der Bühne sind nicht von dieser Welt. Ich will sie malen. Ich will sie nie wieder sehen."}));
  await tick(10); }
 async function falltuerSaal(){ const s=STUFE(), F=ST.flags;
  if(!F.k6) return say(ME(),"Der Vorhang ist zu."); if(F.spielEnde||F.dunkel) return say(ME(),"Im Dunkeln finde ich die Falltür nicht – und ich will nicht auf die Bühne, wo eben noch der See war.");
@@ -4082,7 +4082,7 @@ ROOMS.kulissenlager={bg:"kulissenlager",music:"keller",musvol:0.6,name:"Kulissen
   {id:"truhe",n:"Requisitentruhe",r:[388,34,444,96],walk:[416,104],face:"back"},
   {id:"kisten",n:"Kisten",r:[46,24,104,92],walk:[78,100],face:"back"},
   {id:"gang",n:"Zum Kellergang",r:[2,0,32,106],walk:[22,112],face:"left",exit:true}],
- enter:async()=>{ if(!ST.flags.k3Intro){ ST.flags.k3Intro=1; await narr("Bemalte Leinwände stapeln sich an den Wänden. Zwischen Kisten sitzen zwei Männer in Arbeitskleidung, als würden sie Pause machen.");
+ enter:async()=>{ if(!ST.flags.k3Intro){ ST.flags.k3Intro=1; await narr("Bemalte Leinwände stapeln sich an den Wänden. Vor den Kisten sitzt ein junger Mann in Arbeitskleidung, als mache er Pause. Ein zweiter liegt ausgestreckt auf dem Boden.");
   await sleep(500); grusel(); await narr("Sie atmen nicht. Das Summen hat aufgehört, als ich die Tür geöffnet habe.");
   if(!await skill("Stabilität",ST.sta)) await sanity(roll(1,6)); else await sanity(1); } await k5Raum(); }};
 ACT.kulissenlager={
@@ -4090,7 +4090,7 @@ ACT.kulissenlager={
  "look:lucien":async()=>{ await say(ME(),"Ein junger Mann, kaum zwanzig. Seit Monaten tot und doch nicht verwest. Keine Wunden – das Herz hat einfach aufgehört. In der Hand ein Programmheft, bei der Besetzung aufgeschlagen.");
   if(!ST.flags.k3Prog){ ST.flags.k3Prog=1; await say(ME(),"Die Besetzungsliste. Acht Namen. Darunter, in Bleistift, eine neunte Zeile: „Le Frère inconnu …… lui-même“."); note("Kulissenlager: zwei tote Bühnenarbeiter, seit Monaten. Im Programmheft eine neunte Rolle: „Le Frère inconnu – lui-même“."); } },
  "take:lucien":()=>lucienJacke(), "open:lucien":()=>lucienJacke(), "use:lucien":()=>lucienJacke(),
- "look:jacques":()=>say(ME(),"Ein älterer Mann, an die Kisten gelehnt, die Mütze über den Augen. Auf seiner Blechmarke: „J. MOREL – Charpentier“. Er hält ein Programmheft wie der andere."),
+ "look:jacques":()=>say(ME(),"Ein älterer Mann, lang ausgestreckt auf dem Steinboden, die Augen offen zur Decke. Neben seiner Hand ein Seilbund, als hätte er eben noch etwas festmachen wollen. Auf seiner Blechmarke: „J. MOREL – Charpentier“. In der Brusttasche ein Programmheft wie beim anderen."),
  "take:jacques":()=>say(ME(),"In seinen Taschen: ein halbes Paket Gauloises, ein Rosenkranz. Ich lasse ihm beides."),
  "look:leinwand":()=>say(ME(),"Thronsaal, Säulen, ein Fenster auf eine Stadt aus Türmen. Auf einer Leinwand ein Schloss am See, und am Ufer eine kleine gelbe Gestalt, die auf dem Original nicht war."),
  "look:kisten":()=>say(ME(),"Kisten mit Schablonen und Farbtöpfen. Aufschrift: „VILLA CLAIRE · DÉCORS“."),
@@ -4492,12 +4492,12 @@ function hatSchneide(){ return ST.inv.includes("schere")||ST.inv.includes("zange
 ROOMS.kulissenlager.hot.splice(0,0,{id:"nische",n:"Werkzeugtasche in der Nische",r:[322,46,348,82],walk:[336,98],face:"back",when:()=>ST.flags.seilZug&&!ST.flags.zangeGen},
  {id:"seil",n:"Seilzug",r:[372,8,380,74],walk:[378,98],face:"back"});
 ACT.kulissenlager["look:seil"]=()=>say(ME(),ST.flags.seilZug?"Das Seil ist an der Klampe festgezurrt. Die Leinwand hängt oben unter der Decke.":"Ein Seil läuft von der Decke herab und ist an einer Klampe festgemacht. Es trägt die Thronsaal-Leinwand.");
-ACT.kulissenlager["use:seil"]=ACT.kulissenlager["pull:seil"]=ACT.kulissenlager["open:seil"]=async()=>{ await walkTo(378,98); setFace("me","back"); const F=ST.flags;
+ACT.kulissenlager["use:seil"]=ACT.kulissenlager["pull:seil"]=ACT.kulissenlager["open:seil"]=async()=>{ await walkTo(430,102); setFace("me","back"); const F=ST.flags;
  if(F.seilZug) return say(ME(),"Die Leinwand ist schon oben.");
  F.seilZug=1; RT.seil=performance.now(); sfx("knarr"); await sleep(1600);
  await narr("Ich löse das Seil und ziehe. Knarrend rollt sich der Thronsaal nach oben. Dahinter: nackte Ziegel – und eine Nische, in die jemand eine Werkzeugtasche geschoben hat."); };
 ACT.kulissenlager["look:nische"]=()=>say(ME(),"Eine Werkzeugtasche aus Segeltuch, versteckt hinter der Kulisse. „L. R.“ ist darauf gestickt.");
-ACT.kulissenlager["take:nische"]=ACT.kulissenlager["open:nische"]=async()=>{ await walkTo(336,98); setFace("me","back"); ST.flags.zangeGen=1; addItem("zange");
+ACT.kulissenlager["take:nische"]=ACT.kulissenlager["open:nische"]=async()=>{ await walkTo(372,102); setFace("me","back"); ST.flags.zangeGen=1; addItem("zange");
  await narr("In der Tasche: Hammer, Nägel, eine Kneifzange. Und ein Zettel in ungelenker Schrift: „Wenn mir etwas passiert – die Kiste unter der Bühne ist nicht für die Arbeiter. Colette muss es wissen.“");
  note("Kulissenlager, hinter der Thronsaal-Leinwand: Luciens Werkzeugtasche (Kneifzange) und sein Zettel über die Kiste unter der Bühne."); };
 ACT.kulissenlager["look:leinwand2"]=()=>say(ME(),ST.flags.seilZug?"Die Thronsaal-Leinwand hängt aufgerollt unter der Decke.":"Ein Thronsaal in Gold und Purpur, an einem Seilzug aufgehängt. Der Thron ist leer – aber jemand hat einen Schatten darauf gemalt, der nicht zur Lichtquelle passt.");
@@ -5733,8 +5733,8 @@ async function salonKlingel(){ const F=ST.flags; F._klingelT=performance.now(); 
  await tick(1); }
 { const _kd=kochDa; kochDa=function(){ return _kd()&&!((ST.flags.kochWegBis||0)>(ST.time||0)); };
   const R=ROOMS.kueche, pu=R.under; R.under=function(now){ pu&&pu(now); // Glockenbrett an der Wand rechts vom Fenster
-   g.fillStyle="#4a3018"; g.fillRect(302,22,16,20); g.fillStyle="#2a1a0c"; g.fillRect(303,23,14,18);
-   const swing=(ST.flags.kochWegBis||0)>(ST.time||0); for(let i=0;i<4;i++){ const x=305+(i%2)*7, y=26+Math.floor(i/2)*8, d=(swing&&i===1)?Math.sin(now/90)*1.2:0; g.fillStyle="#c8a040"; g.fillRect(x+d,y,3,3); g.fillStyle="#e8d8a8"; g.fillRect(x-1,y+4,5,1); } };
+   g.fillStyle="rgba(40,26,12,.85)"; g.fillRect(303,24,14,17); g.fillStyle="rgba(20,12,6,.6)"; g.fillRect(304,25,12,15);
+   const swing=(ST.flags.kochWegBis||0)>(ST.time||0); for(let i=0;i<4;i++){ const x=305+(i%2)*6, y=27+Math.floor(i/2)*7, d=(swing&&i===1)?Math.sin(now/90)*1.2:0; g.fillStyle="rgba(150,112,48,.9)"; g.fillRect(x+d,y,2,2); g.fillStyle="rgba(120,100,70,.7)"; g.fillRect(x-0.5,y+3,3,1); } };
   R.hot.splice(R.hot.length-2,0,{id:"glocken",n:"Glockenbrett",r:[300,20,320,44],walk:[300,104],face:"back"});
   Object.assign(ACT.kueche,{"look:glocken":()=>say(ME(),"Ein Glockenbrett mit vier Messingglocken und Schildchen: SALON, SPEISESAAL, CHAMBRE 1, CHAMBRE 2. "+((ST.flags.kochWegBis||0)>(ST.time||0)?"Die Glocke „SALON“ zittert noch nach.":"Wenn oben jemand am Klingelzug zieht, muss hier unten einer hinauf.")),
    "use:glocken":()=>say(ME(),"Von hier unten kann ich niemanden rufen. Die Glocken antworten nur auf die Klingelzüge oben.")});
@@ -5916,6 +5916,61 @@ async function carcosaEnde(){ ST=JSON.parse(JSON.stringify(G0)); ST.endings=JSON
    px1(100,187,120,11,"#000"); txt("Gefundene Enden: "+n+" / "+L.length+(E.includes("carcosa")?" · Carcosa ✦":""),160,190,"#666","center",6,false);
    if(carcosaFrei()){ const y=136, hl=Math.abs(mouse.x-160)<55&&mouse.y>=y&&mouse.y<y+12; px1(100,y-2,120,14,"rgba(0,0,0,.55)"); txt("✦ Der zweite Akt ✦",160,y,hl?"#ffe060":`rgba(240,210,100,${0.75+0.25*Math.sin(now/400)})`,"center",9,true); } };
   const tc=titleClick; titleClick=function(){ if(carcosaFrei()&&Math.abs(mouse.x-160)<55&&mouse.y>=136&&mouse.y<148){ carcosaEnde(); return; } tc(); }; }
+
+/* Möbel-Ebenen: weicher Schatten unter jedem Möbel, damit es im Raum steht statt darauf zu kleben */
+for(const k of Object.keys(ROOMS)){ const R=ROOMS[k]; if(!R.layered||!R.blocks||!R.blocks.length||R.noShadow) continue; const pu=R.under;
+ R.under=function(now){ pu&&pu(now); for(const b of R.blocks){ if(b.when&&!b.when()) continue; const [x0,y0,x1,y1]=b.r; const cx=(x0+x1)/2, cy=y1-2, rx=(x1-x0)/2+4, ry=Math.max(2.5,(y1-y0)/2+1.5);
+  g.save(); g.translate(cx,cy); g.scale(1,ry/rx); const gr=g.createRadialGradient(0,0,rx*0.2,0,0,rx); gr.addColorStop(0,"rgba(0,0,0,.38)"); gr.addColorStop(1,"rgba(0,0,0,0)"); g.fillStyle=gr; g.beginPath(); g.arc(0,0,rx,0,7); g.fill(); g.restore(); } }; }
+
+/* G: Hintergrund-Rätsel in der Galerie – das knarrende Parkett vor dem Fenster */
+{ const R=ROOMS.galerie; R.hot.splice(R.hot.length-2,0,{id:"parkett",n:"Parkett",r:[152,128,190,140],walk:[172,132],face:"front"});
+  const pu=R.under; R.under=function(now){ pu&&pu(now); if(ST.flags.parkettAuf){ g.fillStyle="rgba(12,6,2,.92)"; g.fillRect(163,132,14,4); g.fillStyle="rgba(120,70,30,.9)"; g.fillRect(162,128,16,3); } };
+  const lf=ACT.galerie["look:fenster"]; ACT.galerie["look:fenster"]=async()=>{ await lf(); if(!ST.flags.parkettKnarr){ ST.flags.parkettKnarr=1; sfx("knarr"); await say(ME(),"Als ich zurücktrete, knarrt unter mir das Parkett. Nur an dieser einen Stelle."); } };
+  const lookD=ACT.galerie["look:diptychon"]; ACT.galerie["look:diptychon"]=async()=>{ await lookD(); if(!ST.flags.diptHinweis){ ST.flags.diptHinweis=1; await say(ME(),"Am Rahmen eine winzige Inschrift: „Was man verbirgt, legt man dem Licht zu Füßen.“"); } };
+  const pk=async(tool)=>{ const F=ST.flags; await walkTo(172,132); setFace("me","front");
+   if(F.parkettAuf) return say(ME(),"Das Versteck ist leer.");
+   if(!F.parkettKnarr&&!tool) return say(ME(),"Fischgrätparkett, frisch gebohnert. Nichts Besonderes – so scheint es.");
+   if(!tool) return say(ME(),"Eine Lamelle sitzt höher als die anderen. Mit den Fingern bekomme ich sie nicht hoch – ich brauche etwas Flaches.");
+   F.parkettAuf=1; sfx("klack"); await narr("Ich setze die Klinge an die Fuge und hebele. Die Lamelle springt heraus. Darunter ein Hohlraum, kaum größer als eine Zigarrenkiste.");
+   if(!hasI("riechsalz")){ addItem("riechsalz"); F.riechGen=1; }
+   await narr("Ein Fläschchen Riechsalz – und ein Zettel in Hélènes Handschrift: „Er zählt die Schritte. Neun von der Tür bis zur Bühne. Wer den neunten Schritt nicht tut, bleibt Zuschauer.“");
+   note("Galerie, unter dem Parkett: Hélène – „Neun Schritte von der Tür bis zur Bühne. Wer den neunten nicht tut, bleibt Zuschauer.“"); erkenntnis("galerieParkett"); await tick(2); };
+  Object.assign(ACT.galerie,{"look:parkett":()=>say(ME(),ST.flags.parkettAuf?"Die herausgehebelte Lamelle liegt neben dem Loch.":ST.flags.parkettKnarr?"Vor dem Fenster sitzt eine Lamelle einen Hauch höher als die anderen.":"Fischgrätparkett, frisch gebohnert. Im Glanz spiegeln sich die Wandleuchter."),
+   "use:parkett":()=>pk(false),"take:parkett":()=>pk(false),"open:parkett":()=>pk(false),"pull:parkett":()=>pk(false),"push:parkett":()=>pk(false)});
+  ["brieffoeffner","brecheisen","schere","haarnadel"].forEach(t=>{ ACT.galerie["use:parkett:"+t]=()=>pk(t); }); }
+ERK.galerieParkett="Das Versteck unter dem Galerie-Parkett gefunden";
+HINTS.splice(HINTS.length-1,0,{id:"parkett",t:"Das Parkett",a:()=>inR("galerie")&&fl("k4")&&!fl("parkettAuf"),h:["Nicht alles in dieser Galerie hängt an der Wand.","Sieh aus dem Fenster und achte darauf, worauf du stehst. Die Inschrift am Diptychon hilft.","Nach dem Fensterblick knarrt das Parkett: Brieföffner (Arbeitszimmer), Brecheisen oder Schere darauf benutzen."]});
+
+/* ===== Kulissenlager neu: neuer Hintergrund, die Toten als eigene Figuren ===== */
+{ const R=ROOMS.kulissenlager; R.bg="kulissenlager2"; R.walk=[[54,97],[470,97],[478,104],[478,143],[2,143],[2,112],[20,104]]; R.scale=[96,0.64,144,1.02];
+  const H={gang:{r:[8,14,52,98],walk:[30,110]},kisten:{r:[62,12,112,96],walk:[88,104]},truhe:{r:[170,58,234,95],walk:[202,104]},leinwand:{r:[236,12,304,95],walk:[262,104]},
+   leinwand2:{r:[312,2,426,86],walk:[370,102]},leiter:{r:[428,8,472,96],walk:[448,104]},lucien:{r:[132,82,170,104],walk:[172,110]},jacques:{r:[232,104,308,122],walk:[268,128]},
+   nische:{r:[352,32,392,80],walk:[372,102]}};
+  R.hot.forEach(h=>{ if(H[h.id]) Object.assign(h,H[h.id]); });
+  if(!R.hot.find(h=>h.id==="seil")) R.hot.splice(R.hot.length-1,0,{id:"seil",n:"Seilzug",r:[426,2,432,70],walk:[430,102],face:"back"}); else Object.assign(R.hot.find(h=>h.id==="seil"),{r:[426,2,432,70],walk:[430,102]});
+  R.blocks=[{r:[133,96,169,104]},{r:[234,110,306,121]}];
+  R.props=function(now){ const out=[];
+   out.push({y:101,f:()=>{ const im=img("kl_lucien"); if(im.complete&&im.width) g.drawImage(im,px(150-im.width/2),px(102-im.height),px(im.width),px(im.height)); }});
+   out.push({y:120,f:()=>{ const im=img("kl_jacques"); if(im.complete&&im.width) g.drawImage(im,px(270-im.width/2),px(121-im.height),px(im.width),px(im.height)); }});
+   // Seil vom Rollenzug an der Decke zur Klampe
+   out.push({y:80,f:()=>{ g.fillStyle="#8a7a5a"; g.fillRect(px(428),px(0),px(1),px(ST.flags.seilZug?66:64)); g.fillStyle="#5a4a30"; g.fillRect(px(426),px(64),px(5),px(3)); }});
+   if(ST.flags.seilZug) out.push({y:86,f:()=>{ const t=RT.seil?Math.min(1,(now-RT.seil)/1500):1, h=Math.round(82*t); const bg=img(R.bg);
+    g.fillStyle="#1a1412"; g.fillRect(px(312),px(0),px(115),px(87)); g.fillStyle="#2a1e18"; for(let y=2;y<87;y+=6) for(let x=312+((y/6)%2?0:5);x<427;x+=10) g.fillRect(px(x),px(y),px(9),px(5));
+    g.fillStyle="#060405"; g.fillRect(px(357),px(42),px(30),px(38)); g.beginPath(); g.arc(px(372),px(42),px(15),Math.PI,0); g.fill();
+    if(!ST.flags.zangeGen){ g.fillStyle="#5a4630"; g.fillRect(px(362),px(68),px(20),px(11)); g.fillStyle="#7a6040"; g.fillRect(px(364),px(65),px(16),px(4)); g.fillStyle="#9a9aa0"; g.fillRect(px(368),px(62),px(2),px(4)); }
+    if(bg.complete&&bg.width&&h<86) g.drawImage(bg,313,h,113,86-h,px(313),px(0),px(113),px(86-h));
+    g.fillStyle="#3a2a20"; g.fillRect(px(311),px(Math.max(0,86-h-3)),px(117),px(4)); }});
+   return out; };
+}
+
+/* Hinsetzen: eigene Sitzpose je Figur (Zug, Theater); beim nächsten Gehen steht die Figur wieder auf */
+async function setzen(x,y,flip){ const m=actors.me; if(!m) return; await anim(250,p=>{ m.alpha=1-p*0.6; }); m.x=x; m.y=y; m.pose="sit"; m.poseFlip=!!flip; m.face=flip?"left":"right"; await anim(250,p=>{ m.alpha=0.4+p*0.6; }); m.alpha=1; }
+{ const wt=walkTo; walkTo=function(x,y){ const m=actors.me; if(m&&m.pose==="sit"){ m.pose=null; } return wt(x,y); }; }
+
+/* Theater: der Mittelgang zur Bühne ist nicht einfach begehbar – erst im Dunkeln kommt man unbemerkt an Souffleurkasten und Bühne */
+{ const R=ROOMS.vtheater; R.blocks=(R.blocks||[]).concat([{r:[226,88,256,121],when:()=>!ST.flags.dunkel}]);
+  ["buehne","souffleur"].forEach(id=>{ const A=ACT.vtheater; if(!A) return; ["use","open","take","push","pull"].forEach(v=>{ const k=v+":"+id, f=A[k]; if(!f) return;
+   A[k]=async(...a)=>{ if(!ST.flags.dunkel&&!ST.flags.spielEnde&&ST.flags.k6){ return say(ME(),line({morrow:"Einfach nach vorn marschieren, vor allen Leuten? Da kann ich mich auch gleich anmelden.",default:"Mitten in der Vorstellung zur Bühne laufen? Alle würden mich sehen. Nicht, solange das Licht brennt."})); } return f(...a); }; }); }); }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
