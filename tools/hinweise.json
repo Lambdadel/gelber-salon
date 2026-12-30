@@ -1,0 +1,452 @@
+[
+ {
+  "id": "pemb",
+  "t": "Der Auftrag",
+  "h": [
+   "Pembroke hat dich nicht ohne Grund in den Club bestellt.",
+   "Frag Pembroke, was er eigentlich von dir möchte.",
+   "Sprich mit Pembroke und wähle „Was soll ich für Sie tun?“."
+  ]
+ },
+ {
+  "id": "brief",
+  "t": "Henrys Wohnung",
+  "h": [
+   "Henry hatte Kontakte nach Paris. Wo bewahrt ein Gelehrter seine Post auf?",
+   "Geh über den Stadtplan zum Gordon Square 14 und sieh dir den Schreibtisch an.",
+   "Nimm in Henrys Wohnung den Brief aus Paris vom Schreibtisch."
+  ]
+ },
+ {
+  "id": "loesch",
+  "t": "Das Löschpapier",
+  "h": [
+   "Auf dem Schreibtisch liegt mehr als Post. Manche Schrift liest man nur verkehrt herum.",
+   "Das Löschpapier hat die letzte Notiz spiegelverkehrt aufgesogen.",
+   "Nimm das Löschpapier und benutze es auf dem Fenster: gegen das Licht gehalten wird die Spiegelschrift lesbar."
+  ]
+ },
+ {
+  "id": "lupe",
+  "t": "Der Tote",
+  "h": [
+   "Henry hat etwas an den Händen, das man mit bloßem Auge nicht sieht.",
+   "Du brauchst ein Vergrößerungsglas – und Dr. Ainsworth darf es nicht merken.",
+   "Bitte Ainsworth um den Bericht. Während er sucht, nimm die Lupe vom Instrumentenwagen und benutze sie auf Henry."
+  ]
+ },
+ {
+  "id": "oxf",
+  "t": "Pembrokes Geheimnis",
+  "h": [
+   "Pembroke hat hier etwas verbrannt – oder weggeschlossen.",
+   "Frag Mr. Pike nach dem Kamin. Oder: Das Zahlenschloss am Schreibtisch heißt „Seit wir schreiben“ – die Briefe verraten, wie lange.",
+   "Kamin untersuchen (nach Pikes Hinweis) → Seiten. Oder Schreibtisch-Code: 17 Jahre Briefe, 1925 − 17 = 1908."
+  ]
+ },
+ {
+  "id": "arch",
+  "t": "Das Archiv",
+  "h": [
+   "Mr. Price erinnert sich nicht an das Datum – aber an ein Ereignis.",
+   "Der Brief kam, „als der Drucker streikte“. Die Zettel an der Wand verraten, wann das war.",
+   "Streik zwei Monate vor der Sommerpause, Sommerpause im August → Schublade „Juni“ im Archivschrank."
+  ]
+ },
+ {
+  "id": "kat",
+  "t": "Der Zettelkatalog",
+  "h": [
+   "Im Katalog steht das Stück nicht unter seinem eigenen Namen.",
+   "Sieh unter O–R nach „Roi en Jaune“ – dort steht ein Verweis.",
+   "Katalog → O–R → Verweis „Œuvre, Théâtre de l’“ → Signatur 11795.k.31 → Leihschein an den Lesepulten abgeben."
+  ]
+ },
+ {
+  "id": "yard",
+  "t": "Inspector Barlow",
+  "h": [
+   "Barlow ist ein vorsichtiger Mann. Er hilft nur, wenn man ihm etwas in die Hand gibt.",
+   "Mit dem Brief aus Paris darfst du die Akte sehen. Für Paris braucht er mehr Beweise.",
+   "Frag nach der Akte (mit dem Brief geht es sofort), dann „Können Sie uns in Paris helfen?“ – mit Polizeifoto und Brief gibt er die Empfehlung an Lavergne."
+  ]
+ },
+ {
+  "id": "highgate",
+  "t": "Die Beerdigung",
+  "h": [
+   "Unter den Trauernden steht jemand, der nicht trauert.",
+   "Achte auf den Mann in Grau – und darauf, wo er eben noch stand.",
+   "Klick den Mann in Grau an; er verschwindet. Untersuche die Stelle, wo er stand: Manschettenknopf."
+  ]
+ },
+ {
+  "id": "abreise",
+  "t": "Nach Paris",
+  "h": [
+   "Du weißt genug, um nach Paris zu fahren – oder willst du in London noch mehr herausfinden?",
+   "Die übrigen Orte in London sind freiwillig, aber nützlich: Barlows Empfehlung, die Seiten aus Oxford, der Katalog von 1896.",
+   "Wähle auf dem Stadtplan „Waterloo“, um den Nachtzug zu nehmen – oder warte, bis er am Donnerstagabend von selbst fährt."
+  ]
+ },
+ {
+  "id": "summer",
+  "t": "Der summende Mann",
+  "h": [
+   "Der Mann am Fenster summt seit Saint-Malo. Er wartet darauf, dass du etwas sagst.",
+   "Sprich ihn an.",
+   "Rede mit dem summenden Mann."
+  ]
+ },
+ {
+  "id": "sitz",
+  "t": "Die lange Fahrt",
+  "h": [
+   "Bis Paris ist es noch weit.",
+   "Ruh dich aus – die Sitzbänke sind frei.",
+   "Benutze eine der Sitzbänke: Die Figur schläft ein, der Zug hält in Chartres."
+  ]
+ },
+ {
+  "id": "karte",
+  "t": "Was er zurückließ",
+  "h": [
+   "Der Mann ist ausgestiegen. Ist das Abteil wirklich wie vorher?",
+   "Sieh dir das Tischchen an.",
+   "Nimm die Karte vom Tischchen."
+  ]
+ },
+ {
+  "id": "gare",
+  "t": "Gare Montparnasse",
+  "h": [
+   "Paris ist voller Neuigkeiten – manche kosten nur einen Franc.",
+   "Der Zeitungsjunge verkauft den Matin.",
+   "Kauf beim Zeitungsjungen „Le Matin“ (1 F): Darin steht etwas über Adler und das Hotel Lutetia."
+  ]
+ },
+ {
+  "id": "rotonde",
+  "t": "Café La Rotonde",
+  "h": [
+   "Ein Maler, der zu viel gesehen hat, sitzt hier jeden Abend.",
+   "Rede mit Anatole Brun – und nimm die Serviette vom mittleren Tisch mit.",
+   "Serviette mit den Türmen nehmen. Mit Brun reden (Charme oder nach der Probe fragen) → neun Schauspieler, Adresse Rue de la Gaîté 14."
+  ]
+ },
+ {
+  "id": "gaite",
+  "t": "Die Pension",
+  "h": [
+   "Madame Boissard gibt den Schlüssel nicht einfach heraus.",
+   "Mitleid oder Geld – aber wer zu wenig bietet, beleidigt sie.",
+   "Psychologie (Mitleid) oder Bestechung: 50 F klappt sicher, 30 F mit guter Chance. Dann erzählt sie von der Nacht zum 21. Juni."
+  ]
+ },
+ {
+  "id": "koffer",
+  "t": "Der Koffer in der Kammer",
+  "h": [
+   "Ein Zahlenschloss mit drei Rädchen. Die Tänzerin hat sich etwas notiert.",
+   "In Zimmer 1 steckt ein Zettel im Ballettschuh: „erst der Tag, dann der Monat“.",
+   "Die Nacht zum 21. Juni → 2 – 1 – 6."
+  ]
+ },
+ {
+  "id": "lutetia",
+  "t": "Hotel Lutetia",
+  "h": [
+   "Adler lässt dich nicht allein in seinem Zimmer – noch nicht.",
+   "Rede mit Adler; das Telefon wird ihn hinausrufen.",
+   "Mit Adler reden → er geht ans Telefon. Tuch vom Gestell ziehen, Projektor benutzen, Filmdose vom unteren Brett nehmen."
+  ]
+ },
+ {
+  "id": "pref",
+  "t": "Préfecture de Police",
+  "h": [
+   "Inspecteur Lavergne traut keinem Engländer – außer einem anderen Polizisten.",
+   "Ein Empfehlungsschreiben aus London wäre ideal. Ein Foto tut es zur Not auch.",
+   "Barlows Empfehlung geben (oder das Foto der drei zeigen, oder Überzeugen) → Passierschein."
+  ]
+ },
+ {
+  "id": "prefakte",
+  "t": "Die Bauakte",
+  "h": [
+   "Der Aktenschrank ist nach Jahren sortiert.",
+   "Wann wurde der Bau ohne Fenster in Saint-Cloud genehmigt? Der Gärtner weiß es.",
+   "Aktenschrank auf 1924 stellen → Bauakte."
+  ]
+ },
+ {
+  "id": "bn",
+  "t": "Bibliothèque nationale",
+  "h": [
+   "Die Bibliothekarin bringt nur, was man genau benennt.",
+   "Eine Zeitung von 1896 – der Katalog von 1896 nennt den Monat.",
+   "Le Figaro, März 1896 bestellen und am Lesetisch lesen. Mit dem Passierschein das Archivgitter öffnen → Polizeibericht 1896."
+  ]
+ },
+ {
+  "id": "charenton",
+  "t": "Asile de Charenton",
+  "h": [
+   "Anselme Roche hat seit dreißig Jahren niemandem zugehört.",
+   "Musik oder ein vertrautes Bild könnten ihn erreichen.",
+   "Klavier spielen, die Serviette mit den Türmen geben oder Psychologie – dann mit ihm reden."
+  ]
+ },
+ {
+  "id": "stc_tag",
+  "t": "Saint-Cloud bei Tag",
+  "h": [
+   "Der Gärtner kennt jedes Beet – und weiß, wo es zur Seine geht.",
+   "Im Geräteschuppen liegt Werkzeug für Ranken und Gitter.",
+   "Gärtner überzeugen, im Schuppen Gartenschere und Brecheisen nehmen. Am Seineufer Schere auf die Ranken, Brecheisen auf das Gitter."
+  ]
+ },
+ {
+  "id": "laden",
+  "t": "In den Laden",
+  "h": [
+   "Février ist nicht zu sehen. Vielleicht weiß die Nachbarschaft, wie man hineinkommt.",
+   "Madame Picard am Fischstand kennt einen Zweitschlüssel – aber die Katze sitzt darauf.",
+   "(je nach Fortschritt) Frag Madame Picard nach einem Fisch für die Katze."
+  ]
+ },
+ {
+  "id": "regal",
+  "t": "Die Lücke im Regal",
+  "h": [
+   "Février hat auf der Theke Regeln hinterlassen.",
+   "Nimm den Umschlag und lies die Regeln, dann ordne die sechs Bände in der Lücke.",
+   "Von links: Bierce (blau), Baudelaire (rot), Poe, Chambers, Nerval, Hugo (braun, an der Wand)."
+  ]
+ },
+ {
+  "id": "hastur",
+  "t": "Das Schloss am Vorhang",
+  "h": [
+   "Die Bücher ergeben ein Wort.",
+   "Die Anfangsbuchstaben – aber in welcher Reihenfolge?",
+   "Am Buchstabenschloss HASTUR einstellen."
+  ]
+ },
+ {
+  "id": "katzen",
+  "t": "Drei Katzen",
+  "h": [
+   "Eine Katze sagt die Wahrheit, zwei lügen.",
+   "Probiere durch: In welcher Katze darf der Schlüssel liegen, damit genau eine Aussage stimmt?",
+   "Der Schlüssel liegt in der schwarzen Katze."
+  ]
+ },
+ {
+  "id": "luke",
+  "t": "Unter dem Laden",
+  "h": [
+   "Der Eisenschlüssel passt zu keiner Tür, die du siehst.",
+   "Unter dem Teppich im Laden ist etwas.",
+   "Zieh den Teppich weg und benutze den Eisenschlüssel auf der Falltür."
+  ]
+ },
+ {
+  "id": "feb",
+  "t": "Février",
+  "h": [
+   "Février ist misstrauisch – aber er hütet etwas Wichtiges.",
+   "Frag ihn nach seinem Tresor.",
+   "Rede mit Février an der Druckerpresse und frag nach dem Tresor."
+  ]
+ },
+ {
+  "id": "tresor",
+  "t": "Der Tresor",
+  "h": [
+   "Février nannte drei Rätsel statt Zahlen.",
+   "Jahr des Verbots (zwei Ziffern), Henrys Hausnummer, Zahl der Akte.",
+   "Tresor im Hinterzimmer: 95 – 14 – 2, dann den Griff."
+  ]
+ },
+ {
+  "id": "stcloud",
+  "t": "Nach Saint-Cloud",
+  "h": [
+   "Die Einladung führt zu einem Haus vor der Stadt.",
+   "Saint-Cloud. Vorher kann man noch freiwillige Orte besuchen.",
+   "Das Kapitel endet mit der Fahrt nach Saint-Cloud; die freiwilligen Orte (Rotonde, Lutetia, Préfecture, BN, Charenton) helfen später sehr."
+  ]
+ },
+ {
+  "id": "portal",
+  "t": "Am Portal",
+  "h": [
+   "Der Butler will eine Einladung sehen – aber nicht irgendeine.",
+   "Lambert ist sechzig. Vielleicht zeigt die Einladung mehr, wenn man sie wärmt.",
+   "Halte die Einladung über eine Flamme (Streichhölzer vom Chauffeur) und gib sie Riedel – oder gib ihm die Theaterkarte aus dem Zug."
+  ]
+ },
+ {
+  "id": "bib",
+  "t": "Die Bibliothek",
+  "h": [
+   "Ganz oben im Regal steht ein Band, der nicht dazugehört.",
+   "Die Leiter läuft auf einer Schiene – man kann sie verschieben.",
+   "Leiter zweimal schieben (bis ans Ende), dann benutzen → Hélènes Textbuch. Kerze vom Kaminsims, Haarnadel aus dem Schreibtisch."
+  ]
+ },
+ {
+  "id": "az",
+  "t": "Das Arbeitszimmer",
+  "h": [
+   "Vautrins Arbeitszimmer ist abgeschlossen.",
+   "Eine Haarnadel öffnet manches Schloss – im Sekretär liegt Wichtiges.",
+   "Tür mit der Haarnadel öffnen. Sekretär mit Schließtechnik oder Brieföffner öffnen → Telegramm und Probenplan."
+  ]
+ },
+ {
+  "id": "durch",
+  "t": "Der Notizblock",
+  "h": [
+   "Auf dem Block ist nichts zu lesen – aber etwas durchgedrückt.",
+   "Ein Bleistift könnte die Schrift sichtbar machen.",
+   "Notizblock mit dem Zimmermannsbleistift (Galerie, Kisten) kombinieren → Durchreibung."
+  ]
+ },
+ {
+  "id": "vz",
+  "t": "Vautrins Zimmer",
+  "h": [
+   "Hinter dem Bild am Kopfende ist ein Wandtresor.",
+   "„Der Tag, an dem sie Ja sagte“ – das Hochzeitsfoto im Galerieflur verrät das Datum.",
+   "Tresor auf 14 – 5 – 1 → Totenschein."
+  ]
+ },
+ {
+  "id": "keller",
+  "t": "Der Weinkeller",
+  "h": [
+   "Hinter den Fässern zieht es.",
+   "Das Rollregal lässt sich bewegen.",
+   "Rollregal im Weinkeller wegschieben → Schmugglertunnel zur Seine (Fluchtweg)."
+  ]
+ },
+ {
+  "id": "kl",
+  "t": "Das Kulissenlager",
+  "h": [
+   "Die Thronsaal-Leinwand hängt an einem Seil.",
+   "Zieh die Leinwand hoch – dahinter ist eine Nische.",
+   "Seilzug neben der Leiter benutzen → Nische mit Luciens Werkzeugtasche: Kneifzange. Luciens Jacke: Mitgliedsbuch für Colette."
+  ]
+ },
+ {
+  "id": "henri",
+  "t": "Henri an der Theatertür",
+  "h": [
+   "Henri trägt den Theaterschlüssel bei sich.",
+   "Die Durchreibung verrät, wo er ihn hat – und er will heute niemanden einschließen.",
+   "Mit der Durchreibung zu Henri und ihn überreden → Theaterschlüssel (Ausgang nach 23:30)."
+  ]
+ },
+ {
+  "id": "garderobe",
+  "t": "Die Garderobe",
+  "h": [
+   "Hier liegt, was man für einen Abend im Theater braucht – und dagegen.",
+   "Ein Tuch, eine Maske, eine Schere.",
+   "Seidentuch (Augenbinde), Halbmaske und Schminkschere nehmen."
+  ]
+ },
+ {
+  "id": "ub",
+  "t": "Unter der Bühne",
+  "h": [
+   "Die Kiste ist keine Requisite.",
+   "Am Balken hängt ein Plan von L. G. – lies ihn, bevor du schneidest.",
+   "Sicherungsplan vom Balken lesen, dann mit Schminkschere oder Kneifzange die Drähte in der richtigen Reihenfolge schneiden."
+  ]
+ },
+ {
+  "id": "loge",
+  "t": "Die Loge",
+  "h": [
+   "Vautrin sitzt in der Loge – dort endet das Stück.",
+   "Adler lässt dich mit seinem Handel hinein. Oder: Der Flügel im Salon verbirgt einen Schlüssel.",
+   "Mit Adlers Handel oder mit dem Logenschlüssel (Palme → Standuhr → Flügel rückwärts) über die Tapetentür in die Loge."
+  ]
+ },
+ {
+  "id": "koch",
+  "t": "Der Kellerschlüssel",
+  "h": [
+   "Der Koch lässt niemanden an sein Schlüsselbrett.",
+   "Lenk ihn ab – mit einem Geschenk vom Tisch des Herrn, oder ruf ihn nach oben.",
+   "Gib dem Koch ein Glas Champagner – oder zieh im Salon am Klingelzug, dann ist die Küche kurz leer."
+  ]
+ },
+ {
+  "id": "palme",
+  "t": "Palme, Uhr und Flügel",
+  "h": [
+   "Im Salon ist mehr versteckt als Champagner.",
+   "(je nach Fortschritt) Sieh in der Palme im Salon nach.",
+   "(je nach Fortschritt) Palme benutzen → Messingschlüsselchen. Dann Standuhr in der Halle öffnen."
+  ]
+ },
+ {
+  "id": "ring",
+  "t": "Der Teich",
+  "h": [
+   "Das schwarze Wasser verbirgt etwas.",
+   "Ohne Licht sieht man nichts – im Wintergarten gibt es keines.",
+   "Zünde die Kerze aus der Bibliothek an (Streichhölzer) und benutze sie auf dem Teich, dann hineinwaten."
+  ]
+ },
+ {
+  "id": "helene",
+  "t": "Hélènes Zimmer",
+  "h": [
+   "Die Lade des Frisiertischs klemmt – vielleicht mit Absicht.",
+   "Hélène hat in ihrem Tagebuch beschrieben, wie man sie öffnet.",
+   "Mit Hélènes Tagebuch im Gepäck öffnet sich die Lade sofort (sonst: Verborgenes erkennen, mehrfach versuchbar)."
+  ]
+ },
+ {
+  "id": "licht",
+  "t": "Das Buch und das Licht",
+  "h": [
+   "Anselme sagte es: „Löscht das Licht. Verbrennt das Buch.“",
+   "Der Souffleur gibt das Buch nur im Dunkeln aus der Hand. Wo kommt im Keller der Strom her?",
+   "Im Sicherungsraum (Kellergang) die Hauptsicherung herausnehmen – dann den Souffleur im Dunkeln um das Buch bringen."
+  ]
+ },
+ {
+  "id": "bombe",
+  "t": "Die Kiste unter der Bühne",
+  "h": [
+   "In der Unterbühne steht eine Kiste, die tickt.",
+   "Der Zettel am Balken ist ein Plan. Du brauchst etwas zum Schneiden.",
+   "Schminkschere (Garderobe) oder Kneifzange (Kulissenlager) – und den Sicherungsplan vom Balken lesen, bevor du schneidest."
+  ]
+ },
+ {
+  "id": "parkett",
+  "t": "Das Parkett",
+  "h": [
+   "Nicht alles in dieser Galerie hängt an der Wand.",
+   "Sieh aus dem Fenster und achte darauf, worauf du stehst. Die Inschrift am Diptychon hilft.",
+   "Nach dem Fensterblick knarrt das Parkett: Brieföffner (Arbeitszimmer), Brecheisen oder Schere darauf benutzen."
+  ]
+ },
+ {
+  "id": "allg",
+  "t": "Weiter",
+  "h": [
+   "Sieh dich gründlich um – H oder Tab zeigt alle Stellen, die man anklicken kann.",
+   "Sprich mit allen Personen, und lies die Hinweismappe (N): Dort steht, was du schon weißt.",
+   "Die Komplettlösung (PDF) beschreibt jeden Schritt, falls du ganz festhängst."
+  ]
+ }
+]

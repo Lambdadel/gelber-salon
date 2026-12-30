@@ -237,6 +237,14 @@ table([['Nr.','Titel','So erreicht man es'],
  ['7','Nach London','Im Souffleurkasten das Manuskript <b>mitnehmen</b> statt verbrennen.']],[12*mm,38*mm,115*mm])
 n('Der Nachspann hängt davon ab, wie man flieht (Tunnel: Colette wartet am Pont de Sèvres, wenn sie dir vertraut und du die Bombe nicht entschärft hast; Wagen: Adler), ob Oberles Film verbrannt ist und was mit der Bombe geschah.')
 
+import json as _j
+_H=_j.load(open(os.path.join(ROOT,'tools/hinweise.json'),encoding='utf-8'))
+h1('Anhang: Die Hinweis-Briefe')
+p('Dieselben Hinweise, die im Spiel hinter der Laterne liegen – pro Situation drei Stufen: Wink, Hinweis, Lösung.')
+for _h in _H:
+    if _h['id']=='allg': continue
+    table([['Wink','Hinweis','Lösung'],[_h['h'][0],_h['h'][1],_h['h'][2]]],[50*mm,55*mm,60*mm]) if False else None
+    p('<b>'+_h['t']+'</b> – <i>Wink:</i> '+_h['h'][0]+' · <i>Hinweis:</i> '+_h['h'][1]+' · <i>Lösung:</i> '+_h['h'][2])
 out=os.path.join(ROOT,'adventure/Komplettloesung.pdf')
 def deco(c,d):
     c.saveState(); c.setFont('Crimson',8.5); c.setFillColor(GOLD); c.drawString(18*mm,10*mm,'Der Gelbe Salon · Komplettlösung'); c.drawRightString(192*mm,10*mm,str(d.page)); c.restoreState()

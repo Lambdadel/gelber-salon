@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612301659"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612301733"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -5995,6 +5995,38 @@ WAHN.halle="halle_w"; WAHN.speise="speise_w"; WAHN.galerie3="galerie3_w";
 ROOMS.vtheater.scale=[92,0.24,144,0.44];
 ROOMS.laden.scale=[100,0.88,144,1.04]; /* Bibliotheksleiter ≈ 2,6 m, Regale ≈ 2,3 m */
 function cglow(x,y,r,a,c){ const gr=g.createRadialGradient(px(x),px(y),0,px(x),px(y),px(r)); gr.addColorStop(0,`rgba(${c},${a})`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.fillRect(px(x-r),px(y-r),px(2*r),px(2*r)); }
+
+/* Hinweis-Hilfe: vollständige Abdeckung der Nebenorte und Villa-Räume (Raum-spezifische Hinweise vor den allgemeinen) */
+{ const H=(id,t,a,h)=>({id,t,a,h});
+  const london=[
+   H("yard","Inspector Barlow",()=>inR("yard")&&!hasI("empfehlung"),["Barlow ist ein vorsichtiger Mann. Er hilft nur, wenn man ihm etwas in die Hand gibt.","Mit dem Brief aus Paris darfst du die Akte sehen. Für Paris braucht er mehr Beweise.","Frag nach der Akte (mit dem Brief geht es sofort), dann „Können Sie uns in Paris helfen?“ – mit Polizeifoto und Brief gibt er die Empfehlung an Lavergne."]),
+   H("highgate","Die Beerdigung",()=>inR("highgate")&&!hasI("knopf"),["Unter den Trauernden steht jemand, der nicht trauert.","Achte auf den Mann in Grau – und darauf, wo er eben noch stand.","Klick den Mann in Grau an; er verschwindet. Untersuche die Stelle, wo er stand: Manschettenknopf."]) ];
+  const paris=[
+   H("gare","Gare Montparnasse",()=>inR("gare")&&!hasI("matin"),["Paris ist voller Neuigkeiten – manche kosten nur einen Franc.","Der Zeitungsjunge verkauft den Matin.","Kauf beim Zeitungsjungen „Le Matin“ (1 F): Darin steht etwas über Adler und das Hotel Lutetia."]),
+   H("rotonde","Café La Rotonde",()=>inR("rotonde")&&!fl("gaiteAdr"),["Ein Maler, der zu viel gesehen hat, sitzt hier jeden Abend.","Rede mit Anatole Brun – und nimm die Serviette vom mittleren Tisch mit.","Serviette mit den Türmen nehmen. Mit Brun reden (Charme oder nach der Probe fragen) → neun Schauspieler, Adresse Rue de la Gaîté 14."]),
+   H("gaite","Die Pension",()=>inR("gaite","gaite_zimmer")&&!fl("boiSchl"),["Madame Boissard gibt den Schlüssel nicht einfach heraus.","Mitleid oder Geld – aber wer zu wenig bietet, beleidigt sie.","Psychologie (Mitleid) oder Bestechung: 50 F klappt sicher, 30 F mit guter Chance. Dann erzählt sie von der Nacht zum 21. Juni."]),
+   H("koffer","Der Koffer in der Kammer",()=>inR("gaite","gaite_zimmer")&&fl("boiSchl")&&!fl("kofferAuf"),["Ein Zahlenschloss mit drei Rädchen. Die Tänzerin hat sich etwas notiert.","In Zimmer 1 steckt ein Zettel im Ballettschuh: „erst der Tag, dann der Monat“.","Die Nacht zum 21. Juni → 2 – 1 – 6."]),
+   H("lutetia","Hotel Lutetia",()=>inR("lutetia")&&!hasI("filmdose"),["Adler lässt dich nicht allein in seinem Zimmer – noch nicht.","Rede mit Adler; das Telefon wird ihn hinausrufen.","Mit Adler reden → er geht ans Telefon. Tuch vom Gestell ziehen, Projektor benutzen, Filmdose vom unteren Brett nehmen."]),
+   H("pref","Préfecture de Police",()=>inR("prefecture")&&!hasI("passierschein"),["Inspecteur Lavergne traut keinem Engländer – außer einem anderen Polizisten.","Ein Empfehlungsschreiben aus London wäre ideal. Ein Foto tut es zur Not auch.","Barlows Empfehlung geben (oder das Foto der drei zeigen, oder Überzeugen) → Passierschein."]),
+   H("prefakte","Die Bauakte",()=>inR("prefecture")&&hasI("passierschein")&&!fl("bauakteGen"),["Der Aktenschrank ist nach Jahren sortiert.","Wann wurde der Bau ohne Fenster in Saint-Cloud genehmigt? Der Gärtner weiß es.","Aktenschrank auf 1924 stellen → Bauakte."]),
+   H("bn","Bibliothèque nationale",()=>inR("bn")&&!hasI("polizeibericht"),["Die Bibliothekarin bringt nur, was man genau benennt.","Eine Zeitung von 1896 – der Katalog von 1896 nennt den Monat.","Le Figaro, März 1896 bestellen und am Lesetisch lesen. Mit dem Passierschein das Archivgitter öffnen → Polizeibericht 1896."]),
+   H("charenton","Asile de Charenton",()=>inR("charenton")&&!fl("ansGesagt"),["Anselme Roche hat seit dreißig Jahren niemandem zugehört.","Musik oder ein vertrautes Bild könnten ihn erreichen.","Klavier spielen, die Serviette mit den Türmen geben oder Psychologie – dann mit ihm reden."]),
+   H("stc_tag","Saint-Cloud bei Tag",()=>inR("stcloud","seineufer")&&!fl("tunnelAussen"),["Der Gärtner kennt jedes Beet – und weiß, wo es zur Seine geht.","Im Geräteschuppen liegt Werkzeug für Ranken und Gitter.","Gärtner überzeugen, im Schuppen Gartenschere und Brecheisen nehmen. Am Seineufer Schere auf die Ranken, Brecheisen auf das Gitter."]) ];
+  const villa=[
+   H("bib","Die Bibliothek",()=>inR("bibliothek")&&fl("k4")&&!hasI("helexemplar"),["Ganz oben im Regal steht ein Band, der nicht dazugehört.","Die Leiter läuft auf einer Schiene – man kann sie verschieben.","Leiter zweimal schieben (bis ans Ende), dann benutzen → Hélènes Textbuch. Kerze vom Kaminsims, Haarnadel aus dem Schreibtisch."]),
+   H("az","Das Arbeitszimmer",()=>inR("arbeitszimmer","galerie","bibliothek")&&fl("k4")&&!hasI("probenplan"),["Vautrins Arbeitszimmer ist abgeschlossen.","Eine Haarnadel öffnet manches Schloss – im Sekretär liegt Wichtiges.","Tür mit der Haarnadel öffnen. Sekretär mit Schließtechnik oder Brieföffner öffnen → Telegramm und Probenplan."]),
+   H("durch","Der Notizblock",()=>VILLA()&&hasI("notizblock")&&!hasI("durchreibung"),["Auf dem Block ist nichts zu lesen – aber etwas durchgedrückt.","Ein Bleistift könnte die Schrift sichtbar machen.","Notizblock mit dem Zimmermannsbleistift (Galerie, Kisten) kombinieren → Durchreibung."]),
+   H("vz","Vautrins Zimmer",()=>inR("og_vautrin")&&!hasI("totenschein"),["Hinter dem Bild am Kopfende ist ein Wandtresor.","„Der Tag, an dem sie Ja sagte“ – das Hochzeitsfoto im Galerieflur verrät das Datum.","Tresor auf 14 – 5 – 1 → Totenschein."]),
+   H("keller","Der Weinkeller",()=>inR("kellergang","weinkeller")&&!fl("tunnelOffen"),["Hinter den Fässern zieht es.","Das Rollregal lässt sich bewegen.","Rollregal im Weinkeller wegschieben → Schmugglertunnel zur Seine (Fluchtweg)."]),
+   H("kl","Das Kulissenlager",()=>inR("kulissenlager")&&!hasI("zange"),["Die Thronsaal-Leinwand hängt an einem Seil.","Zieh die Leinwand hoch – dahinter ist eine Nische.","Seilzug neben der Leiter benutzen → Nische mit Luciens Werkzeugtasche: Kneifzange. Luciens Jacke: Mitgliedsbuch für Colette."]),
+   H("henri","Henri an der Theatertür",()=>inR("theatergang","vtheater")&&fl("k5")&&!fl("henriSchl"),["Henri trägt den Theaterschlüssel bei sich.","Die Durchreibung verrät, wo er ihn hat – und er will heute niemanden einschließen.","Mit der Durchreibung zu Henri und ihn überreden → Theaterschlüssel (Ausgang nach 23:30)."]),
+   H("garderobe","Die Garderobe",()=>inR("garderobe")&&!hasI("seidentuch"),["Hier liegt, was man für einen Abend im Theater braucht – und dagegen.","Ein Tuch, eine Maske, eine Schere.","Seidentuch (Augenbinde), Halbmaske und Schminkschere nehmen."]),
+   H("ub","Unter der Bühne",()=>inR("unterbuehne")&&!fl("bombeAus"),["Die Kiste ist keine Requisite.","Am Balken hängt ein Plan von L. G. – lies ihn, bevor du schneidest.","Sicherungsplan vom Balken lesen, dann mit Schminkschere oder Kneifzange die Drähte in der richtigen Reihenfolge schneiden."]),
+   H("loge","Die Loge",()=>inR("vtheater")&&fl("k6")&&!fl("logeFrei")&&!fl("adlerLoge"),["Vautrin sitzt in der Loge – dort endet das Stück.","Adler lässt dich mit seinem Handel hinein. Oder: Der Flügel im Salon verbirgt einen Schlüssel.","Mit Adlers Handel oder mit dem Logenschlüssel (Palme → Standuhr → Flügel rückwärts) über die Tapetentür in die Loge."]) ];
+  const at=id=>HINTS.findIndex(h=>h.id===id);
+  HINTS.splice(at("abreise"),0,...london);
+  HINTS.splice(at("laden"),0,...paris);
+  HINTS.splice(at("koch"),0,...villa); }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
