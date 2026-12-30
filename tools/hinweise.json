@@ -1,5 +1,32 @@
 [
  {
+  "id": "vzitat",
+  "t": "Vautrin und das Stück",
+  "h": [
+   "Vautrin liebt das Stück mehr als jeden Gast.",
+   "Du hast Seiten daraus gelesen – antworte ihm mit seinen eigenen Worten.",
+   "Mit Vautrin reden → „(Das Stück zitieren)“. Er beginnt eine Zeile, du wählst die passende Fortsetzung (die Zeilen stehen auf den gelesenen Seiten). Belohnung: der Hinweis auf 23:50."
+  ]
+ },
+ {
+  "id": "wendel",
+  "t": "Der Weg nach unten",
+  "h": [
+   "Unter jeder Bühne gibt es einen Raum, den das Publikum nie sieht.",
+   "Im Theatergang, zwischen Garderobentür und Plakat, führt ein schmaler Bogen nach unten.",
+   "Wendeltreppe (Bogen in der Rückwand des Theatergangs) benutzen → Unterbühne."
+  ]
+ },
+ {
+  "id": "masken",
+  "t": "Die Masken",
+  "h": [
+   "Heute Abend tragen alle dasselbe Gesicht.",
+   "Ohne Maske fällst du auf, mit Maske gehörst du dazu – beides hat seinen Preis.",
+   "Halbmaske aufsetzen (Inventar → benutzen): Die Diener halten dich nicht mehr auf, aber die Maske zehrt an der Stabilität. Ohne Maske steigt die Aufmerksamkeit. Untersuchen zeigt das Gelbe Zeichen im Futter."
+  ]
+ },
+ {
   "id": "pemb",
   "t": "Der Auftrag",
   "h": [
@@ -165,9 +192,9 @@
   "id": "lutetia",
   "t": "Hotel Lutetia",
   "h": [
-   "Adler lässt dich nicht allein in seinem Zimmer – noch nicht.",
-   "Rede mit Adler; das Telefon wird ihn hinausrufen.",
-   "Mit Adler reden → er geht ans Telefon. Tuch vom Gestell ziehen, Projektor benutzen, Filmdose vom unteren Brett nehmen."
+   "Solange Adler dich ansieht, kommst du nicht an seine Sachen.",
+   "Lenk ihn ab – oder warte, bis ihn jemand hinausruft.",
+   "Mit Adler reden → „(Ablenken) Ist das unten nicht Oberle?“ – er geht zum Balkon. Schnell das Tuch vom Gestell ziehen und die Filmdose vom unteren Brett nehmen. (Alternativ: normal mit ihm reden, dann ruft ihn das Telefon hinaus.)"
   ]
  },
  {

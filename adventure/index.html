@@ -6314,6 +6314,14 @@ for(const [k,sq] of Object.entries(IDLE_ANIM)) IDLE_T[k]=sq.reduce((a,b)=>a+b[1]
 
 /* Maßstab nachgemessen (30.12.): Figur 1,75 m gegen Möbel/Türen – Halle (Standuhr 2,9→2,3 m), Speisesaal (Anrichte 1,29→1,03 m, Tür 2,2 m), Zug (Sessel 1,65→1,43 m) */
 { const F={halle:1.25,speise:1.25,zug:1.15}; for(const [r,k] of Object.entries(F)){ const R=ROOMS[r]; if(!R||!R.scale) continue; const s=R.scale; R.scale=[s[0],+(s[1]*k).toFixed(3),s[2],+(s[3]*k).toFixed(3)]; } }
+
+/* Hinweis-Briefe für neue Stellen: Zitat-Duell, Wendeltreppe zur Unterbühne, Masken an der Theatertür */
+{ const H=(id,t,a,h)=>({id,t,a,h});
+  { const gr=gotoRoom; gotoRoom=async function(r,...a){ if(r==="unterbuehne"&&ST&&ST.flags) ST.flags._ubSeen=1; return gr.call(this,r,...a); }; }
+  HINTS.unshift(
+   H("vzitat","Vautrin und das Stück",()=>inR("salon")&&!fl("vZitat")&&(fl("frag1")||fl("frag2")||fl("frag3")),["Vautrin liebt das Stück mehr als jeden Gast.","Du hast Seiten daraus gelesen – antworte ihm mit seinen eigenen Worten.","Mit Vautrin reden → „(Das Stück zitieren)“. Er beginnt eine Zeile, du wählst die passende Fortsetzung (die Zeilen stehen auf den gelesenen Seiten). Belohnung: der Hinweis auf 23:50."]),
+   H("wendel","Der Weg nach unten",()=>inR("theatergang")&&fl("k5")&&!fl("_ubSeen"),["Unter jeder Bühne gibt es einen Raum, den das Publikum nie sieht.","Im Theatergang, zwischen Garderobentür und Plakat, führt ein schmaler Bogen nach unten.","Wendeltreppe (Bogen in der Rückwand des Theatergangs) benutzen → Unterbühne."]),
+   H("masken","Die Masken",()=>inR("vtheater")&&fl("k6")&&!fl("spielEnde"),["Heute Abend tragen alle dasselbe Gesicht.","Ohne Maske fällst du auf, mit Maske gehörst du dazu – beides hat seinen Preis.","Halbmaske aufsetzen (Inventar → benutzen): Die Diener halten dich nicht mehr auf, aber die Maske zehrt an der Stabilität. Ohne Maske steigt die Aufmerksamkeit. Untersuchen zeigt das Gelbe Zeichen im Futter."])); }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
