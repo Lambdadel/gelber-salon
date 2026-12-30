@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612301839"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612301848"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -2712,13 +2712,13 @@ async function untersuchDuclos(){ const F=ST.flags; if(F.duclosMed) return say(M
 
 /* ---------- Theatergang (V9) ---------- */
 ROOMS.theatergang={bg:"theatergang",music:"gang",musvol:0.7,name:"Theatergang",
- walk:[[2,93],[318,93],[318,143],[202,143],[200,102],[124,102],[122,143],[2,143]], scale:[93,0.75,144,1.0],
+ walk:[[2,93],[318,93],[318,143],[2,143]], scale:[93,0.75,144,1.0],
  prep(){ if(!ST.flags.k6) mkActor("henri",{spr:"leib",x:286,y:100,face:"front",name:"Henri",col:"#c8c8d8",noTurn:1}); },
  hot:[
   {id:"garderobe",n:"Garderobe",r:[18,0,64,92],walk:[42,98],face:"back"},
   {id:"tuer",n:"Theatertür",def:"open",r:[244,0,318,88],walk:[278,100],face:"back"},
-  {id:"plakate",n:"Plakate",r:[106,0,196,46],walk:[150,96],face:"back"},
-  {id:"wendel",n:"Wendeltreppe",r:[126,103,198,133],walk:[110,124],face:"right"},
+  {id:"plakate",n:"Plakat",r:[144,0,184,38],walk:[164,96],face:"back"},
+  {id:"wendel",n:"Wendeltreppe",r:[82,4,118,82],walk:[100,95],face:"back"},
   {id:"halle",n:"Zur Halle",r:[0,96,8,144],walk:[6,128],face:"left",exit:true},
   {id:"henri",n:"Henri",actor:"henri",walk:[256,104],face:"right"}],
  enter:async()=>{ if(!ST.flags.gangIntro){ ST.flags.gangIntro=1; await narr("Ein schmaler Gang, rot und warm wie eine Kehle. Hinter der gepolsterten Tür stimmt jemand eine Geige – immer denselben Ton."); } await k5Raum(); }};
@@ -2728,9 +2728,9 @@ ACT.theatergang={
  "look:garderobe":()=>say(ME(),"Eine offene Tür. Dahinter Glühbirnen, Spiegel, Puder in der Luft."),
  "look:tuer":()=>say(ME(),"Eine Doppeltür aus rotem Leder mit Messingnägeln. Darüber, in Gold: THÉÂTRE."),
  "open:tuer":()=>theaterTuer(), "use:tuer":()=>theaterTuer(),
- "look:plakate":()=>say(ME(),"Plakate vergangener Premieren. Bei allen ist das Datum überklebt – mit demselben gelben Streifen."),
- "look:wendel":()=>say(ME(),"Eine eiserne Wendeltreppe, die im Boden verschwindet. Von unten kommt kühle Luft und der Geruch von Staub und Leim."),
- "use:wendel":async()=>{ await walkTo(110,124); await fadeOut(); await gotoRoom("unterbuehne",[14,128],"right"); },
+ "look:plakate":()=>say(ME(),"Ein Plakat einer vergangenen Premiere, Grand Théâtre. Das Datum ist überklebt – mit einem gelben Streifen."),
+ "look:wendel":()=>say(ME(),"Hinter dem schmalen Bogen windet sich eine eiserne Wendeltreppe nach unten, zur Unterbühne. Von unten kommt kühle Luft und der Geruch von Staub und Leim."),
+ "use:wendel":async()=>{ await walkTo(100,95); await fadeOut(); await gotoRoom("unterbuehne",[14,128],"right"); },
  "look:henri":()=>say(ME(),"Ein Leibwächter vor der Theatertür. Breit wie die Tür selbst. Die linke Brusttasche seines Jacketts ist ausgebeult."),
  "talk:henri":()=>talkHenri()};
 async function theaterTuer(){ if(!ST.flags.k6) return say("henri","„Um elf, Monsieur. Monsieur Vautrin wünscht, dass alle gleichzeitig eintreten.“");
@@ -2799,7 +2799,7 @@ ROOMS.unterbuehne={get bg(){ return ST.flags.dunkel?"unterbuehne_dunkel":"unterb
   if(ST.flags.louisDa&&!ST.flags.louisGesehen&&actors.louis) await louisKommt();
   await k5Raum(); }};
 ACT.unterbuehne={
- "use:gang":async()=>{ if(ST.flags.k6&&STUFE()>=2&&!ST.flags.spielEnde) return say(ME(),"Oben an der Wendeltreppe ist zugesperrt. Ich höre den Riegel nicht – aber ich höre Henri atmen."); await walkTo(456,110); await fadeOut(); await gotoRoom("theatergang",[270,108],"left"); },
+ "use:gang":async()=>{ if(ST.flags.k6&&STUFE()>=2&&!ST.flags.spielEnde) return say(ME(),"Oben an der Wendeltreppe ist zugesperrt. Ich höre den Riegel nicht – aber ich höre Henri atmen."); await walkTo(456,110); await fadeOut(); await gotoRoom("theatergang",[100,97],"front"); },
  "look:kasten":()=>say(ME(),"Ein Sicherungskasten: sechs Porzellansicherungen und ein großer Hebel. Unter den Sicherungen leere Emailleschilder – niemand hat sie beschriftet."),
  "use:kasten":()=>kastenOeffnen(), "open:kasten":()=>kastenOeffnen(),
  "use:kasten:sicherung":async()=>{ removeItem("sicherung"); ST.flags.dunkel=0; await say(ME(),"Ich drehe die Sicherung wieder ein. Oben flammt das Licht auf."); },
@@ -2944,7 +2944,7 @@ async function k6Start(){ const F=ST.flags; F.k6=1; ST.tmax=300; ST.play=0; busy
  if(!ST.inv.includes("halbmaske")) addItem("halbmaske");
  const k=await choose([{t:"(Maske aufsetzen)",k:"auf",silent:1},{t:"(Maske untersuchen)",k:"u",silent:1},{t:"Nein danke.",k:"nein"}]);
  if(k==="auf"){ F.maskeAuf=1; await say(ME(),"Sie liegt sofort warm an. Ich bin jetzt einer von vierzig."); }
- else if(k==="u"){ await say(ME(),"Innen, im Leinen, ganz fein mit Bleistift: dieselbe Spirale wie auf den Plakaten im Gang. Und meine Sitznummer."); note("In jeder Halbmaske ist das Gelbe Zeichen eingezeichnet."); await sanity(1); }
+ else if(k==="u"){ await say(ME(),"Innen, im Leinen, ganz fein mit Bleistift: dieselbe Spirale wie auf dem Plakat im Gang. Und meine Sitznummer."); note("In jeder Halbmaske ist das Gelbe Zeichen eingezeichnet."); await sanity(1); }
  else { await say("diener","„Monsieur Vautrin bittet sehr darum.“"); attention(1,"Vautrin sieht dich aus der Loge an"); }
  await walkTo(278,100); await fadeOut(); delete actors.diener;
  await gotoRoom("vtheater",[241,130],"back");
@@ -3395,7 +3395,7 @@ ROOMS.vtheater.under=function(now){ const t=now/1000; [[17,16],[62,47],[259,47],
  if(ST.flags.k6&&!ST.flags.spielEnde&&!ST.flags.dunkel&&!ST.flags.filmWeg){ const f=Math.floor(t*8)%2; g.fillStyle=f?"rgba(255,255,230,.18)":"rgba(255,255,230,.05)"; g.beginPath(); g.moveTo(286,48); g.lineTo(236,30); g.lineTo(236,70); g.closePath(); g.fill(); }
  if(ST.flags.filmWeg){ g.fillStyle="rgba(10,8,8,.55)"; g.fillRect(286,40,30,56); if(Math.random()<0.3){ g.fillStyle="rgba(120,110,100,.25)"; g.fillRect(288+Math.random()*20,20+Math.random()*20,3,3); } }
  if(STUFE()>=2&&!ST.flags.dunkel){ const a=0.06+0.05*Math.sin(t*0.7); g.fillStyle=`rgba(200,220,120,${a})`; g.fillRect(88,22,147,71); } };
-ROOMS.theatergang.under=function(now){ const t=now/1000; [[76,22],[146,22],[206,22]].forEach(([x,y],i)=>{ const a=0.08+0.06*Math.sin(t*(4+i*1.7)); g.fillStyle=`rgba(255,200,110,${a})`; g.beginPath(); g.arc(x,y,7,0,7); g.fill(); }); };
+ROOMS.theatergang.under=function(now){ const t=now/1000; [[77,12],[130,12],[199,12]].forEach(([x,y],i)=>{ const a=0.08+0.06*Math.sin(t*(4+i*1.7)); g.fillStyle=`rgba(255,200,110,${a})`; g.beginPath(); g.arc(x,y,7,0,7); g.fill(); }); };
 /* =====================================================================
    London · Drei Tage (Montag Nachmittag bis Donnerstag Abend) – nach Cockpit G2
    Orte: Reform Club, Gordon Square, Scotland Yard, St Pancras Mortuary, Magdalen College (Oxford),
@@ -5275,8 +5275,8 @@ addAmb("sicherungen",[{t:"spark",x:166,y:44,per:11},{t:"flicker"},{t:"mouse",x0:
 addDetail("sicherungen",[{id:"kabel",n:"Kabel",r:[170,0,212,36],walk:[166,116],face:"back"},{id:"schaufel",n:"Schaufel",r:[30,66,46,124],walk:[86,130],face:"left"}],{
  "look:kabel":DL("Dicke Kabel, notdürftig an die Decke genagelt. Eines summt, als würde es eine Melodie halten."),
  "look:schaufel":DL("Eine Kohlenschaufel. Sie ist sauber. Zu sauber für einen Kohlenkeller.")});
-addAmb("theatergang",[{t:"flame",x:73,y:20},{t:"flame",x:150,y:20},{t:"flame",x:207,y:20},{t:"dust",x0:40,y0:0,x1:260,y1:90,n:12}]);
-addDetail("theatergang",[{id:"leuchter",n:"Wandleuchter",r:[64,8,82,30],walk:[74,96],face:"back"},{id:"teppich",n:"Läufer",r:[0,92,320,110],walk:[160,100],face:"front"}],{
+addAmb("theatergang",[{t:"flame",x:77,y:10},{t:"flame",x:130,y:10},{t:"flame",x:199,y:10},{t:"dust",x0:40,y0:0,x1:260,y1:90,n:12}]);
+addDetail("theatergang",[{id:"leuchter",n:"Wandleuchter",r:[70,0,86,28],walk:[78,96],face:"back"},{id:"teppich",n:"Läufer",r:[0,92,320,110],walk:[160,100],face:"front"}],{
  "look:leuchter":DL("Gaslampen hinter Milchglas. Ihr Flackern ist gleichmäßig – wie ein Atem."),
  "look:teppich":DL("Ein roter Läufer, abgetreten in einer Spur, die geradewegs zur Bühnentür führt.")});
 
@@ -6162,6 +6162,7 @@ const NEU=[
  ["Wahnsinn: Flackern","Außerhalb der Villa: Stabilitätsverlust lässt das Bild flackern",async()=>{ await neuBase(2); await neuGo("halle",[160,138],"back"); await sanity(1); }],
  ["Leerlauf-Animationen","Alle Figuren mit eigenen Posen nebeneinander",async()=>{ await neuBase(4); await neuGo("halle",[40,140],"right"); neuFiguren(); }],
  ["Masken vor dem Theater","Kapitel 9: Diener gibt die Masken an der Theatertür aus",async()=>{ await neuBase(5); ST.flags._k6go=1; ST.time=180; await neuGo("theatergang",[270,104],"front"); await k6Start(); }],
+ ["Theatergang (neu)","Wendeltreppe jetzt im Bogen der Rückwand, Boden frei",async()=>{ await neuBase(5); await neuGo("theatergang",[160,120],"back"); }],
  ["Film: Ankunft","Zwischensequenz an der Auffahrt",()=>neuCine("ankunft","Das Tor öffnet sich, bevor der Wagen hält.",6,"auffahrt")],
  ["Film: Treppe","Vautrin auf der Treppe",()=>neuCine("treppe","An seiner Hand glänzt ein Ring mit einem gelben Stein.",6,"vautrin")],
  ["Film: Chartres","Halt im Nebel",()=>neuCine("chartres2","Ein Ruck. Draußen ein Schild im Nebel.",6)],
