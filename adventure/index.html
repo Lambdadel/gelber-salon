@@ -5799,6 +5799,77 @@ async function vautrinZitat(){ const F=ST.flags; F.vZitat=1; let ok=0, tried=0;
  await tick(4); }
 ERK.vautrinZitat="Vautrin mit dem Stück geantwortet";
 { const tv=talkVautrin; talkVautrin=async function(){ const F=ST.flags; if(!F.vZitat&&(F.frag1||F.frag2||F.frag3)&&ST.room==="salon"){ const k=await choose([{t:"(Das Stück zitieren) „Am Ufer brechen Wolkenwellen …“",k:"z",keep:1},{t:"Etwas anderes …",k:"x",keep:1}]); if(k==="z") return vautrinZitat(); } return tv(); }; }
+
+/* ================= Hinweis-Menü (gestuft: Wink · Hinweis · Lösung) ================= */
+{ const _ai=addItem; addItem=function(k){ _ai(k); if(ST&&ST.flags){ const H=ST.flags.had=ST.flags.had||{}; H[k]=1; } }; }
+const hasI=k=>ST&&(ST.inv.includes(k)||(ST.flags.had&&ST.flags.had[k]));
+const fl=k=>ST&&ST.flags&&ST.flags[k];
+const RG={london:["club","ashcombe","yard","leichenhalle","oxford","verlag","museum","highgate"],zug:["zug"],
+ paris:["gare","mouffetard","laden","hinterzimmer","keller","quai","theater","rotonde","gaite","gaite_zimmer","lutetia","prefecture","bn","charenton","stcloud","seineufer"]};
+const inR=(...a)=>ST&&a.some(x=>Array.isArray(x)?x.includes(ST.room):x===ST.room);
+const VILLA=()=>ST&&!inR(RG.london,RG.zug,RG.paris);
+const HINTS=[
+ // ---- London ----
+ {id:"pemb",t:"Der Auftrag",a:()=>inR("club")&&!fl("pPlan"),h:["Pembroke hat dich nicht ohne Grund in den Club bestellt.","Frag Pembroke, was er eigentlich von dir möchte.","Sprich mit Pembroke und wähle „Was soll ich für Sie tun?“."]},
+ {id:"brief",t:"Henrys Wohnung",a:()=>inR(RG.london)&&fl("pPlan")&&!hasI("brief"),h:["Henry hatte Kontakte nach Paris. Wo bewahrt ein Gelehrter seine Post auf?","Geh über den Stadtplan zum Gordon Square 14 und sieh dir den Schreibtisch an.","Nimm in Henrys Wohnung den Brief aus Paris vom Schreibtisch."]},
+ {id:"loesch",t:"Das Löschpapier",a:()=>inR("ashcombe")&&!fl("loeschGelesen"),h:["Auf dem Schreibtisch liegt mehr als Post. Manche Schrift liest man nur verkehrt herum.","Das Löschpapier hat die letzte Notiz spiegelverkehrt aufgesogen.","Nimm das Löschpapier und benutze es auf dem Fenster: gegen das Licht gehalten wird die Spiegelschrift lesbar."]},
+ {id:"lupe",t:"Der Tote",a:()=>inR("leichenhalle")&&!fl("ainsTinte"),h:["Henry hat etwas an den Händen, das man mit bloßem Auge nicht sieht.","Du brauchst ein Vergrößerungsglas – und Dr. Ainsworth darf es nicht merken.","Bitte Ainsworth um den Bericht. Während er sucht, nimm die Lupe vom Instrumentenwagen und benutze sie auf Henry."]},
+ {id:"oxf",t:"Pembrokes Geheimnis",a:()=>inR("oxford")&&!fl("pembLade")&&!hasI("seiten"),h:["Pembroke hat hier etwas verbrannt – oder weggeschlossen.","Frag Mr. Pike nach dem Kamin. Oder: Das Zahlenschloss am Schreibtisch heißt „Seit wir schreiben“ – die Briefe verraten, wie lange.","Kamin untersuchen (nach Pikes Hinweis) → Seiten. Oder Schreibtisch-Code: 17 Jahre Briefe, 1925 − 17 = 1908."]},
+ {id:"arch",t:"Das Archiv",a:()=>inR("verlag")&&!fl("adlerBrief"),h:["Mr. Price erinnert sich nicht an das Datum – aber an ein Ereignis.","Der Brief kam, „als der Drucker streikte“. Die Zettel an der Wand verraten, wann das war.","Streik zwei Monate vor der Sommerpause, Sommerpause im August → Schublade „Juni“ im Archivschrank."]},
+ {id:"kat",t:"Der Zettelkatalog",a:()=>inR("museum")&&!fl("katGeholt"),h:["Im Katalog steht das Stück nicht unter seinem eigenen Namen.","Sieh unter O–R nach „Roi en Jaune“ – dort steht ein Verweis.","Katalog → O–R → Verweis „Œuvre, Théâtre de l’“ → Signatur 11795.k.31 → Leihschein an den Lesepulten abgeben."]},
+ {id:"abreise",t:"Nach Paris",a:()=>inR(RG.london)&&hasI("brief"),h:["Du weißt genug, um nach Paris zu fahren – oder willst du in London noch mehr herausfinden?","Die übrigen Orte in London sind freiwillig, aber nützlich: Barlows Empfehlung, die Seiten aus Oxford, der Katalog von 1896.","Wähle auf dem Stadtplan „Waterloo“, um den Nachtzug zu nehmen – oder warte, bis er am Donnerstagabend von selbst fährt."]},
+ // ---- Zug ----
+ {id:"summer",t:"Der summende Mann",a:()=>inR("zug")&&!fl("summerTalk"),h:["Der Mann am Fenster summt seit Saint-Malo. Er wartet darauf, dass du etwas sagst.","Sprich ihn an.","Rede mit dem summenden Mann."]},
+ {id:"sitz",t:"Die lange Fahrt",a:()=>inR("zug")&&fl("summerTalk")&&!fl("chartres"),h:["Bis Paris ist es noch weit.","Ruh dich aus – die Sitzbänke sind frei.","Benutze eine der Sitzbänke: Die Figur schläft ein, der Zug hält in Chartres."]},
+ {id:"karte",t:"Was er zurückließ",a:()=>inR("zug")&&fl("chartres")&&!hasI("zugkarte"),h:["Der Mann ist ausgestiegen. Ist das Abteil wirklich wie vorher?","Sieh dir das Tischchen an.","Nimm die Karte vom Tischchen."]},
+ // ---- Paris ----
+ {id:"laden",t:"In den Laden",a:()=>inR(RG.paris)&&!fl("ladenOffen"),h:["Février ist nicht zu sehen. Vielleicht weiß die Nachbarschaft, wie man hineinkommt.","Madame Picard am Fischstand kennt einen Zweitschlüssel – aber die Katze sitzt darauf.",()=>!fl("picFisch")?"Frag Madame Picard nach einem Fisch für die Katze.":!fl("katzeWeg")?"Gib der Katze die Sardine.":"Heb den Blumentopf an, nimm den Ladenschlüssel und benutze ihn an der Ladentür."]},
+ {id:"regal",t:"Die Lücke im Regal",a:()=>inR("laden")&&fl("ladenOffen")&&!fl("regalOk"),h:["Février hat auf der Theke Regeln hinterlassen.","Nimm den Umschlag und lies die Regeln, dann ordne die sechs Bände in der Lücke.","Von links: Bierce (blau), Baudelaire (rot), Poe, Chambers, Nerval, Hugo (braun, an der Wand)."]},
+ {id:"hastur",t:"Das Schloss am Vorhang",a:()=>inR("laden")&&fl("regalOk")&&!fl("hzOffen"),h:["Die Bücher ergeben ein Wort.","Die Anfangsbuchstaben – aber in welcher Reihenfolge?","Am Buchstabenschloss HASTUR einstellen."]},
+ {id:"katzen",t:"Drei Katzen",a:()=>inR("hinterzimmer")&&!fl("katzeLoesung"),h:["Eine Katze sagt die Wahrheit, zwei lügen.","Probiere durch: In welcher Katze darf der Schlüssel liegen, damit genau eine Aussage stimmt?","Der Schlüssel liegt in der schwarzen Katze."]},
+ {id:"luke",t:"Unter dem Laden",a:()=>inR("laden","hinterzimmer")&&fl("katzeLoesung")&&!fl("lukeOffen"),h:["Der Eisenschlüssel passt zu keiner Tür, die du siehst.","Unter dem Teppich im Laden ist etwas.","Zieh den Teppich weg und benutze den Eisenschlüssel auf der Falltür."]},
+ {id:"feb",t:"Février",a:()=>inR("keller","laden","hinterzimmer")&&fl("lukeOffen")&&!fl("febCode"),h:["Février ist misstrauisch – aber er hütet etwas Wichtiges.","Frag ihn nach seinem Tresor.","Rede mit Février an der Druckerpresse und frag nach dem Tresor."]},
+ {id:"tresor",t:"Der Tresor",a:()=>inR(RG.paris)&&fl("febCode")&&!fl("tresorOffen"),h:["Février nannte drei Rätsel statt Zahlen.","Jahr des Verbots (zwei Ziffern), Henrys Hausnummer, Zahl der Akte.","Tresor im Hinterzimmer: 95 – 14 – 2, dann den Griff."]},
+ {id:"stcloud",t:"Nach Saint-Cloud",a:()=>inR(RG.paris)&&fl("tresorOffen"),h:["Die Einladung führt zu einem Haus vor der Stadt.","Saint-Cloud. Vorher kann man noch freiwillige Orte besuchen.","Das Kapitel endet mit der Fahrt nach Saint-Cloud; die freiwilligen Orte (Rotonde, Lutetia, Préfecture, BN, Charenton) helfen später sehr."]},
+ // ---- Villa ----
+ {id:"portal",t:"Am Portal",a:()=>inR("auffahrt")&&!fl("einlass"),h:["Der Butler will eine Einladung sehen – aber nicht irgendeine.","Lambert ist sechzig. Vielleicht zeigt die Einladung mehr, wenn man sie wärmt.","Halte die Einladung über eine Flamme (Streichhölzer vom Chauffeur) und gib sie Riedel – oder gib ihm die Theaterkarte aus dem Zug."]},
+ {id:"koch",t:"Der Kellerschlüssel",a:()=>inR("kueche","salon","halle")&&fl("k4")&&!hasI("kellerschl")&&kochDa(),h:["Der Koch lässt niemanden an sein Schlüsselbrett.","Lenk ihn ab – mit einem Geschenk vom Tisch des Herrn, oder ruf ihn nach oben.","Gib dem Koch ein Glas Champagner – oder zieh im Salon am Klingelzug, dann ist die Küche kurz leer."]},
+ {id:"palme",t:"Palme, Uhr und Flügel",a:()=>VILLA()&&fl("k4")&&!hasI("logenschl"),h:["Im Salon ist mehr versteckt als Champagner.",()=>!fl("palmeGes")?"Sieh in der Palme im Salon nach.":!fl("uhrGes")?"Das Messingschlüsselchen passt zur Standuhr in der Halle.":"Auf dem Notenblatt steht: „Rückwärts, wie alles in Carcosa.“",()=>!fl("palmeGes")?"Palme benutzen → Messingschlüsselchen. Dann Standuhr in der Halle öffnen.":!fl("uhrGes")?"Mit dem Schlüsselchen die Standuhr in der Halle öffnen → letzte Notenseite.":"Am Flügel rückwärts spielen: Es – E – D – A – H → Logenschlüssel."]},
+ {id:"ring",t:"Der Teich",a:()=>inR("wintergarten")&&fl("k4")&&!hasI("ehering"),h:["Das schwarze Wasser verbirgt etwas.","Ohne Licht sieht man nichts – im Wintergarten gibt es keines.","Zünde die Kerze aus der Bibliothek an (Streichhölzer) und benutze sie auf dem Teich, dann hineinwaten."]},
+ {id:"helene",t:"Hélènes Zimmer",a:()=>inR("og_helene")&&!hasI("helbrief"),h:["Die Lade des Frisiertischs klemmt – vielleicht mit Absicht.","Hélène hat in ihrem Tagebuch beschrieben, wie man sie öffnet.","Mit Hélènes Tagebuch im Gepäck öffnet sich die Lade sofort (sonst: Verborgenes erkennen, mehrfach versuchbar)."]},
+ {id:"licht",t:"Das Buch und das Licht",a:()=>VILLA()&&fl("k5")&&!fl("dunkel"),h:["Anselme sagte es: „Löscht das Licht. Verbrennt das Buch.“","Der Souffleur gibt das Buch nur im Dunkeln aus der Hand. Wo kommt im Keller der Strom her?","Im Sicherungsraum (Kellergang) die Hauptsicherung herausnehmen – dann den Souffleur im Dunkeln um das Buch bringen."]},
+ {id:"bombe",t:"Die Kiste unter der Bühne",a:()=>VILLA()&&fl("k5")&&!fl("bombeAus"),h:["In der Unterbühne steht eine Kiste, die tickt.","Der Zettel am Balken ist ein Plan. Du brauchst etwas zum Schneiden.","Schminkschere (Garderobe) oder Kneifzange (Kulissenlager) – und den Sicherungsplan vom Balken lesen, bevor du schneidest."]},
+ {id:"allg",t:"Weiter",a:()=>true,h:["Sieh dich gründlich um – H oder Tab zeigt alle Stellen, die man anklicken kann.","Sprich mit allen Personen, und lies die Hinweismappe (N): Dort steht, was du schon weißt.","Die Komplettlösung (PDF) beschreibt jeden Schritt, falls du ganz festhängst."]}];
+let HINT_OPEN=false, HINT_CUR=null;
+function hintAktuell(){ return HINTS.find(h=>{ try{ return h.a(); }catch(_){ return false; } }); }
+function hintText(h,i){ const v=h.h[i]; return typeof v==="function"?v():v; }
+function hintStufe(h){ const S=ST.flags.hintS=ST.flags.hintS||{}; return S[h.id]||0; }
+function hintOpen(){ if(!ST||mode!=="play") return; HINT_CUR=hintAktuell(); HINT_OPEN=true; MENU=false; }
+function drawLaterne(){ if(mode!=="play"||dlg||!ST) return; const hl=mouse.y<11&&mouse.x>=278&&mouse.x<290; const c=hl||HINT_OPEN?"#ffe060":"rgba(200,160,64,.75)";
+ px1(282,1,5,1,c); px1(281,2,7,1,c); px1(281,3,1,5,c); px1(287,3,1,5,c); px1(281,8,7,1,c); px1(283,3,3,5,hl?"rgba(255,224,120,.9)":"rgba(255,200,90,.45)"); px1(284,0,1,1,c); }
+function drawHints(now){ if(!HINT_OPEN||!HINT_CUR) return; const h=HINT_CUR, st=hintStufe(h);
+ px1(0,0,320,200,"rgba(4,3,2,.78)");
+ const X=26,Y=14,Wd=268,Hh=150; px1(X,Y,Wd,Hh,"#15110c"); g.strokeStyle="#c8a040"; g.lineWidth=S; g.strokeRect(px(X)+S/2,px(Y)+S/2,px(Wd)-S,px(Hh)-S); g.strokeStyle="#7a5a20"; g.strokeRect(px(X+3)+S/2,px(Y+3)+S/2,px(Wd-6)-S,px(Hh-6)-S);
+ [[X+5,Y+5,1,1],[X+Wd-6,Y+5,-1,1],[X+5,Y+Hh-6,1,-1],[X+Wd-6,Y+Hh-6,-1,-1]].forEach(([x,y,dx,dy])=>{ for(let i=0;i<6;i++){ px1(x+dx*i,y,1,1,"#e5c66a"); px1(x,y+dy*i,1,1,"#e5c66a"); } px1(x+dx*2,y+dy*2,2,2,"#c8a040"); });
+ txt("Hinweise",160,Y+7,"#e5c66a","center",11,true); txt(h.t,160,Y+21,"#a89a80","center",7,false);
+ const lab=["Wink","Hinweis","Lösung"], seal=["#d8b040","#d8b040","#a83028"];
+ for(let i=0;i<3;i++){ const cx=X+44+i*90, cy=Y+34, w=60, hh=40, open=i<st, avail=i===st, hov=mouse.x>=cx-w/2&&mouse.x<cx+w/2&&mouse.y>=cy&&mouse.y<cy+hh;
+  px1(cx-w/2,cy,w,hh,open?"#e8dcbc":(hov&&avail?"#d8c69a":"#c8b48a")); g.strokeStyle="#5a4020"; g.lineWidth=S*0.6; g.strokeRect(px(cx-w/2),px(cy),px(w),px(hh));
+  if(!open){ g.beginPath(); g.moveTo(px(cx-w/2),px(cy)); g.lineTo(px(cx),px(cy+hh*0.55)); g.lineTo(px(cx+w/2),px(cy)); g.stroke(); const r=6; g.fillStyle=avail?seal[i]:"#6a5a40"; g.beginPath(); g.arc(px(cx),px(cy+hh*0.55),px(r),0,7); g.fill();
+   if(i===2){ px1(cx-2,cy+hh*0.55-3,4,3,"#f0e0c0"); px1(cx-1,cy+hh*0.55,2,1,"#f0e0c0"); px1(cx-2,cy+hh*0.55-2,1,1,"#a83028"); px1(cx+1,cy+hh*0.55-2,1,1,"#a83028"); } else { px1(cx-2,cy+hh*0.55-1,4,2,"#f8e8a0"); } }
+  else { for(let k=0;k<4;k++) px1(cx-w/2+8,cy+9+k*7,w-16,1,"rgba(90,64,32,.45)"); txt("✓",cx+w/2-7,cy+2,"#4a7a3a","center",7,false); }
+  txt(lab[i],cx,cy+hh+3,avail?"#ffe060":open?"#e8dcbc":"#7a6a50","center",7,false); }
+ const show=st>0?hintText(h,st-1):"Klicke auf den ersten Brief, um einen kleinen Wink zu öffnen.";
+ px1(X+12,Y+92,Wd-24,40,"#211a12"); wrap(show,Wd-36,7).slice(0,4).forEach((l,i)=>txt(l,160,Y+96+i*9,st>0?"#e8dcbc":"#8a7a60","center",7,false));
+ if(st===2) txt("Der letzte Brief verrät die ganze Lösung.",160,Y+84,"#c88070","center",6,false);
+ txt("Schließen",160,Y+Hh-14,mouse.y>=Y+Hh-16&&mouse.y<Y+Hh-4?"#ffe060":"#9ad0ff","center",8,false); }
+function hintClick(){ const h=HINT_CUR, X=26,Y=14,Hh=150; if(!h){ HINT_OPEN=false; return; } const st=hintStufe(h);
+ for(let i=0;i<3;i++){ const cx=X+44+i*90, cy=Y+34; if(mouse.x>=cx-30&&mouse.x<cx+30&&mouse.y>=cy&&mouse.y<cy+52){ if(i===st){ ST.flags.hintS[h.id]=st+1; sfx("klick"); save(); } return; } }
+ HINT_OPEN=false; }
+{ const dm=drawMenu; drawMenu=function(){ dm(); drawLaterne(); }; const dh=drawMenuHint; drawMenuHint=function(){ if(!HINT_OPEN) dh(); drawHints(performance.now()); }; }
+{ const ck=click; click=async function(right){ if(HINT_OPEN){ hintClick(); return; } if(mode==="play"&&!MENU&&!dlg&&!sayResolve&&mouse.y<11&&mouse.x>=278&&mouse.x<290){ hintOpen(); return; } return ck(right); }; }
+addEventListener("keydown",e=>{ if(HINT_OPEN&&(e.key==="Escape"||e.key==="l"||e.key==="L")){ HINT_OPEN=false; e.stopImmediatePropagation(); return; } if((e.key==="l"||e.key==="L")&&mode==="play"&&!MENU&&!sayResolve&&!dlg&&ST) hintOpen(); },true);
+{ const _mi=menuItems; menuItems=function(){ const it=_mi(); const i=it.findIndex(m=>/Mappe/.test(m[0])); it.splice(i<0?1:i+1,0,["✦  Hinweise","L",()=>{ hintOpen(); }]); return it; }; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
