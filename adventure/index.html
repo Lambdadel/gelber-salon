@@ -1853,6 +1853,10 @@ function drawCine(now){
     puff(ex+dx,ey+dy,3+k*13*(born<1.4?1.6:1),0.75*(1-k)); }
    if(t<1.6){ const k=t/1.6; puff(tx+tr.width*0.9,ty+tr.height+2,10+k*14,0.5*(1-k)); puff(tx+tr.width*0.7,ty-2,8+k*12,0.4*(1-k)); } }
   px1(0,140,320,60,"rgba(6,6,10,.25)"); }
+ else if(C.kind==="ankunft"){ if(!pic("cine_ankunft",-t*0.6,0,1.03+t*0.006)) drawTrain(t); else { cglow(180,70,40,0.10+0.04*Math.sin(t*2),"255,210,120"); for(let i=0;i<30;i++){ const k=((t*0.08+i*0.033)%1); px1((i*37)%320,k*200,1,3,"rgba(170,190,220,.35)"); } } }
+ else if(C.kind==="vorhang"){ if(!pic("cine_vorhang",0,0,1.06-Math.min(t,6)*0.008)) drawTrain(t); else { const up=Math.max(0,Math.min(1,(t-0.6)/3.2)); const h=Math.round(200*(1-up*up*(3-2*up)));
+   if(h>0){ const gr=g.createLinearGradient(0,0,0,px(h)); gr.addColorStop(0,"#5a3a10"); gr.addColorStop(1,"#c89a3a"); g.fillStyle=gr; g.fillRect(0,0,px(320),px(h)); for(let x=0;x<320;x+=14){ g.fillStyle="rgba(0,0,0,.18)"; g.fillRect(px(x),0,px(4),px(h)); } g.fillStyle="#e8c060"; g.fillRect(0,px(h-3),px(320),px(3)); }
+   cglow(160,40,60,0.06+0.03*Math.sin(t*3),"255,230,150"); } }
  else if(C.kind==="wagen"){ const glow=(x,y,r,al,c)=>{ const gr=g.createRadialGradient(px(x),px(y),0,px(x),px(y),px(r)); gr.addColorStop(0,`rgba(${c},${Math.max(0,al)})`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.beginPath(); g.arc(px(x),px(y),px(r),0,7); g.fill(); };
   if(t<7.2){ const sh=Math.sin(t*17)*0.3; if(!pic("cine_wagen1",2-t*0.35,sh*0.3,1.04+t*0.004)) drawTrain(t); else { const dx=2-t*0.35; glow(140+dx,116,16,0.22+0.05*Math.sin(t*13),"255,220,150"); glow(165+dx,124,28,0.08,"255,210,140"); for(let i=0;i<14;i++){ const k=(t*2.2+i*0.071)%1; px1(56+dx-k*14+Math.sin(i*5)*3,134-k*6-Math.sin(k*3)*3,1,1,`rgba(200,210,230,${0.45*(1-k)})`); } drawRain(t,{ground:170,wind:0.35}); } }
   else { const u=t-7.2, sh=Math.sin(t*21)*0.35; if(!pic("cine_wagen2",0,sh,1.04+u*0.006)) drawTrain(t); else {
@@ -2359,7 +2363,7 @@ async function tresorFinale(){
 async function parisEnde(){ if(ST.flags.parisEnde) return; ST.flags.parisEnde=1; ST.flags.prolog=1;
  await narr("Ich stecke die Einladung ein. Févriers Nichte Colette wird heute Abend in der Villa servieren. Ich werde sie nicht ansprechen. Sie wird mich finden.");
  await fadeOut(); await playCine("wagen",[{t0:1.0,t1:6.8,text:"Samstagabend. Ein gemieteter Wagen bringt mich die Seine hinunter nach Saint-Cloud.",y:178,size:8,col:"#e8c44a"},{t0:7.8,t1:13.4,text:"Der Chauffeur spricht kein Wort. Auf der Einladung steht „M. Lambert“.",y:178,size:8,col:"#e8c44a"}],14,"auffahrt");
- await chapterCard("Kapitel 4","Die Auffahrt"); await gotoRoom("auffahrt",[225,138],"back"); }
+ await playCine("ankunft",[{t0:0.6,t1:5.4,text:"Das Tor öffnet sich, bevor der Wagen hält. Als hätte man mich erwartet.",y:178,size:8,col:"#e8c44a"}],6,"auffahrt"); await chapterCard("Kapitel 4","Die Auffahrt"); await gotoRoom("auffahrt",[225,138],"back"); }
 
 ROOMS.keller={bg:"keller",music:"keller",musvol:1,name:"Keller unter dem Laden",
  walk:[[58,143],[300,143],[292,120],[70,120]], scale:[120,0.86,144,1.0],
@@ -2936,7 +2940,7 @@ async function k6Start(){ const F=ST.flags; F.k6=1; ST.tmax=300; ST.play=0; busy
  else { await say("diener","„Monsieur Vautrin bittet sehr darum.“"); attention(1,"Vautrin sieht dich aus der Loge an"); await narr("Oben in der Loge steht Vautrin auf und sieht mich nur an. Lange. Dann setzt er sich wieder."); }
  delete actors.diener;
  await narr("Das Licht erlischt. Der gelbe Vorhang hebt sich.");
- musStop(); await sleep(1600); await wipe("vtheater_a_akt1",STAGE_RECT,"up",2600); F.vorhangAuf=1; ST.play=0; ROOMS.vtheater.prep(); musPlay("akt1"); applaus(2200);
+ musStop(); await playCine("vorhang",[{t0:4.2,t1:7.8,text:"„Wir sind Carcosa. Wir waren immer Carcosa.“",y:178,size:8,col:"#f0e0a0"}],8,"akt1"); await sleep(600); await wipe("vtheater_a_akt1",STAGE_RECT,"up",2600); F.vorhangAuf=1; ST.play=0; ROOMS.vtheater.prep(); musPlay("akt1"); applaus(2200);
  await say("cassilda","Eine Königin in verblichenem Brokat tritt vor. Ihre Stimme füllt den Saal, als stünde sie direkt neben mir: „Wir sind Carcosa. Wir waren immer Carcosa.“");
  note("23:00 – Der Vorhang hebt sich. Um 23:30 werden die Türen verriegelt.");
  busy=false; }
@@ -5984,6 +5988,7 @@ WAHN.halle="halle_w"; WAHN.speise="speise_w"; WAHN.galerie3="galerie3_w";
 /* Theater: Maßstab an Bühne und Sitzreihen angepasst (Proszenium ≈ 6 m, Sitzlehne ≈ 0,9 m) */
 ROOMS.vtheater.scale=[92,0.24,144,0.44];
 ROOMS.laden.scale=[100,0.88,144,1.04]; /* Bibliotheksleiter ≈ 2,6 m, Regale ≈ 2,3 m */
+function cglow(x,y,r,a,c){ const gr=g.createRadialGradient(px(x),px(y),0,px(x),px(y),px(r)); gr.addColorStop(0,`rgba(${c},${a})`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.fillRect(px(x-r),px(y-r),px(2*r),px(2*r)); }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
