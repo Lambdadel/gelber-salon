@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612302023"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612302205"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -5993,7 +5993,7 @@ async function setzen(x,y,flip,pose){ const m=actors.me; if(!m) return; await an
   ["buehne","souffleur"].forEach(id=>{ const A=ACT.vtheater; if(!A) return; ["use","open","take","push","pull"].forEach(v=>{ const k=v+":"+id, f=A[k]; if(!f) return;
    A[k]=async(...a)=>{ if(!ST.flags.dunkel&&!ST.flags.spielEnde&&ST.flags.k6){ return say(ME(),line({morrow:"Einfach nach vorn marschieren, vor allen Leuten? Da kann ich mich auch gleich anmelden.",default:"Mitten in der Vorstellung zur Bühne laufen? Alle würden mich sehen. Nicht, solange das Licht brennt."})); } return f(...a); }; }); }); }
 
-WAHN.halle="halle_w"; WAHN.speise="speise_w"; WAHN.galerie3="galerie3_w"; WAHN.bibliothek3="bibliothek3_w"; WAHN.wintergarten="wintergarten_w"; ["club3","ashcombe3","yard3","leichenhalle3","oxford3","verlag3","museum","highgate"].forEach(b=>WAHN[b]=b+"_w");
+WAHN.halle="halle_w"; WAHN.speise="speise_w"; WAHN.galerie3="galerie3_w"; WAHN.bibliothek3="bibliothek3_w"; WAHN.wintergarten="wintergarten_w"; ["club3","ashcombe3","yard3","leichenhalle3","oxford3","verlag3","museum","highgate"].forEach(b=>WAHN[b]=b+"_w"); ["zug","gare","quai","mouffetard","laden2","hinterzimmer3","keller3","theater","rotonde3"].forEach(b=>WAHN[b]=b+"_w");
 /* Theater: während der Vorstellung sitzt das Publikum (von hinten gesehen) */
 { const R=ROOMS.vtheater, SITZ=["ellery","orlow","brun","castel","riviere"]; const pp=R.prep;
   const setz=()=>{ if(!ST.flags.k6||ST.flags.spielEnde) return; SITZ.forEach(id=>{ const a=actors[id]; if(a&&!a.walking){ a.pose="sitb"; a.face="back"; a.poseFlip=false; } }); };
@@ -6166,6 +6166,7 @@ const NEU=[
  ["Wahnsinn: Bibliothek","Bibliothek bei niedriger Stabilität",async()=>{ await neuBase(4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo("bibliothek",[240,140],"back"); }],
  ["Wahnsinn: Wintergarten","Wintergarten bei niedriger Stabilität",async()=>{ await neuBase(4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo("wintergarten",[24,130],"right"); }],
  ["Wahnsinn: London","Jeder Klick: nächster Londoner Raum, Stabilitätsverlust → verstörte Fassung blitzt 2–3 s auf",async()=>{ const L=[["club",[300,120],"left"],["ashcombe",[160,130],"back"],["yard",[200,130],"back"],["leichenhalle",[200,130],"back"],["oxford",[200,130],"back"],["verlag",[200,130],"back"],["museum",[200,130],"back"],["highgate",[160,130],"back"]]; window._lonI=((window._lonI??-1)+1)%L.length; const [r,p,f]=L[window._lonI]; await neuBase(0); ST.flags._clubEntry=0; await neuGo(r,null,f); await sleep(900); await sanity(1); }],
+ ["Wahnsinn: Reise & Paris","Jeder Klick: nächster Raum, Stabilitätsverlust → verstörte Fassung blitzt 2–3 s auf",async()=>{ const L=[["zug","right"],["gare","back"],["quai","back"],["mouffetard","back"],["laden","back"],["hinterzimmer","back"],["keller","back"],["theater","back"],["rotonde","back"]]; window._parI=((window._parI??-1)+1)%L.length; const [r,f]=L[window._parI]; await neuBase(r==="zug"?1:3); ST.flags._clubEntry=0; await neuGo(r,null,f); await sleep(900); await sanity(1); }],
  ["Wahnsinn: Halle","Halle bei niedriger Stabilität",async()=>{ await neuBase(4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo("halle",[160,138],"back"); }],
  ["Wahnsinn: Galerie","Galerie bei niedriger Stabilität",async()=>{ await neuBase(4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo("galerie",[300,128],"left"); }],
  ["Wahnsinn: Flackern","Außerhalb der Villa: Stabilitätsverlust lässt das Bild flackern",async()=>{ await neuBase(2); await neuGo("halle",[160,138],"back"); await sanity(1); }],
