@@ -6284,6 +6284,12 @@ function regalNote(){ if(ST&&ST.inv&&(ST.inv.includes("zettel")||ST.flags.zettel
       window._lutT=setTimeout(()=>{ if(ST.flags.lutBalkon&&!busy) lutZurueck(false); },18000); return; } }
    return tl(); }; }
 ACT.lutetia["talk:adler"]=()=>talkAdlerLut();
+
+/* Summen nur dort, wo der summende Mann wirklich ist – sonst immer aus (Abbrechen, Laden, Titel, Raumwechsel) */
+function summErlaubt(){ if(!ST||!ST.flags) return false; if(ST.flags._mannImFenster) return true; if(!["play","cine"].includes(mode)) return false;
+  if(ST.room==="zug") return !ST.flags.chartres&&!!actors.summer; if(ST.room==="highgate") return !!actors.summer; return false; }
+setInterval(()=>{ try{ if(typeof zugAudio!=="undefined"&&zugAudio&&!zugAudio.paused&&!summErlaubt()) zugSumm(false); }catch(_){} },300);
+{ const gr=gotoRoom; gotoRoom=async function(r,...a){ if(r!=="zug"&&r!=="highgate"&&!(ST&&ST.flags&&ST.flags._mannImFenster)){ try{ zugSumm(false); }catch(_){} } return gr.call(this,r,...a); }; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
