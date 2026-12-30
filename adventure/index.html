@@ -6298,6 +6298,12 @@ setInterval(()=>{ try{ if(typeof zugAudio!=="undefined"&&zugAudio&&!zugAudio.pau
 
 /* Wahnsinns-Fassung beim Betreten vorladen, damit das erste Aufblitzen sicher sichtbar ist */
 { const gr=gotoRoom; gotoRoom=async function(r,...a){ try{ const R=ROOMS[r]; const b=R&&R.bg; if(b&&WAHN[b]) img(WAHN[b]); }catch(_){} return gr.call(this,r,...a); }; }
+
+/* Bugfix (Tester): Frau im Teich – Teich-Dialog/Untersuchen erst ab der Szene (Kapitel 5); vorher normales Gespräch */
+{ const A=ACT.wintergarten; if(A){ const t=A["talk:duclos"], u=A["use:duclos"], l=A["look:duclos"];
+  A["talk:duclos"]=async()=>ST.flags.k5?t():talkDuclos();
+  A["use:duclos"]=async()=>ST.flags.k5?u():say(ME(),"Ich kann Madame Duclos nicht einfach anfassen.");
+  A["look:duclos"]=async()=>ST.flags.k5?l():say(ME(),"Madame Duclos, die Hauptdarstellerin. Sie betrachtet die Orchideen, als würde sie sie auswendig lernen."); } }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
