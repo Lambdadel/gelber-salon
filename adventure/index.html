@@ -2936,16 +2936,19 @@ async function k6Start(){ const F=ST.flags; F.k6=1; ST.tmax=300; ST.play=0; busy
  const unten=["unterbuehne","weinkeller","kellergang","sicherungen","probebuehne","kulissenlager"].includes(ST.room);
  await fadeOut(); await chapterCard("Kapitel 9","Die Aufführung");
  if(unten){ await gotoRoom(ST.room,[actors.me?actors.me.x:160,actors.me?actors.me.y:130],"front"); await narr("Über mir klappen Sessel, dann wird es still. Durch die Ritzen der Falltür fällt gelbes Licht. Der Vorhang hebt sich – ohne mich."); F.vorhangAuf=1; F.ohneMich=1; busy=false; return; }
- await gotoRoom("vtheater",[241,130],"back");
- await narr("Das Theater ist klein und rot wie das Innere einer Muschel. Vierzig Samtsessel, alle besetzt. Auf dem Podest steht Oberle hinter seiner Kamera, die Kurbel schon in der Hand.");
- mkActor("diener",{spr:"diener",x:250,y:134,face:"left",name:"Diener",col:"#b8e0c8"});
- await narr("Ein Diener geht durch die Reihen und reicht jedem Gast eine weiße Halbmaske. Auf der Stirn jeder Maske: ein kleines gelbes Zeichen, eine verschlungene Spirale."); await say("diener","„Monsieur Vautrin bittet darum, dass Sie sie tragen.“",{voice:"diener_masken"});
+ await gotoRoom("theatergang",[212,112],"right");
+ mkActor("diener",{spr:"diener",x:240,y:102,face:"left",name:"Diener",col:"#b8e0c8"});
+ await narr("Vor der Theatertür steht ein Diener und reicht jedem Gast, der hineingeht, eine weiße Halbmaske. Auf der Stirn jeder Maske: ein kleines gelbes Zeichen, eine verschlungene Spirale.");
+ await say("diener","„Monsieur Vautrin bittet darum, dass Sie sie tragen.“",{voice:"diener_masken"});
  if(!ST.inv.includes("halbmaske")) addItem("halbmaske");
  const k=await choose([{t:"(Maske aufsetzen)",k:"auf",silent:1},{t:"(Maske untersuchen)",k:"u",silent:1},{t:"Nein danke.",k:"nein"}]);
  if(k==="auf"){ F.maskeAuf=1; await say(ME(),"Sie liegt sofort warm an. Ich bin jetzt einer von vierzig."); }
- else if(k==="u"){ await say(ME(),"Innen, im Leinen, ganz fein mit Bleistift: dieselbe Spirale wie auf dem Thron des Bühnenbilds. Und meine Sitznummer."); note("In jeder Halbmaske ist das Gelbe Zeichen eingezeichnet."); await sanity(1); }
- else { await say("diener","„Monsieur Vautrin bittet sehr darum.“"); attention(1,"Vautrin sieht dich aus der Loge an"); await narr("Oben in der Loge steht Vautrin auf und sieht mich nur an. Lange. Dann setzt er sich wieder."); }
- delete actors.diener;
+ else if(k==="u"){ await say(ME(),"Innen, im Leinen, ganz fein mit Bleistift: dieselbe Spirale wie auf den Plakaten im Gang. Und meine Sitznummer."); note("In jeder Halbmaske ist das Gelbe Zeichen eingezeichnet."); await sanity(1); }
+ else { await say("diener","„Monsieur Vautrin bittet sehr darum.“"); attention(1,"Vautrin sieht dich aus der Loge an"); }
+ await walkTo(278,100); await fadeOut(); delete actors.diener;
+ await gotoRoom("vtheater",[241,130],"back");
+ await narr("Das Theater ist klein und rot wie das Innere einer Muschel. Vierzig Samtsessel, alle besetzt. Auf dem Podest steht Oberle hinter seiner Kamera, die Kurbel schon in der Hand.");
+ if(k==="nein") await narr("Oben in der Loge steht Vautrin auf und sieht mich nur an. Lange. Dann setzt er sich wieder.");
  await narr("Das Licht erlischt. Der gelbe Vorhang hebt sich.");
  musStop(); await playCine("vorhang",[{t0:4.2,t1:7.8,text:"„Wir sind Carcosa. Wir waren immer Carcosa.“",y:178,size:8,col:"#f0e0a0"}],8,"akt1"); await sleep(600); await wipe("vtheater_a_akt1",STAGE_RECT,"up",2600); F.vorhangAuf=1; ST.play=0; ROOMS.vtheater.prep(); musPlay("akt1"); applaus(2200);
  await say("cassilda","Eine Königin in verblichenem Brokat tritt vor. Ihre Stimme füllt den Saal, als stünde sie direkt neben mir: „Wir sind Carcosa. Wir waren immer Carcosa.“");
@@ -6157,6 +6160,7 @@ const NEU=[
  ["Wahnsinn: Villa","Salon bei niedriger Stabilität (verzerrte Kulisse)",async()=>{ await neuBase(4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo("salon",[14,128],"right"); }],
  ["Wahnsinn: Flackern","Außerhalb der Villa: Stabilitätsverlust lässt das Bild flackern",async()=>{ await neuBase(2); await neuGo("halle",[160,138],"back"); await sanity(1); }],
  ["Leerlauf-Animationen","Alle Figuren mit eigenen Posen nebeneinander",async()=>{ await neuBase(4); await neuGo("halle",[40,140],"right"); neuFiguren(); }],
+ ["Masken vor dem Theater","Kapitel 9: Diener gibt die Masken an der Theatertür aus",async()=>{ await neuBase(5); ST.flags._k6go=1; ST.time=180; await neuGo("theatergang",[270,104],"front"); await k6Start(); }],
  ["Film: Ankunft","Zwischensequenz an der Auffahrt",()=>neuCine("ankunft","Das Tor öffnet sich, bevor der Wagen hält.",6,"auffahrt")],
  ["Film: Treppe","Vautrin auf der Treppe",()=>neuCine("treppe","An seiner Hand glänzt ein Ring mit einem gelben Stein.",6,"vautrin")],
  ["Film: Chartres","Halt im Nebel",()=>neuCine("chartres2","Ein Ruck. Draußen ein Schild im Nebel.",6)],
