@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612301738"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612301744"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -6057,6 +6057,36 @@ HINTS.splice(HINTS.findIndex(h=>h.id==="koch"),0,
 
 /* Logik-Prüfung: "Maske" heißt im Inventar "halbmaske" */
 for(const r of Object.keys(ACT)){ const A=ACT[r]; if(A&&A["give:diener:maske"]&&!A["give:diener:halbmaske"]) A["give:diener:halbmaske"]=A["give:diener:maske"]; }
+
+/* Rätsel H: drei (fünf) Wege an Henri vorbei – jede Figur hat ihren eigenen Zugang */
+{ const HW={morrow:{t:"(Kamerad) Wo haben Sie gedient, Henri?",a:"„Verdun. Sechzehn.“ Er sieht mich zum ersten Mal an. „Flandern, Sie? Dann wissen Sie, wie es ist, wenn man eingeschlossen wird.“"},
+   marchand:{t:"(Charme) Sie würden doch keine Dame einschließen, Henri?",a:"Er wird rot bis unter die Haare. „Non, Mademoiselle. Nicht Sie.“"},
+   albers:{t:"(Medizin) Ihre Hände zittern. Gas, nicht wahr?",a:"Er versteckt die Hände. Dann nickt er. „Chlor. Neunzehnhundertfünfzehn.“ Ich gebe ihm zwei Tabletten aus meiner Tasche, und er schluckt sie trocken."},
+   ashby:{t:"(Malerei) Darf ich Sie zeichnen, Henri? Für Ihre Mutter.",a:"Ich zeichne ihn in zwei Minuten auf die Rückseite eines Programmhefts. Er betrachtet sich lange. „Maman wird weinen.“"},
+   hale:{t:"(Latein) Wissen Sie, was über der Bühne steht? „Nos sumus Carcosa.“",a:"„Ich kann kein Latein, Monsieur.“ – „Es heißt: Wir sind Carcosa. Wer heute Nacht im Saal ist, gehört dazu.“ Er wird blass."}};
+  const gib=async(txt,id)=>{ const F=ST.flags; F.henriSchl=1; await say("henri",txt); await say("henri","Er nimmt einen schweren Schlüssel aus der linken Brusttasche und drückt ihn mir in die Hand. „Wenn Sie wieder herauskommen wollen. Ich will heute niemanden mehr einschließen.“"); addItem("schluessel"); note("Henri hat mir den Schlüssel zur Theatertür gegeben – damit komme ich nach 23:30 aus dem Saal."); erkenntnis(id); };
+  const th=talkHenri; talkHenri=async function(){ const F=ST.flags, c=ST.char, w=HW[c];
+   if(!F.henriSchl&&w&&!F.henriWegVersucht){ const k=await choose([{t:w.t,k:"w",keep:1},{t:"Etwas anderes …",k:"x",keep:1}]);
+    if(k==="w"){ F.henriWegVersucht=1; return gib(w.a,"henriWeg"); } }
+   return th(); };
+  const A=ACT.theatergang||{}; ACT.theatergang=A; A["give:henri:mitgliedsbuch"]=A["show:henri:mitgliedsbuch"]=async()=>{ if(ST.flags.henriSchl) return say("henri","„Lucien …“ Er gibt mir das Buch zurück. „Sie haben den Schlüssel schon.“"); await gib("Er blättert im Mitgliedsbuch. „Lucien Roux. Wir haben zusammen die Unterbühne gebaut.“ Seine Stimme bricht. „Sie haben ihn gefunden.“","henriLucien"); }; }
+ERK.henriWeg="Henri auf deine ganz eigene Art überzeugt"; ERK.henriLucien="Henri Luciens Mitgliedsbuch gezeigt";
+
+/* Rätsel I: Cadavre exquis in der Rotonde – wer wie ein Surrealist ergänzt, gewinnt Bruns Vertrauen */
+const CADAVRE=[
+ {a:"„Der Kellner trägt …“",o:[["… ein Tablett mit Gläsern.","n"],["… die Nacht in einem Vogelkäfig.","s"],["… eine schmutzige Schürze, wie immer.","n"]]},
+ {a:"„Die Seine schläft …“",o:[["… unter den Brücken, wie jede Nacht.","n"],["… in einem Bett aus Uhrzeigern.","s"],["… nicht, sie fließt.","n"]]},
+ {a:"„Vautrins Theater ist …“",o:[["… eine Muschel, die sich selbst zuhört.","s"],["… ein kleines Privattheater in Saint-Cloud.","n"],["… mir ehrlich gesagt egal.","n"]]}];
+async function cadavre(){ const F=ST.flags; F.cadavreV=1; let ok=0;
+ await say("brun","Seine Augen leuchten. „Ein Cadavre exquis! Breton wäre stolz. Ich beginne, Sie vollenden – und wehe, Sie sind vernünftig.“");
+ for(const c of CADAVRE){ await say("brun",c.a); const k=await choose(c.o.map(([t,v],i)=>({t,k:v+i,keep:1})).sort(()=>Math.random()-0.5)); if(k[0]==="s"){ ok++; await say("brun",["„Ha! Ja!“","Er schlägt auf den Tisch. „Genau so!“","„Ein Dichter im Anzug. Wer hätte das gedacht.“"][ok-1]); } else await say("brun","„Vernünftig. Wie langweilig.“"); }
+ if(ok>=2){ F.cadavreSieg=1; F.brunPernod=1; await say("brun","„Sie dürfen bleiben. Und ich erzähle Ihnen etwas, das ich sonst niemandem erzähle.“"); F.brunNeun=1;
+  await say("brun","„Ich war bei einer Probe in Saint-Cloud. Ich habe neun Schauspieler gezählt. Vautrin sagt, es seien acht. Der neunte stand immer da, wo das Licht nicht hinkam.“");
+  note("Rotonde: Anatole Brun zählte bei der Probe neun Schauspieler – Vautrin sagt, es seien acht."); await sanity(1); erkenntnis("cadavre"); }
+ else await say("brun","„Kommen Sie wieder, wenn Sie gelernt haben, unvernünftig zu sein.“"); await tick(2); }
+ERK.cadavre="Brun mit einem Cadavre exquis beeindruckt";
+{ const tb=talkBrunRot; talkBrunRot=async function(){ const F=ST.flags; if(!F.cadavreV&&!F.brunNeun&&(F.brunN||0)>=1&&(F.brunN||0)<=5){ const k=await choose([{t:"Spielen wir ein Cadavre exquis, Monsieur Brun?",k:"c",keep:1},{t:"Etwas anderes …",k:"x",keep:1}]); if(k==="c"){ F.brunN=(F.brunN||0)+1; return cadavre(); } } return tb(); }; }
+HINTS.splice(HINTS.findIndex(h=>h.id==="rotonde"),0,{id:"cadavre",t:"Ein surrealistisches Spiel",a:()=>inR("rotonde")&&fl("cadavreV")&&!fl("cadavreSieg")&&!fl("brunNeun"),h:["Brun mag keine Vernunft.","Beim Cadavre exquis gewinnt die unerwartete, poetische Fortsetzung.","Immer die träumerische Antwort wählen: „die Nacht in einem Vogelkäfig“, „ein Bett aus Uhrzeigern“, „eine Muschel, die sich selbst zuhört“."]});
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
