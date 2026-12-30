@@ -6311,6 +6311,9 @@ Object.assign(IDLE_ANIM,{
  anselme:[[null,1800],["idle",2800],[null,1400]], leib:[[null,3400],["idle",1800],[null,2400]],
  blasser:[[null,2600],["idle",2400],[null,2600]], cassilda:[[null,2400],["idle",3000],[null,1800]]});
 for(const [k,sq] of Object.entries(IDLE_ANIM)) IDLE_T[k]=sq.reduce((a,b)=>a+b[1],0);
+
+/* Maßstab nachgemessen (30.12.): Figur 1,75 m gegen Möbel/Türen – Halle (Standuhr 2,9→2,3 m), Speisesaal (Anrichte 1,29→1,03 m, Tür 2,2 m), Zug (Sessel 1,65→1,43 m) */
+{ const F={halle:1.25,speise:1.25,zug:1.15}; for(const [r,k] of Object.entries(F)){ const R=ROOMS[r]; if(!R||!R.scale) continue; const s=R.scale; R.scale=[s[0],+(s[1]*k).toFixed(3),s[2],+(s[3]*k).toFixed(3)]; } }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
