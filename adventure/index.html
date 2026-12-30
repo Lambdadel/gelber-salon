@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612301827"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612301839"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -1856,6 +1856,7 @@ function drawCine(now){
   px1(0,140,320,60,"rgba(6,6,10,.25)"); }
  else if(C.kind==="schrei"){ if(!pic("cine_schrei",Math.sin(t*20)*Math.max(0,0.8-t)*2,0,1.02+t*0.008)) drawTrain(t); else { cglow(160,120,50,0.05+0.05*Math.sin(t*1.7),"240,230,140"); if(t<0.25){ g.fillStyle=`rgba(255,255,255,${0.5*(1-t/0.25)})`; g.fillRect(0,0,px(320),px(200)); } } }
  else if(C.kind==="fremder"){ if(!pic("cine_fremder",0,0,1.02+t*0.012)) drawTrain(t); else { g.fillStyle=`rgba(40,30,0,${Math.min(0.35,t*0.06)})`; g.fillRect(0,0,px(320),px(200)); if(Math.floor(t*7)%9===0){ g.fillStyle="rgba(0,0,0,.25)"; g.fillRect(0,0,px(320),px(200)); } } }
+ else if(C.kind==="loge"){ if(!pic("cine_loge",t*0.7,t*0.6,1.03+t*0.014)) drawTrain(t); else { const k=0.5+0.5*Math.sin(t*2.1); cglow(80,62,6,0.35*k,"255,225,80"); cglow(92,22,14,0.06+0.04*k,"255,235,190"); } }
  else if(C.kind==="treppe"){ if(!pic("cine_treppe",0,-t*0.8,1.04+t*0.01)) drawTrain(t); else { const k=Math.max(0,Math.sin(t*2.3)); cglow(150,95,10,0.25*k,"255,230,90"); } }
  else if(C.kind==="chartres2"){ if(!pic("cine_chartres",Math.sin(t*23)*0.3,0,1.02)) drawTrain(t); else { for(let i=0;i<26;i++){ const k=((t*0.18+i*0.04)%1); px1((i*53)%320,k*200,1,4,"rgba(170,190,220,.30)"); } } }
  else if(C.kind==="ankunft"){ if(!pic("cine_ankunft",-t*0.6,0,1.03+t*0.006)) drawTrain(t); else { cglow(180,70,40,0.10+0.04*Math.sin(t*2),"255,210,120"); for(let i=0;i<30;i++){ const k=((t*0.08+i*0.033)%1); px1((i*37)%320,k*200,1,3,"rgba(170,190,220,.35)"); } } }
@@ -2948,7 +2949,7 @@ async function k6Start(){ const F=ST.flags; F.k6=1; ST.tmax=300; ST.play=0; busy
  await walkTo(278,100); await fadeOut(); delete actors.diener;
  await gotoRoom("vtheater",[241,130],"back");
  await narr("Das Theater ist klein und rot wie das Innere einer Muschel. Vierzig Samtsessel, alle besetzt. Auf dem Podest steht Oberle hinter seiner Kamera, die Kurbel schon in der Hand.");
- if(k==="nein") await narr("Oben in der Loge steht Vautrin auf und sieht mich nur an. Lange. Dann setzt er sich wieder.");
+ if(k==="nein"){ musStop(); await playCine("loge",[{t0:0.8,t1:3.6,text:"Oben in der Loge steht Vautrin auf.",y:178,size:8,col:"#e8c44a"},{t0:3.8,t1:6.8,text:"Er sieht mich nur an. Lange.",y:178,size:8,col:"#e8c44a"}],7,null); await narr("Ringsum drehen sich weiße Masken nach mir um. Dann setzt Vautrin sich wieder, und die Gesichter wenden sich der Bühne zu."); }
  await narr("Das Licht erlischt. Der gelbe Vorhang hebt sich.");
  musStop(); await playCine("vorhang",[{t0:4.2,t1:7.8,text:"„Wir sind Carcosa. Wir waren immer Carcosa.“",y:178,size:8,col:"#f0e0a0"}],8,"akt1"); await sleep(600); await wipe("vtheater_a_akt1",STAGE_RECT,"up",2600); F.vorhangAuf=1; ST.play=0; ROOMS.vtheater.prep(); musPlay("akt1"); applaus(2200);
  await say("cassilda","Eine Königin in verblichenem Brokat tritt vor. Ihre Stimme füllt den Saal, als stünde sie direkt neben mir: „Wir sind Carcosa. Wir waren immer Carcosa.“");
@@ -6167,6 +6168,7 @@ const NEU=[
  ["Film: Der Schrei","Beginn Kapitel 5",()=>neuCine("schrei","Ein Schrei aus dem Wintergarten.",6)],
  ["Film: Vorhang","Beginn Kapitel 6",()=>neuCine("vorhang","„Wir sind Carcosa. Wir waren immer Carcosa.“",8,"akt1")],
  ["Film: Der Fremde","Stufe 3",()=>neuCine("fremder","Zehn vor zwölf.",6)],
+ ["Film: Vautrin in der Loge","Reaktion, wenn man die Maske ablehnt",()=>neuCine("loge","Oben in der Loge steht Vautrin auf.",7)],
  ["Film: Explosion","Nur Personal flieht",()=>neuCine("explosion","Hinter dir bricht das Theater in sich zusammen.",11)],
  ["Eigenes Ende","Das Ende der gewählten Figur (wird nicht gespeichert)",async()=>{ await neuBase(6); await ending(1); }],
  ["Bonus-Ende Carcosa","Achtes Ende (wird nicht gespeichert)",async()=>{ TEST=true; await carcosaEnde(); }]];
