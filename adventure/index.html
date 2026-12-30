@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612301644"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612301652"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -1853,8 +1853,10 @@ function drawCine(now){
     puff(ex+dx,ey+dy,3+k*13*(born<1.4?1.6:1),0.75*(1-k)); }
    if(t<1.6){ const k=t/1.6; puff(tx+tr.width*0.9,ty+tr.height+2,10+k*14,0.5*(1-k)); puff(tx+tr.width*0.7,ty-2,8+k*12,0.4*(1-k)); } }
   px1(0,140,320,60,"rgba(6,6,10,.25)"); }
+ else if(C.kind==="schrei"){ if(!pic("cine_schrei",Math.sin(t*20)*Math.max(0,0.8-t)*2,0,1.02+t*0.008)) drawTrain(t); else { cglow(160,120,50,0.05+0.05*Math.sin(t*1.7),"240,230,140"); if(t<0.25){ g.fillStyle=`rgba(255,255,255,${0.5*(1-t/0.25)})`; g.fillRect(0,0,px(320),px(200)); } } }
+ else if(C.kind==="fremder"){ if(!pic("cine_fremder",0,0,1.02+t*0.012)) drawTrain(t); else { g.fillStyle=`rgba(40,30,0,${Math.min(0.35,t*0.06)})`; g.fillRect(0,0,px(320),px(200)); if(Math.floor(t*7)%9===0){ g.fillStyle="rgba(0,0,0,.25)"; g.fillRect(0,0,px(320),px(200)); } } }
  else if(C.kind==="ankunft"){ if(!pic("cine_ankunft",-t*0.6,0,1.03+t*0.006)) drawTrain(t); else { cglow(180,70,40,0.10+0.04*Math.sin(t*2),"255,210,120"); for(let i=0;i<30;i++){ const k=((t*0.08+i*0.033)%1); px1((i*37)%320,k*200,1,3,"rgba(170,190,220,.35)"); } } }
- else if(C.kind==="vorhang"){ if(!pic("cine_vorhang",0,0,1.06-Math.min(t,6)*0.008)) drawTrain(t); else { const up=Math.max(0,Math.min(1,(t-0.6)/3.2)); const h=Math.round(200*(1-up*up*(3-2*up)));
+ else if(C.kind==="vorhang"){ if(!pic("cine_vorhang",0,0,1.06-Math.min(t,6)*0.008)) drawTrain(t); else { const up=Math.max(0,Math.min(1,(t-0.6)/3.2)); const h=Math.round(146*(1-up*up*(3-2*up)));
    if(h>0){ const gr=g.createLinearGradient(0,0,0,px(h)); gr.addColorStop(0,"#5a3a10"); gr.addColorStop(1,"#c89a3a"); g.fillStyle=gr; g.fillRect(0,0,px(320),px(h)); for(let x=0;x<320;x+=14){ g.fillStyle="rgba(0,0,0,.18)"; g.fillRect(px(x),0,px(4),px(h)); } g.fillStyle="#e8c060"; g.fillRect(0,px(h-3),px(320),px(3)); }
    cglow(160,40,60,0.06+0.03*Math.sin(t*3),"255,230,150"); } }
  else if(C.kind==="wagen"){ const glow=(x,y,r,al,c)=>{ const gr=g.createRadialGradient(px(x),px(y),0,px(x),px(y),px(r)); gr.addColorStop(0,`rgba(${c},${Math.max(0,al)})`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.beginPath(); g.arc(px(x),px(y),px(r),0,7); g.fill(); };
@@ -2646,6 +2648,7 @@ function verzoegern(m,txt){ ST.play=Math.max(0,(ST.play||0)-m); toastTxt="Das St
 async function k5Raum(){ if(ST.flags.k6) await tick(1); }
 async function k5Start(){ ST.flags.k5=1; ST.time=160; ST.tmax=180; busy=true;
  await chapterCard("Kapitel 8","Der Wintergarten");
+ await playCine("schrei",[{t0:0.4,t1:5.2,text:"Ein Schrei aus dem Wintergarten.",y:178,size:8,col:"#e8c44a"}],6,null);
  await gotoRoom("wintergarten",[60,124],"right");
  Object.keys(actors).forEach(k=>{ if(k!=="me") delete actors[k]; });
  mkActor("duclos",{spr:"duclos",x:160,y:104,face:"front",name:"Madame Duclos",col:"#d0b0e8",clip:91});
@@ -2955,7 +2958,7 @@ async function stufe2(){ const inS=ST.room==="vtheater";
  if(!ST.flags.bombeAus&&!ST.flags.bumm) await say(ME(),"Und unter allem, ganz leise, ein Ticken.");
  note("23:30 – Zweiter Akt. Die Türen sind verriegelt."); }
 async function stufe3(){ const inS=ST.room==="vtheater"; grusel();
- if(inS){ ROOMS.vtheater.prep(); musPlay("fremd"); await narr("Aus dem Nebel über dem See tritt eine Gestalt, die nicht zur Truppe gehört. Eine glatte, blasse Maske ohne Augenlöcher, ein Umhang in Fetzen, gelb wie alte Zähne.");
+ if(inS){ ROOMS.vtheater.prep(); musPlay("fremd"); if(!blind()) await playCine("fremder",[{t0:0.8,t1:5.6,text:"Zehn vor zwölf.",y:178,size:8,col:"#f0e0a0"}],6,null); await narr("Aus dem Nebel über dem See tritt eine Gestalt, die nicht zur Truppe gehört. Eine glatte, blasse Maske ohne Augenlöcher, ein Umhang in Fetzen, gelb wie alte Zähne.");
   await narr("Die Schauspieler weichen zurück. Cassilda sinkt auf die Knie. Der Fremde hebt eine Hand zu seiner Maske.");
   if(blind()) await sanity(1); else if(!await skillOnce("st3","Stabilität",ST.sta)) await sanity(roll(1,8)); else await sanity(roll(1,4)); }
  else await narr("Über mir wird es vollkommen still. Vierzig Menschen halten den Atem an. Jemand ist auf die Bühne getreten.");
