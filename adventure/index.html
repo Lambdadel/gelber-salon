@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612301815"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612301827"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -1968,6 +1968,7 @@ function loop(now){
  else if(mode==="ending") drawEnding(now);
  else if(mode==="cine"&&cine) drawCine(now);
  else if(mode==="chap") drawChap(now);
+ else if(mode==="neu") drawNeu(now);
  else if(mode==="puz"&&PUZ) PUZ.draw(now);
  else if(mode==="mappe") drawMappe(now);
  else if(mode==="bogen") drawBogen(now);
@@ -6119,6 +6120,83 @@ HINTS.splice(HINTS.findIndex(h=>h.id==="garderobe")+1,0,{id:"livree",t:"Unauffä
 { const A=ACT.halle; if(A){ const tk=A["take:garderobe"]; A["take:garderobe"]=async()=>{ if(ST.flags.k4&&!ST.flags.livreeGen&&(ST.flags.taschen||ST.flags.dienerWach||ST.inv.includes("telegramm")||ST.flags.k4)){ ST.flags.livreeGen=1; addItem("livree"); return say(ME(),"Ganz hinten an der Garderobe, hinter den Pelzen: eine grüne Dienerlivree, frisch gebügelt – zum Wechseln für das Personal. Ich nehme sie mit."); } return tk(); };
   const lk=A["look:garderobe"]; A["look:garderobe"]=async()=>{ await lk(); if(ST.flags.k4&&!ST.flags.livreeGen) await say(ME(),"Ganz hinten hängt etwas Grünes zwischen den Pelzen."); }; } }
 { const i=HINTS.findIndex(h=>h.id==="livree"); if(i>=0) HINTS[i]={id:"livree",t:"Unauffällig sein",a:()=>inR("halle","kueche")&&fl("k4")&&!fl("livreeGen"),h:["Wer im Haus arbeitet, wird nicht beachtet.","An der Garderobe in der Halle hängt zwischen den Pelzen etwas Grünes.","Garderobe in der Halle (nach dem Durchsuchen der Mäntel) nochmal nehmen → Dienerlivree. Anziehen: weniger Aufmerksamkeit, der Koch gibt dir den Kellerschlüssel."]}; }
+
+/* ================= TESTFELD „Neuerungen“ – bis Max grünes Licht gibt =================
+   Jede Neuerung bekommt hier einen Eintrag [Titel, Kurzbeschreibung, async Start]. Nach der Freigabe Einträge löschen.
+   Im Testmodus werden Spielstand und gefundene Enden NICHT verändert. */
+let TEST=false, NEU_CH="hale", neuBoxes=[], NEU_PAGE=0;
+{ const _set=localStorage.setItem.bind(localStorage), _rm=localStorage.removeItem.bind(localStorage);
+  localStorage.setItem=(k,v)=>{ if(TEST&&/^gs-adv-(save|endings)$/.test(k)) return; _set(k,v); };
+  localStorage.removeItem=k=>{ if(TEST&&/^gs-adv-(save|endings)$/.test(k)) return; _rm(k); }; }
+function neuWalkPos(r){ const w=(ROOMS[r]&&ROOMS[r].walk)||[[160,140]]; const ys=w.map(p=>p[1]), xs=w.map(p=>p[0]); return [Math.round((Math.min(...xs)+Math.max(...xs))/2),Math.max(...ys)-4]; }
+async function neuBase(k){ TEST=true; HINT_OPEN=false; MENU=false; ST=JSON.parse(JSON.stringify(G0)); ST.endings=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); ST.char=NEU_CH; ST.inv=CHARS[NEU_CH].start.filter(x=>x!=="einladung"); ST.sta=CHARS[NEU_CH].sta; ST.flags={clubIntro:1,intro:1};
+  if(k>=2) Object.assign(ST.flags,{halleIntro:1,salonIntro:1,adlerDa:1,gong:1,hintertuer:1});
+  if(k>=4){ Object.assign(ST.flags,{dinerIntro:1,dinerEnde:1,salonQuiet:1,k4:1}); ST.inv.push("programm"); ST.time=60; ST.tmax=150; }
+  if(k>=5){ Object.assign(ST.flags,{k5:1,rede:1,colDone:1}); ST.time=160; }
+  ST.flags.kapNr=k; }
+async function neuGo(r,pos,face){ await gotoRoom(r,pos||neuWalkPos(r),face||"front"); }
+async function neuCine(kind,txt,dur,song){ TEST=true; await playCine(kind,[{t0:0.6,t1:dur-0.6,text:txt,y:178,size:8,col:"#e8c44a"}],dur,song||null); musStop&&musStop(); mode="neu"; }
+const NEU=[
+ ["Hinweis-Briefe","Laterne oben rechts / Taste L – Wink, Hinweis, Lösung",async()=>{ await neuBase(4); await neuGo("salon",[14,128],"right"); hintOpen&&hintOpen(); }],
+ ["Dienerlivree","Halle: Garderobe nehmen, Livree benutzen, dann zum Koch",async()=>{ await neuBase(4); await neuGo("halle",[160,138],"back"); }],
+ ["Klingelzug","Salon: am Klingelzug ziehen → Koch verlässt die Küche",async()=>{ await neuBase(4); await neuGo("salon",[14,128],"right"); }],
+ ["Kaminrosette","Salon: Porträt 2× ansehen, dann Kamin drücken",async()=>{ await neuBase(4); await neuGo("salon",[14,128],"right"); }],
+ ["Kaminuhr","Bibliothek: Uhr auf zehn vor zwölf stellen",async()=>{ await neuBase(4); await neuGo("bibliothek",[240,140],"back"); }],
+ ["Lose Parkettdiele","Galerie: Parkett untersuchen / nehmen",async()=>{ await neuBase(4); await neuGo("galerie",[300,128],"left"); }],
+ ["Hélènes Tagebuch","Zimmer Hélène: Tagebuch mit dem Frisiertisch benutzen",async()=>{ await neuBase(4); if(!ST.inv.includes("tagebuch")) ST.inv.push("tagebuch"); await neuGo("og_helene",[160,136],"back"); }],
+ ["Lesen als Versuchung","Halb verbrannte Seiten im Inventar benutzen (kostet STA)",async()=>{ await neuBase(4); ST.inv.push("seiten"); await neuGo("halle",[160,138],"back"); }],
+ ["Rededuell Brun","Wintergarten: Beleidigungs-Duell mit Brun",async()=>{ await neuBase(4); await neuGo("wintergarten",[24,130],"right"); await brunDuell(); }],
+ ["Zitat-Duell Vautrin","Salon: Vautrin mit dem Stück zitieren",async()=>{ await neuBase(4); ST.flags.frag1=1; await neuGo("salon",[14,128],"right"); await vautrinZitat(); }],
+ ["Cadavre exquis","La Rotonde: das surrealistische Spiel",async()=>{ await neuBase(3); await neuGo("rotonde"); await cadavre(); }],
+ ["Henri (Wege je Figur)","Theatergang: mit Henri sprechen",async()=>{ await neuBase(5); await neuGo("theatergang",[270,104],"front"); await talkHenri(); }],
+ ["Theater: Sitzen","Villa-Theater: Platz nehmen, Zuschauer sitzen",async()=>{ await neuBase(5); await neuGo("vtheater",[452,114],"left"); }],
+ ["Zug: Sitzen","Abteil: auf die Bank setzen, summender Mann",async()=>{ await neuBase(1); await neuGo("zug",[118,134],"right"); }],
+ ["Garage (neu gebaut)","Delage, Maybach, Chauffeur am Tor",async()=>{ await neuBase(4); await neuGo("garage",[290,132],"left"); }],
+ ["Kulissenlager (neu)","Neuer Raum mit Lucien und Jacques",async()=>{ await neuBase(5); await neuGo("kulissenlager"); }],
+ ["Club-Eingang","Reform Club: Figur kommt durch die Tür, Regen",async()=>{ await neuBase(0); ST.flags._clubEntry=1; await neuGo("club",[402,104],"left"); }],
+ ["Wahnsinn: Villa","Salon bei niedriger Stabilität (verzerrte Kulisse)",async()=>{ await neuBase(4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo("salon",[14,128],"right"); }],
+ ["Wahnsinn: Flackern","Außerhalb der Villa: Stabilitätsverlust lässt das Bild flackern",async()=>{ await neuBase(2); await neuGo("halle",[160,138],"back"); await sanity(1); }],
+ ["Leerlauf-Animationen","Alle Figuren mit eigenen Posen nebeneinander",async()=>{ await neuBase(4); await neuGo("halle",[40,140],"right"); neuFiguren(); }],
+ ["Film: Ankunft","Zwischensequenz an der Auffahrt",()=>neuCine("ankunft","Das Tor öffnet sich, bevor der Wagen hält.",6,"auffahrt")],
+ ["Film: Treppe","Vautrin auf der Treppe",()=>neuCine("treppe","An seiner Hand glänzt ein Ring mit einem gelben Stein.",6,"vautrin")],
+ ["Film: Chartres","Halt im Nebel",()=>neuCine("chartres2","Ein Ruck. Draußen ein Schild im Nebel.",6)],
+ ["Film: Der Schrei","Beginn Kapitel 5",()=>neuCine("schrei","Ein Schrei aus dem Wintergarten.",6)],
+ ["Film: Vorhang","Beginn Kapitel 6",()=>neuCine("vorhang","„Wir sind Carcosa. Wir waren immer Carcosa.“",8,"akt1")],
+ ["Film: Der Fremde","Stufe 3",()=>neuCine("fremder","Zehn vor zwölf.",6)],
+ ["Film: Explosion","Nur Personal flieht",()=>neuCine("explosion","Hinter dir bricht das Theater in sich zusammen.",11)],
+ ["Eigenes Ende","Das Ende der gewählten Figur (wird nicht gespeichert)",async()=>{ await neuBase(6); await ending(1); }],
+ ["Bonus-Ende Carcosa","Achtes Ende (wird nicht gespeichert)",async()=>{ TEST=true; await carcosaEnde(); }]];
+function neuFiguren(){ const L=["vautrin","duclos","castel","orlow","ellery","riviere","adler","riedel","colette","lavergne","junge","portier","gaspard","bibliothekarin","summer","oberle","diener"].filter(k=>IDLE_ANIM[k]);
+  L.forEach((k,i)=>mkActor("t_"+k,{spr:k,x:20+i*(290/Math.max(1,L.length-1)),y:i%2?132:142,face:"front",col:"#e8d8a0"})); }
+const NEU_PP=12;
+function drawNeu(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); neuBoxes=[];
+ txt("✦ Neuerungen testen ✦",160,4,"#e8c44a","center",11,true);
+ txt("Nur zum Prüfen – Spielstand und Enden bleiben unverändert",160,18,"#887","center",6,false);
+ const ks=Object.keys(CHARS), hlC=mouse.y>=26&&mouse.y<36; txt("Figur:  ◀  "+CHARS[NEU_CH].n+"  ▶",160,27,hlC?"#ffe060":"#9ad0ff","center",8,false);
+ const pages=Math.ceil(NEU.length/NEU_PP); NEU_PAGE=Math.min(NEU_PAGE,pages-1);
+ NEU.slice(NEU_PAGE*NEU_PP,(NEU_PAGE+1)*NEU_PP).forEach(([t,d],j)=>{ const i=NEU_PAGE*NEU_PP+j, y=40+j*11.5, hl=mouse.y>=y&&mouse.y<y+11&&mouse.y<178;
+   if(hl) px1(8,y-1,304,11,"rgba(232,196,74,.12)"); txt(t,12,y,hl?"#ffe060":"#e8e0c8","left",7,false); txt(d,120,y+1,hl?"#d8c890":"#887","left",5,false); neuBoxes.push([i,y]); });
+ const nav=[["◀",60],[(NEU_PAGE+1)+" / "+pages,110],["▶",160],["Zurück zum Titel",250]];
+ nav.forEach(([t,x],i)=>{ const hl=i!==1&&Math.abs(mouse.x-x)<(i===3?40:12)&&mouse.y>=182; txt(t,x,184,i===1?"#a89a80":hl?"#ffe060":"#9ad0ff","center",8,false); }); }
+async function neuClick(){ if(mouse.y>=26&&mouse.y<36){ const ks=Object.keys(CHARS); NEU_CH=ks[(ks.indexOf(NEU_CH)+(mouse.x<160?ks.length-1:1))%ks.length]; return; }
+ if(mouse.y>=182){ const pages=Math.ceil(NEU.length/NEU_PP); if(Math.abs(mouse.x-60)<12) NEU_PAGE=(NEU_PAGE+pages-1)%pages; else if(Math.abs(mouse.x-160)<12) NEU_PAGE=(NEU_PAGE+1)%pages; else if(Math.abs(mouse.x-250)<40){ TEST=false; ST=null; mode="title"; musPlay&&musPlay("titel"); } return; }
+ const b=neuBoxes.find(([i,y])=>mouse.y>=y&&mouse.y<y+11); if(!b) return; TEST=true; try{ await NEU[b[0]][2](); }catch(e){ console.error(e); } }
+{ const _c=click; click=async function(right){
+   if(mode==="neu"){ return neuClick(); }
+   if(TEST&&(mode==="play")&&mouse.x>=214&&mouse.x<266&&mouse.y<9&&!dlg){ busy=false; mode="neu"; actors={}; ambStop&&ambStop(); musPlay&&musPlay("titel"); return; }
+   if(TEST&&mode==="title"){ mode="neu"; return; }
+   if(mode==="title"&&Math.abs(mouse.x-160)<55&&mouse.y>=122&&mouse.y<132){ mode="neu"; NEU_PAGE=0; return; }
+   return _c(right); };
+  const dt=drawTitle; drawTitle=function(now){ dt(now); const hl=Math.abs(mouse.x-160)<55&&mouse.y>=122&&mouse.y<132; px1(104,121,112,11,"rgba(0,0,0,.55)"); txt("★ Neuerungen testen",160,123,hl?"#ffe060":"#7fe0a0","center",8,false); };
+  const dm=drawMenuHint; drawMenuHint=function(){ dm(); if(TEST&&mode==="play"){ const hl=mouse.x>=214&&mouse.x<266&&mouse.y<9; px1(214,0,52,9,"rgba(0,0,0,.7)"); txt("◀ Testfeld",217,1,hl?"#ffe060":"#7fe0a0","left",6,false); } }; }
+
+Object.assign(IDLE_ANIM,{
+ gaspard:[[null,2600],["idle",2600],[null,2000]],
+ bibliothekarin:[[null,3000],["idle",2400],[null,1800]],
+ diener:[[null,2800],["idle",3200],[null,1600]],
+ oberle:[[null,2400],["idle",2200],[null,2600]],
+ summer:[[null,2000],["idle",3000],[null,1400],["idle",1600]]});
+for(const [k,sq] of Object.entries(IDLE_ANIM)) IDLE_T[k]=sq.reduce((a,b)=>a+b[1],0);
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
