@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612302215"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612302327"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -6188,7 +6188,7 @@ const NEU=[
  ["Film: Explosion","Nur Personal flieht",()=>neuCine("explosion","Hinter dir bricht das Theater in sich zusammen.",11)],
  ["Eigenes Ende","Das Ende der gewählten Figur (wird nicht gespeichert)",async()=>{ await neuBase(6); await ending(1); }],
  ["Bonus-Ende Carcosa","Achtes Ende (wird nicht gespeichert)",async()=>{ TEST=true; await carcosaEnde(); }]];
-function neuFiguren(){ const L=["vautrin","duclos","castel","orlow","ellery","riviere","adler","riedel","colette","lavergne","junge","portier","gaspard","bibliothekarin","summer","oberle","diener"].filter(k=>IDLE_ANIM[k]);
+function neuFiguren(){ const L=["vautrin","duclos","castel","orlow","ellery","riviere","adler","riedel","colette","lavergne","junge","portier","gaspard","bibliothekarin","summer","oberle","diener","gaertner","chauffeur","souffleur","louis","anselme","leib","blasser","cassilda"].filter(k=>IDLE_ANIM[k]);
   L.forEach((k,i)=>mkActor("t_"+k,{spr:k,x:20+i*(290/Math.max(1,L.length-1)),y:i%2?132:142,face:"front",col:"#e8d8a0"})); }
 const NEU_PP=12;
 function drawNeu(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); neuBoxes=[];
@@ -6304,6 +6304,13 @@ setInterval(()=>{ try{ if(typeof zugAudio!=="undefined"&&zugAudio&&!zugAudio.pau
   A["talk:duclos"]=async()=>ST.flags.k5?t():talkDuclos();
   A["use:duclos"]=async()=>ST.flags.k5?u():say(ME(),"Ich kann Madame Duclos nicht einfach anfassen.");
   A["look:duclos"]=async()=>ST.flags.k5?l():say(ME(),"Madame Duclos, die Hauptdarstellerin. Sie betrachtet die Orchideen, als würde sie sie auswendig lernen."); } }
+
+Object.assign(IDLE_ANIM,{
+ gaertner:[[null,2600],["idle",2200],[null,2000]], chauffeur:[[null,3000],["idle",2600],[null,1800]],
+ souffleur:[[null,2000],["idle",3200],[null,1500]], louis:[[null,2400],["idle",2000],[null,2200]],
+ anselme:[[null,1800],["idle",2800],[null,1400]], leib:[[null,3400],["idle",1800],[null,2400]],
+ blasser:[[null,2600],["idle",2400],[null,2600]], cassilda:[[null,2400],["idle",3000],[null,1800]]});
+for(const [k,sq] of Object.entries(IDLE_ANIM)) IDLE_T[k]=sq.reduce((a,b)=>a+b[1],0);
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
