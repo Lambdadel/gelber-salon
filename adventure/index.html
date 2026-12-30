@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612301856"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612301903"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -5991,7 +5991,7 @@ async function setzen(x,y,flip,pose){ const m=actors.me; if(!m) return; await an
   ["buehne","souffleur"].forEach(id=>{ const A=ACT.vtheater; if(!A) return; ["use","open","take","push","pull"].forEach(v=>{ const k=v+":"+id, f=A[k]; if(!f) return;
    A[k]=async(...a)=>{ if(!ST.flags.dunkel&&!ST.flags.spielEnde&&ST.flags.k6){ return say(ME(),line({morrow:"Einfach nach vorn marschieren, vor allen Leuten? Da kann ich mich auch gleich anmelden.",default:"Mitten in der Vorstellung zur Bühne laufen? Alle würden mich sehen. Nicht, solange das Licht brennt."})); } return f(...a); }; }); }); }
 
-WAHN.halle="halle_w"; WAHN.speise="speise_w"; WAHN.galerie3="galerie3_w";
+WAHN.halle="halle_w"; WAHN.speise="speise_w"; WAHN.galerie3="galerie3_w"; WAHN.bibliothek3="bibliothek3_w"; WAHN.wintergarten="wintergarten_w";
 /* Theater: während der Vorstellung sitzt das Publikum (von hinten gesehen) */
 { const R=ROOMS.vtheater, SITZ=["ellery","orlow","brun","castel","riviere"]; const pp=R.prep;
   const setz=()=>{ if(!ST.flags.k6||ST.flags.spielEnde) return; SITZ.forEach(id=>{ const a=actors[id]; if(a&&!a.walking){ a.pose="sitb"; a.face="back"; a.poseFlip=false; } }); };
@@ -6161,6 +6161,8 @@ const NEU=[
  ["Kulissenlager (neu)","Neuer Raum mit Lucien und Jacques",async()=>{ await neuBase(5); await neuGo("kulissenlager"); }],
  ["Club-Eingang","Reform Club: Figur kommt durch die Tür, Regen",async()=>{ await neuBase(0); ST.flags._clubEntry=1; await neuGo("club",[402,104],"left"); }],
  ["Wahnsinn: Villa","Salon bei niedriger Stabilität (verzerrte Kulisse)",async()=>{ await neuBase(4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo("salon",[14,128],"right"); }],
+ ["Wahnsinn: Bibliothek","Bibliothek bei niedriger Stabilität",async()=>{ await neuBase(4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo("bibliothek",[240,140],"back"); }],
+ ["Wahnsinn: Wintergarten","Wintergarten bei niedriger Stabilität",async()=>{ await neuBase(4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo("wintergarten",[24,130],"right"); }],
  ["Wahnsinn: Flackern","Außerhalb der Villa: Stabilitätsverlust lässt das Bild flackern",async()=>{ await neuBase(2); await neuGo("halle",[160,138],"back"); await sanity(1); }],
  ["Leerlauf-Animationen","Alle Figuren mit eigenen Posen nebeneinander",async()=>{ await neuBase(4); await neuGo("halle",[40,140],"right"); neuFiguren(); }],
  ["Masken vor dem Theater","Kapitel 9: Diener gibt die Masken an der Theatertür aus",async()=>{ await neuBase(5); ST.flags._k6go=1; ST.time=180; await neuGo("theatergang",[270,104],"front"); await k6Start(); }],
