@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310028"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310035"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -3347,11 +3347,12 @@ function grusel(){ if(!MUS.ctx||!MUS.on) return; musInit(); const C=MUS.ctx, t=C
 
 /* ---------- Einstellungen ---------- */
 const OPT=Object.assign({txt:1},JSON.parse(localStorage.getItem("gs-adv-opt")||"{}"));
-function optSave(){ localStorage.setItem("gs-adv-opt",JSON.stringify({txt:OPT.txt,heads:OPT.heads,marks:OPT.marks,klick:OPT.klick?1:0})); }
+function optSave(){ localStorage.setItem("gs-adv-opt",JSON.stringify({txt:OPT.txt,heads:OPT.heads,marks:OPT.marks,klick:OPT.klick?1:0,raumklang:OPT.raumklang===0?0:1})); }
 function optRows(){ return [
  ["Musik",MUS.on?"an":"aus",()=>{ MUS.on=!MUS.on; if(!MUS.on) musStop(); else if(ST&&ROOMS[ST.room]&&ROOMS[ST.room].music) musPlay(ROOMS[ST.room].music); }],
  ["Lautstärke","◀ "+Math.round(MUS.user*100)+" % ▶",x=>{ if(x>=246) setUserVol(MUS.user+0.1); else if(x>=208) setUserVol(MUS.user-0.1); }],
  ["Sprachausgabe",audioOn?"an":"aus",()=>{ audioOn=!audioOn; if(!audioOn&&curAudio){ curAudio.pause(); } }],
+ ["Raumklang",OPT.raumklang===0?"aus":"an",()=>{ OPT.raumklang=OPT.raumklang===0?1:0; optSave(); }],
  ["Textgeschwindigkeit",OPT.klick?"nur per Klick":OPT.txt>1.2?"langsam":OPT.txt<0.8?"schnell":"normal",()=>{ if(OPT.klick){ OPT.klick=0; OPT.txt=1; } else if(OPT.txt>1.2) OPT.txt=0.65; else if(OPT.txt<0.8){ OPT.klick=1; OPT.txt=1; } else OPT.txt=1.5; optSave(); }],
  ["Sprechköpfe",OPT.heads===0?"aus":"an",()=>{ OPT.heads=OPT.heads===0?1:0; optSave(); }],
  ["Ausgänge markieren",OPT.marks===0?"aus":"an",()=>{ OPT.marks=OPT.marks===0?1:0; optSave(); }],
@@ -6170,6 +6171,8 @@ const NEU=[
  ["Wahnsinn: Halle","Halle bei niedriger Stabilität",async()=>{ await neuBase(4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo("halle",[160,138],"back"); }],
  ["Wahnsinn: Galerie","Galerie bei niedriger Stabilität",async()=>{ await neuBase(4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo("galerie",[300,128],"left"); }],
  ["Wahnsinn: Villa-Räume","Jeder Klick: nächster Villa-Raum bei niedriger Stabilität (dauerhaft verändert)",async()=>{ const L=[["speise","back"],["auffahrt","back"],["vtheater","back"],["arbeitszimmer","back"],["kueche","back"],["garage","back"],["og_flur","back"],["og_vautrin","back"],["og_helene","back"],["og_gast","back"],["og_bad","back"],["og_dach","back"],["kellergang","back"],["probebuehne","back"],["kulissenlager","back"],["sicherungen","back"],["theatergang","back"],["garderobe","back"],["unterbuehne","back"],["weinkeller","back"]]; window._vilI=((window._vilI??-1)+1)%L.length; const [r,f]=L[window._vilI]; await neuBase(5); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo(r,null,f); }],
+ ["Wahnsinn: Gedanken der Figur","Stabilität sinkt in Schritten – die gewählte Figur kommentiert Stufe 1, Stufe 2 und das Flackern (Figur oben wählen)",async()=>{ await neuBase(4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.7); await neuGo("salon",null,"back"); busy=true; try{ await sleep(600); await sanity(Math.round(CHARS[NEU_CH].sta*0.1)); await sleep(1500); await sanity(Math.round(CHARS[NEU_CH].sta*0.3)); await sleep(1500); await sanity(1); } finally{ busy=false; } }],
+ ["Raumklang","Jeder Klick: nächster Raum mit eigener Geräuschkulisse (Feuer, Uhr, Regen, Wind, Tropfen, Straße, Wasser, Summen) – Ton einschalten",async()=>{ const L=["club","halle","salon","wintergarten","mouffetard","keller","quai","sicherungen","og_dach","gare"]; window._rkI=((window._rkI??-1)+1)%L.length; const r=L[window._rkI]; await neuBase(r==="club"?0:r==="mouffetard"||r==="keller"?2:r==="quai"||r==="gare"?1:4); await neuGo(r,null,"back"); musInit(); MUS.ctx.resume&&MUS.ctx.resume(); toastTxt="Raumklang: "+r+" – "+(RK_MAP[r]||""); toastUntil=performance.now()+3000; }],
  ["Der Fremde im Fenster","Erscheint sofort im Fenster/Spiegel (Testfeld erzwingt ihn); Klick darauf lässt ihn verschwinden",async()=>{ const L=["club","zug","speise","og_gast","salon","rotonde"]; window._frI=((window._frI??-1)+1)%L.length; const r=L[window._frI]; await neuBase(r==="zug"?1:r==="club"?0:r==="rotonde"?3:4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); ST.flags._clubEntry=0; await neuGo(r,null,"back"); setTimeout(()=>fremdShow(performance.now()),900); }],
  ["Wahnsinn: Flackern","Außerhalb der Villa: Stabilitätsverlust lässt das Bild flackern",async()=>{ await neuBase(2); await neuGo("halle",[160,138],"back"); await sanity(1); }],
  ["Leerlauf-Animationen","Alle Figuren mit eigenen Posen nebeneinander",async()=>{ await neuBase(4); await neuGo("halle",[40,140],"right"); neuFiguren(); }],
@@ -6345,6 +6348,76 @@ function fremdDraw(now){ if(!ST||mode!=="play"||FR.room!==ST.room) return; if(!F
 { const _c=click; click=async function(right){ if(mode==="play"&&FR.t1&&performance.now()<FR.t1&&FR.spot&&!dlg){ const wx=mouse.x+camX, wy=mouse.y, [x0,y0,x1,y1]=FR.spot;
     if(wx>=x0&&wx<=x1&&wy>=y0&&wy<=y1){ FR.t1=0; FR.next=Infinity; if(!busy){ busy=true; try{ if(!ST.flags._fremdGesehen){ ST.flags._fremdGesehen=1; await say(ME(),"Da – im Glas! … Nichts. Da war niemand."); await sanity(1); } else await say(ME(),line({default:"Schon wieder. Und wieder fort."})); } finally{ busy=false; } } return; } }
   return _c(right); }; }
+
+/* ================= Raumklang: leise Geräuschkulisse pro Raum (prozedural) ================= */
+const RK_MAP={club:"feuer uhr regen",ashcombe:"uhr regen",auffahrt:"wind",speise:"uhr",halle:"uhr",salon:"feuer",galerie:"wind",bibliothek:"feuer uhr",arbeitszimmer:"uhr",
+ wintergarten:"tropfen regen",mouffetard:"strasse",laden:"uhr",hinterzimmer:"uhr",keller:"tropfen",gare:"strasse dampf",quai:"wasser wind",theatergang:"wind",
+ unterbuehne:"tropfen",weinkeller:"tropfen",yard:"strasse regen",leichenhalle:"tropfen summen",oxford:"uhr regen",verlag:"uhr strasse",museum:"wind",highgate:"wind",
+ kueche:"feuer tropfen",garage:"tropfen",og_flur:"uhr wind",og_vautrin:"wind",og_helene:"uhr",og_gast:"wind",og_bad:"tropfen",og_dach:"wind regen",kellergang:"tropfen",
+ probebuehne:"wind",kulissenlager:"wind",sicherungen:"summen",rotonde:"strasse",lutetia:"strasse",prefecture:"uhr strasse",bn:"uhr",charenton:"wind tropfen",
+ stcloud:"wind",seineufer:"wasser wind",gaite_zimmer:"uhr"};
+const RK={L:{},timer:null,next:{},uhrT:0,uhrS:0};
+function rkLvl(){ return (MUS.on?1:0)*(MUS.user??1)*(OPT.raumklang===0?0:1); }
+function rkNoise(C){ if(!RK.buf){ const n=C.sampleRate*3, b=C.createBuffer(1,n,C.sampleRate), d=b.getChannelData(0); let br=0; for(let i=0;i<n;i++){ const w=Math.random()*2-1; d[i]=w; } RK.buf=b; } const s=C.createBufferSource(); s.buffer=RK.buf; s.loop=true; s.playbackRate.value=0.9+Math.random()*0.2; return s; }
+function rkLayer(C,k){ if(RK.L[k]) return RK.L[k]; const out=C.createGain(); out.gain.value=0; out.connect(C.destination); const L={out,base:0,lfo:null};
+ const filt=(t,f,q)=>{ const x=C.createBiquadFilter(); x.type=t; x.frequency.value=f; if(q) x.Q.value=q; return x; };
+ if(k==="regen"){ const n=rkNoise(C), h=filt("highpass",900), l=filt("lowpass",5200); n.connect(h); h.connect(l); l.connect(out); n.start(); L.base=0.05; }
+ else if(k==="feuer"){ const n=rkNoise(C), l=filt("lowpass",320); n.connect(l); l.connect(out); n.start(); L.base=0.07; }
+ else if(k==="wind"||k==="wasser"){ const n=rkNoise(C), b=filt(k==="wind"?"bandpass":"lowpass",k==="wind"?420:520,k==="wind"?0.9:0), g=C.createGain(); g.gain.value=0.6;
+   const o=C.createOscillator(), og=C.createGain(); o.frequency.value=k==="wind"?0.11:0.35; og.gain.value=0.45; o.connect(og); og.connect(g.gain); o.start();
+   if(k==="wind"){ const o2=C.createOscillator(), o2g=C.createGain(); o2.frequency.value=0.07; o2g.gain.value=160; o2.connect(o2g); o2g.connect(b.frequency); o2.start(); }
+   n.connect(b); b.connect(g); g.connect(out); n.start(); L.base=k==="wind"?0.07:0.08; }
+ else if(k==="strasse"){ const n=rkNoise(C), l=filt("lowpass",180); n.connect(l); l.connect(out); n.start(); L.base=0.09; }
+ else if(k==="summen"){ const o=C.createOscillator(), o2=C.createOscillator(), l=filt("lowpass",400); o.type="sawtooth"; o.frequency.value=50; o2.type="sine"; o2.frequency.value=100; const g2=C.createGain(); g2.gain.value=0.5; o.connect(l); o2.connect(g2); g2.connect(l); l.connect(out); o.start(); o2.start(); L.base=0.025; }
+ else L.base=0; // nur Ereignisse (uhr, tropfen, dampf)
+ return RK.L[k]=L; }
+function rkClick(C,t,f,dur,vol,type){ const o=C.createOscillator(), e=C.createGain(); o.type=type||"sine"; o.frequency.setValueAtTime(f,t); e.gain.setValueAtTime(0.0001,t); e.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol),t+0.004); e.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(e); e.connect(C.destination); o.start(t); o.stop(t+dur+0.05); return o; }
+function rkBurst(C,t,f,q,dur,vol){ const n=rkNoise(C), b=C.createBiquadFilter(); b.type="bandpass"; b.frequency.value=f; b.Q.value=q; const e=C.createGain(); e.gain.setValueAtTime(0.0001,t); e.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol),t+0.01); e.gain.exponentialRampToValueAtTime(0.0001,t+dur); n.connect(b); b.connect(e); e.connect(C.destination); n.start(t,Math.random()*2); n.stop(t+dur+0.05); }
+function rkWant(){ if(!ST||!ST.room||(mode!=="play"&&mode!=="cine")) return []; if(typeof summErlaubt==="function"&&ST.room==="zug") return []; const m=RK_MAP[ST.room]; return m?m.split(" "):[]; }
+function rkTick(){ if(!MUS.ctx||MUS.ctx.state!=="running") return; const C=MUS.ctx, t=C.currentTime, want=rkWant(), lv=rkLvl()*(mode==="cine"?0.5:1)*(typeof AMB!=="undefined"&&AMB.on?0.7:1);
+ const set=new Set(want); for(const k of want) rkLayer(C,k);
+ for(const [k,L] of Object.entries(RK.L)){ const tgt=set.has(k)?L.base*lv:0; L.out.gain.cancelScheduledValues(t); L.out.gain.setTargetAtTime(tgt,t,0.6); }
+ if(!lv) return; const due=k=>{ if(!(t>=(RK.next[k]||0))) return false; return true; };
+ if(set.has("uhr")&&t>=RK.uhrT){ RK.uhrS^=1; const big=ST.room==="halle"; rkClick(C,t+0.01,RK.uhrS?2100:1650,0.035,(big?0.05:0.03)*lv,"triangle"); rkBurst(C,t+0.01,RK.uhrS?3200:2600,6,0.03,(big?0.05:0.03)*lv); RK.uhrT=t+1; }
+ if(set.has("tropfen")&&due("tropfen")){ const tt=t+0.02, o=rkClick(C,tt,1400+Math.random()*700,0.12,0.05*lv); o.frequency.exponentialRampToValueAtTime(500+Math.random()*200,tt+0.08); RK.next.tropfen=t+1.2+Math.random()*4.5; }
+ if(set.has("feuer")&&due("feuer")){ for(let i=0,n=1+Math.floor(Math.random()*3);i<n;i++) rkBurst(C,t+Math.random()*0.15,1800+Math.random()*2500,3,0.02+Math.random()*0.03,0.10*lv); RK.next.feuer=t+0.15+Math.random()*0.9; }
+ if(set.has("regen")&&due("regen")){ rkBurst(C,t+0.02,3000+Math.random()*3000,8,0.015,0.035*lv); RK.next.regen=t+0.05+Math.random()*0.25; }
+ if(set.has("strasse")&&due("strasse")){ const r=Math.random(); if(r<0.45){ const b=t+0.05, sp=0.32+Math.random()*0.1; for(let i=0;i<6;i++){ rkBurst(C,b+i*sp,900+(i%2)*250,5,0.05,0.035*lv); rkClick(C,b+i*sp,260+(i%2)*40,0.05,0.025*lv); } } // Pferd / Schritte
+   else if(r<0.6){ const o=rkClick(C,t+0.05,330,1.1,0.012*lv,"square"); o.frequency.linearRampToValueAtTime(300,t+1.1); } // fernes Hupen
+   RK.next.strasse=t+5+Math.random()*9; }
+ if(set.has("dampf")&&due("dampf")){ rkBurst(C,t+0.05,1600,0.7,1.6,0.06*lv); RK.next.dampf=t+9+Math.random()*12; }
+ if(set.has("wasser")&&due("wasser")){ rkBurst(C,t+0.05,600+Math.random()*300,2,0.35,0.05*lv); RK.next.wasser=t+0.8+Math.random()*2.2; } }
+setInterval(()=>{ try{ rkTick(); }catch(e){} },150);
+
+/* ================= Wahnsinn: eigene Gedanken der fünf Figuren ================= */
+const WAHN_TXT={
+ hale:{s1:"Die Buchstaben auf meinen Notizen … sie stehen nicht still. Ich lese einen Satz zweimal und er sagt jedes Mal etwas anderes.",
+  s2:"Ich kenne dieses Stück. Ich habe es nie gelesen – und doch kenne ich jede Zeile. Der zweite Akt beginnt mit meinem Namen.",
+  fl:["Nur Übermüdung. Ein Philologe sieht überall Zeichen – das ist Berufskrankheit.","Hastur. Ich habe das Wort nicht gedacht. Es war einfach … da.","Wie bei Chambers. Nein – Chambers hat es erfunden. Hat er doch?","Die Ränder der Dinge flimmern wie Tinte auf nassem Papier."],
+  raum:["Dieser Raum ist falsch übersetzt. Dieselben Wörter, ein anderer Sinn.","Die Wände haben Fußnoten bekommen. Ich will sie nicht lesen.","Irgendwer hat das Original durch eine Abschrift ersetzt. Eine schlechte."]},
+ marchand:{s1:"Da ist eine Melodie in meinem Kopf. Ich kenne sie nicht – aber meine Lippen wollen sie singen.",
+  s2:"Meine Stimme klingt fremd. Als sänge eine andere Frau durch meinen Mund, und das Publikum wartet schon.",
+  fl:["Nur Lampenfieber, Vivienne. Atmen. Wie vor dem ersten Lied.","Wer summt da? … Ach. Ich.","Der Applaus hört nicht auf. Dabei ist niemand im Saal.","Alles schwankt wie eine Bühne bei zu viel Absinth."],
+  raum:["Hier stimmt die Akustik nicht. Meine Schritte kommen zu spät zurück.","Dieser Raum ist eine Kulisse. Hinter den Wänden atmet jemand.","Man hat das Licht umgestellt. Für eine Vorstellung, die ich nicht kenne."]},
+ morrow:{s1:"Das Licht flackert wie Leuchtkugeln über dem Niemandsland. Ruhig, Jack. Das hier ist nicht Flandern.",
+  s2:"Ich rieche Schlamm und Chlor. Die Toten von Passchendaele stehen hinter mir – ich dreh mich nicht um.",
+  fl:["Nur das Herz. Das kenn ich. Zählen, bis es aufhört.","Hände zittern. Wie damals vor dem Angriff.","Irgendwo pfeift eine Granate. Nein. Doch nicht.","Bleib bei der Sache. Wagen, Motor, Weg nach draußen."],
+  raum:["Der Raum hat sich verzogen wie ein Graben nach dem Regen.","Hier riecht's nach Kordit. In einem Salon. Das kann nicht sein.","Schatten wie Stacheldraht. Ich bleib dicht an der Wand."]},
+ albers:{s1:"Puls über hundert, Pupillen weit. Ich halluziniere – ich weiß es genau, und es ändert nichts.",
+  s2:"Wahrnehmungsstörung, fortschreitend. So hätte ich es in Charenton notiert. Nur sitze ich diesmal selbst auf dem Stuhl.",
+  fl:["Optische Täuschung. Übermüdung, schlechtes Licht, Adrenalin. Es gibt eine Erklärung.","Ich sollte mir selbst etwas verschreiben. Ruhe. Ein anderes Land.","Die Patienten in Charenton haben genau das beschrieben. Genau das.","Atmen. Zählen. Der Körper lügt nicht – nur die Augen."],
+  raum:["Der Raum hat sich nicht verändert. Ich habe mich verändert. Das ist schlimmer.","Klinisch betrachtet sehe ich hier gerade Dinge, die nicht da sind. Klinisch betrachtet.","Diese Farben. Wie die Zeichnungen der Patienten, die nicht mehr sprachen."]},
+ ashby:{s1:"Das Gelb. Es kriecht in alle anderen Farben hinein, als hätte jemand meine Palette vergiftet.",
+  s2:"Ich könnte es jetzt malen. Das ganze Carcosa. Ich müsste nur aufhören, mich dagegen zu wehren.",
+  fl:["Schön. Furchtbar schön. Ich sollte das skizzieren.","Die Schatten haben die falsche Farbe.","Er sieht mich an. Aus jeder Fläche, die gelb genug ist.","Nicht hinsehen, Julian. Nicht malen. Nicht jetzt."],
+  raum:["Dieser Raum ist übermalt. Die alte Farbe blutet durch.","Die Perspektive stimmt nicht mehr. Die Fluchtlinien zeigen alle auf mich.","Jemand hat dieses Zimmer gemalt, der Menschen nur vom Hörensagen kannte."]}};
+function wahnSatz(k){ const T=WAHN_TXT[ST.char]; if(!T) return null; ST.flags._wt=ST.flags._wt||{}; const used=ST.flags._wt[k]=ST.flags._wt[k]||[]; const L=T[k]; if(!Array.isArray(L)) return L;
+ let free=L.map((_,i)=>i).filter(i=>!used.includes(i)); if(!free.length){ used.length=0; free=L.map((_,i)=>i); } const i=free[Math.floor(Math.random()*free.length)]; used.push(i); return L[i]; }
+{ const sn=sanity; sanity=async function(n,txt){ const before=wahnStufe(); const r=await sn(n,txt); try{ if(n>0&&ST&&ST.char&&WAHN_TXT[ST.char]){ const after=wahnStufe();
+   if(after>before&&!ST.flags["_ws"+after]){ ST.flags["_ws"+after]=1; await say(ME(),wahnSatz(after>=2?"s2":"s1")); }
+   else if(!txt&&after>=1&&Math.random()<0.45) await say(ME(),wahnSatz("fl")); } }catch(_){} return r; }; }
+{ const gr=gotoRoom; gotoRoom=async function(r,...a){ const res=await gr.call(this,r,...a); try{ const R=ROOMS[ST.room]; if(mode==="play"&&ST.char&&WAHN_TXT[ST.char]&&R&&WAHN[R.bg]&&VILLA()&&wahnStufe()>=1){
+   ST.flags._wr=ST.flags._wr||{}; if(!ST.flags._wr[ST.room]&&Math.random()<0.5){ ST.flags._wr[ST.room]=1; await sleep(400); await say(ME(),wahnSatz("raum")); } else ST.flags._wr[ST.room]=1; } }catch(_){} return res; }; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen

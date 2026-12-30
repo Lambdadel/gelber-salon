@@ -57,12 +57,13 @@ table([['Aktion','So geht es'],
  ['Hervorheben','H oder Tab gedrückt halten: alle benutzbaren Objekte und Ausgänge werden beschriftet.'],
  ['Hinweismappe','Taste N oder „Mappe“ oben in der Leiste: alle gefundenen Hinweise.'],
  ['Charakterbogen','Taste C oder Menü: alle Fertigkeitswerte der Figur (auch bei der Figurenwahl über „Werte“).'],
- ['Optionen','„Optionen“ oben in der Leiste: Musik, Lautstärke, Sprachausgabe, Textgeschwindigkeit (langsam, normal, schnell oder <b>nur per Klick</b> – dann bleibt jeder Text stehen, bis man klickt oder die Leertaste drückt), Speichern.'],
+ ['Optionen','„Optionen“ oben in der Leiste: Musik, Lautstärke, Sprachausgabe, <b>Raumklang</b> (leise Geräusche je Raum: Kaminfeuer, Uhren, Regen, Wind, Tropfen, Straße), Textgeschwindigkeit (langsam, normal, schnell oder <b>nur per Klick</b> – dann bleibt jeder Text stehen, bis man klickt oder die Leertaste drückt), Speichern.'],
  ['Text weiter','Klick oder Leertaste.']],[45*mm,120*mm])
 p('Viele Handlungen hängen von Fertigkeitswürfen ab (oben im Bild eingeblendet). Misslingt ein Wurf, gibt es fast immer einen zweiten Weg; die Lösung nennt beide. Die fünf Figuren haben unterschiedliche Stärken: <b>Hale</b> (Bibliotheksnutzung, Latein), <b>Marchand</b> (Gesang, Charme), <b>Morrow</b> (Mechanik, Faustkampf, Feuerzeug), <b>Albers</b> (Medizin, Psychologie) und <b>Ashby</b> (Malerei, Verborgenes erkennen).')
 
 p('<b>Hinweis-Menü:</b> Wer feststeckt, öffnet oben rechts die kleine <b>Laterne</b> (oder Taste <b>L</b>, oder im Menü „Hinweise“). Das Spiel erkennt, wo man gerade ist, und bietet drei versiegelte Briefe an: <b>Wink</b>, <b>Hinweis</b> und <b>Lösung</b> – jeder öffnet sich erst nach dem vorigen.')
 p('<b>Erkenntnisse:</b> Für clevere oder alternative Lösungen gibt es Erkenntnis-Punkte (Anzeige im Charakterbogen, Taste C). Mit fünf Figuren lohnt sich das Wiederspielen.')
+p('<b>Wahnsinn:</b> Sinkt die Stabilität, verändern sich die Räume (vor der Villa nur kurz flackernd, in der Villa dauerhaft). Jede Figur kommentiert das auf ihre eigene Art. Bei starkem Verlust zeigt sich manchmal <b>der Fremde</b> kurz in einem Fenster oder Spiegel – anklicken lässt ihn verschwinden (einmalig −1 Stabilität). Für die Lösung ist er nicht nötig.')
 p('<b>Lesen als Versuchung:</b> Die halb verbrannten Seiten aus Oxford lassen sich <b>benutzen</b> (weiterlesen). Jede der drei Stellen kostet mehr Stabilität (1, 2, 3) – aber nur wer sie kennt, kann Vautrin im Salon mit dem Stück antworten.')
 h1('Kapitel 1 · London')
 h2('Reform Club')
