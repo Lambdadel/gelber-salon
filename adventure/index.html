@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612301625"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612301628"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -5972,7 +5972,7 @@ async function setzen(x,y,flip,pose){ const m=actors.me; if(!m) return; await an
   ["buehne","souffleur"].forEach(id=>{ const A=ACT.vtheater; if(!A) return; ["use","open","take","push","pull"].forEach(v=>{ const k=v+":"+id, f=A[k]; if(!f) return;
    A[k]=async(...a)=>{ if(!ST.flags.dunkel&&!ST.flags.spielEnde&&ST.flags.k6){ return say(ME(),line({morrow:"Einfach nach vorn marschieren, vor allen Leuten? Da kann ich mich auch gleich anmelden.",default:"Mitten in der Vorstellung zur Bühne laufen? Alle würden mich sehen. Nicht, solange das Licht brennt."})); } return f(...a); }; }); }); }
 
-WAHN.halle="halle_w";
+WAHN.halle="halle_w"; WAHN.speise="speise_w"; WAHN.galerie3="galerie3_w";
 /* Theater: während der Vorstellung sitzt das Publikum (von hinten gesehen) */
 { const R=ROOMS.vtheater, SITZ=["ellery","orlow","brun","castel","riviere"]; const pp=R.prep;
   const setz=()=>{ if(!ST.flags.k6||ST.flags.spielEnde) return; SITZ.forEach(id=>{ const a=actors[id]; if(a&&!a.walking){ a.pose="sitb"; a.face="back"; a.poseFlip=false; } }); };
