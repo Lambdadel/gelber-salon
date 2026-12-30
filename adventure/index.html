@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612301744"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612301809"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -6087,6 +6087,22 @@ async function cadavre(){ const F=ST.flags; F.cadavreV=1; let ok=0;
 ERK.cadavre="Brun mit einem Cadavre exquis beeindruckt";
 { const tb=talkBrunRot; talkBrunRot=async function(){ const F=ST.flags; if(!F.cadavreV&&!F.brunNeun&&(F.brunN||0)>=1&&(F.brunN||0)<=5){ const k=await choose([{t:"Spielen wir ein Cadavre exquis, Monsieur Brun?",k:"c",keep:1},{t:"Etwas anderes …",k:"x",keep:1}]); if(k==="c"){ F.brunN=(F.brunN||0)+1; return cadavre(); } } return tb(); }; }
 HINTS.splice(HINTS.findIndex(h=>h.id==="rotonde"),0,{id:"cadavre",t:"Ein surrealistisches Spiel",a:()=>inR("rotonde")&&fl("cadavreV")&&!fl("cadavreSieg")&&!fl("brunNeun"),h:["Brun mag keine Vernunft.","Beim Cadavre exquis gewinnt die unerwartete, poetische Fortsetzung.","Immer die träumerische Antwort wählen: „die Nacht in einem Vogelkäfig“, „ein Bett aus Uhrzeigern“, „eine Muschel, die sich selbst zuhört“."]});
+
+/* Leerlauf-Animationen für weitere NPCs */
+Object.assign(IDLE_ANIM,{
+ vautrin:[[null,3200],["ring",2400],[null,2600],["ring",1400]],
+ duclos:[[null,2200],["lesen",3200],[null,1600]],
+ castel:[[null,3000],["uhr",1800],[null,2400]],
+ orlow:[[null,2600],["stock",3400],[null,1800]],
+ ellery:[[null,2400],["zig",2600],[null,2000]],
+ riviere:[[null,2000],["notiz",2800],[null,1500],["notiz",1200]],
+ adler:[[null,2400],["tuch",1600],[null,2600]],
+ riedel:[[null,3400],["liste",2400],[null,2200]],
+ colette:[[null,2600],["tablett",2800],[null,1800]],
+ lavergne:[[null,2800],["pfeife",2600],[null,2200]],
+ junge:[[null,1800],["ruf",1500],[null,1400],["ruf",1200]],
+ portier:[[null,3600],["gruss",1300],[null,2800]]});
+for(const [k,sq] of Object.entries(IDLE_ANIM)) IDLE_T[k]=sq.reduce((a,b)=>a+b[1],0);
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
