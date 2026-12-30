@@ -97,7 +97,7 @@ h3('Highgate – Beerdigung (nur Mittwochvormittag)')
 steps(['Mrs. Hobbs ansprechen – sie summt die Melodie.','Den <b>Mann in Grau</b> anklicken: Er zieht den Hut und verschwindet.','Die Stelle, wo er stand, untersuchen: <b>Manschettenknopf</b>. Im Zug kann man ihn dem summenden Mann zeigen.'])
 
 h1('Kapitel 2 · Die Überfahrt')
-p('Fähre und Nachtzug. Im Abteil sitzt der summende Mann. Mit ihm reden; Psychologie verrät, dass er jeden im Zug beobachtet. Nach Chartres liegt auf dem Tischchen die gelbe <b>Theaterkarte (Reihe 9, Platz 9)</b> – mitnehmen, sie öffnet später die Villa. Hat man den Manschettenknopf, ihn dem Mann geben.')
+p('Fähre und Nachtzug. Im Abteil sitzt der summende Mann. Mit ihm reden; Psychologie verrät, dass er jeden im Zug beobachtet. Danach <b>auf eine der Sitzbänke setzen</b> (Sitzbank benutzen) – die Figur schläft ein. Nach Chartres liegt auf dem Tischchen die gelbe <b>Theaterkarte (Reihe 9, Platz 9)</b> – mitnehmen, sie öffnet später die Villa. Hat man den Manschettenknopf, ihn dem Mann geben.')
 
 box('<b>Bedienung:</b> Karte, Hinweismappe, Optionen und Speichern liegen im <b>Menü</b>: Taste <b>Esc</b> oder das kleine <b>≡</b> ganz oben links. Direkt: N = Mappe, K = Villa-Karte, H/Tab = Hotspots zeigen, F5 = Speichern.')
 h1('Kapitel 3 · Paris – Le Chat Noir')
