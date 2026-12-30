@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612301636"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612301644"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -264,7 +264,7 @@ ROOMS.ashcombe={bg:"ashcombe",music:"london",musvol:0.6,name:"Henry Ashcombes Ar
 
 ROOMS.auffahrt={bg:"auffahrt",music:"auffahrt",name:"Auffahrt der Villa Vautrin",w:480,
  walk:[[40,144],[440,144],[432,112],[420,94],[300,90],[180,89],[60,91],[52,112]],
- scale:[89,0.25,144,0.86],
+ scale:[89,0.18,144,0.86],
  actors:{riedel:{spr:"riedel",x:250,y:124,face:"left",name:"Butler"},chauffeur:{spr:"chauffeur",x:388,y:96,face:"front",name:"Chauffeur"}},
  hot:[
   {id:"tuer",n:"Haustür",def:"open",r:[216,60,234,84],walk:[225,92],face:"back"},
@@ -5980,6 +5980,10 @@ WAHN.halle="halle_w"; WAHN.speise="speise_w"; WAHN.galerie3="galerie3_w";
   const setz=()=>{ if(!ST.flags.k6||ST.flags.spielEnde) return; SITZ.forEach(id=>{ const a=actors[id]; if(a&&!a.walking){ a.pose="sitb"; a.face="back"; a.poseFlip=false; } }); };
   R.prep=function(){ pp&&pp.apply(this,arguments); setz(); };
   const ve=R.enter; R.enter=async function(){ setz(); if(ve) await ve.apply(this,arguments); setz(); }; }
+
+/* Theater: Maßstab an Bühne und Sitzreihen angepasst (Proszenium ≈ 6 m, Sitzlehne ≈ 0,9 m) */
+ROOMS.vtheater.scale=[92,0.24,144,0.44];
+ROOMS.laden.scale=[100,0.88,144,1.04]; /* Bibliotheksleiter ≈ 2,6 m, Regale ≈ 2,3 m */
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
