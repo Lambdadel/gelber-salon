@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612301733"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612301738"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -600,7 +600,7 @@ ROOMS.halle={bg:"halle",music:"halle",musvol:1,name:"Eingangshalle",w:480,idleTu
  scale:[100,0.56,144,1.0],
  actors:{diener:{spr:"diener",x:46,y:120,face:"front",name:"Diener",col:"#b8e0c8"},leib:{spr:"leib",x:128,y:106,face:"front",name:"Leibwächter",col:"#c8c8d8",noTurn:1},leib2:{spr:"leib",x:192,y:106,face:"front",name:"Leibwächter",col:"#c8c8d8",noTurn:1},
   vautrin:{spr:"vautrin",x:160,y:106,face:"front",name:"Vautrin",col:"#e8c44a"},castel:{spr:"castel",x:92,y:118,face:"right",name:"Minister",col:"#c8c8e8"},duclos:{spr:"duclos",x:262,y:116,face:"left",name:"Madame Duclos",col:"#d0b0e8"},
-  brun:{spr:"brun",x:100,y:122,face:"front",name:"Anatole Brun",col:"#ff9a80"},riviere:{spr:"riviere",x:222,y:126,face:"left",name:"Marthe Rivière",col:"#a8e0a0"},
+  brun:{spr:"brun",x:114,y:124,face:"front",name:"Anatole Brun",col:"#ff9a80"},riviere:{spr:"riviere",x:222,y:126,face:"left",name:"Marthe Rivière",col:"#a8e0a0"},
   orlow:{spr:"orlow",x:62,y:130,face:"right",name:"Fürst Orlow",col:"#d8c0a0"},ellery:{spr:"ellery",x:288,y:132,face:"left",name:"Ruth Ellery",col:"#e0e0ff"}},
  extras:"empfang",
  hot:[
@@ -6027,6 +6027,36 @@ function cglow(x,y,r,a,c){ const gr=g.createRadialGradient(px(x),px(y),0,px(x),p
   HINTS.splice(at("abreise"),0,...london);
   HINTS.splice(at("laden"),0,...paris);
   HINTS.splice(at("koch"),0,...villa); }
+
+/* Hintergrund-Rätsel 2: Salon – Hélènes Blick im Porträt verrät die Rosette am Kaminsims */
+{ const A=ACT.salon, lp=A["look:portrait"], uk=A["use:kamin"];
+  A["look:portrait"]=async()=>{ await lp(); const F=ST.flags; F.portraitN=(F.portraitN||0)+1; if(F.portraitN>=2&&!F.rosHint){ F.rosHint=1; await say(ME(),"Seltsam. Hélène sieht im Bild nicht den Betrachter an. Sie sieht hinunter – auf die linke Rosette am Kaminsims."); } };
+  const ros=async()=>{ const F=ST.flags; if(F.rosAuf) return say(ME(),"Das kleine Fach hinter der Rosette ist leer.");
+   if(!F.rosHint) return uk?uk():say(ME(),"Marmor, warm vom Feuer. Die Stuckrosetten an den Ecken sind fein gearbeitet.");
+   F.rosAuf=1; sfx("klack"); await narr("Ich drücke auf die linke Rosette. Sie gibt nach, dreht sich mit einem leisen Klicken – und ein flaches Fach springt aus dem Marmor.");
+   if(!hasI("riechsalz")){ addItem("riechsalz"); F.riechGen=1; }
+   await narr("Darin ein Fläschchen Riechsalz und ein gefalteter Zettel in Hélènes Schrift: „Wenn das Licht ausgeht, ist er nur ein alter Mann in einem Kasten. Nimm ihm das Buch.“");
+   note("Salon, Fach hinter der Kaminrosette: Hélène – „Wenn das Licht ausgeht, ist er nur ein alter Mann in einem Kasten. Nimm ihm das Buch.“"); erkenntnis("salonRosette"); await tick(2); };
+  A["push:kamin"]=ros; A["use:kamin"]=ros; A["open:kamin"]=ros; }
+ERK.salonRosette="Das Fach hinter der Kaminrosette entdeckt";
+/* Hintergrund-Rätsel 3: Bibliothek – die Kaminuhr auf die Stunde des Fremden stellen */
+{ const R=ROOMS.bibliothek; if(!R.hot.find(h=>h.id==="kaminuhr")) R.hot.splice(R.hot.length-1,0,{id:"kaminuhr",n:"Kaminuhr",r:[384,0,404,28],walk:[372,112],face:"back"});
+  const A=ACT.bibliothek;
+  A["look:kaminuhr"]=()=>say(ME(),ST.flags.uhrBibAuf?"Die Uhr zeigt zehn vor zwölf. Unter ihr steht das kleine Fach offen.":"Eine Kaminuhr aus Bronze. Sie steht. Die Zeiger lassen sich drehen – unter dem Zifferblatt ist ein feiner Spalt im Sockel.");
+  const uhr=async()=>{ const F=ST.flags; if(F.uhrBibAuf) return say(ME(),"Das Fach im Sockel ist leer.");
+   const k=await choose([{t:"Auf elf Uhr stellen.",k:"11",keep:1},{t:"Auf halb zwölf stellen.",k:"1130",keep:1},{t:"Auf zehn vor zwölf stellen.",k:"1150",keep:1},{t:"Auf Mitternacht stellen.",k:"12",keep:1},{t:"Lieber nicht.",k:"x"}]);
+   if(k==="x") return; sfx("tick");
+   if(k!=="1150"){ return say(ME(),"Die Zeiger rasten ein. Nichts geschieht. Vielleicht eine andere Stunde – die, auf die in diesem Haus alle warten?"); }
+   F.uhrBibAuf=1; sfx("klack"); await narr("Als der Minutenzeiger auf zehn vor zwölf springt, klickt es im Sockel. Eine schmale Lade gleitet heraus.");
+   await narr("Darin eine Notiz in Vautrins Hand: „K5 – Hauptsicherung. Wer sie zieht, macht den Saal blind. Niemand darf sie ziehen.“"); note("Bibliothek, Fach in der Kaminuhr: „K5 – Hauptsicherung. Wer sie zieht, macht den Saal blind.“"); erkenntnis("bibUhr"); await tick(2); };
+  A["use:kaminuhr"]=uhr; A["open:kaminuhr"]=uhr; A["push:kaminuhr"]=uhr; A["pull:kaminuhr"]=uhr; }
+ERK.bibUhr="Die Kaminuhr auf die Stunde des Fremden gestellt";
+HINTS.splice(HINTS.findIndex(h=>h.id==="koch"),0,
+ {id:"rosette",t:"Das Porträt",a:()=>inR("salon")&&fl("k4")&&!fl("rosAuf"),h:["Hélènes Porträt hängt nicht zufällig über dem Kamin.","Sieh dir das Porträt genauer an – mehr als einmal. Wohin blickt sie?","Porträt zweimal ansehen: Sie blickt auf die linke Rosette. Dann den Kamin drücken/benutzen → Fach mit Riechsalz und Hélènes Zettel."]},
+ {id:"bibuhr",t:"Die Kaminuhr",a:()=>inR("bibliothek")&&fl("k4")&&!fl("uhrBibAuf")&&hasI("helexemplar"),h:["Die Uhr auf dem Kaminsims steht still. Auf welche Stunde wartet dieses Haus?","Duclos und der Probenplan nennen die Uhrzeit, zu der der Fremde kommt.","Kaminuhr benutzen und auf zehn vor zwölf stellen → Notiz über die Hauptsicherung K5."]});
+
+/* Logik-Prüfung: "Maske" heißt im Inventar "halbmaske" */
+for(const r of Object.keys(ACT)){ const A=ACT[r]; if(A&&A["give:diener:maske"]&&!A["give:diener:halbmaske"]) A["give:diener:halbmaske"]=A["give:diener:maske"]; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen

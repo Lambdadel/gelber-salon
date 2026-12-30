@@ -190,6 +190,8 @@ table([['Ort','Was es dort gibt'],
  ['Dachboden','Leiter am Flurende. Werkzeugtaschen „L. ROUX“; die <b>Bauzeichnungen</b> zeigen Sicherungsraum, Falltür und den Tunnel hinter dem Weinkeller.'],
  ['Kellergang','Türen: Probebühne (Regiebuch: „Er kam von selbst“), <b>Kulissenlager</b>, <b>Sicherungsraum</b>, Weinkeller (Gitter: Kellerschlüssel, Haarnadel oder von innen), Gang zur Unterbühne.'],
  ['Kulissenlager+','Die <b>Requisitentruhe</b> öffnen: Programmheft von 1895. Den <b>Seilzug</b> neben der Leiter benutzen: Die Thronsaal-Leinwand rollt sich hoch, dahinter eine Nische mit Luciens Werkzeugtasche → <b>Kneifzange</b> (schneidet die Bombendrähte genauso wie die Schminkschere) und sein Zettel über die Kiste.'],
+ ['Salon (Kaminrosette)','Hélènes <b>Porträt</b> zweimal ansehen: Sie blickt auf die linke Rosette am Kaminsims. Dann den <b>Kamin</b> drücken oder benutzen → Fach mit Riechsalz und Hélènes Zettel („Nimm ihm das Buch“).'],
+ ['Bibliothek (Kaminuhr)','Die <b>Kaminuhr</b> benutzen und auf <b>zehn vor zwölf</b> stellen (die Stunde des Fremden) → Notiz über die Hauptsicherung K5.'],
  ['Galerie (Parkett)','Aus dem <b>Fenster</b> sehen – beim Zurücktreten knarrt das Parkett. Inschrift am Diptychon: „dem Licht zu Füßen“. <b>Brieföffner</b>, Brecheisen oder Schere auf das <b>Parkett</b> benutzen → Riechsalz und Hélènes Zettel („Neun Schritte von der Tür bis zur Bühne“).'],
  ['Kulissenlager','Zwei tote Bühnenarbeiter: Lucien sitzt vor den Kisten, Jacques liegt auf dem Boden. Lucien Roux’ Jacke durchsuchen → <b>Mitgliedsbuch</b> mit Foto: Colettes Bruder. Das Buch Colette <b>geben</b> → sie vertraut dir sofort (leichteres Überreden bei Louis).']],[38*mm,127*mm])
 h2('Wortgefecht und Zitat-Duell')
