@@ -46,7 +46,7 @@ S.append(Paragraph('Komplettlösung zum Point-&amp;-Click-Adventure',ParagraphSt
 S.append(Spacer(1,14))
 if os.path.exists(tb): S.append(Image(tb,width=160*mm,height=100*mm))
 S.append(Spacer(1,14))
-S.append(Paragraph(f'Stand: {datetime.date.today().strftime("%d.%m.%Y")} · enthält London, Paris, Kapitel 1–9 und alle 7 Enden',ParagraphStyle('t3',parent=P,alignment=1)))
+S.append(Paragraph(f'Stand: {datetime.date.today().strftime("%d.%m.%Y")} · enthält London, Paris, Kapitel 1–9 und alle Enden',ParagraphStyle('t3',parent=P,alignment=1)))
 S.append(PageBreak())
 
 h1('Bedienung')
@@ -224,6 +224,8 @@ bullets(['<b>Kamera anzünden</b> (Feuer auf die Kamera, Glück): Der Nitrofilm 
  '<b>Loge</b>: nur über Adlers Fürsprache oder nach dem Kamerabrand. Vautrin erst den <b>Ehering</b>, dann <b>Hélènes Tagebuch</b> oder <b>Hélènes Brief</b> zeigen → er lässt selbst den Vorhang fallen (Ende 3).',
  'Saal verlassen: bis 23:30 frei; danach nur mit Henris Schlüssel, als Morrow mit Gewalt oder durch die Falltür.'])
 h1('Alle Enden')
+p('<b>Eigene Enden:</b> Jede der fünf Figuren hat ein eigenes gutes Ende. Erreicht man einen der guten Ausgänge (Vorhang fällt, Hélène, Flucht, Nach London), endet die Geschichte mit dem Epilog dieser Figur: Hale „Die letzte Seite“, Marchand „Die letzte Vorstellung“, Morrow „Motor läuft“, Albers „Befund“, Ashby „Das letzte Bild“. Die Niederlagen (Asche und Ruinen, Der zweite Akt, Dunkelheit) sind für alle möglich.')
+p('<b>Bonus-Ende – Carcosa:</b> Es gibt acht reguläre Enden (fünf eigene, drei Niederlagen). Wer alle fünf eigenen Enden gesehen hat, findet im Titelmenü den Punkt „✦ Der zweite Akt ✦“.')
 table([['Nr.','Titel','So erreicht man es'],
  ['1','Der Vorhang fällt','Licht aus, verstecken, Manuskript im Souffleurkasten <b>verbrennen</b>.'],
  ['2','Asche und Ruinen','Die Bombe nicht entschärfen; um 23:35 explodiert sie. Wer im Weinkeller ist, überlebt.'],
