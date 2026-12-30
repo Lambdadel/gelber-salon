@@ -6168,6 +6168,7 @@ const NEU=[
  ["Masken vor dem Theater","Kapitel 9: Diener gibt die Masken an der Theatertür aus",async()=>{ await neuBase(5); ST.flags._k6go=1; ST.time=180; await neuGo("theatergang",[270,104],"front"); await k6Start(); }],
  ["Theatergang (neu)","Wendeltreppe jetzt im Bogen der Rückwand, Boden frei",async()=>{ await neuBase(5); await neuGo("theatergang",[160,120],"back"); }],
  ["Speicherplätze","3 feste Plätze (im Testfeld wird nichts gespeichert – im echten Spiel über Menü/F5 und „Spielstand laden“ im Titel)",async()=>{ await neuBase(4); await neuGo("halle",[160,138],"back"); slotOpen("save","play"); }],
+ ["Buchrätsel in der Mappe","Laden: Févriers Umschlag nehmen → Regeln stehen in der Hinweismappe (N)",async()=>{ await neuBase(3); ST.flags.ladenOffen=1; await neuGo("laden"); }],
  ["Film: Ankunft","Zwischensequenz an der Auffahrt",()=>neuCine("ankunft","Das Tor öffnet sich, bevor der Wagen hält.",6,"auffahrt")],
  ["Film: Treppe","Vautrin auf der Treppe",()=>neuCine("treppe","An seiner Hand glänzt ein Ring mit einem gelben Stein.",6,"vautrin")],
  ["Film: Chartres","Halt im Nebel",()=>neuCine("chartres2","Ein Ruck. Draußen ein Schild im Nebel.",6)],
@@ -6246,6 +6247,14 @@ async function slotClick(){ if(mouse.y>=174){ mode=SLOT_RET; SLOT_ASK=-1; return
    const sway=Math.round(Math.sin(t*0.7*unruhig+seed)*0.6), hop=(Math.floor((t*unruhig)%4.1)>3?1:0);
    const x0=a.x, y0=a.y; a.x=x0+sway; a.y=y0-hop; try{ return _da(a,id,now); } finally{ a.x=x0; a.y=y0; } }
   return _da(a,id,now); }; }
+
+/* Buchrätsel: Févriers Regeln landen in der Hinweismappe */
+const REGAL_NOTE="Févriers Zettel (Lücke im Regal, Laden): 1. Der blaue Band beginnt die Reihe ganz links. 2. Der rote steht unmittelbar neben dem blauen. 3. Chambers folgt direkt rechts auf Poe. 4. Nerval steht irgendwo rechts von Chambers. 5. Der braune Band lehnt an einer der Seitenwände. – „Dann sprechen die Rücken.“";
+function regalNote(){ if(ST&&ST.inv&&(ST.inv.includes("zettel")||ST.flags.zettel)&&!ST.flags.regalOk) note(REGAL_NOTE); }
+{ const zn=zettelNehmen; zettelNehmen=async function(){ await zn.apply(this,arguments); regalNote(); };
+  const ro=regalOeffnen; regalOeffnen=async function(){ regalNote(); return ro.apply(this,arguments); };
+  const ld=load; load=async function(){ const r=await ld.apply(this,arguments); try{ regalNote(); }catch(_){} return r; };
+  const sl=slotLoad; slotLoad=async function(){ const r=await sl.apply(this,arguments); try{ regalNote(); }catch(_){} return r; }; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
