@@ -57,7 +57,7 @@ table([['Aktion','So geht es'],
  ['Hervorheben','H oder Tab gedrückt halten: alle benutzbaren Objekte und Ausgänge werden beschriftet.'],
  ['Hinweismappe','Taste N oder „Mappe“ oben in der Leiste: alle gefundenen Hinweise.'],
  ['Charakterbogen','Taste C oder Menü: alle Fertigkeitswerte der Figur (auch bei der Figurenwahl über „Werte“).'],
- ['Optionen','„Optionen“ oben in der Leiste: Musik, Lautstärke, Sprachausgabe, Textgeschwindigkeit, Speichern.'],
+ ['Optionen','„Optionen“ oben in der Leiste: Musik, Lautstärke, Sprachausgabe, Textgeschwindigkeit (langsam, normal, schnell oder <b>nur per Klick</b> – dann bleibt jeder Text stehen, bis man klickt oder die Leertaste drückt), Speichern.'],
  ['Text weiter','Klick oder Leertaste.']],[45*mm,120*mm])
 p('Viele Handlungen hängen von Fertigkeitswürfen ab (oben im Bild eingeblendet). Misslingt ein Wurf, gibt es fast immer einen zweiten Weg; die Lösung nennt beide. Die fünf Figuren haben unterschiedliche Stärken: <b>Hale</b> (Bibliotheksnutzung, Latein), <b>Marchand</b> (Gesang, Charme), <b>Morrow</b> (Mechanik, Faustkampf, Feuerzeug), <b>Albers</b> (Medizin, Psychologie) und <b>Ashby</b> (Malerei, Verborgenes erkennen).')
 
@@ -119,7 +119,7 @@ steps(['Über den Stadtplan ins <b>Café La Rotonde</b> (Montparnasse). Die <b>S
 steps(['<b>Koffer in der Kammer</b> (Zahlenschloss): In Zimmer 1 steckt in Ninons Ballettschuh der Zettel „unsere Nacht – erst der Tag, dann der Monat“. Madame Boissard nennt die Nacht zum <b>21. Juni</b> → Rädchen auf <b>2 – 1 – 6</b>. Im Koffer: <b>Ninons Rollenheft</b> (Hinweis: Der Souffleur lässt das Buch nur los, wenn das Licht ausgeht).'])
 n('Das Foto kann man im Theater einem der Blassen zeigen (Gib/Benutze): Paul Ressac reagiert für einen Moment.')
 h2('Optional: Lutetia, Préfecture, Bibliothèque nationale, Charenton')
-steps(['<b>Hotel Lutetia</b> (Stadtplan): Mit <b>Adler</b> reden (egal welche Frage). Das Telefon klingelt, Adler eilt in die Halle – man bleibt allein im Zimmer.',
+steps(['<b>Hotel Lutetia</b> (Stadtplan): Solange Adler zusieht, gibt er Tuch und Filmdose nicht her. <b>Ablenken:</b> Mit Adler reden → „(Ablenken) Ist das unten auf dem Boulevard nicht Oberle?“ – er geht zur Balkontür und dreht einem den Rücken zu. Jetzt schnell das <b>Tuch</b> vom Gestell ziehen und die <b>Filmdose</b> (eigener Gegenstand auf dem unteren Brett) nehmen; nach kurzer Zeit kommt er zurück. <b>Alternativ:</b> normal mit ihm reden – dann klingelt das Telefon und Adler eilt in die Halle.',
  'Das <b>Tuch</b> vom Gestell ziehen (Animation): ein Projektor. Projektor <b>benutzen</b> → Adlers Probefilm an der Wand: neun Gestalten (Stabilitätsverlust). Die <b>Filmdose</b> vom unteren Brett nehmen. Papiere auf dem Schreibtisch lesen.',
  'Die Filmdose Adler geben (im Hotel oder in der Villa) → <b>Handel: freies Geleit</b> (Alternative zum Telegramm). Wer sie mit dem Feuerzeug verbrennt, verliert diesen Handel.',
  '<b>Préfecture de Police</b>: Inspecteur <b>Lavergne</b> überzeugen – am sichersten mit <b>Barlows Empfehlung</b> (aus London), alternativ das <b>Foto der drei</b> zeigen oder Überzeugen-Probe. Man erhält den <b>Passierschein</b>.',
