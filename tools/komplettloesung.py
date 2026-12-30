@@ -61,6 +61,9 @@ table([['Aktion','So geht es'],
  ['Text weiter','Klick oder Leertaste.']],[45*mm,120*mm])
 p('Viele Handlungen hängen von Fertigkeitswürfen ab (oben im Bild eingeblendet). Misslingt ein Wurf, gibt es fast immer einen zweiten Weg; die Lösung nennt beide. Die fünf Figuren haben unterschiedliche Stärken: <b>Hale</b> (Bibliotheksnutzung, Latein), <b>Marchand</b> (Gesang, Charme), <b>Morrow</b> (Mechanik, Faustkampf, Feuerzeug), <b>Albers</b> (Medizin, Psychologie) und <b>Ashby</b> (Malerei, Verborgenes erkennen).')
 
+p('<b>Hinweis-Menü:</b> Wer feststeckt, öffnet oben rechts die kleine <b>Laterne</b> (oder Taste <b>L</b>, oder im Menü „Hinweise“). Das Spiel erkennt, wo man gerade ist, und bietet drei versiegelte Briefe an: <b>Wink</b>, <b>Hinweis</b> und <b>Lösung</b> – jeder öffnet sich erst nach dem vorigen.')
+p('<b>Erkenntnisse:</b> Für clevere oder alternative Lösungen gibt es Erkenntnis-Punkte (Anzeige im Charakterbogen, Taste C). Mit fünf Figuren lohnt sich das Wiederspielen.')
+p('<b>Lesen als Versuchung:</b> Die halb verbrannten Seiten aus Oxford lassen sich <b>benutzen</b> (weiterlesen). Jede der drei Stellen kostet mehr Stabilität (1, 2, 3) – aber nur wer sie kennt, kann Vautrin im Salon mit dem Stück antworten.')
 h1('Kapitel 1 · London')
 h2('Reform Club')
 steps(['Mit <b>Pembroke</b> reden: „Wie ist er gestorben?“, „Woran hat Henry gearbeitet?“ und <b>„Was soll ich für Sie tun?“</b> – erst dann kann man gehen. Man bekommt den Schlüssel zu Henrys Wohnung.',
@@ -178,16 +181,21 @@ steps(['Salon: Die <b>Palme</b> nehmen/benutzen → in der Erde steckt das <b>Me
 h2('Wirtschaftsflügel, Obergeschoss und Keller')
 p('Die linke Tür der Halle führt in die <b>Küche</b>. Mit <b>K</b> (oder „◈ Karte“ oben) öffnet sich in der Villa eine Übersichtskarte mit Erdgeschoss, Obergeschoss und Keller; besuchte Räume sind beschriftet.')
 table([['Ort','Was es dort gibt'],
- ['Küche','Bis 22:00 ist der <b>Koch</b> da. Ihm ein Glas <b>Champagner</b> geben lenkt ihn ab; sonst Verborgen bleiben/Fingerfertigkeit. <b>Schlüsselbrett</b>: Kellerschlüssel „CAVE“. Acht unberührte Tabletts für die Schauspieler. Die <b>Wendeltreppe</b> führt hinunter in den Keller und hinauf ins Obergeschoss (erst ab Kapitel 4).'],
+ ['Küche','Bis 22:00 ist der <b>Koch</b> da. Ihm ein Glas <b>Champagner</b> geben lenkt ihn ab; <b>oder</b> im Salon am <b>Klingelzug</b> (rote Samtkordel zwischen Fenster und Regal) ziehen – dann muss der Koch hinauf, die Küche ist eine Weile leer (der Koch verrät das selbst, wenn man ihn nach dem Feierabend fragt); sonst Verborgen bleiben/Fingerfertigkeit. <b>Schlüsselbrett</b>: Kellerschlüssel „CAVE“. Acht unberührte Tabletts für die Schauspieler. Die <b>Wendeltreppe</b> führt hinunter in den Keller und hinauf ins Obergeschoss (erst ab Kapitel 4).'],
  ['Garage','Durch die linke Küchentür. <b>Kartentisch</b>: „Motoren um Mitternacht“. In Adlers Wagen der <b>Filmkoffer</b>: Streichholz/Feuerzeug darauf benutzen verbrennt die Probenfilme; Schere auf den Wagen = Zündkabel durch (Mechanische Reparaturen).'],
  ['Galerieflur (OG)','Das <b>verhängte Bild</b> abnehmen: Hochzeitsfoto, Schild „S. & H. · 14 · V · 1901“ (der Tresorcode!). Hinter der gelben Tür singt es.'],
  ['Vautrins Zimmer','Fotowand (eine Gestalt zu viel). <b>Nachttisch</b> öffnen: Schlüssel mit gelbem Band. <b>Bild am Kopfende</b>: Wandtresor – „Der Tag, an dem sie Ja sagte“ → <b>14 – 5 – 1</b> → <b>Totenschein</b>.'],
- ['Hélènes Zimmer','Mit dem gelben Schlüssel (oder Haarnadel). <b>Frisiertisch</b> öffnen (Verborgenes erkennen, mehrfach möglich) → <b>Hélènes Brief</b>: „Folge mir nicht.“ Er wirkt in der Loge wie das Tagebuch. Spiegel aufdecken und Klavier spielen kosten Stabilität.'],
+ ['Hélènes Zimmer','Mit dem gelben Schlüssel (oder Haarnadel). <b>Frisiertisch</b> öffnen (Verborgenes erkennen, mehrfach möglich – <b>mit Hélènes Tagebuch</b> im Gepäck klappt es sofort: „erst anheben, dann ziehen“) → <b>Hélènes Brief</b>: „Folge mir nicht.“ Er wirkt in der Loge wie das Tagebuch. Spiegel aufdecken und Klavier spielen kosten Stabilität.'],
  ['Gästezimmer / Bad','Madame Duclos’ Briefe „Bald, Henri. Am Samstag.“ · Die Wanne ohne Boden, der Spiegel: „Folge ihm nicht.“'],
  ['Dachboden','Leiter am Flurende. Werkzeugtaschen „L. ROUX“; die <b>Bauzeichnungen</b> zeigen Sicherungsraum, Falltür und den Tunnel hinter dem Weinkeller.'],
  ['Kellergang','Türen: Probebühne (Regiebuch: „Er kam von selbst“), <b>Kulissenlager</b>, <b>Sicherungsraum</b>, Weinkeller (Gitter: Kellerschlüssel, Haarnadel oder von innen), Gang zur Unterbühne.'],
  ['Kulissenlager+','Die <b>Requisitentruhe</b> öffnen: Programmheft von 1895. Den <b>Seilzug</b> neben der Leiter benutzen: Die Thronsaal-Leinwand rollt sich hoch, dahinter eine Nische mit Luciens Werkzeugtasche → <b>Kneifzange</b> (schneidet die Bombendrähte genauso wie die Schminkschere) und sein Zettel über die Kiste.'],
  ['Kulissenlager','Zwei tote Bühnenarbeiter. Lucien Roux’ Jacke durchsuchen → <b>Mitgliedsbuch</b> mit Foto: Colettes Bruder. Das Buch Colette <b>geben</b> → sie vertraut dir sofort (leichteres Überreden bei Louis).']],[38*mm,127*mm])
+h2('Wortgefecht und Zitat-Duell')
+steps(['<b>Wintergarten – Anatole Brun:</b> Nach dem ersten Gespräch bietet er ein <b>Wortgefecht</b> an. Er spottet, man antwortet. Drei Treffer gewinnen, zwei Fehler verlieren. Wer verliert, lernt die richtige Antwort – beim nächsten Mal steht sie zur Wahl.',
+ 'Die Paare: Rahmen → „Und Sie wie jemand, der sie nach dem Preis malt.“ · englischer Sommer → „Immerhin regnet es bei mir nicht ins Atelier.“ · Pinselstrich ohne Farbe → „Dafür trocknen sie schneller als Ihre.“ · Teich klüger → „Dann sollten Sie aufhören, mit ihm zu reden.“ · Hunde mit Gespür für Farbe → „Kein Wunder, dass Sie sie so gern malen.“ · Paris war schöner → „Paris war auch schöner, bevor Sie es gezeichnet haben.“',
+ 'Sieg: Brun verrät, dass auf dem Grund des Teichs etwas Goldenes liegt (Hinweis auf den Ehering), Stabilität +2.',
+ '<b>Salon – Vautrin:</b> Wer die Seiten gelesen hat, kann ihn mit dem Stück ansprechen. Er beginnt, man vollendet: „… die Zwillingssonnen sinken in den See.“ · „… doch seltsamer noch ist das verlorene Carcosa.“ · „Ich trage keine Maske.“ Zwei richtige Antworten: erste Reihe und ein Hinweis auf 23:50.'])
 h1('Kapitel 8 · Der Wintergarten (22:40–23:00)')
 bullets(['Madame Duclos steht im Teich und wird herausgeholt. Mit ihr reden: Um 23:50 erscheint der Fremde, und der <b>Souffleur lässt das Buch nur los, wenn das Licht ausgeht</b>.',
  'Adler (falls in Kapitel 5 der Handel steht) verrät den Fluchtweg und lässt dich später in die <b>Loge</b>.',
