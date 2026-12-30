@@ -378,6 +378,24 @@
   ]
  },
  {
+  "id": "rosette",
+  "t": "Das Porträt",
+  "h": [
+   "Hélènes Porträt hängt nicht zufällig über dem Kamin.",
+   "Sieh dir das Porträt genauer an – mehr als einmal. Wohin blickt sie?",
+   "Porträt zweimal ansehen: Sie blickt auf die linke Rosette. Dann den Kamin drücken/benutzen → Fach mit Riechsalz und Hélènes Zettel."
+  ]
+ },
+ {
+  "id": "bibuhr",
+  "t": "Die Kaminuhr",
+  "h": [
+   "Die Uhr auf dem Kaminsims steht still. Auf welche Stunde wartet dieses Haus?",
+   "Duclos und der Probenplan nennen die Uhrzeit, zu der der Fremde kommt.",
+   "Kaminuhr benutzen und auf zehn vor zwölf stellen → Notiz über die Hauptsicherung K5."
+  ]
+ },
+ {
   "id": "koch",
   "t": "Der Kellerschlüssel",
   "h": [
