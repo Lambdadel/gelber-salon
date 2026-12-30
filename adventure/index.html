@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310022"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310028"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -6170,6 +6170,7 @@ const NEU=[
  ["Wahnsinn: Halle","Halle bei niedriger Stabilität",async()=>{ await neuBase(4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo("halle",[160,138],"back"); }],
  ["Wahnsinn: Galerie","Galerie bei niedriger Stabilität",async()=>{ await neuBase(4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo("galerie",[300,128],"left"); }],
  ["Wahnsinn: Villa-Räume","Jeder Klick: nächster Villa-Raum bei niedriger Stabilität (dauerhaft verändert)",async()=>{ const L=[["speise","back"],["auffahrt","back"],["vtheater","back"],["arbeitszimmer","back"],["kueche","back"],["garage","back"],["og_flur","back"],["og_vautrin","back"],["og_helene","back"],["og_gast","back"],["og_bad","back"],["og_dach","back"],["kellergang","back"],["probebuehne","back"],["kulissenlager","back"],["sicherungen","back"],["theatergang","back"],["garderobe","back"],["unterbuehne","back"],["weinkeller","back"]]; window._vilI=((window._vilI??-1)+1)%L.length; const [r,f]=L[window._vilI]; await neuBase(5); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo(r,null,f); }],
+ ["Der Fremde im Fenster","Erscheint sofort im Fenster/Spiegel (Testfeld erzwingt ihn); Klick darauf lässt ihn verschwinden",async()=>{ const L=["club","zug","speise","og_gast","salon","rotonde"]; window._frI=((window._frI??-1)+1)%L.length; const r=L[window._frI]; await neuBase(r==="zug"?1:r==="club"?0:r==="rotonde"?3:4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); ST.flags._clubEntry=0; await neuGo(r,null,"back"); setTimeout(()=>fremdShow(performance.now()),900); }],
  ["Wahnsinn: Flackern","Außerhalb der Villa: Stabilitätsverlust lässt das Bild flackern",async()=>{ await neuBase(2); await neuGo("halle",[160,138],"back"); await sanity(1); }],
  ["Leerlauf-Animationen","Alle Figuren mit eigenen Posen nebeneinander",async()=>{ await neuBase(4); await neuGo("halle",[40,140],"right"); neuFiguren(); }],
  ["Masken vor dem Theater","Kapitel 9: Diener gibt die Masken an der Theatertür aus",async()=>{ await neuBase(5); ST.flags._k6go=1; ST.time=180; await neuGo("theatergang",[270,104],"front"); await k6Start(); }],
@@ -6323,6 +6324,27 @@ for(const [k,sq] of Object.entries(IDLE_ANIM)) IDLE_T[k]=sq.reduce((a,b)=>a+b[1]
    H("vzitat","Vautrin und das Stück",()=>inR("salon")&&!fl("vZitat")&&(fl("frag1")||fl("frag2")||fl("frag3")),["Vautrin liebt das Stück mehr als jeden Gast.","Du hast Seiten daraus gelesen – antworte ihm mit seinen eigenen Worten.","Mit Vautrin reden → „(Das Stück zitieren)“. Er beginnt eine Zeile, du wählst die passende Fortsetzung (die Zeilen stehen auf den gelesenen Seiten). Belohnung: der Hinweis auf 23:50."]),
    H("wendel","Der Weg nach unten",()=>inR("theatergang")&&fl("k5")&&!fl("_ubSeen"),["Unter jeder Bühne gibt es einen Raum, den das Publikum nie sieht.","Im Theatergang, zwischen Garderobentür und Plakat, führt ein schmaler Bogen nach unten.","Wendeltreppe (Bogen in der Rückwand des Theatergangs) benutzen → Unterbühne."]),
    H("masken","Die Masken",()=>inR("vtheater")&&fl("k6")&&!fl("spielEnde"),["Heute Abend tragen alle dasselbe Gesicht.","Ohne Maske fällst du auf, mit Maske gehörst du dazu – beides hat seinen Preis.","Halbmaske aufsetzen (Inventar → benutzen): Die Diener halten dich nicht mehr auf, aber die Maske zehrt an der Stabilität. Ohne Maske steigt die Aufmerksamkeit. Untersuchen zeigt das Gelbe Zeichen im Futter."])); }
+
+/* ================= Der Fremde in den Hintergründen =================
+   Bei gesunkener Stabilität taucht er kurz hinter Fenstern / in Spiegeln auf (dunkel, halb durchsichtig). Klick auf ihn: weg. */
+const FREMD_SPOTS={club:[[12,4,53,86]],ashcombe:[[137,6,193,58]],yard:[[173,6,257,84]],verlag:[[122,6,208,70]],oxford:[[204,6,311,84]],zug:[[104,8,200,60]],
+ rotonde:[[59,6,146,54]],prefecture:[[329,6,381,76]],charenton:[[124,6,161,40]],hinterzimmer:[[204,24,254,68]],gaite_zimmer:[[192,4,258,42]],lutetia:[[276,4,312,78]],
+ speise:[[360,4,388,56]],galerie:[[154,6,186,86]],arbeitszimmer:[[9,6,66,86]],og_vautrin:[[104,6,156,76]],og_helene:[[209,6,306,68]],og_gast:[[215,3,242,35],[112,6,178,78]],
+ og_bad:[[128,38,153,64]],kueche:[[97,17,123,57]],halle:[[145,16,175,48]],salon:[[12,6,66,104]],garderobe:[[104,10,296,66]]};
+const FR={next:0,t0:0,t1:0,spot:null,room:null};
+function fremdPlan(now){ FR.room=ST&&ST.room; FR.t1=0; const st=typeof wahnStufe==="function"?wahnStufe():0, s3=typeof STUFE==="function"?STUFE():0;
+  if(!FREMD_SPOTS[FR.room]||(st<1&&s3<3)){ FR.next=Infinity; return; }
+  const k=s3>=3?1:st>=2?0.6:0.35; FR.next=Math.random()<k?now+5000+Math.random()*14000:Infinity; }
+function fremdShow(now){ const L=FREMD_SPOTS[ST.room]; if(!L) return false; FR.spot=L[Math.floor(Math.random()*L.length)]; FR.t0=now; FR.t1=now+1900; FR.next=Infinity; return true; }
+function fremdDraw(now){ if(!ST||mode!=="play"||FR.room!==ST.room) return; if(!FR.t1&&now>=FR.next&&!busy&&!dlg) fremdShow(now); if(!FR.t1||now>FR.t1) { if(FR.t1&&now>FR.t1){ FR.t1=0; } return; }
+  const im=img("spr_fremder@100"); if(!im.complete||!im.width) return; const FW=Math.round(im.width/25), FH=im.height; const [x0,y0,x1,y1]=FR.spot, w=x1-x0, h=y1-y0;
+  const u=now-FR.t0, a=Math.min(1,u/320,(FR.t1-now)/420)*0.5; const fh=Math.min(h*1.35,110), fw=fh*FW/FH, fx=(x0+x1)/2-fw/2+Math.sin(u/900)*1.5, fy=y0+h*0.14;
+  g.save(); g.beginPath(); g.rect(x0,y0,w,h); g.clip(); g.globalAlpha=a; g.filter="brightness(0.45) contrast(1.2)"; g.drawImage(im,10*FW,0,FW,FH,fx,fy,fw,fh); g.restore(); }
+{ const R0=Object.values(ROOMS); const gr=gotoRoom; gotoRoom=async function(r,...a){ const res=await gr.call(this,r,...a); try{ fremdPlan(performance.now()); }catch(_){} return res; }; }
+{ const wf=wahnFx; wahnFx=function(now,RW){ try{ fremdDraw(now); }catch(_){} return wf(now,RW); }; }
+{ const _c=click; click=async function(right){ if(mode==="play"&&FR.t1&&performance.now()<FR.t1&&FR.spot&&!dlg){ const wx=mouse.x+camX, wy=mouse.y, [x0,y0,x1,y1]=FR.spot;
+    if(wx>=x0&&wx<=x1&&wy>=y0&&wy<=y1){ FR.t1=0; FR.next=Infinity; if(!busy){ busy=true; try{ if(!ST.flags._fremdGesehen){ ST.flags._fremdGesehen=1; await say(ME(),"Da – im Glas! … Nichts. Da war niemand."); await sanity(1); } else await say(ME(),line({default:"Schon wieder. Und wieder fort."})); } finally{ busy=false; } } return; } }
+  return _c(right); }; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
