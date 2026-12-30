@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612301619"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612301625"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -2974,7 +2974,7 @@ async function fremderSehen(){ if(blind()) return say(ME(),"Ich sehe ihn nicht. 
  await say(ME(),"Er steht einfach da. Und er wartet nicht auf mich. Er wartet auf Mitternacht."); if(erstmals("fremdLook")) await sanity(2); }
 async function blasse(){ if(STUFE()<2) return say(ME(),"Höflinge, kalkweiß geschminkt. Sie bewegen sich, als hätten sie das hier schon tausendmal gespielt. Vielleicht haben sie das."); return say(ME(),"Die Blassen stehen jetzt an der Bühnenkante. Sie sehen niemanden an. Aber wer zur Bühne will, kommt nicht an ihnen vorbei."); }
 async function zusehen(){ if(!ST.flags.k6||ST.flags.spielEnde) return say(ME(),"Ich setze mich nicht. Nicht jetzt.");
- await walkTo(241,128); await setzen(241,128,false); await say(ME(),line({hale:"Ich setze mich. Ich kenne den Text. Ich kenne ihn besser als ich sollte.",marchand:"Ich setze mich und höre zu. Diese Stimme … so möchte ich singen können. Gott bewahre.",morrow:"Ich setze mich. Wie im Graben: warten, bis es losgeht.",albers:"Ich setze mich und zähle meinen Puls. Er wird langsamer, wie bei allen hier.",ashby:"Ich setze mich. Die Farben auf der Bühne sind nicht von dieser Welt. Ich will sie malen. Ich will sie nie wieder sehen."}));
+ await walkTo(241,128); await setzen(ST.flags.reihe1?226:260,ST.flags.reihe1?126:114,false,"sitb"); await say(ME(),line({hale:"Ich setze mich. Ich kenne den Text. Ich kenne ihn besser als ich sollte.",marchand:"Ich setze mich und höre zu. Diese Stimme … so möchte ich singen können. Gott bewahre.",morrow:"Ich setze mich. Wie im Graben: warten, bis es losgeht.",albers:"Ich setze mich und zähle meinen Puls. Er wird langsamer, wie bei allen hier.",ashby:"Ich setze mich. Die Farben auf der Bühne sind nicht von dieser Welt. Ich will sie malen. Ich will sie nie wieder sehen."}));
  await tick(10); }
 async function falltuerSaal(){ const s=STUFE(), F=ST.flags;
  if(!F.k6) return say(ME(),"Der Vorhang ist zu."); if(F.spielEnde||F.dunkel) return say(ME(),"Im Dunkeln finde ich die Falltür nicht – und ich will nicht auf die Bühne, wo eben noch der See war.");
@@ -5964,13 +5964,20 @@ HINTS.splice(HINTS.length-1,0,{id:"parkett",t:"Das Parkett",a:()=>inR("galerie")
 }
 
 /* Hinsetzen: eigene Sitzpose je Figur (Zug, Theater); beim nächsten Gehen steht die Figur wieder auf */
-async function setzen(x,y,flip){ const m=actors.me; if(!m) return; await anim(250,p=>{ m.alpha=1-p*0.6; }); m.x=x; m.y=y; m.pose="sit"; m.poseFlip=!!flip; m.face=flip?"left":"right"; await anim(250,p=>{ m.alpha=0.4+p*0.6; }); m.alpha=1; }
-{ const wt=walkTo; walkTo=function(x,y){ const m=actors.me; if(m&&m.pose==="sit"){ m.pose=null; } return wt(x,y); }; }
+async function setzen(x,y,flip,pose){ const m=actors.me; if(!m) return; await anim(250,p=>{ m.alpha=1-p*0.6; }); m.x=x; m.y=y; m.pose=pose||"sit"; m.poseFlip=!!flip; m.face=pose==="sitb"?"back":flip?"left":"right"; await anim(250,p=>{ m.alpha=0.4+p*0.6; }); m.alpha=1; }
+{ const wt=walkTo; walkTo=function(x,y){ const m=actors.me; if(m&&(m.pose==="sit"||m.pose==="sitb")){ m.pose=null; } return wt(x,y); }; }
 
 /* Theater: der Mittelgang zur Bühne ist nicht einfach begehbar – erst im Dunkeln kommt man unbemerkt an Souffleurkasten und Bühne */
 { const R=ROOMS.vtheater; R.blocks=(R.blocks||[]).concat([{r:[226,88,256,121],when:()=>!ST.flags.dunkel}]);
   ["buehne","souffleur"].forEach(id=>{ const A=ACT.vtheater; if(!A) return; ["use","open","take","push","pull"].forEach(v=>{ const k=v+":"+id, f=A[k]; if(!f) return;
    A[k]=async(...a)=>{ if(!ST.flags.dunkel&&!ST.flags.spielEnde&&ST.flags.k6){ return say(ME(),line({morrow:"Einfach nach vorn marschieren, vor allen Leuten? Da kann ich mich auch gleich anmelden.",default:"Mitten in der Vorstellung zur Bühne laufen? Alle würden mich sehen. Nicht, solange das Licht brennt."})); } return f(...a); }; }); }); }
+
+WAHN.halle="halle_w";
+/* Theater: während der Vorstellung sitzt das Publikum (von hinten gesehen) */
+{ const R=ROOMS.vtheater, SITZ=["ellery","orlow","brun","castel","riviere"]; const pp=R.prep;
+  const setz=()=>{ if(!ST.flags.k6||ST.flags.spielEnde) return; SITZ.forEach(id=>{ const a=actors[id]; if(a&&!a.walking){ a.pose="sitb"; a.face="back"; a.poseFlip=false; } }); };
+  R.prep=function(){ pp&&pp.apply(this,arguments); setz(); };
+  const ve=R.enter; R.enter=async function(){ setz(); if(ve) await ve.apply(this,arguments); setz(); }; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
