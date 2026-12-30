@@ -215,7 +215,7 @@ steps(['Ab 23:15 bewacht <b>Petit Louis</b> die Kiste: „Colette will nicht, da
  'Kiste öffnen, die <b>Karte im Deckel</b> nehmen, mit der <b>Schminkschere</b> die Drähte schneiden.'])
 box('Karte: „Nie zuerst den roten. Der schwarze kommt immer zuletzt. Grün vor Gelb. Rot gleich nach Gelb.“ → Schwarz ist Nummer 4. Rot kann nicht 1 sein, Gelb auch nicht (Grün muss davor). Also <b>Grün 1</b>, dann Gelb, direkt danach Rot: <b>Grün – Gelb – Rot – Schwarz</b>. Jeder Fehler stellt den Wecker 10 Minuten vor.')
 h2('Das beste Ende: Licht aus, Manuskript verbrennen')
-steps(['Den Theatersaal betreten, die Halbmaske <b>aufsetzen</b> und im ersten Akt die Bühne benutzen: Mit Maske gleitet man unbemerkt durch die Falltür in die Unterbühne (oder gleich unten bleiben).',
+steps(['Vor der <b>Theatertür</b> im Theatergang reicht ein Diener jedem Gast eine Halbmaske. Sie <b>aufsetzen</b> (oder später im Inventar benutzen), dann im Theatersaal und im ersten Akt die Bühne benutzen: Mit Maske gleitet man unbemerkt durch die Falltür in die Unterbühne (oder gleich unten bleiben).',
  'Ein Feuer bereithalten (Feuerzeug, Streichhölzer oder brennende Kerze).',
  'In den <b>Sicherungsraum</b> am Kellergang gehen, den <b>Sicherungskasten</b> öffnen und, sobald das Stück läuft, die Bühnensicherung herausdrehen.',
  'Sofort <b>„Hinter die Kohlenkisten“</b> wählen: Der Souffleur kommt herein, findet die Sicherung nicht und wühlt in den Kisten.',
