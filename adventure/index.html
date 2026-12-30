@@ -26,7 +26,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612301848"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612301856"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -6237,6 +6237,13 @@ async function slotClick(){ if(mouse.y>=174){ mode=SLOT_RET; SLOT_ASK=-1; return
  else if(d){ await slotLoad(i); } }
 { const _c=click; click=async function(right){ if(mode==="slots") return slotClick(); return _c(right); }; }
 { const _set=localStorage.setItem; localStorage.setItem=(k,v)=>{ if(TEST&&/^gs-adv-slot/.test(k)) return; _set(k,v); }; }
+
+/* Theater: die echten Gäste im Saal bewegen sich wie das übrige Publikum (leichtes Wiegen, Zurechtrücken; im 2. Akt unruhiger) */
+{ const _da=drawActor; drawActor=function(a,id,now){ if(ST&&ST.room==="vtheater"&&typeof SAAL_ECHT!=="undefined"&&SAAL_ECHT[id]!=null&&a.face==="back"&&!a.walking&&!a.talk){
+   const seed=String(id).length*7+SAAL_ECHT[id]*3, t=now/1000+seed*0.37, unruhig=STUFE()>=2?1.8:1;
+   const sway=Math.round(Math.sin(t*0.7*unruhig+seed)*0.6), hop=(Math.floor((t*unruhig)%4.1)>3?1:0);
+   const x0=a.x, y0=a.y; a.x=x0+sway; a.y=y0-hop; try{ return _da(a,id,now); } finally{ a.x=x0; a.y=y0; } }
+  return _da(a,id,now); }; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
