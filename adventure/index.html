@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310545"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310650"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -1585,7 +1585,7 @@ async function click(right){
   if(vv==="use"||vv==="give"){ pending={verb:vv,obj:{item:it}}; return; }
   verb="walk"; return run(vv,null,{item:it,only:true}); }
  if(y>=SCN_H) return;
- if(pending&&pending.verb==="use"&&actors.me){ const m=actors.me, sc=roomScale(m.y), wx=x+camX; if(Math.abs(wx-m.x)<12*sc&&y<=m.y+2&&y>=m.y-96*sc){ const it=pending.obj.item; pending=null; verb="walk"; return run("use",null,{item:it,only:true}); } }
+ if(pending&&pending.verb==="use"&&actors.me){ const m=actors.me, sc=roomScale(m.y), wx=x+camX; if(Math.abs(wx-m.x)<12*sc&&y<=m.y+2&&y>=m.y-96*sc){ const it=pending.obj.item, hz=hotAt(x,y); if(!hz||hz.actor==="me"){ pending=null; verb="walk"; return run("use",null,{item:it,only:true}); } } }
  const h=hotAt(x,y);
  if(!h){ pending=null; verb="walk"; busy=true; const my=++actGen; try{ await walkPh(x+camX,y); } finally{ if(my===actGen){ busy=false; walkPhase=false; } } return; }
  if(pending){ return run(pending.verb,pending.obj,{hot:h}); }
@@ -1621,6 +1621,8 @@ async function run(v,first,second){
    if(!ok(tx,ty)){ const cand=[[a.x-sd*d,a.y+1],[a.x+sd*(d+10),a.y+1],[a.x-sd*(d+10),a.y+1],[a.x+sd*d,a.y+8],[a.x-sd*d,a.y+8],[a.x+sd*d,a.y-6],[a.x-sd*d,a.y-6]].filter(q=>ok(q[0],q[1])); if(cand.length){ cand.sort((p,q)=>Math.hypot(p[0]-m.x,p[1]-m.y)-Math.hypot(q[0]-m.x,q[1]-m.y)); [tx,ty]=cand[0]; } }
    if(!await walkPh(tx,ty)) return; setFace("me",tx<a.x?"right":"left"); }
   else if(target&&target.walk){ if(!await walkPh(target.walk[0],target.walk[1])) return; if(target.face) setFace("me",target.face); if(target.exit) ST.lastExit=target.walk[0]; }
+  // Passender Schlüssel in der Tasche: Öffnen/Benutzen an der Tür schließt gleich auf
+  if(!first&&target&&(v==="use"||v==="open")){ const sk=ST.inv.find(i=>/schl/.test(i)&&A["use:"+target.id+":"+i]); if(sk&&!(ST.room==="mouffetard"&&ST.flags.ladenOffen)) key="use:"+target.id+":"+sk; }
   const f=A[key]||(ACT.all&&ACT.all[key]); ST._ticked=0;
   if(f&&target&&!target.actor&&!target.exit&&["take","use","open","close","push","pull"].includes(v)) await gesture(target,v);
   if(f&&target&&NAV_E[ST.room]&&NAV_E[ST.room][target.id]) NAVT=performance.now();
