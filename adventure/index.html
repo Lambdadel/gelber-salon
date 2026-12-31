@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612311610"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612311720"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -282,12 +282,12 @@ ROOMS.auffahrt={bg:"auffahrt",music:"auffahrt",name:"Auffahrt der Villa Vautrin"
   {id:"riedel",n:"Butler",actor:"riedel",walk:[226,128],face:"right"},
   {id:"chauffeur",n:"Chauffeur",actor:"chauffeur",walk:[368,104],face:"right"}],
  enter:async()=>{
-  if(!ST.flags.intro){ ST.flags.intro=1; await narr("Saint-Cloud, Samstag, 17. Oktober 1925. Kurz vor acht."); await narr("Der Regen hat aufgehört. Im Hof stehen noch die Pfützen."); await say(ME(),line({hale:"Villa Vautrin. Ich habe sie mir … größer vorgestellt. Oder kleiner. Jedenfalls anders.",marchand:"Ein Abend wie gemacht für einen Auftritt. Nur weiß ich nicht, wer hier auftritt.",morrow:"Ich hab den Wagen am Tor stehen lassen. Für alle Fälle.",albers:"Puls hundertzehn. Das ist nur die Aufregung. Nur die Aufregung.",ashby:"Das Licht in den Fenstern … es hat die falsche Farbe."})); }
+  if(!ST.flags.intro){ ST.flags.intro=1; await narr("Saint-Cloud, Samstag, 17. Oktober 1925. Kurz vor acht."); await narr("Der Regen hat aufgehört. Im Hof stehen noch die Pfützen."); await narr("Über der Haustür, frisch in den Sandstein geschlagen, stehen drei Worte: „Nos sumus Carcosa.“"); await say(ME(),line({hale:"Villa Vautrin. Ich habe sie mir … größer vorgestellt. Oder kleiner. Jedenfalls anders.",marchand:"Ein Abend wie gemacht für einen Auftritt. Nur weiß ich nicht, wer hier auftritt.",morrow:"Ich hab den Wagen am Tor stehen lassen. Für alle Fälle.",albers:"Puls hundertzehn. Das ist nur die Aufregung. Nur die Aufregung.",ashby:"Das Licht in den Fenstern … es hat die falsche Farbe."})); }
  }};
 
 /* Handlungen in der Auffahrt.  key: "verb:hotspot" oder "verb:hotspot:item" */
 const ACT={auffahrt:{
- "look:tuer":()=>say(ME(),"Eine schwere Eichentür. Den Weg dorthin bewacht ein Butler, der aussieht, als sei er mit dem Haus geliefert worden."),
+ "look:tuer":()=>say(ME(),"Eine schwere Eichentür. Über dem Sturz steht in frischem Stein: „Nos sumus Carcosa.“ Den Weg dorthin bewacht ein Butler, der aussieht, als sei er mit dem Haus geliefert worden."),
  "open:tuer":async()=>{ if(ST.flags.einlass) return enterHouse(); await say("riedel","„Monsieur! Ihre Einladung, bitte. Hier am Tor.“"); },
  "look:fenster":()=>say(ME(),line({hale:"Hinter den Fenstern bewegen sich Schatten. Sie bewegen sich alle gleichzeitig.",marchand:"Kerzen. Hunderte. Jemand gibt sich große Mühe, dass alles nach 1880 aussieht.",morrow:"Zwei Mann am oberen Fenster. Wachen. Die rauchen nicht mal.",albers:"Alle Vorhänge zugezogen, bis auf einen. Dahinter steht jemand und schaut. Er blinzelt nicht.",ashby:"Die Fenster sind gelb. Nicht warmgelb. Gelb."})),
  "look:kuppel":()=>say(ME(),"Eine Glaskuppel über dem rechten Flügel. Ein Wintergarten, vermutlich. Etwas Großes und Grünes drückt sich von innen gegen das Glas."),
@@ -1509,7 +1509,7 @@ function chapClick(){ if(mouse.y>=182&&mouse.y<194){ mode="title"; return; } con
 async function startGame(ch){
  ST=JSON.parse(JSON.stringify(G0)); ST.endings=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]");
  ST.char=ch; ST.inv=CHARS[ch].start.slice(); ST.sta=CHARS[ch].sta; ST.flags={kennt:{},wissen:{ashcombe:1}}; if(ch==="ashby") ST.flags.kennt.brun=1; if(ch==="albers") ST.flags.kennt.castel=1;
- if(startAt&&startAt!=="prolog"){ Object.assign(ST.flags.wissen,{fevrier:1,finch:1}); "pike price hobbs barlow ainsworth finch".split(" ").forEach(k=>ST.flags.kennt[k]=1); }
+ if(startAt&&startAt!=="prolog"){ Object.assign(ST.flags.wissen,{fevrier:1,finch:1}); if(!["zug","kervys"].includes(startAt)) Object.assign(ST.flags.wissen,{helene:1,wiegenlied:1}); if(/^k\d/.test(startAt)) Object.assign(ST.flags.wissen,{probe:1,gaite:1,lutetia:1,sanatorium:1,claire:1,motto:1}); "pike price hobbs barlow ainsworth finch".split(" ").forEach(k=>ST.flags.kennt[k]=1); }
  if(startAt==="k5"||startAt==="k6"){ delete ST.flags.wissen; "adler oberle castel duclos brun riviere orlow ellery colette".split(" ").forEach(k=>ST.flags.kennt[k]=1); }
  if(startAt==="paris"){ ST.inv=ST.inv.filter(k=>k!=="einladung"&&k!=="schluessel"); ST.flags.clubIntro=1; await parisStart(); return; }
  if(startAt==="kervys"||startAt==="nachtzug"){ ST.inv=ST.inv.filter(k=>k!=="einladung"&&k!=="schluessel"); Object.assign(ST.flags,{clubIntro:1,sfIntro:1,sfDeckIntro:1,sfLadeIntro:1,sfFinch:1,sfEnde:1,sfCollinsWeg:1}); "collins alcott".split(" ").forEach(k=>{ if(KENN[k]) ST.flags.kennt[k]=1; });
@@ -2444,6 +2444,7 @@ async function talkFevrier(){ const F=ST.flags;
  if(!F.febVertraut){ const k=await choose([{t:"Ich summe nicht. Professor Pembroke schickt mich – wegen Henry Ashcombe.",k:"pem"},...(ST.inv.includes("brief")?[{t:"(Févriers Brief zeigen)",k:"brief",silent:1}]:[]),{t:"Beruhigen Sie sich, Monsieur. Ich will Ihnen helfen.",k:"ruhig"}]);
   if(k==="brief") return febBrief(); if(k==="ruhig"){ await say("fevrier","„Helfen! Das hat Henry auch gesagt. Und dann hat er gelesen.“ Er drückt sich tiefer in die Nische."); }
   F.febVertraut=1; await say("fevrier","„Pembroke …“ Er lässt den Winkelhaken sinken. „Dann ist Henry tot. Ich wusste es. Ich habe es gedruckt, bevor ich es wusste.“"); }
+ if(!F.febGesprochen) await say("fevrier","„Seit dem Sommer gibt es Proben, draußen in Saint-Cloud. Ich habe die Rollenbücher dafür gesetzt. Ich hätte die Lettern einschmelzen sollen.“");
  F.febGesprochen=1;
  while(true){ const o=[{t:"Was ist mit Henry passiert?",k:"henry"},{t:"Was drucken Sie hier unten?",k:"druck"},{t:"Wer ist M. Lambert?",k:"lambert"},{t:"Wer ist der Mann, der summt?",k:"summ"}];
   if(!F.tresorOffen) o.push({t:"Wie öffne ich Ihren Tresor?",k:"tresor"}); o.push({t:"Wer war bei Vautrins Proben dabei?",k:"proben"},{t:"Gibt es in Paris einen Polizisten, dem man trauen kann?",k:"flic"},{t:"Was ist 1896 im Œuvre wirklich passiert?",k:"1896"}); o.push({t:"Kommen Sie mit nach oben.",k:"mit"},{t:"Ich lasse Sie jetzt.",k:"bye"});
