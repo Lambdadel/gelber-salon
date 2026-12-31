@@ -36,7 +36,7 @@ Testfeld, 3 Speicherplätze, Wahnsinn-Bilder für alle Räume, Der Fremde in Fen
 
 ## Offen, nach Dringlichkeit
 1. **ERLEDIGT 31.12. (Finale umgebaut, wartet auf Max’ Test):** Bombe 0:15, Zeit im Saal in Takten (1 Takt = 5 Min.), Warnungen/Ticken ab 23:15, drei sichtbare Akte mit Aktwechsel-Szenen, Gegenlied mit Stufen und neuem Ende 8 „Das andere Lied“, Schlussakt bis 0:15.
-2. Theater: links fehlende Sitzreihen (neues Canva-Bild), Wahnsinnsbild des Saals unscharf, Orlows Theater-Posen (clap, clapb, sitb) im alten Stil. Vautrin/Adler sitzen seltsam in der Loge; viele gleiche Publikumsposen (Max 31.12.).
+2. **ERLEDIGT 31.12. (wartet auf Max’ Test):** Theater mit 12 Publikumsansichten, Stammgäste sichtbar, Vautrin/Adler sitzen in der Loge, neues Wahnsinnsbild, Orlow klatscht und sitzt im neuen Stil. Sitzreihen nachgezählt: links und rechts gleich viele. Dazu Villa-Karte (K) als Canva-Grundriss mit den Räumen des Spiels.
 3. Zwischensequenz Tor: Regen weg, Vautrins Anzug wie im Spiel. Colette zieht im Keller keine Waffe (Pose).
 4. Intro: echte Regentropfen (Canva) statt gemalter Striche, Regengeräusch nur außen/innen „Regen am Fenster“, Mann flackert beim Treppensteigen.
 5. Selbst gemalte Grafiken durch Canva ersetzen: Nische hinter dem Seilzug (Kulissenlager), Klingelzug im Salon, Hinweis-Symbol, Hinweisbriefe zurück zum ersten Entwurf (Canva MAHfJXeanQ8), Rest inventarisieren.

@@ -104,7 +104,7 @@ steps(['Mrs. Hobbs ansprechen – sie summt die Melodie.','Den <b>Mann in Grau</
 h1('Kapitel 2 · Die Überfahrt')
 p('Fähre und Nachtzug. Im Abteil sitzt der summende Mann. Mit ihm reden; Psychologie verrät, dass er jeden im Zug beobachtet. Danach <b>auf eine der Sitzbänke setzen</b> (Sitzbank benutzen) – die Figur schläft ein. Nach Chartres liegt auf dem Tischchen die gelbe <b>Theaterkarte (Reihe 9, Platz 9)</b> – mitnehmen, sie öffnet später die Villa. Hat man den Manschettenknopf, ihn dem Mann geben.')
 
-box('<b>Bedienung:</b> Karte, Hinweismappe, Optionen und Speichern liegen im <b>Menü</b>: Taste <b>Esc</b> oder das kleine <b>≡</b> ganz oben links. Direkt: N = Mappe, K = Villa-Karte, H/Tab = Hotspots zeigen, F5 = Speichern auf einem von <b>3 festen Speicherplätzen</b> (bleiben beim Neuladen und bei Spiel-Updates erhalten; Laden über das Menü oder „Spielstand laden“ im Titel).')
+box('<b>Bedienung:</b> Karte, Hinweismappe, Optionen und Speichern liegen im <b>Menü</b>: Taste <b>Esc</b> oder das kleine <b>≡</b> ganz oben links. Direkt: N = Mappe, K = Villa-Karte (Grundriss mit Erdgeschoss, Obergeschoss und Keller; noch nicht besuchte Räume liegen im Dunkeln, Treppen sind blau markiert), H/Tab = Hotspots zeigen, F5 = Speichern auf einem von <b>3 festen Speicherplätzen</b> (bleiben beim Neuladen und bei Spiel-Updates erhalten; Laden über das Menü oder „Spielstand laden“ im Titel).')
 h1('Kapitel 3 · Paris – Le Chat Noir')
 h2('Rue Mouffetard: in den Laden kommen')
 steps(['Mit <b>Madame Picard</b> (Fischstand) reden: „Gibt es einen Zweitschlüssel?“ – unter dem Blumentopf, aber die Katze Mephisto sitzt daneben.',
