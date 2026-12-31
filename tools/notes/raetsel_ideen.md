@@ -2,7 +2,7 @@
 Bestehend: ~14 Mini-Puzzles (Schlösser/Scheiben/Schubladen/Bücher/Töne/Sicherungen/Spiegelschrift), ~70 Skill-Proben.
 A Salon-Duell (Dialog als Waffe, MI1)          – Kap. 5 Salon, Gegner Brun/Adler; Antworten in London/Paris sammeln. Aufwand M, 0 Canva
 B Zitat-Duell mit Vautrin (MI1 + Lesen als Versuchung) – Kap. 9, Fortsetzungen aus Stück-Seiten, kostet STA. M, 0 Canva
-C Drei Schlüssel zur Unterbühne (parallele Ketten, MI2) – Kap. 7/8: Textbuch (Bibliothek), Bühnenschlüssel (Küche/Koch), Kostüm (Garderobe), beliebige Reihenfolge. L, 2-3 Canva
+C Drei Schlüssel zur Unterbühne (parallele Ketten, MI2) – Kap. 7/8: Textbuch (Bibliothek), Bühnenschlüssel (Küche/Koch), Kostüm (Garderobe), beliebige Reihenfolge. L, 2-3 Canva — VERWORFEN 31.12. (siehe PENDING)
 D Hélènes Tagebuch als Code (Grail Diary, Indy 3) – Daten/Skizze im Tagebuch = Kombination für Schloss in og_helene. S, 0-1 Canva
 E Livree-Verkleidung (Kostüme Brunwald, Indy 3) – Diener-Livree aus Garderobe -> Personalbereiche frei; Riedel erkennt einen, außer … S-M, 1 Canva/Figur (5)
 F Koch-Routine + Ablenkung (Echtzeit/NPC-Routine, MI1) – Klingelbrett aus Salon läuten -> Koch weg -> Küche frei. S, 0 Canva
