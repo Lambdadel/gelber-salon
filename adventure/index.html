@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612311300"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612311320"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -1508,7 +1508,7 @@ function drawChap(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); txt(
 function chapClick(){ if(mouse.y>=182&&mouse.y<194){ mode="title"; return; } const b=chapBoxes.find(([k,x,y])=>mouse.y>=y&&mouse.y<y+28&&mouse.x>x&&mouse.x<x+148); if(b){ startAt=b[0]; mode="select"; } }
 async function startGame(ch){
  ST=JSON.parse(JSON.stringify(G0)); ST.endings=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]");
- ST.char=ch; ST.inv=CHARS[ch].start.slice(); ST.sta=CHARS[ch].sta; ST.flags={};
+ ST.char=ch; ST.inv=CHARS[ch].start.slice(); ST.sta=CHARS[ch].sta; ST.flags={kennt:{}}; if(startAt==="k5"||startAt==="k6") "adler oberle castel duclos brun riviere orlow ellery colette".split(" ").forEach(k=>ST.flags.kennt[k]=1);
  if(startAt==="paris"){ ST.inv=ST.inv.filter(k=>k!=="einladung"&&k!=="schluessel"); ST.flags.clubIntro=1; await parisStart(); return; }
  if(startAt==="zug"){ ST.inv=ST.inv.filter(k=>k!=="einladung"); ST.flags.clubIntro=1; await travel(); return; }
  if(startAt==="k1"){ await gotoRoom("auffahrt",[225,138],"back"); return; }
@@ -5332,7 +5332,7 @@ const HD_HAS=new Set(window.HD_LIST||[]);
 function drawTalkHead(now){ if(!talkText||talkText.who==="narr"||OPT.heads===0||mode!=="play") return; let a=actors[talkText.who]; if(!a||!a.spr){ const sp={biblio:"bibliothekarin",henri:"leib",leib2:"leib",souff:"souffleur"}[talkText.who]||talkText.who; if(!HD_HAS.has(sp)) return; a={spr:sp,x:a?a.x:240,col:a&&a.col}; }
  if(HD_HAS.has(a.spr)){ const i0=img("hd_"+a.spr+"_0"), i1=img("hd_"+a.spr+"_1"); if(i0.complete&&i0.width){ const B=46, sx=a.x-Math.round(camX), bx=sx>160?3:W-B-3, by=12;
    const el=now-talkText.start, ph=Math.floor(el/110), speaking=el<talkText.text.length*45*(OPT.txt||1)&&!(curAudio&&curAudio.paused&&audioOn);
-   const ch=talkText.text[Math.min(talkText.text.length-1,Math.floor(el/45))]||" "; const open=speaking&&!/[ .,;:!?…–]/.test(ch)&&(ph*7919%5)>1;
+   const cz=45*(OPT.txt||1), ci=Math.min(talkText.text.length-1,Math.floor(el/cz)), ch=talkText.text[ci]||" ", vor=talkText.text[Math.max(0,ci-1)]||" "; const pause=/[.,;:!?…–]/.test(ch)||(ch===" "&&/[.,;:!?…–]/.test(vor)); const open=speaking&&!pause&&(el%200)<120; // gleichmäßiger Sprechtakt, Pause an Satzzeichen
    g.fillStyle="rgba(10,8,14,.92)"; g.fillRect(px(bx),px(by),px(B),px(B)); g.strokeStyle=a.col||"#e8d8a0"; g.lineWidth=S; g.strokeRect(px(bx)+S/2,px(by)+S/2,px(B)-S,px(B)-S);
    g.save(); g.imageSmoothingEnabled=false; const flip=sx>160; if(flip){ g.translate(px(bx+2)*2+px(B-4),0); g.scale(-1,1); }
    g.drawImage(open&&i1.complete?i1:i0,px(bx+2),px(by+2),px(B-4),px(B-4)); g.restore(); return; } }
@@ -5950,7 +5950,7 @@ function hintClick(){ const h=HINT_CUR, X=26,Y=14,Hh=150; if(!h){ HINT_OPEN=fals
 { const dm=drawMenu; drawMenu=function(){ dm(); drawLaterne(); }; const dh=drawMenuHint; drawMenuHint=function(){ if(!HINT_OPEN) dh(); drawHints(performance.now()); }; }
 /* Laterne und Bonuswürfel liegen unten in der Leiste zwischen den Inventarpfeilen, nicht mehr über dem Spielbild */
 const LAT_X=172, LAT_Y=162, LAT_IN=()=>mouse.x>=172&&mouse.x<186&&mouse.y>=162&&mouse.y<176;
-{ const ck=click; click=async function(right){ if(HINT_OPEN){ hintClick(); return; } if(mode==="play"&&!MENU&&!dlg&&!sayResolve&&LAT_IN()){ hintOpen(); return; } return ck(right); }; }
+{ const ck=click; click=async function(right){ if(HINT_OPEN){ hintClick(); return; } if(mode==="play"&&!MENU&&!dlg&&!dlgActive&&!sayResolve&&LAT_IN()){ hintOpen(); return; } return ck(right); }; }
 addEventListener("keydown",e=>{ if(HINT_OPEN&&(e.key==="Escape"||e.key==="l"||e.key==="L")){ HINT_OPEN=false; e.stopImmediatePropagation(); return; } if((e.key==="l"||e.key==="L")&&mode==="play"&&!MENU&&!sayResolve&&!dlg&&ST) hintOpen(); },true);
 { const _mi=menuItems; menuItems=function(){ const it=_mi(); const i=it.findIndex(m=>/Mappe/.test(m[0])); it.splice(i<0?1:i+1,0,["✦  Hinweise","L",()=>{ hintOpen(); }]); return it; }; }
 
@@ -6975,7 +6975,7 @@ function bwChance(v){ let n=0; for(let e=0;e<10;e++){ let gut=0; for(let z=0;z<1
    return s0(name,val); }; }
 // Anzeige: oben und im Charakterbogen
 function wuerfelBild(x,y,h){ const im=img("ui_wuerfel"); if(!im.complete||!im.width) return; g.drawImage(im,px(x),px(y),px(h*im.width/im.height),px(h)); }
-{ const d0=drawMenu; drawMenu=function(){ d0(); if(mode!=="play"||!ST||!bwN()) return; if(dlg) return; wuerfelBild(172,177,14); txt(""+bwN(),185,183,"#ffe060","right",7,true); }; }
+{ const d0=drawMenu; drawMenu=function(){ d0(); if(mode!=="play"||!ST||!bwN()) return; if(dlg||dlgActive) return; wuerfelBild(172,177,14); txt(""+bwN(),185,183,"#ffe060","right",7,true); }; }
 { const d0=drawBogen; drawBogen=function(now){ d0(now); if(!(ST&&ST.char===BOGEN_CH&&ST.flags)) return; const n=bwN(); for(let i=0;i<BW_MAX;i++){ g.globalAlpha=i<n?1:0.18; wuerfelBild(92+i*15,177,14); } g.globalAlpha=1; }; }
 // Claire Aumont, die Darstellerin der Cassilda: drei Spuren im Haus
 { const A=ACT.garderobe, k0=A["look:kostueme"]; A["look:kostueme"]=async()=>{ await k0(); if(ST.flags.claire1) return; ST.flags.claire1=1;
@@ -6998,7 +6998,7 @@ NEU.unshift(
 let HINT_GROSS=null;
 const uiBild=(n,x,y)=>{ const im=img(n); if(!im.complete||!im.width) return; const o=g.imageSmoothingEnabled; g.imageSmoothingEnabled=false; g.drawImage(im,px(Math.round(x)),px(Math.round(y)),px(im.width),px(im.height)); g.imageSmoothingEnabled=o; }; // ein Bildpunkt = ein Spielpunkt
 wuerfelBild=function(x,y,h){ uiBild("ui_wuerfel",x,y,h); };
-drawLaterne=function(){ if(mode!=="play"||dlg||!ST) return; const hl=LAT_IN(); g.save(); g.globalAlpha=hl||HINT_OPEN?1:0.8; uiBild("ui_laterne",LAT_X,LAT_Y); g.restore(); };
+drawLaterne=function(){ if(mode!=="play"||dlg||dlgActive||!ST) return; const hl=LAT_IN(); g.save(); g.globalAlpha=hl||HINT_OPEN?1:0.8; uiBild("ui_laterne",LAT_X,LAT_Y); g.restore(); };
 function briefZeilen(t,w,s){ t=String(t).replace(/f(?=[il])/g,"f\u200C"); g.font=`${s*S}px Px, monospace`; const L=[]; let c=""; for(const o of t.split(" ")){ const n=c?c+" "+o:o; if(c&&g.measureText(n).width/S>w){ L.push(c); c=o; } else c=n; } if(c) L.push(c); return L; }
 function briefText(L,x,y,s,zl,col){ g.font=`${s*S}px Px, monospace`; g.textAlign="left"; g.textBaseline="top"; g.fillStyle=col||"#3a2412"; L.forEach((l,i)=>g.fillText(l,px(x),px(y+i*zl))); }
 const BRIEF_X=[89.7,160,230];
@@ -7782,6 +7782,70 @@ NEU.unshift(["Diner: Sitzordnung","Alle Gäste sitzen auf den gemalten Stühlen,
     for(let it=0;it<n;it++){ let u=-1; for(let i=0;i<n;i++) if(!done[i]&&(u<0||D[i]<D[u])) u=i; if(u<0||D[u]>=1e9) break; done[u]=true; if(u===n-1) break;
       for(let v=0;v<n;v++){ if(done[v]) continue; const w=Math.hypot(N[u][0]-N[v][0],N[u][1]-N[v][1]); if(D[u]+w<D[v]&&segFrei(P,N[u][0],N[u][1],N[v][0],N[v][1])){ D[v]=D[u]+w; prev[v]=u; } } }
     if(prev[n-1]<0) return [[x1,y1]]; const path=[]; for(let v=n-1;v>0;v=prev[v]) path.unshift(N[v]); return path; }; }
+/* ================= Namen nur, wenn man sie erfahren hat ================= */
+/* Wer einem Gast noch nicht vorgestellt wurde und den Namen nirgends gelesen oder gehört hat, nennt ihn nach dem Aussehen. */
+const KENN={
+ adler:{re:"(?:Herrn? |Monsieur |Konrad )?Adler",k:"Herr in Grau",g:"m",vok:"mein Herr",voll:"Konrad Adler"},
+ oberle:{re:"(?:Herrn? |Fritz )?Oberle",k:"Kameramann",g:"m",vok:"mein Herr",voll:"Oberle. Fritz Oberle"},
+ castel:{re:"(?:Minister |Monsieur )?Castel",k:"Minister",g:"m",vok:"Monsieur",voll:"Castel"},
+ duclos:{re:"(?:Madame )?Duclos",k:"Dame in Violett",g:"f",vok:"Madame",voll:"Madame Duclos"},
+ brun:{re:"(?:Anatole |Monsieur )?Brun",k:"Maler",g:"m",vok:"Monsieur",voll:"Anatole Brun"},
+ riviere:{re:"(?:Marthe |Madame |Mademoiselle )?Rivière",k:"Journalistin",g:"f",vok:"Madame",voll:"Marthe Rivière"},
+ orlow:{re:"(?:Fürst )?Orlow",k:"alte Fürst",g:"m",vok:"Durchlaucht",kurz:"Fürst",voll:"Fürst Orlow"},
+ ellery:{re:"(?:Miss |Mrs\\. |Lady |Ruth )?Ellery",k:"Dame mit der Zigarettenspitze",g:"f",vok:"Madame",kurz:"Amerikanerin",voll:"Ruth Ellery"},
+ ainsworth:{re:"(?:Dr\\. |Doktor )?Ainsworth",k:"Polizeiarzt",g:"m",vok:"Doktor",voll:"Dr. Ainsworth"},
+ barlow:{re:"(?:Detective Inspector |Inspector |Inspektor )?Barlow",k:"Inspektor",g:"m",vok:"Inspector",voll:"Detective Inspector Barlow"},
+ bibliothekarin:{re:"(?:Mademoiselle |Mlle\\. )?Dufresne",k:"Bibliothekarin",g:"f",vok:"Mademoiselle",voll:"Mademoiselle Dufresne"},
+ boissard:{re:"(?:Madame )?Boissard",k:"Wirtin",g:"f",vok:"Madame",voll:"Madame Boissard"},
+ fevrier:{re:"(?:Monsieur )?Février",k:"Drucker",g:"m",vok:"Monsieur",voll:"Février"},
+ finch:{re:"(?:Arthur |Mr\\. )?Finch",k:"Mann mit der Maske",g:"m",vok:"Sir",voll:"Finch. Arthur Finch"},
+ goulven:{re:"Goulven",k:"Mann mit dem weißen Bart",g:"m",vok:"Monsieur",voll:"Goulven"},
+ hobbs:{re:"(?:Mrs\\. )?Hobbs",k:"Wirtin",g:"f",vok:"Madam",voll:"Mrs. Hobbs"},
+ kerdrel:{re:"(?:Abbé )?Kerdrel",k:"Abbé",g:"m",vok:"Monsieur l’Abbé",voll:"Abbé Kerdrel"},
+ lavergne:{re:"(?:Inspecteur |Georges )*Lavergne",k:"Inspektor",g:"m",vok:"Inspecteur",voll:"Inspecteur Lavergne, Sûreté"},
+ louis:{re:"(?:Petit )?Louis",k:"Junge mit der Schiebermütze",g:"m",vok:"Junge",voll:"Louis. Alle sagen Petit Louis"},
+ nanig:{re:"Nanig",k:"alte Frau mit der Haube",g:"f",vok:"Madame",voll:"Nanig"},
+ pass_pelz:{re:"(?:Mrs\\. )?Alcott",k:"Dame im Pelz",g:"f",vok:"Madam",voll:"Mrs. Alcott"},
+ picard:{re:"(?:Madame )?Picard",k:"Fischhändlerin",g:"f",vok:"Madame",voll:"Madame Picard"},
+ pike:{re:"(?:Mr\\. )?Pike",k:"Collegediener",g:"m",vok:"Sir",voll:"Pike, Sir"},
+ price:{re:"(?:Mr\\. )?Price",k:"Lektor",g:"m",vok:"Sir",voll:"Price"},
+ rozenn:{re:"Rozenn",k:"Wirtin",g:"f",vok:"Madame",voll:"Rozenn"},
+ tom:{re:"Tom",k:"Schiffsjunge",g:"m",vok:"Junge",voll:"Tom, Sir"},
+ yann:{re:"Yann",k:"Fischer",g:"m",vok:"Monsieur",voll:"Yann"},
+ collins:{re:"(?:Mr\\. )?Collins",k:"Steward",g:"m",vok:"Steward",voll:"Collins"},
+ colette:{re:"Colette",k:"Dienstmädchen",g:"n",vok:"Mademoiselle",voll:"Colette, Monsieur"},
+ anselme:{re:"(?:Anselme )?Roche|Anselme",k:"alte Mann",g:"m",vok:"Monsieur",voll:null},
+ leibH:{re:"Henri",k:"Leibwächter",g:"m",vok:"Monsieur",voll:null}};
+Object.values(KENN).forEach(K=>{ K.rx=new RegExp("(^|[^A-Za-zÄÖÜäöüß])("+K.re+")(s)?(?![A-Za-zÄÖÜäöüß])","g"); });
+function kennt(id){ return !KENN[id]||!ST||!ST.flags||!ST.flags.kennt||!!ST.flags.kennt[id]; } // alte Spielstände ohne Liste: alles bekannt
+function kenntMerk(t){ if(!ST||!ST.flags||typeof t!=="string") return; for(const [id,K] of Object.entries(KENN)){ K.rx.lastIndex=0; if(K.rx.test(t)){ if(ST.flags.kennt) ST.flags.kennt[id]=1; } } }
+function kenntText(t,kurz){ if(!ST||!ST.flags||typeof t!=="string") return t;
+ // was in Anführungszeichen steht, wird gelesen oder gehört: das macht den Namen bekannt
+ (t.match(/„[^“]*“/g)||[]).forEach(kenntMerk);
+ for(const [id,K] of Object.entries(KENN)){ if(kennt(id)) continue; K.rx.lastIndex=0;
+  if(!kurz) t=t.replace(new RegExp("(^|[^A-Za-zÄÖÜäöüß])("+K.re+")s ([A-ZÄÖÜ][a-zäöüß]+)","g"),(m,v,n,w)=>v+w+" von "+n); // „Adlers Koffer“ wird „Koffer von Adler“
+  t=t.replace(K.rx,(m,vor,name,gen,pos,all)=>{ if(kurz) return vor+(K.kurz||K.k);
+   const davor=all.slice(0,pos+vor.length), danach=all.slice(pos+m.length);
+   if(/^\s*[?!]/.test(danach)||(/,\s*$/.test(davor)&&/^\s*[.!?]/.test(danach))||(/^\s*$/.test(davor)&&/^\s*,/.test(danach))){ const v=K.vok; return vor+(/(^|[.!?…]\s*)$/.test(davor)?v[0].toUpperCase()+v.slice(1):v); }
+   const w=(davor.match(/([A-Za-zäöüß]+)\s*$/)||[])[1]||"", dat=/^(mit|zu|von|bei|nach|aus|neben|vor|hinter|gegenüber)$/i.test(w), akk=/^(für|an|auf|über|gegen|um|durch|ohne)$/i.test(w);
+   const G=K.g; let art=gen?(G==="f"?"der":"des"):dat?(G==="f"?"der":"dem"):akk?(G==="m"?"den":G==="f"?"die":"das"):(G==="m"?"der":G==="f"?"die":"das"), k=K.k;
+   if(G==="m"&&(gen||dat||akk)) k=k.replace(/^alte /,"alten ").replace(/^Herr /,"Herrn ").replace(/^Junge /,"Jungen ").replace(/Fürst$/,"Fürsten"); else if(G==="f"&&(gen||dat)) k=k.replace(/^alte /,"alten "); if(gen&&G!=="f") k=k.replace(/^(Kameramann|Minister|Maler|Polizeiarzt|Inspektor|Drucker|Lektor|Steward|Fischer|Collegediener|Dienstmädchen)$/,"$1s").replace(/^Mann /,"Mannes ");
+   if(/(^|[.!?…]\s*)$/.test(davor)) art=art[0].toUpperCase()+art.slice(1); return vor+art+" "+k; }); }
+ return t; }
+let KENN_FRAGE=null;
+{ const s0=say; say=function(who,text,...a){ const f=KENN_FRAGE;
+    if(f&&(who==="me"||who===f.id)){ KENN_FRAGE=null; if(!kennt(f.spr)&&actors[f.id]) return (async()=>{ await s0.call(this,"me","Verzeihung, wir wurden einander noch nicht vorgestellt."); await s0.call(this,f.id,"„"+KENN[f.spr].voll+".“"); if(ST.flags.kennt) ST.flags.kennt[f.spr]=1; return say.call(this,who,text,...a); })(); }
+    if(typeof text==="string"){ if(who==="me"||who==="narr") text=kenntText(text); else kenntMerk(text); } return s0.call(this,who,text,...a); };
+  narr=function(text){ return say("narr",text); };
+  const n0=note; note=function(t){ return n0(kenntText(t)); };
+  const se=sentence; sentence=function(){ return kenntText(se(),1); };
+  /* Wer jemanden anspricht, dessen Namen er nicht kennt, fragt zuerst danach */
+  const r0=run; run=async function(v,first,second){ const h=second&&second.hot||first&&first.hot, a=h&&h.actor&&actors[h.actor], K=a&&KENN[a.spr];
+    KENN_FRAGE=(v==="talk"&&K&&K.voll&&!kennt(a.spr)&&a.pose!=="liegt")?{id:h.actor,spr:a.spr}:null;
+    try{ return await r0.call(this,v,first,second); } finally{ KENN_FRAGE=null; } };
+  const c0=choose; choose=function(opts,...a){ if(Array.isArray(opts)) opts.forEach(o=>{ if(o&&typeof o.t==="string") o.t=kenntText(o.t); }); return c0.call(this,opts,...a); }; }
+{ const h0=hintText; hintText=function(h,i){ const v=h0(h,i); return typeof v==="string"?kenntText(v):v; }; }
+NEU.unshift(["Namen erst nach dem Kennenlernen","Kapitel Diner ohne Vorwissen: Adler heißt „Herr in Grau“, bis sein Name fällt",async()=>{ await neuBase(3); ST.flags.adlerDa=1; ST.flags.kennt={}; await neuGo("speise",[178,107],"back"); }]);
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
