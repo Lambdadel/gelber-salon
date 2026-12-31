@@ -15,6 +15,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;cursor:crosshair;di
 <body>
 <canvas id="cv" width="1280" height="800"></canvas>
 <script>
+window.SPR_K={pembroke:1.07};
 "use strict";
 /* =====================================================================
    KLEINE POINT-&-CLICK-ENGINE (nach dem Vorbild der alten LucasArts-Spiele)
@@ -26,7 +27,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310144"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310150"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -1539,7 +1540,7 @@ let unlocked=false; function unlock(){ if(unlocked) return; unlocked=true; try{ 
 
 let camX=0, camRoom=null; function roomW(){ const R=ST&&ROOMS[ST.room]; return (R&&R.w)||320; }
 function hotAt(x,y){ if(y>=SCN_H) return null; const R=ROOMS[ST.room]; x+=camX;
- for(let i=R.hot.length-1;i>=0;i--){ const h=R.hot[i]; if(h.when&&!h.when()) continue; if(h.actor){ const a=actors[h.actor]; if(!a) continue; const s=a.sc||roomScale(a.y); const w=10*s, hh=78*s; if(x>a.x-w&&x<a.x+w&&y>a.y-hh&&y<Math.min(a.y,a.clip??999)) return h; } }
+ for(let i=R.hot.length-1;i>=0;i--){ const h=R.hot[i]; if(h.when&&!h.when()) continue; if(h.actor){ const a=actors[h.actor]; if(!a) continue; const s=(a.sc||roomScale(a.y))*((window.SPR_K&&SPR_K[a.spr])||1); const w=10*s, hh=78*s; if(x>a.x-w&&x<a.x+w&&y>a.y-hh&&y<Math.min(a.y,a.clip??999)) return h; } }
  for(const h of R.hot){ if(h.when&&!h.when()) continue; if(h.sprite&&R.sprites){ const o=R.sprites.find(q=>q.id===h.sprite); if(o&&(!o.when||o.when())){ const r=sprRect(o); if(x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3]) return h; } } }
  { let best=null, ba=1e9; for(const h of R.hot){ if(h.when&&!h.when()) continue; if(h.r&&x>=h.r[0]&&x<=h.r[2]&&y>=h.r[1]&&y<=h.r[3]){ const a=(h.r[2]-h.r[0])*(h.r[3]-h.r[1]); if(a<ba){ ba=a; best=h; } } } if(best) return best; }
  const ex=(EXTRAS[R.extras]||[]).slice().sort((a,b)=>b.y-a.y).find(e=>{ const s=e.sc||roomScale(e.y); return x>e.x-9*s&&x<e.x+9*s&&y>e.y-76*s&&y<Math.min(e.y,e.clip??999); });
@@ -1646,7 +1647,7 @@ function frameOf(a,now){
  if(side&&a.spr!=="hobbs") return 8; if(a.face==="back") return 12; return 10; }
 const SPR_LV=[28,31,34,37,40,43,46,49,52,55,58,61,64,67,70,73,76,82,88,94,100], NFR=25, BIGSPR={hale:1,marchand:1,morrow:1,albers:1,ashby:1,summer:1};
 function drawActor(a,id,now){
- const s0=a.sc||(a.stairs&&a.y<102?Math.max(0.28,0.47-(102-a.y)*0.0042):roomScale(a.y)); const want=76*s0; let L=SPR_LV[0]; for(const v of SPR_LV) if(Math.abs(v-want)<Math.abs(L-want)) L=v;
+ const s0=(a.sc||(a.stairs&&a.y<102?Math.max(0.28,0.47-(102-a.y)*0.0042):roomScale(a.y)))*((window.SPR_K&&SPR_K[a.spr])||1); const want=76*s0; let L=SPR_LV[0]; for(const v of SPR_LV) if(Math.abs(v-want)<Math.abs(L-want)) L=v;
  if(a.pose){ const ps=img("spr_"+a.spr+"_"+a.pose+"@"+L); if(ps.complete&&ps.width){ const x=Math.round(a.x-ps.width/2), y=Math.round(a.y-ps.height+2); g.save(); g.imageSmoothingEnabled=false; if(a.clip!=null){ g.beginPath(); g.rect(0,0,4000,a.clip); g.clip(); } if(a.alpha!=null) g.globalAlpha=a.alpha; g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); if(a.poseFlip){ g.translate(x+ps.width,0); g.scale(-1,1); g.drawImage(ps,0,y); } else g.drawImage(ps,x,y); g.restore(); return; } }
  let sp=img("spr_"+a.spr+"@"+L); if(!sp.complete||!sp.width) return;
  if(a.clap&&!a.walking){ const cside=a.face==="left"||a.face==="right"; const cs=img("spr_"+a.spr+(a.face==="back"?"_clapb@":cside?"_claps@":"_clap@")+L); if(cs.complete&&cs.width){ const FW=Math.round(cs.width/4), FH=cs.height; const fr=Math.floor((now+(a.x*37)%400)/170)%4; const x=Math.round(a.x-FW/2), y=Math.round(a.y-FH+2); g.save(); g.imageSmoothingEnabled=false; if(a.clip!=null){ g.beginPath(); g.rect(0,0,4000,a.clip); g.clip(); } else { g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); } if(a.face==="left"){ g.translate(x+FW,0); g.scale(-1,1); g.drawImage(cs,fr*FW,0,FW,FH,0,y,FW,FH); } else g.drawImage(cs,fr*FW,0,FW,FH,x,y,FW,FH); g.restore(); return; } }
@@ -3381,7 +3382,7 @@ function drawMappe(now){ g.fillStyle="#0e0b08"; g.fillRect(0,0,px(W),px(H));
 function mappeClick(){ if(mouse.y>=182&&Math.abs(mouse.x-120)<22){ mappeSeite=Math.max(0,mappeSeite-1); return; } if(mouse.y>=182&&Math.abs(mouse.x-200)<22){ mappeSeite++; return; } mode="play"; }
 /* ---------- Hervorheben (Taste H oder Tab gedrückt halten) ---------- */
 function drawHotHints(now){ HOTLBL=[]; const R=ROOMS[ST.room]; if(!R||!R.hot) return; const seen=new Set();
- R.hot.forEach(h=>{ if(h.when&&!h.when()) return; let x,y; if(h.actor){ const a=actors[h.actor]; if(!a) return; const sc=a.sc||roomScale(a.y); x=a.x; y=a.y-60*sc; } else if(h.r){ x=(h.r[0]+h.r[2])/2; y=(h.r[1]+h.r[3])/2; } else return;
+ R.hot.forEach(h=>{ if(h.when&&!h.when()) return; let x,y; if(h.actor){ const a=actors[h.actor]; if(!a) return; const sc=(a.sc||roomScale(a.y))*((window.SPR_K&&SPR_K[a.spr])||1); x=a.x; y=a.y-60*sc; } else if(h.r){ x=(h.r[0]+h.r[2])/2; y=(h.r[1]+h.r[3])/2; } else return;
   const k=Math.round(x/6)+":"+Math.round(y/6); if(seen.has(k)) return; seen.add(k);
   const p=0.6+0.4*Math.sin(now/200); g.fillStyle=h.exit?`rgba(120,200,255,${p})`:`rgba(255,224,96,${p})`; g.beginPath(); g.arc(x,y,2.2,0,7); g.fill(); g.strokeStyle="rgba(0,0,0,.8)"; g.lineWidth=0.6; g.stroke();
   HOTLBL.push([h.n,Math.max(24,Math.min(296,x-Math.round(camX))),y+3,h.exit]); }); }
