@@ -27,9 +27,9 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310304"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310322"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
 
 /* =====================================================================
@@ -1866,8 +1866,9 @@ function drawCine(now){
  else if(C.kind==="treppe"){ if(!pic("cine_treppe",0,-t*0.8,1.04+t*0.01)) drawTrain(t); else { const k=Math.max(0,Math.sin(t*2.3)); cglow(150,95,10,0.25*k,"255,230,90"); } }
  else if(C.kind==="chartres2"){ if(!pic("cine_chartres",Math.sin(t*23)*0.3,0,1.02)) drawTrain(t); else { for(let i=0;i<26;i++){ const k=((t*0.18+i*0.04)%1); px1((i*53)%320,k*200,1,4,"rgba(170,190,220,.30)"); } } }
  else if(C.kind==="ankunft"){ if(!pic("cine_ankunft",-t*0.6,0,1.03+t*0.006)) drawTrain(t); else { cglow(180,70,40,0.10+0.04*Math.sin(t*2),"255,210,120"); for(let i=0;i<30;i++){ const k=((t*0.08+i*0.033)%1); px1((i*37)%320,k*200,1,3,"rgba(170,190,220,.35)"); } } }
- else if(C.kind==="vorhang"){ if(!pic("cine_vorhang",0,0,1.06-Math.min(t,6)*0.008)) drawTrain(t); else { const up=Math.max(0,Math.min(1,(t-0.6)/3.2)); const h=Math.round(146*(1-up*up*(3-2*up)));
-   if(h>0){ const gr=g.createLinearGradient(0,0,0,px(h)); gr.addColorStop(0,"#5a3a10"); gr.addColorStop(1,"#c89a3a"); g.fillStyle=gr; g.fillRect(0,0,px(320),px(h)); for(let x=0;x<320;x+=14){ g.fillStyle="rgba(0,0,0,.18)"; g.fillRect(px(x),0,px(4),px(h)); } g.fillStyle="#e8c060"; g.fillRect(0,px(h-3),px(320),px(3)); }
+ else if(C.kind==="vorhang"){ const z=1.06-Math.min(t,6)*0.008; if(!pic("cine_vorhang",0,0,z)) drawTrain(t); else { const up=Math.max(0,Math.min(1,(t-1.2)/3.6)), e=up*up*(3-2*up); const im=img("cine_vorhang_zu");
+   if(im.complete&&im.width&&e<1){ const top=20, bot=146, sh=Math.round((bot-top)*e); g.save(); g.beginPath(); g.rect(0,px(top*z-(z-1)*100),px(320),px((bot-top)*z)); g.clip();
+     const W=320*z, Hh=200*z, ox=(320-W)/2, oy=(200-Hh)/2; g.drawImage(im,0,top+sh,320,bot-top-sh,px(ox),px(oy+top*z),px(W),px((bot-top-sh)*z)); g.restore(); }
    cglow(160,40,60,0.06+0.03*Math.sin(t*3),"255,230,150"); } }
  else if(C.kind==="wagen"){ const glow=(x,y,r,al,c)=>{ const gr=g.createRadialGradient(px(x),px(y),0,px(x),px(y),px(r)); gr.addColorStop(0,`rgba(${c},${Math.max(0,al)})`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.beginPath(); g.arc(px(x),px(y),px(r),0,7); g.fill(); };
   if(t<7.2){ const sh=Math.sin(t*17)*0.3; if(!pic("cine_wagen1",2-t*0.35,sh*0.3,1.04+t*0.004)) drawTrain(t); else { const dx=2-t*0.35; glow(140+dx,116,16,0.22+0.05*Math.sin(t*13),"255,220,150"); glow(165+dx,124,28,0.08,"255,210,140"); for(let i=0;i<14;i++){ const k=(t*2.2+i*0.071)%1; px1(56+dx-k*14+Math.sin(i*5)*3,134-k*6-Math.sin(k*3)*3,1,1,`rgba(200,210,230,${0.45*(1-k)})`); } drawRain(t,{ground:170,wind:0.35}); } }
@@ -2952,13 +2953,13 @@ async function k6Start(){ const F=ST.flags; F.k6=1; ST.tmax=300; ST.play=0; busy
  const k=await choose([{t:"(Maske aufsetzen)",k:"auf",silent:1},{t:"(Maske untersuchen)",k:"u",silent:1},{t:"Nein danke.",k:"nein"}]);
  if(k==="auf"){ F.maskeAuf=1; await say(ME(),"Sie liegt sofort warm an. Ich bin jetzt einer von vierzig."); }
  else if(k==="u"){ await say(ME(),"Innen, im Leinen, ganz fein mit Bleistift: dieselbe Spirale wie auf dem Plakat im Gang. Und meine Sitznummer."); note("In jeder Halbmaske ist das Gelbe Zeichen eingezeichnet."); await sanity(1); }
- else { await say("diener","„Monsieur Vautrin bittet sehr darum.“"); attention(1,"Vautrin sieht dich aus der Loge an"); }
+ else { await say("diener","„Monsieur Vautrin bittet sehr darum.“"); await narr("Ich gebe ihm die Maske zurück. Er nimmt sie, als hätte ich ihn geschlagen."); removeItem("halbmaske"); attention(1,"Vautrin sieht dich aus der Loge an"); }
  await walkTo(278,100); await fadeOut(); delete actors.diener;
  await gotoRoom("vtheater",[241,130],"back");
  await narr("Das Theater ist klein und rot wie das Innere einer Muschel. Vierzig Samtsessel, alle besetzt. Auf dem Podest steht Oberle hinter seiner Kamera, die Kurbel schon in der Hand.");
  if(k==="nein"){ musStop(); await playCine("loge",[{t0:0.8,t1:3.6,text:"Oben in der Loge steht Vautrin auf.",y:178,size:8,col:"#e8c44a"},{t0:3.8,t1:6.8,text:"Er sieht mich nur an. Lange.",y:178,size:8,col:"#e8c44a"}],7,null); await narr("Ringsum drehen sich weiße Masken nach mir um. Dann setzt Vautrin sich wieder, und die Gesichter wenden sich der Bühne zu."); }
  await narr("Das Licht erlischt. Der gelbe Vorhang hebt sich.");
- musStop(); await playCine("vorhang",[{t0:4.0,t1:11.0,text:"„Wir sind Carcosa. Wir waren immer Carcosa.“",y:178,size:8,col:"#f0e0a0"}],11.5,"akt1"); await sleep(600); await wipe("vtheater_a_akt1",STAGE_RECT,"up",2600); F.vorhangAuf=1; ST.play=0; ROOMS.vtheater.prep(); musPlay("akt1"); applaus(2200);
+ musStop(); await playCine("vorhang",[],7,"akt1"); await sleep(600); await wipe("vtheater_a_akt1",STAGE_RECT,"up",2600); F.vorhangAuf=1; ST.play=0; ROOMS.vtheater.prep(); musPlay("akt1"); applaus(2200);
  await say("cassilda","Eine Königin in verblichenem Brokat tritt vor. Ihre Stimme füllt den Saal, als stünde sie direkt neben mir: „Wir sind Carcosa. Wir waren immer Carcosa.“");
  note("23:00 – Der Vorhang hebt sich. Um 23:30 werden die Türen verriegelt.");
  busy=false; }
@@ -6005,7 +6006,7 @@ WAHN.halle="halle_w"; WAHN.speise="speise_w"; WAHN.galerie3="galerie3_w"; WAHN.b
   const ve=R.enter; R.enter=async function(){ setz(); if(ve) await ve.apply(this,arguments); setz(); }; }
 
 /* Theater: Maßstab neu geeicht an Sitzbreite (0,55 m), Saaltür (≈2,9 m) und Proszenium (≈5,7 m) */
-ROOMS.vtheater.scale=[89,0.455,144,1.06];
+ROOMS.vtheater.scale=[92,0.32,144,0.75];
 ROOMS.laden.scale=[100,0.88,144,1.04]; /* Bibliotheksleiter ≈ 2,6 m, Regale ≈ 2,3 m */
 function cglow(x,y,r,a,c){ const gr=g.createRadialGradient(px(x),px(y),0,px(x),px(y),px(r)); gr.addColorStop(0,`rgba(${c},${a})`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.fillRect(px(x-r),px(y-r),px(2*r),px(2*r)); }
 
@@ -6194,7 +6195,7 @@ const NEU=[
  ["Film: Treppe","Vautrin auf der Treppe",()=>neuCine("treppe","An seiner Hand glänzt ein Ring mit einem gelben Stein.",6,"vautrin")],
  ["Film: Chartres","Halt im Nebel",()=>neuCine("chartres2","Ein Ruck. Draußen ein Schild im Nebel.",6)],
  ["Film: Der Schrei","Beginn Kapitel 5",()=>neuCine("schrei","Ein Schrei aus dem Wintergarten.",6)],
- ["Film: Vorhang","Beginn Kapitel 6",()=>neuCine("vorhang","„Wir sind Carcosa. Wir waren immer Carcosa.“",8,"akt1")],
+ ["Film: Vorhang","Beginn Kapitel 6 – der Vorhang (Canva) hebt sich",()=>neuCine("vorhang","",7,"akt1")],
  ["Film: Der Fremde","Stufe 3",()=>neuCine("fremder","Zehn vor zwölf.",6)],
  ["Film: Vautrin in der Loge","Reaktion, wenn man die Maske ablehnt",()=>neuCine("loge","Oben in der Loge steht Vautrin auf.",7)],
  ["Film: Explosion","Nur Personal flieht",()=>neuCine("explosion","Hinter dir bricht das Theater in sich zusammen.",11)],
@@ -6609,6 +6610,41 @@ setzen=async function(x,y,flip,pose){ const m=actors.me; if(!m) return; m.face=f
   const u=ACT.all["use:livree"]; ACT.all["use:livree"]=async()=>{ if(!FEM[ST.char]) return u(); const F=ST.flags; F.livree=!F.livree;
     await say(ME(),F.livree?line({marchand:"Schürze, Häubchen, gesenkter Blick. Im Café de Paris würde mich niemand wiedererkennen.",albers:"Schürze und Häubchen. Eine Ärztin, die Tabletts trägt – niemand wird zweimal hinsehen.",default:"Ich ziehe das Kleid an. Wer Dienstmädchen sieht, sieht nicht hin."}):"Ich ziehe das Dienstmädchenkleid wieder aus."); }; }
 { const L=ITEMS.livree; Object.defineProperty(L,"icon",{configurable:true,get(){ return ST&&FEM[ST.char]?"livree_w":"livree"; }}); }
+
+/* ---- Theater: sitzen auf einem freien Platz, vom Platz aus zusehen/singen, Wachen vor dem Logenaufgang ---- */
+function saalFrei(){ const echt=new Set(Object.values(SAAL_ECHT)); let best=null,bd=1e9; SAAL_SITZE.forEach((p,i)=>{ if(SAAL_BESETZT.has(i)||echt.has(i)||p.r!==(ST.flags.reihe1?2:1)) return; const d=Math.abs(p.x-241); if(d<bd){ bd=d; best=i; } });
+ if(best==null) SAAL_SITZE.forEach((p,i)=>{ if(SAAL_BESETZT.has(i)||echt.has(i)) return; const d=Math.abs(p.x-241)+(2-p.r)*30; if(d<bd){ bd=d; best=i; } }); return best; }
+zusehen=async function(){ const F=ST.flags; if(!F.k6||F.spielEnde) return say(ME(),"Ich setze mich nicht. Nicht jetzt.");
+ const i=saalFrei(); const p=SAAL_SITZE[i]; const m=actors.me; await walkTo(p.x<241?232:250,128); setFace("me","back");
+ const sc=({0:0.455,1:0.54,2:0.62})[p.r]*0.92, h=76*sc; m.x=p.x; m.y=Math.round(p.top-h*0.27+h); m.sc=sc; m.clip=p.top+1; m.face="back"; m.pose=null; m._saal=1; F._sitzt=1;
+ await say(ME(),line({hale:"Ich setze mich. Ich kenne den Text. Ich kenne ihn besser als ich sollte.",marchand:"Ich setze mich und höre zu. Diese Stimme … so möchte ich singen können. Gott bewahre.",morrow:"Ich setze mich. Wie im Graben: warten, bis es losgeht.",albers:"Ich setze mich und zähle meinen Puls. Er wird langsamer, wie bei allen hier.",ashby:"Ich setze mich. Die Farben auf der Bühne sind nicht von dieser Welt. Ich will sie malen. Ich will sie nie wieder sehen."}));
+ await tick(10); };
+function saalAufstehen(){ const m=actors.me; if(m&&m._saal){ m._saal=0; delete m.sc; delete m.clip; m.x=m.x<241?232:250; m.y=128; ST.flags._sitzt=0; } }
+{ const w0=walkTo; walkTo=async function(x,y,...a){ if(actors.me&&actors.me._saal) saalAufstehen(); return w0(x,y,...a); }; }
+{ const g0=gotoRoom; gotoRoom=async function(...a){ if(actors.me&&actors.me._saal) saalAufstehen(); return g0(...a); }; }
+// Vom Platz bzw. aus dem Saal: Bühne ansehen, Cassilda ansprechen/Gegenlied – ohne zur Bühnenkante zu laufen
+const SAAL_FERN=new Set(["buehne","cassilda","blasser","blasser2","fremder","loge","vautrinL","adlerL","souffleur","kamera","oberle"]);
+let RUN_NOWALK=false;
+{ const r0=run; run=async function(v,first,second){ const t=second&&second.hot, seated=actors.me&&actors.me._saal;
+   RUN_NOWALK=!!(t&&ST.room==="vtheater"&&((seated&&(v==="look"||v==="talk"||SAAL_FERN.has(t.id)&&v!=="use"))||(!seated&&SAAL_FERN.has(t.id)&&(v==="look"||v==="talk")&&t.id!=="oberle")));
+   try{ return await r0(v,first,second); } finally{ RUN_NOWALK=false; } }; }
+{ const wp=walkPh; walkPh=async function(x,y){ if(RUN_NOWALK) return true; return wp(x,y); }; }
+{ const sf=setFace; setFace=function(id,f){ if(id==="me"&&actors.me&&actors.me._saal) return; return sf(id,f); }; }
+// Logenaufgang: zwei Leibwächter stehen sichtbar unter der Loge, solange der Weg nicht frei ist
+{ const R=ROOMS.vtheater, pp=R.prep; R.prep=function(){ pp&&pp.apply(this,arguments); const F=ST.flags;
+   if(F.k6&&!F.spielEnde&&!F.logeFrei&&!F.adlerLoge&&!F.dunkel){ mkActor("leibL1",{spr:"leib",x:30,y:104,face:"front",name:"Leibwächter",col:"#c8c8d0",noTurn:1}); mkActor("leibL2",{spr:"leib",x:80,y:104,face:"front",name:"Leibwächter",col:"#c8c8d0",noTurn:1}); } };
+  if(!R.hot.find(h=>h.id==="aufgang")) R.hot.splice(0,0,{id:"aufgang",n:"Aufgang zur Loge",r:[38,56,74,104],walk:[56,112],face:"back"},{id:"leibL1",n:"Leibwächter",actor:"leibL1",walk:[48,112],face:"left"},{id:"leibL2",n:"Leibwächter",actor:"leibL2",walk:[64,112],face:"right"});
+  const A=ACT.vtheater; A["use:aufgang"]=A["open:aufgang"]=()=>loge(); A["look:aufgang"]=()=>say(ME(),ST.flags.logeFrei||ST.flags.adlerLoge?"Unter der Loge führt eine schmale Treppe hinauf. Der Weg ist frei.":"Unter der Loge, im Schatten des Bogens: eine schmale Treppe nach oben. Davor zwei Leibwächter, breit wie Schränke.");
+  A["talk:leibL1"]=A["talk:leibL2"]=()=>loge(); A["look:leibL1"]=A["look:leibL2"]=()=>say(ME(),"Vautrins Leibwächter. Sie sehen nicht auf die Bühne, sondern in den Saal.");
+  A["use:loge"]=()=>loge(); }
+{ const l0=loge; loge=async function(it){ const F=ST.flags; if(F.k6&&!F.spielEnde&&!F.logeFrei&&!F.adlerLoge&&!ST.inv.includes("logenschl")){ attention(1,"Die Leibwächter"); return say("leib","Die beiden Leibwächter vor dem Aufgang treten zusammen. „Monsieur Vautrin wünscht, nicht gestört zu werden.“"); } return l0(it); }; }
+// Spiel pausiert, wenn das Fenster verlassen wird
+let PAUSED=false, pauseT0=0, pauseSum=0; { const rn=performance.now.bind(performance); performance.now=()=>rn()-pauseSum-(PAUSED?rn()-pauseT0:0);
+  const raf=window.requestAnimationFrame.bind(window); window.requestAnimationFrame=cb=>raf(()=>cb(performance.now()));
+  window._pause=on=>{ if(on===PAUSED) return; if(on){ PAUSED=true; pauseT0=rn(); } else { pauseSum+=rn()-pauseT0; PAUSED=false; } };
+  document.addEventListener("visibilitychange",()=>_pause(document.hidden)); addEventListener("blur",()=>_pause(true)); addEventListener("focus",()=>_pause(false)); addEventListener("pointerdown",()=>_pause(false),true); }
+{ const l0=loop; loop=function(now){ l0(now); if(PAUSED){ g.save(); g.fillStyle="rgba(8,6,12,.72)"; g.fillRect(0,0,cv.width,cv.height); txt("Pausiert",160,92,"#e8c44a","center",11,true); txt("Klicken, um fortzusetzen",160,108,"#c8c0a8","center",7,true); g.restore(); } }; }
+try{ ["leibL1","leibL2"].forEach(k=>{ K6KEEP.add(k); K6SAAL.add(k); }); }catch(_){}
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
