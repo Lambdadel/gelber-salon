@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612311120"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612311135"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -6162,8 +6162,6 @@ async function neuBase(k){ TEST=true; HINT_OPEN=false; MENU=false; ST=JSON.parse
 async function neuGo(r,pos,face){ await gotoRoom(r,pos||neuWalkPos(r),face||"front"); }
 async function neuCine(kind,txt,dur,song){ TEST=true; await playCine(kind,[{t0:0.6,t1:dur-0.6,text:txt,y:178,size:8,col:"#e8c44a"}],dur,song||null); musStop&&musStop(); mode="neu"; }
 const NEU=[
- ["Rätselbilder aus Canva","Archivschubladen, Klaviatur, Koffer, Zahlenschloss öffnen sich nacheinander mit „Zurück“",async()=>{ await neuBase(4); for(const f of [archivPuz,katalogPuz,klavierPuz,kofferPuz,loeschPuz]){ try{ f(); }catch(e){} while(PUZ) await new Promise(r=>setTimeout(r,200)); } }],
- ["Kulissenlager: Seilzug und Nische","Seil benutzen: Kulisse fährt hoch, Sandsack sinkt, dahinter die Mauer",async()=>{ await neuBase(4); await neuGo("kulissenlager",[400,104],"back"); }],
  ["Hinweis-Briefe","Laterne oben rechts / Taste L – Wink, Hinweis, Lösung",async()=>{ await neuBase(4); await neuGo("salon",[14,128],"right"); hintOpen&&hintOpen(); }],
  ["Dienerlivree","Halle: Garderobe nehmen, Livree benutzen, dann zum Koch",async()=>{ await neuBase(4); await neuGo("halle",[160,138],"back"); }],
  ["Klingelzug","Salon: am Klingelzug ziehen → Koch verlässt die Küche",async()=>{ await neuBase(4); await neuGo("salon",[14,128],"right"); }],
@@ -7174,6 +7172,8 @@ Object.assign(SONGS,{
 Object.entries({oxford:"oxford",yard:"yard",verlag:"yard",leichenhalle:"leiche",museum:"oxford",highgate:"friedhof",charenton:"friedhof",stcloud:"friedhof",quai:"seine",seineufer:"seine",lutetia:"amt",prefecture:"amt",bn:"amt",kueche:"kueche",og_flur:"oben",og_gast:"oben",og_dach:"oben",og_bad:"tiefe",og_helene:"helene",weinkeller:"tiefe",kellergang:"tiefe",kulissenlager:"kulisse",probebuehne:"kulisse",garderobe:"kulisse",gaite_zimmer:"seine"}).forEach(([r,s])=>{ if(ROOMS[r]) ROOMS[r].music=s; });
 
 NEU.unshift(
+ ["Rätselbilder aus Canva","Archiv, Katalog, Klaviatur, Koffer, Löschpapier öffnen sich nacheinander mit „Zurück“",async()=>{ await neuBase(4); for(const f of [archivPuz,katalogPuz,klavierPuz,kofferPuz,loeschPuz])await f(); }],
+ ["Kulissenlager: Seilzug und Nische","Seil benutzen: Kulisse fährt hoch, Sandsack sinkt, dahinter die Mauer",async()=>{ await neuBase(4); await neuGo("kulissenlager",[400,104],"back"); }],
  ["Geräusche: Zugfahrt","Pfiff und Abfahrt, dann das Rattern im Abteil – Ton einschalten",async()=>{ await neuCine("abfahrt","",9); await neuBase(1); await neuGo("zug",[118,134],"right"); }],
  ["Geräusche: Raumklang","Jeder Klick ein anderer Raum, jetzt mit echten Aufnahmen (Regen am Fenster, Kamin, Standuhr, Straße, Fluss)",async()=>{ await NEU.find(x=>x[0]==="Raumklang")[2](); }],
  ["Intro: Herr auf der Treppe","London vor dem Reform Club: Der Herr steigt ruhig hinauf, Regen ist zu hören",async()=>{ const p=neuCine("london","",22); cine.start-=9000; await p; }],
