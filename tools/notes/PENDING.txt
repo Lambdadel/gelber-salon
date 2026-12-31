@@ -185,3 +185,5 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 - F.fg = ausgeloster falscher Gast, F.fgQ = welche Antwort falsch ist (0 Madame Vautrin, 1 Diner). F.fgA[g] = gestellte Fragen. F.gewarnt[g], F.fgWeg, F.fgVerraten, F.fgKlar, F.fgEnd.
 - Entfernen der Figuren überall über den k6Filter-Wrapper (fgWegSet). Schlussszene im souffleurkasten-Wrapper. Nachsatz im reiseNachsatz-Wrapper. Befragen, Warnen und Zur-Rede-Stellen kosten keine Spielzeit (Max lehnt Zeitdruck ab).
 - Alle 61 Räume mit gelben Dingen angesehen (Kontaktbögen), Größen angepasst.
+
+[1.1., 01:40] Kapitel 9 ohne Eile (Max: „wenn das passt gerne“): k4Raum zählt nur den ersten Besuch (F.k4Bes), 2 statt 5 Minuten. Die allgemeine Regel in run() (jede Handlung ohne eigenen tick kostet 2 Minuten) gilt zwischen k4 und rede nicht mehr. Ausdrückliche tick()-Aufrufe einzelner Gespräche bleiben. Sofa im Salon: „bis zur Rede sitzen bleiben“ löst die Rede aus, damit das Kapitel nie hängt. Gäste-Menü erscheint jetzt immer nach dem Diner, „Auf ein Wort.“ führt ins alte Gespräch (vorher verdeckte das Menü Bruns Wortgefecht, wenn brunDone gesetzt war).
