@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701011600"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701011630"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -8289,7 +8289,7 @@ function traumBlit(now,ox){ if(!TFX) return false; let a=TFX.hold?1:Math.max(0,M
  g.restore(); return true; }
 async function traumZu(ms){ ms=ms||2400; TFX={t0:performance.now(),dur:ms,dir:1}; await sleep(ms); TFX={hold:1}; }
 async function traumAuf(ms){ ms=ms||2200; fade=0; fadeTarget=0; TFX={t0:performance.now(),dur:ms,dir:-1}; await sleep(ms); TFX=null; }
-["fx_lid_o","fx_lid_u","fx_panik","fx_panik1","fx_panik2","fx_karten","traum1b"].forEach(n=>img(n));
+["fx_lid_o","fx_lid_u","fx_panik","fx_panik1","fx_panik2","fx_panik3","fx_karten","traum1b"].forEach(n=>img(n));
 const TRAEUME={};
 /* London führt abends ins Hotel statt gleich auf den Stadtplan */
 { const lp=londonPlan; londonPlan=async function(){ const F=ST.flags; if(ST.lb==null) ST.lb=0; const nach=Math.min(10,ST.lb+(ST.lbCost||0)); const faellig=(nach>=2)+(nach>=5)+(nach>=8);
@@ -8440,7 +8440,7 @@ ROOMS.traum3={bg:"traum3",music:"carcosa",musvol:0.4,name:"Parkett",
  under(now){ const T=TR3(); { const me=actors.me, frei=mode==="play"&&!busy&&!dlg&&!TFX&&!talkText; const dt=Math.min(0.1,Math.max(0,(now-(T._t||now))/1000)); T._t=now;
    if(frei&&T.n>=2&&!T.aus&&!T.fang){ T.zeit=(T.zeit||0)+dt; if(T.zeit>11){ T.zeit=0; busy=true; (async()=>{ try{ await tr3Hand(); } finally{ busy=false; } })(); } }
    const eng=T.hand>=3&&!T.aus; if(me){ if(eng&&!me.walking&&mode==="play"&&!me.talk){ me.pose="panik"; me.poseFlip=me.x>214; me._panik=1; } else if(me._panik){ me.pose=null; me.poseFlip=false; me._panik=0; } }
-   var _rand=()=>{ if(!eng) return; const k=(T.hand-2)/4, pu=0.5+0.5*Math.sin(now/(420-T.hand*50)); const pr=img("fx_panik"); if(pr.complete&&pr.width){ g.save(); g.globalAlpha=Math.min(1,(0.4+0.45*pu)*k); g.drawImage(pr,0,0,320,144); g.restore(); } const hb=Math.floor(now/(700-T.hand*90)); if(hb!==T._hb){ T._hb=hb; sfx("tick"); } }; }
+   var _rand=()=>{ if(!eng) return; const k=(T.hand-2)/4, pu=0.5+0.5*Math.sin(now/(420-T.hand*50)); const pr=img("fx_panik3"); if(pr.complete&&pr.width){ g.save(); g.globalAlpha=Math.min(1,(0.4+0.45*pu)*k); g.drawImage(pr,0,0,320,144); g.restore(); } const hb=Math.floor(now/(700-T.hand*90)); if(hb!==T._hb){ T._hb=hb; sfx("tick"); } }; }
    const fl=0.10+0.05*Math.sin(now/230);
    if(T.hand>0){ const vb=img(T.hand>=4?"traum3c":"traum3b"); if(vb.complete&&vb.width) g.drawImage(vb,0,0,320,144); }
    if(T.aus){ const au=img("traum3aus"); if(au.complete&&au.width) g.drawImage(au,0,0,320,144); } else { const hl=img("traum3h"); if(hl.complete&&hl.width){ g.save(); g.beginPath(); g.rect(208,T.hand>0?67:48,108,T.hand>0?29:48); g.clip(); g.globalAlpha=Math.max(0,0.35+0.35*Math.sin(now/170)+0.2*Math.sin(now/61)); g.drawImage(hl,0,0,320,144); g.restore(); } } _rand(); },
@@ -8719,7 +8719,7 @@ ACT.traum6={
    if(k==="ja"){ T.laken=1; await narr("Abdrücke von Gesichtern, einer neben dem anderen, wie von Masken, die man in Gips drückt. Ich zähle neun. Der neunte ist frisch, und ich kenne die Nase."); await sanity(3); const m=bwGib(1,"Das Laken gesehen"); toastTxt=m; toastUntil=performance.now()+2600; note("Traum in der Rue de la Gaîté: Auf dem Laken des Wäschers waren neun Gesichter abgedrückt. Das neunte war meines."); }
    else await say(ME(),"Ich will nicht wissen, was es gewaschen hat."); await tr6Zug(); } };
 ACT.traum6["use:pult"]=ACT.traum6["open:pult"]=ACT.traum6["take:pult"]; ACT.traum6["use:laden"]=ACT.traum6["open:laden"]; ACT.traum6["use:laden:traumfeder"]=()=>say(ME(),"An den anderen Laden habe ich nichts zu schreiben. Meine ist die mit dem gelben Rand."); ACT.traum6["give:ding:traumfeder"]=ACT.traum6["use:ding:traumfeder"]=()=>say(ME(),"Wenn es die Feder hat, schreibt es selbst."); ACT.traum6["give:ding:traumzettel"]=ACT.traum6["use:ding:traumzettel"]=()=>say(ME(),"Meinen Namen gebe ich ihm nicht. Dann hängt er ihn an eine Lade seiner Wahl.");
-RG.zug.push("traum4","traum5","traum6");
+RG.zug.push("traum4","traum5","traum6"); ["traum4","traum5","traum6"].forEach(b=>WAHN[b]=b+"_w");
 ["traum4","traum5","traum6"].forEach(r=>{ const e0=ROOMS[r].enter; ROOMS[r].enter=async function(){ if(TFX) await traumAuf(2600); return e0.apply(this,arguments); }; });
 
 /* Schlafplätze unterwegs */
@@ -8758,6 +8758,7 @@ SFRAG.map(x=>x.npc).filter((v,i,a)=>a.indexOf(v)===i).forEach(npc=>{ Object.keys
    const F=ST.flags; (F.sfrag=F.sfrag||{})[X.s]=1; await say(ME(),X.q); for(const z of X.a) await say(npc,z); note(X.n); if(X.f) X.f(); }; }); });
 HINTS.push({id:"sfrag",t:"Schlüsse im Gespräch",a:()=>!!(ST.flags.schluss&&Object.keys(ST.flags.schluss).length)&&SFRAG.some(x=>ST.flags.schluss[x.s]&&!(ST.flags.sfrag||{})[x.s]),h:["Ein Schluss aus der Mappe ist auch eine Frage, die man jemandem stellen kann.","Sprich die Person an, um die es in dem Schluss geht. Die neue Frage steht ganz oben.","Vautrin (Hélène), Castel (die Arbeiter), Colette (halb zwölf), Adler (der Film), Riedel (der Abend von 1896), Oberle (das Licht)."]});
 NEU.unshift(["Schlüsse schalten Fragen frei","Salon: Die Schlüsse zu Castel, Adler und Vautrin sind schon gezogen. Einen der drei ansprechen, die neue Frage steht oben",async()=>{ await neuBase(4); ST.flags.schluss={castel:1,adler:1,helene:1,colette:1,abend1896:1,licht:1}; const R=ROOMS.salon, e=R.enter; R.enter=null; await neuGo("salon",[60,128],"right"); R.enter=e; }]);
+NEU.unshift(["Träume: verstörte Fassungen und Rahmen der Trauernden","Bei jedem Aufruf der nächste Reisetraum (Watt, Wagen, Saal): das Wesen wartet zwanzig Sekunden, das Bild kippt kurz in die verstörte Fassung. Der neue Rahmen aus Lilien und Händen erscheint im Friedhofstraum, sobald das Rampenlicht dich fast erreicht",async()=>{ window._wt=((window._wt??-1)+1)%3; const n=4+window._wt, P={4:[150,122],5:[160,122],6:[240,126]}[n]; await neuBase(0); ST.lb=1; { const R=ROOMS.kammer, e=R.enter; R.enter=null; await neuGo("kammer",[78,110],"right"); R.enter=e; } await traumZu(600); const pr=reiseStart(n,{r:"kammer"},"traum"+n,P); Object.assign(RTR(n),{intro:1,dist:5,x:20,stopp:performance.now()+20000}); await pr; await sleep(900); await sanity(1); }]);
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }
