@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701011500"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701011545"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -1719,7 +1719,7 @@ function drawScene(now){
  const R=ROOMS[ST.room]; const bg=img(wahnBg(R.bg,now));
  let ox=0; if(now-shake<500){ ox=Math.sin(now/20)*2*(1-(now-shake)/500); }
  const RW=R.w||320; /* Grafikumschalter (Test): hochaufgelöste Fassung des Hintergrunds, Szene wird dann vierfach fein gezeichnet */
- let K=1, hdI=null; if(OPT.hd&&HDBG[R.bg]&&!TFX&&bg===img(R.bg)){ hdI=img(HDBG[R.bg]); if(hdI.complete&&hdI.width) K=4; else hdI=null; }
+ let K=1, hdI=null; if(OPT.hd&&HDBG[R.bg]&&!TFX&&bg===img(R.bg)){ hdI=img(HDBG[R.bg]); if(hdI.complete&&hdI.width){ K=4; Object.keys(HDBG).forEach(k=>img(HDBG[k])); } else hdI=null; }
  if(scv.width!==RW*K||scv.height!==SCN_H*K){ scv.width=RW*K; scv.height=SCN_H*K; gs.imageSmoothingEnabled=false; }
  { const m=actors.me, tgt=Math.max(0,Math.min(RW-W,(window.CAM_ZIEL!=null?window.CAM_ZIEL:m?m.x:160)-W/2)); if(camRoom!==ST.room){ camX=tgt; camRoom=ST.room; } else camX+=(tgt-camX)*0.09; if(Math.abs(tgt-camX)<0.3) camX=tgt; if(RW<=W) camX=0; }
  const G0=g; g=gs; S=1; g.setTransform(K,0,0,K,0,0); g.clearRect(0,0,RW,SCN_H); g.save();
@@ -1732,7 +1732,7 @@ function drawScene(now){
  if(R.props) R.props(now).forEach(o=>list.push(o));
  if(R.occ) R.occ.forEach(o=>list.push({y:o[4],f:()=>patch(R.bg,[o[0],o[1],o[2]-o[0],o[3]-o[1]])}));
  if(R.obj) R.obj.forEach(o=>{ if(o.when&&!o.when()) return; list.push({y:o.y,f:()=>patchPoly(o.bg||R.bg,o.p)}); });
- if(R.sprites) R.sprites.forEach(o=>{ if(o.when&&!o.when()) return; const st=sprState(o,now); const im=img(st.img); if(!im.complete||!im.width) return; list.push({y:o.base+(st.dy||0)*0,f:()=>{ g.save(); if(st.alpha!=null) g.globalAlpha=st.alpha; if(st.clipY!=null){ g.beginPath(); g.rect(0,0,4000,st.clipY); g.clip(); } g.imageSmoothingEnabled=false; g.drawImage(im,Math.round(st.x),Math.round(st.y)); g.restore(); }}); });
+ if(R.sprites) R.sprites.forEach(o=>{ if(o.when&&!o.when()) return; const st=sprState(o,now); const im=img(st.img); if(!im.complete||!im.width) return; list.push({y:o.base+(st.dy||0)*0,f:()=>{ g.save(); if(st.alpha!=null) g.globalAlpha=st.alpha; if(st.clipY!=null){ g.beginPath(); g.rect(0,0,4000,st.clipY); g.clip(); } const hs=K>1&&HDBG[st.img]?img(HDBG[st.img]):null; if(hs&&hs.complete&&hs.width){ g.imageSmoothingEnabled=true; g.drawImage(hs,Math.round(st.x),Math.round(st.y),im.width,im.height); g.imageSmoothingEnabled=false; } else { g.imageSmoothingEnabled=false; g.drawImage(im,Math.round(st.x),Math.round(st.y)); } g.restore(); }}); });
  list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  if(R.ambOver&&typeof ambDraw==="function") ambDraw(R.ambOver,now);
  if(R.fg){ const f=img(R.fg); if(f.complete) g.drawImage(f,0,0,RW,SCN_H); }
@@ -3376,7 +3376,7 @@ function grusel(){ if(!MUS.ctx||!FXAN()) return; musInit(); const C=MUS.ctx, t=C
  ACT[rn]["use:weiter2"]=async()=>{ await (ACT[rn]["use:weiter"])(); }; });
 
 /* ---------- Einstellungen ---------- */
-const OPT=Object.assign({txt:1},JSON.parse(localStorage.getItem("gs-adv-opt")||"{}")); const HDBG={club3:"hd_club3"};
+const OPT=Object.assign({txt:1},JSON.parse(localStorage.getItem("gs-adv-opt")||"{}")); const HDBG={club3:"hd_club3",pl_club_sessel:"hd_pl_club_sessel",pl_club_sessel2:"hd_pl_club_sessel2",pl_club_tisch:"hd_pl_club_tisch",pl_club_lampe:"hd_pl_club_lampe"};
 function optSave(){ localStorage.setItem("gs-adv-opt",JSON.stringify({txt:OPT.txt,fx:OPT.fx,heads:OPT.heads,marks:OPT.marks,klick:OPT.klick?1:0,raumklang:OPT.raumklang===0?0:1,klar:OPT.klar?1:0,hd:OPT.hd?1:0})); }
 // Geräusche laufen über einen eigenen Regler, unabhängig von der Musik
 function FXAN(){ return (OPT.fx??0.6)>0; }
