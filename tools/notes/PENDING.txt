@@ -183,5 +183,5 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 [1.1., 01:00] Der falsche Gast und Gäste warnen (Max: „mach weiter“ auf den Vorschlag des Koordinators). Block vor dem TOUR-Block.
 - FG_G: brun (Wintergarten), orlow (Galerie), riviere (neu: steht nach dem Diner in der Halle bei der Standuhr, vorher war sie bis zur Aufführung nirgends). Menü fgMenu erscheint, wenn das alte Gespräch erledigt ist (brunDone usw.), nach dinerEnde, vor k6.
 - F.fg = ausgeloster falscher Gast, F.fgQ = welche Antwort falsch ist (0 Madame Vautrin, 1 Diner). F.fgA[g] = gestellte Fragen. F.gewarnt[g], F.fgWeg, F.fgVerraten, F.fgKlar, F.fgEnd.
-- Entfernen der Figuren überall über den k6Filter-Wrapper (fgWegSet). Schlussszene im souffleurkasten-Wrapper. Nachsatz im reiseNachsatz-Wrapper. Fragen kosten 1 Minute, sonst kein Zeitdruck (Max lehnt Zeitdruck ab).
+- Entfernen der Figuren überall über den k6Filter-Wrapper (fgWegSet). Schlussszene im souffleurkasten-Wrapper. Nachsatz im reiseNachsatz-Wrapper. Befragen, Warnen und Zur-Rede-Stellen kosten keine Spielzeit (Max lehnt Zeitdruck ab).
 - Alle 61 Räume mit gelben Dingen angesehen (Kontaktbögen), Größen angepasst.

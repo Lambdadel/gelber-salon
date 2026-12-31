@@ -9320,14 +9320,14 @@ function fgWegSet(){ const F=ST&&ST.flags; if(!F) return []; const a=Object.keys
 async function fgGeh(g){ const a=actors[g]; if(a){ try{ await Promise.race([walkActor(g,a.x<160?4:316,Math.min(142,a.y+6),a.x<160?"left":"right"),sleep(2600)]); }catch(_){ } delete actors[g]; } }
 async function fgFrage(g,q){ const F=fgF(), G=FG_G[g]; F.fgA[g]=F.fgA[g]||[]; if(!F.fgA[g].includes(q)) F.fgA[g].push(q);
  const falsch=F.fg===g&&F.fgQ===q; await say(g,falsch?FG_FA[q]:G.a[q]);
- if(F.fg===g&&q===2&&!falsch) await narr("Dabei lächelt "+G.er+", als hätte "+G.er+" die Frage schon einmal gehört."); await tick(1); }
+ if(F.fg===g&&q===2&&!falsch) await narr("Dabei lächelt "+G.er+", als hätte "+G.er+" die Frage schon einmal gehört."); }
 async function fgWarnen(g){ const F=fgF(), G=FG_G[g]; await say(ME(),"Gehen Sie, bevor der Vorhang aufgeht. Was heute gespielt wird, ist kein Stück.");
  const it=G.ev.find(x=>ST.inv.includes(x)); if(!it){ F.fgNein=F.fgNein||{}; F.fgNein[g]=1; return say(g,G.nein); }
  await narr("Ich zeige: "+ITEMS[it].n+".");
  if(F.fg===g){ await say(g,"„Wie aufmerksam von Ihnen. Ich werde es Monsieur Vautrin ausrichten. Er weiß gern, wer in seinem Haus liest.“"); await narr("Ich bekomme es zurück. Angesehen wurde es nicht.");
   if(!F.fgVerraten){ F.fgVerraten=1; attention(1,"Vautrin weiß Bescheid"); } F.fgKlar=1; note("Ich habe "+G.n+" gewarnt. Die Antwort: „Ich werde es Monsieur Vautrin ausrichten.“ So antwortet kein Gast."); return say(ME(),"Das war nicht die Antwort eines Gastes. Das war die Antwort von jemandem, der zum Haus gehört."); }
  await narr(G.ja[0]); await say(g,G.ja[1]); await say(g,G.ja[2]); await fgGeh(g); F.gewarnt[g]=1; sfx("ok");
- note(G.n+" hat die Villa vor der Aufführung verlassen. Ein Platz im Theater bleibt leer."); toastTxt=bwGib(1,"Jemanden gewarnt"); toastUntil=performance.now()+2600; await tick(2); }
+ note(G.n+" hat die Villa vor der Aufführung verlassen. Ein Platz im Theater bleibt leer."); toastTxt=bwGib(1,"Jemanden gewarnt"); toastUntil=performance.now()+2600; }
 async function fgStellen(g){ const F=fgF(), G=FG_G[g], as=(F.fgA[g]||[]).slice().sort();
  const o=as.map(q=>({t:"Sie sagten, "+((F.fg===g&&F.fgQ===q)?FG_FL[q]:G.l[q]).replace(/^… /,""),k:"q"+q}));
  if(F.fg===g&&F.fgKlar&&!as.includes(F.fgQ)) o.push({t:"Sie richten Vautrin aus, was man Ihnen anvertraut. Wer sind Sie?",k:"klar"}); o.push({t:"(Nichts. Verzeihung.)",k:"x",silent:1});
@@ -9337,7 +9337,7 @@ async function fgStellen(g){ const F=fgF(), G=FG_G[g], as=(F.fgA[g]||[]).slice()
   await say(g,"„Sie zählen gut. Er hat gesagt, Sie würden zählen.“"); await say(g,"„Im Saal ist ein Platz für Sie. Es ist der einzige, der heute nicht leer bleiben darf.“");
   await narr("Ich blinzle. Wo "+G.er+" stand, steht niemand. Niemand im Raum dreht sich um. Niemand vermisst jemanden."); delete actors[g]; F.fgWeg=1; sfx("ok");
   note("Der falsche Gast: Wer sich "+G.n+" nannte, war es nicht. Die Einladung hat der echte Gast vielleicht nie geöffnet. Vautrin hat jetzt ein Paar Augen weniger im Haus.");
-  erkenntnis("falscherGast"); toastTxt=bwGib(2,"Den falschen Gast gestellt"); toastUntil=performance.now()+2600; await say(ME(),"Einer weniger, der mich im Dunkeln aufhält. Und einer mehr, an den ich heute Nacht nicht denken darf."); return tick(3); }
+  erkenntnis("falscherGast"); toastTxt=bwGib(2,"Den falschen Gast gestellt"); toastUntil=performance.now()+2600; await say(ME(),"Einer weniger, der mich im Dunkeln aufhält. Und einer mehr, an den ich heute Nacht nicht denken darf."); return; }
  await say(g,F.fg===g?"„Gewiss. Und es stimmt ja auch.“ Das Lächeln rührt sich nicht.":"„Ja. Und? Es stimmt.“"); await say(ME(),"Es stimmt. Das war nicht der Fehler, falls es einen gibt."); }
 async function fgMenu(g){ const F=fgF(), G=FG_G[g];
  if(!F.fgIntro){ F.fgIntro=1; await say(ME(),"Seit dem Diner sehe ich die Gäste anders an. Einer hat vorhin über einen Witz gelacht, bevor er zu Ende war."); }
