@@ -27,7 +27,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310231"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310232"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -6591,6 +6591,16 @@ tuchZiehen=async function(){ await walkTo(318,130); setFace("me","right"); const
   else { attention(1,"Der Koch"); await say("koch","„Dehors! Raus aus meiner Küche!“ Er schiebt mich mit dem Bauch zur Tür hinaus."); }
   await fadeOut(); return gotoRoom("halle",[72,110],"front"); }; }
 { const gr=gotoRoom; gotoRoom=async function(r,...a){ if(r!=="kueche"&&ST&&ST.flags) delete ST.flags._kochOk; return gr.call(this,r,...a); }; }
+
+/* Hinsetzen: kein Arm-Ausstrecken vorher, kein Ausblenden – Figur setzt sich direkt */
+setzen=async function(x,y,flip,pose){ const m=actors.me; if(!m) return; m.face=flip?"left":"right"; await sleep(120);
+ m.x=x; m.pose=pose||"sit"; m.poseFlip=!!flip; m.face=pose==="sitb"?"back":flip?"left":"right"; const y0=y-3; await anim(220,p=>{ m.y=Math.round(y0+(y-y0)*p); }); m.y=y; m.alpha=1; };
+{ const g0=gesture; gesture=async function(target,v){ try{ const A=ACT[ST.room]||{}, f=A[v+":"+target.id]||(ACT.all&&ACT.all[v+":"+target.id]); if(f){ let src=f.toString(); const m=src.match(/=>\s*([A-Za-z_]+)\(/); if(m&&typeof window[m[1]]==="function") src+=window[m[1]].toString(); if(/setzen\(|zusehen\(/.test(src)) return; } }catch(_){} return g0(target,v); }; }
+
+/* Ton aus, wenn das Fenster/der Tab verlassen wird */
+{ let wasPlaying=null; const off=()=>{ try{ if(MUS.ctx&&MUS.ctx.state==="running") MUS.ctx.suspend(); }catch(_){} try{ if(typeof curAudio!=="undefined"&&curAudio&&!curAudio.paused){ curAudio.pause(); wasPlaying=curAudio; } }catch(_){} };
+  const on=()=>{ try{ if(MUS.ctx&&MUS.ctx.state==="suspended") MUS.ctx.resume(); }catch(_){} try{ if(wasPlaying){ wasPlaying.play().catch(()=>{}); wasPlaying=null; } }catch(_){} };
+  document.addEventListener("visibilitychange",()=>{ document.hidden?off():on(); }); addEventListener("blur",off); addEventListener("focus",on); }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
