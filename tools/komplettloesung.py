@@ -101,6 +101,12 @@ steps(['<b>Rätsel Zettelkatalog</b> (ohne Würfelwurf): Den Katalog benutzen. U
 h3('Highgate – Beerdigung (nur Mittwochvormittag)')
 steps(['Mrs. Hobbs ansprechen – sie summt die Melodie.','Den <b>Mann in Grau</b> anklicken: Er zieht den Hut und verschwindet.','Die Stelle, wo er stand, untersuchen: <b>Manschettenknopf</b>. Im Zug kann man ihn dem summenden Mann zeigen.'])
 
+h2('Die Nächte im Russell Hotel und der Traum')
+p('Wechselt in London der Tag, landet man abends im <b>Russell Hotel, Zimmer 9</b>. Am Waschtisch gibt es einmal etwas Stabilität, am Schreibtisch liest man die Notizen, hinaus kommt man erst am Morgen. <b>Bett benutzen</b> = schlafen.')
+steps(['In der ersten Nacht träumt man: dasselbe Zimmer, zu lang, mit einem schwarzen See unter zwei Monden. Umsehen kostet nichts; nach der zweiten Handlung steigt das <b>Blätternde</b> aus dem Wasser und kommt mit jeder weiteren Handlung einen Schritt näher. Erreicht es dich, wachst du mit Stabilitätsverlust auf.',
+ '<b>Bett ansehen</b>: Darin liegst du selbst. Den Schläfer muss man wecken.',
+ '<b>Krug</b> vom Waschtisch nehmen, am <b>schwarzen Wasser</b> füllen, mit dem <b>Bett</b> benutzen: Du wachst auf und bekommst Stabilität zurück.',
+ 'Freiwillig: das Wesen <b>ansprechen</b> und seine Seite lesen (−3 Stabilität, dafür ein Bonuswürfel). Den vollen Krug dem Wesen hinhalten treibt es einmal zwei Schritte zurück. Die Tür führt nur im Kreis.'])
 h1('Kapitel 2 · Die Überfahrt')
 p('Die Fähre S.S. Hyades gerät in einen Sturm. Schauplätze: Salon, Deck, Kabinengang, Laderaum.')
 steps(['Im Salon mit dem Steward <b>Collins</b> reden: „Wer zählt da unten?“. Erst wer nach dem Namen fragt, kann ihn überreden.',
