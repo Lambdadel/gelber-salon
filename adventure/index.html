@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612311240"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612311300"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -519,7 +519,7 @@ ROOMS.speise={bg:"speise",music:"diner",musvol:0.8,name:"Speisesaal",w:480,get s
   {id:"riviere",n:"Journalistin",actor:"riviere"},{id:"orlow",n:"Fürst Orlow",actor:"orlow"},{id:"colette",n:"Kellnerin",actor:"colette"}],
  enter:async()=>{
   if(ST.flags.k4){ if(!ST.flags.speiseK4){ ST.flags.speiseK4=1; await narr("Der Speisesaal ist leer bis auf zwei Diener, die schweigend abräumen. Die acht Gläser der Schauspieler sind noch voll."); } await k4Raum(); return; }
-  const me=actors.me; Object.assign(me,{x:174,y:118,sc:0.72,clip:80,face:"back"});
+  const me=actors.me; Object.assign(me,{x:178,y:107,sc:0.5,clip:80,face:"back"});
   if(!ST.flags.adlerDa){ delete actors.adler; delete actors.oberle; }
   if(ST.flags.elleryGeht) delete actors.orlow;
   colLoop();
@@ -1356,7 +1356,7 @@ ROOMS.salon.prep=()=>{ if(!ST.flags.k4) return;
  mkActor("vautrin",{spr:"vautrin",x:146,y:124,face:"front",name:"Vautrin",col:"#e8c44a"}); mkActor("castel",{spr:"castel",x:100,y:130,face:"right",name:"Minister",col:"#c8c8e8"});
  mkActor("duclos",{spr:"duclos",x:186,y:132,face:"left",name:"Madame Duclos",col:"#d0b0e8"}); if(ST.flags.adlerDa) mkActor("adler",{spr:"adler",x:40,y:136,face:"right",name:"Adler",col:"#e0d0a0"}); };
 ROOMS.speise.prep=()=>{ if(ST.flags.k4){ Object.keys(actors).forEach(k=>{ if(k!=="me") delete actors[k]; }); mkActor("diener",{spr:"diener",x:70,y:116,face:"back",name:"Diener",col:"#b8e0c8"}); return; }
- Object.assign(actors.me,{x:174,y:118,sc:0.72,clip:80,face:"back"}); if(!ST.flags.adlerDa){ delete actors.adler; delete actors.oberle; } if(ST.flags.elleryGeht) delete actors.orlow; };
+ Object.assign(actors.me,{x:178,y:107,sc:0.5,clip:80,face:"back"}); if(!ST.flags.adlerDa){ delete actors.adler; delete actors.oberle; } if(ST.flags.elleryGeht) delete actors.orlow; };
 ROOMS.galerie.prep=()=>{ if(ST.flags.ikoneOrlow) delete actors.orlow; };
 ROOMS.zug.prep=()=>{ if(ST.flags.chartres) delete actors.summer; };
 
@@ -1725,7 +1725,7 @@ function drawScene(now){
  if(R.props) R.props(now).forEach(o=>list.push(o));
  if(R.occ) R.occ.forEach(o=>list.push({y:o[4],f:()=>patch(R.bg,[o[0],o[1],o[2]-o[0],o[3]-o[1]])}));
  if(R.obj) R.obj.forEach(o=>{ if(o.when&&!o.when()) return; list.push({y:o.y,f:()=>patchPoly(o.bg||R.bg,o.p)}); });
- if(R.sprites) R.sprites.forEach(o=>{ if(o.when&&!o.when()) return; const st=sprState(o,now); const im=img(st.img); if(!im.complete||!im.width) return; list.push({y:o.base+(st.dy||0)*0,f:()=>{ g.save(); if(st.alpha!=null) g.globalAlpha=st.alpha; g.imageSmoothingEnabled=false; g.drawImage(im,Math.round(st.x),Math.round(st.y)); g.restore(); }}); });
+ if(R.sprites) R.sprites.forEach(o=>{ if(o.when&&!o.when()) return; const st=sprState(o,now); const im=img(st.img); if(!im.complete||!im.width) return; list.push({y:o.base+(st.dy||0)*0,f:()=>{ g.save(); if(st.alpha!=null) g.globalAlpha=st.alpha; if(st.clipY!=null){ g.beginPath(); g.rect(0,0,4000,st.clipY); g.clip(); } g.imageSmoothingEnabled=false; g.drawImage(im,Math.round(st.x),Math.round(st.y)); g.restore(); }}); });
  list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  if(R.ambOver&&typeof ambDraw==="function") ambDraw(R.ambOver,now);
  if(R.fg){ const f=img(R.fg); if(f.complete) g.drawImage(f,0,0,RW,SCN_H); }
@@ -2036,7 +2036,7 @@ function wipe(name,rect,dir,dur){ img(name); return anim(dur,p=>{ const im=img(n
   if(dir==="fade"){ g.globalAlpha=e; g.drawImage(im,x,y,w,h,x,y,w,h); g.globalAlpha=1; return; }
   let cx=x,cy=y,cw=w,ch=h; if(dir==="right") cw=Math.max(1,Math.round(w*e)); else if(dir==="left"){ cw=Math.max(1,Math.round(w*e)); cx=x+w-cw; } else if(dir==="down") ch=Math.max(1,Math.round(h*e)); else if(dir==="up"){ ch=Math.max(1,Math.round(h*e)); cy=y+h-ch; }
   g.drawImage(im,cx,cy,cw,ch,cx,cy,cw,ch); }); }
-function sprState(o,now){ const a=o.anim?o.anim(now,o)||{}:{}; return {img:a.img||o.img,x:o.x+(a.dx||0),y:o.y+(a.dy||0),alpha:a.alpha}; }
+function sprState(o,now){ const a=o.anim?o.anim(now,o)||{}:{}; return {img:a.img||o.img,x:o.x+(a.dx||0),y:o.y+(a.dy||0),alpha:a.alpha,clipY:a.clipY}; }
 function sprRect(o){ const st=sprState(o,performance.now()), im=img(st.img); return [st.x,st.y,st.x+(im.width||0),st.y+(im.height||0)]; }
 function patchPoly(name,P){ const im=img(name); if(!im.complete||!im.width) return; g.save(); g.beginPath(); P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y)); g.closePath(); g.clip(); g.drawImage(im,0,0); g.restore(); }
 function patch(name,rect){ const im=img(name); if(!im.complete) return; const [x,y,w,h]=rect; g.drawImage(im,x,y,w,h,x,y,w,h); }
@@ -6608,7 +6608,7 @@ let RUN_TGT=null, RUN_TALKED=false;
 { const R=ROOMS.galerie; R.under=function(){ if(ST.flags.parkettAuf){ const pk=pimgL("pr_parkett"); if(pk) g.drawImage(pk,176,126,22,20*22/34*.95); } };
   const T=R.sprites.find(o=>o.id==="tuch"); const TT=()=>Math.min(1,(performance.now()-(RT.tuchT||0))/900);
   if(T){ Object.defineProperty(T,"img",{configurable:true,get(){ return (ST.flags.f6||ST.flags._tuch)?"pl_galerie_tuch_offen":"pl_galerie_tuch"; }});
-    R.sprites.push({id:"tuchfall",img:"ob_tuch_fall",x:T.x,y:T.y,base:T.base+0.5,when:()=>ST.flags._tuch===1,anim:()=>{ const t=TT(); return {dy:Math.round(t*t*44),alpha:t<0.8?1:Math.max(0,(1-t)/0.2)}; }});
+    R.sprites.push({id:"tuchfall",img:"ob_tuch_fall",x:T.x,y:T.y,base:T.base+0.5,when:()=>ST.flags._tuch===1,anim:()=>{ const t=TT(); return {dy:Math.round(t*t*44),clipY:T.base+1,alpha:t<0.8?1:Math.max(0,(1-t)/0.2)}; }});
     R.sprites.push({id:"tuchhaufen",img:"ob_tuch_haufen",x:T.x+2,y:T.base-10,base:T.base+1,when:()=>ST.flags.f6||ST.flags._tuch===1,anim:()=>({alpha:ST.flags.f6?1:Math.max(0,(TT()-0.7)/0.3)})}); } }
 tuchZiehen=async function(){ await walkTo(318,130); setFace("me","right"); const m=actors.me; m.act={k:0}; await sleep(380);
  sfx("flatter"); RT.tuchT=performance.now(); ST.flags._tuch=1; m.act=null; await sleep(950); ST.flags._tuch=0; ST.flags.f6=1; sfx("klack");
@@ -7761,6 +7761,16 @@ NEU.unshift(["Kervys: Kapitel spielen","Bretagne, Freitag drei Uhr früh. Der Le
  ["Kervys: Laternenraum","Kennung einstellen, Prisma und Petroleum einsetzen, Kurbel drehen, Film Leuchtfeuer",async()=>{ await neuBase(0); Object.assign(ST.flags,{kvIntro:1,kvTurm:1,kvTafel:1,kvKenn:1,kvLampe:1,kvGoulven:1,kvTurmSchl:1}); addItem("prisma"); addItem("petroleum"); await neuGo("kv_lampe",[260,122],"left"); }]);
 NEU.unshift(["Theater: Plätze, Kamera, Thron","Jeder Gast sitzt auf einem eigenen Stuhl, Oberle kurbelt an der kleineren Kamera, Thron und Bühnenboden sind neu",async()=>{ await neuBase(6); Object.assign(ST.flags,{k6:1,vorhangAuf:1}); await neuGo("vtheater",[241,132],"back"); }]);
 NEU.unshift(["Schreckpose bei Stabilitätsproben","Die Figur fasst sich an die Stirn, statt mit beiden Händen nach vorn zu drücken",async()=>{ await neuBase(5); await neuGo("halle",[240,130],"front"); await sleep(500); await skill("Stabilität",50); await sanity(1); }]);
+/* ================= Diner: jeder sitzt auf einem gemalten Stuhl, Figuren passen zur Tischgröße ================= */
+{ const R=ROOMS.speise; R.scale=[108,0.56,144,0.82];
+  const ST_H=[56,71,85,100,115,130,146,161,176,191,206,221,235,250,264]; // Stühle hinter dem Tisch
+  const ORD=["ga1","gb3","brun","riviere","castel","ga7","vautrin","orlow","duclos","gb6","adler","oberle","ga3","gb2"];
+  const sitz=(o,i)=>{ o.x=o.ox=ST_H[i]; o.sc=0.48; o.y=93; o.clip=74; };
+  ORD.forEach((k,i)=>{ if(R.actors[k]) sitz(R.actors[k],i); const e=(EXTRAS.speise||[]).find(e=>e.n===k); if(e){ sitz(e,i); e.sc=0.48/(GAST_SC[k]||1); } });
+  const p0=R.prep; R.prep=function(){ const r=p0&&p0.apply(this,arguments); if(!ST.flags.k4) ORD.forEach((k,i)=>{ if(actors[k]) sitz(actors[k],i); }); return r; };
+  /* vorderer Stuhl des Spielers liegt vor der Figur */
+  const q0=R.props; R.props=function(now){ const L=q0?q0.call(this,now)||[]:[]; const m=actors.me; if(m&&m.clip===80&&!ST.flags.k4) L.push({y:m.y+1,f:()=>{ const im=img(R.bg); if(!im.complete) return; g.save(); g.beginPath(); g.rect(168,79,21,30); g.clip(); g.drawImage(im,0,0); g.restore(); }}); return L; }; }
+NEU.unshift(["Diner: Sitzordnung","Alle Gäste sitzen auf den gemalten Stühlen, die Figuren passen zur Tischgröße",async()=>{ await neuBase(3); ST.flags.adlerDa=1; await neuGo("speise",[178,107],"back"); }]);
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
