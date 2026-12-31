@@ -335,6 +335,8 @@ body.shake #app{animation:shake .8s}
 #lb .cl{position:absolute;right:14px;top:10px;z-index:2}
 #lb .hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:var(--dim);font-size:13px}
 
+#joinQ{position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:59;display:grid;gap:8px;width:min(460px,92vw)}#joinQ.hide{display:none}
+.jq{background:var(--panel2);border:1px solid var(--gold);border-radius:8px;padding:10px 12px;box-shadow:0 6px 20px #000a;font-size:15px}.jq .jb{display:flex;gap:6px;margin-top:8px}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--gold);color:#16130f;padding:8px 16px;border-radius:7px;font-size:15.5px;z-index:60;box-shadow:0 6px 20px #000a;transition:opacity .3s;opacity:0;pointer-events:none}
 #toast.on{opacity:1}
 #vol,#mvol{width:70px;accent-color:var(--gold);vertical-align:middle}
@@ -447,7 +449,7 @@ body:not(.inroom) #mnav{display:none!important}
 <nav id="mnav"><button data-mt="tisch" class="on"><span>▦</span>Tisch</button><button data-mt="bogen"><span>✎</span>Bogen</button><button data-mt="wuerfel"><span>⚄</span>Würfel</button></nav>
 <div id="dlg" class="hide"></div>
 <div id="lb" class="hide"><div class="cap"></div><button class="btn cl">Schließen ✕</button><img alt=""><div class="hint">Mausrad zoomt · ziehen verschiebt · Esc schließt</div></div>
-<div id="toast"></div><div id="fxL"></div><div id="darkL"></div><div id="drawFx"><div class="flip"><div class="inner"><div class="side back">✦</div><div class="side front"><img alt=""></div></div></div><div class="cap"></div></div><div id="yt"><div id="ytp"></div></div>
+<div id="joinQ" class="hide"></div><div id="toast"></div><div id="fxL"></div><div id="darkL"></div><div id="drawFx"><div class="flip"><div class="inner"><div class="side back">✦</div><div class="side front"><img alt=""></div></div></div><div class="cap"></div></div><div id="yt"><div id="ytp"></div></div>
 
 <script src="peerjs.min.js"></script>
 <script>
@@ -546,7 +548,7 @@ const SHEETS=[{"id": "hale", "name": "Dr. Thomas Hale", "occ": "Literaturwissens
 "use strict";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const BUILD="1798371504"; const IMG=k=>String(k).startsWith("data:")?k:"../img/"+k+".jpg?v="+BUILD;
+const BUILD="1798685661"; const IMG=k=>String(k).startsWith("data:")?k:"../img/"+k+".jpg?v="+BUILD;
 const PICK=["#5f9bd6","#c4635a","#7cb36a","#b07ad0","#d68b45","#5bbfb0","#d877a8","#9fb4c8","#8a6a4a","#e0e0e0"];
 const COLORS=["#5f9bd6","#c4635a","#7cb36a","#b07ad0","#d68b45","#5bbfb0","#d877a8","#9fb4c8"];
 const params=new URLSearchParams(location.search);
@@ -621,7 +623,7 @@ function startHost(code){
  };
  open();
 }
-function onClose(c){ NET.conns.delete(c.id); if(c.name&&S.players[c.name]){ const still=[...NET.conns.values()].some(x=>x.name===c.name); if(!still){S.players[c.name].online=false; changed();} } }
+function onClose(c){ NET.conns.delete(c.id); if(JOINQ.delete(c.id)) renderJoinQ(); if(c.name&&S.players[c.name]){ const still=[...NET.conns.values()].some(x=>x.name===c.name); if(!still){S.players[c.name].online=false; changed();} } }
 function startClient(code){
  ME.role="pl"; ME.code=code;
  if(LOCAL){ const myid=rid(); BC=new BroadcastChannel("gs-"+code); BC.onmessage=e=>{const m=e.data; if(m.to!==myid&&m.to!=="*")return; clientRecv(m.d);}; NET.host={send:d=>BC.postMessage({to:"host",from:myid,d})}; window.addEventListener("beforeunload",()=>NET.host.send("__close")); hello(); setTimeout(()=>{ if(!NET.ok){ $("#lobbyMsg").textContent="Kein Raum "+code+" gefunden."; } },1500); return; }
@@ -637,7 +639,25 @@ function startClient(code){
  peer.on("error",e=>{ if(e.type==="peer-unavailable"){ /* Host noch nicht da – Zeitgeber versucht neu */ } else if(e.type==="network"||e.type==="server-error") setNet(false); });
  peer.on("disconnected",()=>{setTimeout(()=>{try{peer.reconnect()}catch(_){}} ,2000);});
 }
-function hello(){ NET.host.send({t:"hello",name:ME.name,char:ME.char,sheet,color:myColor}); }
+// Geräteschlüssel: daran erkennt die Spielleitung, ob ein Name wirklich von seinem Platz kommt
+const DEVKEY=(()=>{ let k=localStorage.getItem("gs-key"); if(!k){ k=rid()+rid(); localStorage.setItem("gs-key",k); } return k; })();
+function hello(){ NET.host.send({t:"hello",key:DEVKEY,name:ME.name,char:ME.char,sheet,color:myColor}); }
+
+/* Name ist schon vergeben und kommt von einem anderen Gerät: Spielleitung entscheidet */
+const JOINQ=new Map();
+function joinAsk(c,name,key,m){ JOINQ.set(c.id,{c,name,key,color:m.color}); c.send({t:"wait"}); renderJoinQ(); }
+function renderJoinQ(){ const B=$("#joinQ"); B.innerHTML=""; B.classList.toggle("hide",!JOINQ.size);
+ JOINQ.forEach((q,id)=>{ const p=S.players[q.name]; const d=document.createElement("div"); d.className="jq";
+  d.innerHTML=`<div><b>${esc(q.name)}</b> möchte von einem anderen Gerät beitreten${p&&p.online?", sitzt aber schon am Tisch":""}.<br><small>Zulassen übergibt Platz, Bogen und Mappe an das neue Gerät.</small></div><div class="jb"><button class="btn small gold" data-y>Zulassen</button><button class="btn small" data-n>Ablehnen</button></div>`;
+  d.querySelector("[data-y]").onclick=()=>joinYes(id); d.querySelector("[data-n]").onclick=()=>joinNo(id); B.appendChild(d); }); }
+function joinNo(id){ const q=JOINQ.get(id); if(!q) return; JOINQ.delete(id); q.c.send({t:"kicked",x:"Der Name „"+q.name+"“ ist schon vergeben. Bitte wähle einen anderen."}); renderJoinQ(); }
+function joinYes(id){ const q=JOINQ.get(id); if(!q) return; JOINQ.delete(id);
+ for(const o of [...NET.conns.values()]) if(o!==q.c&&o.name===q.name){ o.name=null; o.send({t:"kicked",x:"Dein Platz wurde an ein anderes Gerät übergeben."}); }
+ const p=S.players[q.name]||(S.players[q.name]={name:q.name,col:Object.keys(S.players).length});
+ q.c.name=q.name; p.key=q.key; p.online=true; if(/^#[0-9a-f]{6}$/i.test(q.color||"")) p.color=q.color;
+ if(p.sheet) q.c.send({t:"assign",sheet:Object.assign({notes:""},p.sheet),char:p.char||""});
+ [...JOINQ].forEach(([k,o])=>{ if(o.name===q.name) joinNo(k); });
+ toast(q.name+" sitzt am Tisch"); renderJoinQ(); changed(); }
 
 /* Host empfängt */
 function hostRecv(c,m){
@@ -645,8 +665,10 @@ function hostRecv(c,m){
  if(m.t==="hello"){
   let name=String(m.name||"Gast").slice(0,24).trim()||"Gast";
   if(name==="Spielleitung") name="Spieler";
+  const key=String(m.key||"").slice(0,40), old=S.players[name];
+  if(old&&(old.key||old.sheet)&&old.key!==key){ joinAsk(c,name,key,m); return; }   // Platz ist vergeben: erst die Spielleitung fragen
   c.name=name;
-  const p=S.players[name]||(S.players[name]={name,col:Object.keys(S.players).length});
+  const p=S.players[name]||(S.players[name]={name,col:Object.keys(S.players).length}); p.key=key;
   p.char=String(m.char||p.char||"").slice(0,40); p.online=true; if(/^#[0-9a-f]{6}$/i.test(m.color||"")) p.color=m.color; p.sheet=cleanSheet(m.sheet)||p.sheet;
   toast(name+" sitzt am Tisch"); changed(); return;
  }
@@ -765,7 +787,8 @@ function clientRecv(m){
  else if(m.t==="toast") toast(m.x);
  else if(m.t==="fx") runFx(m.k);
  else if(m.t==="record") playRecord(m.k);
- else if(m.t==="kicked"){ KICKED=true; NET.host=null; try{ NET.peer&&NET.peer.destroy(); }catch(_){} if(BC) BC.close(); const me=JSON.parse(localStorage.getItem("gs-me")||"{}"); delete me.code; localStorage.setItem("gs-me",JSON.stringify(me)); $("#app").classList.add("hide"); $("#lobby").classList.remove("hide"); $("#joinBox").classList.remove("hide"); $("#lobbyMsg").textContent="Die Spielleitung hat dich vom Tisch genommen."; history.replaceState(null,"",location.pathname+(LOCAL?"?local":"")); }
+ else if(m.t==="wait"){ $("#lobbyMsg").textContent="Dieser Name sitzt schon am Tisch. Die Spielleitung wird gefragt, ob du den Platz übernimmst …"; }
+ else if(m.t==="kicked"){ KICKED=true; NET.host=null; try{ NET.peer&&NET.peer.destroy(); }catch(_){} if(BC) BC.close(); const me=JSON.parse(localStorage.getItem("gs-me")||"{}"); delete me.code; localStorage.setItem("gs-me",JSON.stringify(me)); $("#app").classList.add("hide"); $("#lobby").classList.remove("hide"); $("#joinBox").classList.remove("hide"); $("#lobbyMsg").textContent=m.x||"Die Spielleitung hat dich vom Tisch genommen."; history.replaceState(null,"",location.pathname+(LOCAL?"?local":"")); }
  else if(m.t==="assign"){ sheet=m.sheet; if(!sheet.attr) sheet.attr={}; ME.char=m.char||ME.char; const me=JSON.parse(localStorage.getItem("gs-me")||"{}"); me.char=ME.char; localStorage.setItem("gs-me",JSON.stringify(me)); localStorage.setItem("gs-sheet",JSON.stringify(sheet)); editMode=false; editRerender=true; renderSheet(); toast("Dein Charakterbogen: "+ME.char); }
  else if(m.t==="setsheet"){ Object.assign(sheet,m.patch); saveSheet(false); renderLeft(); }
 }
@@ -792,7 +815,7 @@ $("#joinBtn").onclick=()=>{
  const name=$("#pname").value.trim(), code=$("#code").value.trim().toUpperCase();
  if(!name){$("#lobbyMsg").textContent="Bitte gib deinen Namen ein.";return;}
  if(!/^[A-Z]{4}$/.test(code)){$("#lobbyMsg").textContent="Der Raum-Code hat vier Buchstaben.";return;}
- ME.name=name; ME.char=$("#pchar").value.trim();
+ KICKED=false; firstState=true; ME.name=name; ME.char=$("#pchar").value.trim();
  localStorage.setItem("gs-me",JSON.stringify({name,char:ME.char,code,color:myColor}));
  $("#lobbyMsg").textContent="Verbinde mit Raum "+code+" …"; unlockAudio(); startClient(code);
 };
@@ -1060,7 +1083,8 @@ SI.addEventListener("pointerup",e=>{ if(fogDrag){ fogDrag=false; clearTimeout(fo
 SI.addEventListener("click",e=>{
  if(!curId()) return; const [x,y]=relXY(e);
  if(tool!=="pen"&&tool!=="erase"&&!dragMoved){ const key=kbKey(); const t=key&&annOf().tokens[key]; const L=t&&linkNear(curId(),t,x,y); if(L){ annSend({op:"tok",key,x:t.x,y:t.y,use:1,ux:x,uy:y}); return; } }
- if(e.target.closest(".tok")) return;
+ // steht auf dem Eingang schon jemand, darf der Klick auf dessen Figur die eigene trotzdem einsetzen
+ if(e.target.closest(".tok")&&!(tool==="tok"&&ME.role!=="sl"&&!annOf().tokens[ME.name]&&ENTRY[curId()])) return;
  if(tool==="ping"){ const id=curId(); if(ME.role==="sl"){ broadcast({t:"ping",x,y,who:"Spielleitung",id}); showPing(x,y,"Spielleitung",id); } else if(NET.host) NET.host.send({t:"ping",x,y,id}); }
  else if(tool==="tok"){ const A=annOf(); if(ME.role!=="sl"&&!A.tokens[ME.name]&&ENTRY[curId()]) toast("Deine Figur betritt die Karte am nächsten Eingang"); if(ME.role!=="sl"&&A.tokens[ME.name]&&ENTRY[curId()]){ toast("Deine Figur steht schon auf der Karte – zieh sie, um zu gehen"); return; } annSend({op:"tok",key:myKey(),x,y,fin:1,place:1}); }
  else if(tool==="look"){ const A=annOf(); const asp=aspect();
