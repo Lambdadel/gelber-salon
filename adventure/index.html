@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612311420"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612311440"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -6253,7 +6253,7 @@ function drawNeu(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); neuBo
  const ks=Object.keys(CHARS), hlC=mouse.y>=26&&mouse.y<36; txt("Figur:  ◀  "+CHARS[NEU_CH].n+"  ▶",160,27,hlC?"#ffe060":"#9ad0ff","center",8,false);
  const pages=Math.ceil(NEU.length/NEU_PP); NEU_PAGE=Math.min(NEU_PAGE,pages-1);
  NEU.slice(NEU_PAGE*NEU_PP,(NEU_PAGE+1)*NEU_PP).forEach(([t,d],j)=>{ const i=NEU_PAGE*NEU_PP+j, y=40+j*11.5, hl=mouse.y>=y&&mouse.y<y+11&&mouse.y<178;
-   if(hl) px1(8,y-1,304,11,"rgba(232,196,74,.12)"); txt(t,12,y,hl?"#ffe060":"#e8e0c8","left",7,false); txt(d,120,y+1,hl?"#d8c890":"#887","left",5,false); neuBoxes.push([i,y]); });
+   if(hl) px1(8,y-1,304,11,"rgba(232,196,74,.12)"); txt(t,12,y,hl?"#ffe060":"#e8e0c8","left",7,false); { g.font=`${7*S}px Px, monospace`; const dx=Math.max(120,12+g.measureText(t).width/S+6); g.font=`${5*S}px Px, monospace`; let dd=d; while(dd.length>4&&dx+g.measureText(dd).width/S>310) dd=dd.slice(0,-2); if(dd!==d) dd=dd.replace(/\s+\S*$/,"")+" …"; txt(dd,dx,y+1,hl?"#d8c890":"#887","left",5,false); } neuBoxes.push([i,y]); });
  const nav=[["◀",60],[(NEU_PAGE+1)+" / "+pages,110],["▶",160],["Zurück zum Titel",250]];
  nav.forEach(([t,x],i)=>{ const hl=i!==1&&Math.abs(mouse.x-x)<(i===3?40:12)&&mouse.y>=182; txt(t,x,184,i===1?"#a89a80":hl?"#ffe060":"#9ad0ff","center",8,false); }); }
 async function neuClick(){ if(mouse.y>=26&&mouse.y<36){ const ks=Object.keys(CHARS); NEU_CH=ks[(ks.indexOf(NEU_CH)+(mouse.x<160?ks.length-1:1))%ks.length]; return; }
