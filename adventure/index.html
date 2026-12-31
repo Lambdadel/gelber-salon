@@ -27,7 +27,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310232"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310237"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -2958,7 +2958,7 @@ async function k6Start(){ const F=ST.flags; F.k6=1; ST.tmax=300; ST.play=0; busy
  await narr("Das Theater ist klein und rot wie das Innere einer Muschel. Vierzig Samtsessel, alle besetzt. Auf dem Podest steht Oberle hinter seiner Kamera, die Kurbel schon in der Hand.");
  if(k==="nein"){ musStop(); await playCine("loge",[{t0:0.8,t1:3.6,text:"Oben in der Loge steht Vautrin auf.",y:178,size:8,col:"#e8c44a"},{t0:3.8,t1:6.8,text:"Er sieht mich nur an. Lange.",y:178,size:8,col:"#e8c44a"}],7,null); await narr("Ringsum drehen sich weiße Masken nach mir um. Dann setzt Vautrin sich wieder, und die Gesichter wenden sich der Bühne zu."); }
  await narr("Das Licht erlischt. Der gelbe Vorhang hebt sich.");
- musStop(); await playCine("vorhang",[{t0:4.2,t1:7.8,text:"„Wir sind Carcosa. Wir waren immer Carcosa.“",y:178,size:8,col:"#f0e0a0"}],8,"akt1"); await sleep(600); await wipe("vtheater_a_akt1",STAGE_RECT,"up",2600); F.vorhangAuf=1; ST.play=0; ROOMS.vtheater.prep(); musPlay("akt1"); applaus(2200);
+ musStop(); await playCine("vorhang",[{t0:4.0,t1:11.0,text:"„Wir sind Carcosa. Wir waren immer Carcosa.“",y:178,size:8,col:"#f0e0a0"}],11.5,"akt1"); await sleep(600); await wipe("vtheater_a_akt1",STAGE_RECT,"up",2600); F.vorhangAuf=1; ST.play=0; ROOMS.vtheater.prep(); musPlay("akt1"); applaus(2200);
  await say("cassilda","Eine Königin in verblichenem Brokat tritt vor. Ihre Stimme füllt den Saal, als stünde sie direkt neben mir: „Wir sind Carcosa. Wir waren immer Carcosa.“");
  note("23:00 – Der Vorhang hebt sich. Um 23:30 werden die Türen verriegelt.");
  busy=false; }
