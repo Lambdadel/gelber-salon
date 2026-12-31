@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701012320"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701012350"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -9247,6 +9247,46 @@ NEU.unshift(["Hélènes Abend: Flur ohne Ende","Als Hélène im Flur von 1922: T
 NEU.unshift(["Hélènes Abend: Halle, Riedel und die Standuhr","Als Hélène in der Halle: mit Riedel reden (Uhrenschlüssel), Standuhr benutzen, Salontür benutzen. Bogengang führt zur Bibliothek",async()=>{ await neuBase(4); h22Test({anker:1,schleife:2,w:0.2,flurIntro:1,halleIntro:1},["h22nadel","h22seite","h22tb","h22buch"]); await neuGo("h22halle",[158,112],"front"); }]);
 NEU.unshift(["Hélènes Abend: Sébastien in der Bibliothek","Als Hélène: mit Sébastien reden (was sie sagen will, kommt als Zeile des Stücks heraus), Rose vom Kamin nehmen, Tagebuch auf den Beistelltisch legen",async()=>{ await neuBase(4); h22Test({anker:1,schleife:2,w:0.35,flurIntro:1,halleIntro:1,bibIntro:1,uhr:1,uhrAuf:1,uhrschl:1,schlWeg:1,riedel:1},["h22nadel","h22tb","h22buch"]); await neuGo("h22bib",[240,138],"back"); }]);
 NEU.unshift(["Hélènes Abend: der Teich","Als Hélène im Wintergarten von 1922: umsehen, den Fremden ansehen, Teich benutzen. Danach zurück im Jahr 1925 vor dem verhängten Spiegel",async()=>{ await neuBase(4); h22Test({anker:1,schleife:2,w:0.5,uhr:1,schlWeg:1,tbLiegt:1,seb:1,rose:1},["h22nadel","h22buch"]); await neuGo("h22wg",[20,128],"right"); }]);
+/* ================= Das Stück liest mit (Wunsch Max, 31.12.) =================
+   Je mehr man vom Stück gelesen hat (Abschrift, abgeschriebene Seiten, die sieben losen Blätter), desto öfter liegt in den Räumen
+   etwas Gelbes, das nicht dorthin gehört (vier Canva-Bilder gelb_*), und desto öfter rutscht Figuren eine Zeile des Stücks heraus.
+   Beides kostet nichts; es zeigt nur, wie weit das Stück schon mitliest. */
+const GELB_K=[{k:"band",n:"Gelbes Band",t:"Ein Band aus gelber Seide, lose aufgerollt. Es ist sauber, als hätte es eben erst jemand fallen lassen. Hier trägt niemand Gelb."},
+ {k:"maske",n:"Bleiche Maske",t:"Eine Maske, glatt und bleich, ohne Mund. Sie liegt so, dass die Augenlöcher zu mir heraufsehen."},
+ {k:"rose",n:"Gelbe Rose",t:"Eine gelbe Rose und ein paar Blütenblätter. Sie führen wie eine Spur irgendwohin. Die Spur endet bei meinen Schuhen."},
+ {k:"handschuh",n:"Gelber Handschuh",t:"Ein langer Abendhandschuh, gelb, für eine schmale Hand. Die Finger sind noch gekrümmt, als hielten sie etwas."}];
+GELB_K.forEach(o=>img("gelb_"+o.k));
+const GELB_WEG=["Ich bücke mich danach. Da liegt nichts. Der Boden ist an der Stelle nicht einmal staubfrei.","Als ich die Hand ausstrecke, ist es fort. Niemand hat es aufgehoben.","Ich sehe einen Atemzug lang weg, und die Stelle ist leer.","Ich berühre es beinahe. Dann ist da nur noch der Boden, und meine Finger riechen nach Teichwasser."];
+function liestL(){ if(!ST||!ST.flags) return 0; const F=ST.flags; if(ST.inv&&ST.inv.includes("abschrift")) F.abGelesen=1; return sblGelesen()+(F.frag1?1:0)+(F.frag2?1:0)+(F.frag3?1:0)+(F.abGelesen?1:0); }
+function liestHash(s){ let h=7; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h; }
+const LIEST_AUS=/^(traum|ca_|h22|helene22|cine|karte|kammer)/;
+const GELB_POS={};
+function gelbPos(id){ if(id in GELB_POS) return GELB_POS[id]; const R=ROOMS[id]; let p=null;
+ if(R&&R.walk&&R.walk.length>2&&!LIEST_AUS.test(id)){ const w=R.w||W, h=liestHash(id);
+  for(let t=0;t<14&&!p;t++){ const x=Math.round(w*(0.14+0.72*(((h%997)/997+t*0.381)%1))); for(let y=142-((h>>>11)%14);y>96;y--) if(inPoly(x,y,R.walk)&&inPoly(x-10,y-3,R.walk)&&inPoly(x+10,y-3,R.walk)){ p=[x,y-2]; break; } } }
+ return GELB_POS[id]=p; }
+function gelbDa(id){ id=id||(ST&&ST.room); if(!ST||!id||ST.flags.k6) return null; const L=liestL(); if(!L) return null; const F=ST.flags; if(F.gelb&&F.gelb[id]) return null;
+ const h=liestHash(id); if((h>>>3)%12>=Math.ceil(L*1.2)) return null; const p=gelbPos(id); if(!p) return null; return {p,o:GELB_K[(h>>>7)%GELB_K.length]}; }
+async function gelbSchau(){ const d=gelbDa(); if(!d) return; const F=ST.flags; await walkTo(d.p[0]+14,Math.min(142,d.p[1]+3)); setFace("me","left"); await say(ME(),d.o.t);
+ F.gelb=F.gelb||{}; F.gelb[ST.room]=1; F.gelbN=(F.gelbN||0)+1; grusel(); await narr(GELB_WEG[(F.gelbN-1)%GELB_WEG.length]);
+ if(F.gelbN===1){ note("Seit ich im Stück gelesen habe, liegt manchmal etwas Gelbes da, wo es nicht hingehört. Wenn ich hinsehe, ist es fort."); await say(ME(),"Seit ich diese Seiten gelesen habe, sehe ich Gelb. Je mehr ich lese, desto öfter, fürchte ich."); }
+ if(F.gelbN===5){ toastTxt=bwGib(1,"Fünfmal Gelb gesehen und nicht geglaubt"); toastUntil=performance.now()+2600; await say(ME(),"Ich lerne, was nicht da ist. Das ist auch eine Art, lesen zu lernen."); } }
+Object.keys(ROOMS).forEach(id=>{ const R=ROOMS[id]; if(!R||!R.hot||!gelbPos(id)) return; const p=gelbPos(id);
+ R.hot.push({id:"gelbding",get n(){ const d=gelbDa(id); return d?d.o.n:"Etwas Gelbes"; },def:"look",r:[p[0]-11,p[1]-11,p[0]+11,p[1]+2],walk:[p[0]+14,Math.min(142,p[1]+3)],face:"left",when:()=>!!gelbDa(id)});
+ const q0=R.props; R.props=function(now){ const L=q0?q0.call(this,now)||[]:[]; const d=gelbDa(id); if(d) L.push({y:(R.layered||R.occ||R.obj)?990:d.p[1]-1,f:()=>prop("gelb_"+d.o.k,d.p[0],d.p[1],{a:0.9+0.1*Math.sin(now/600)})}); return L; };
+ ACT[id]=ACT[id]||{}; ["look","take","use","open","push","pull"].forEach(v=>{ ACT[id][v+":gelbding"]=gelbSchau; }); });
+/* Figuren rutscht eine Zeile des Stücks heraus */
+const LIEST_Z=["Die Schatten werden länger in Carcosa.","Seltsam ist die Nacht, in der schwarze Sterne steigen.","Ich trage keine Maske.","Wirklich, es ist Zeit. Wir alle haben die Verkleidung abgelegt, nur Ihr nicht.","Am Ufer brechen Wolkenwellen.","Die Zwillingssonnen sinken in den See.","Wer zählt die Zuschauer? Sie kommen immer auf einen zu viel.","Der zweite Akt hat schon begonnen.","Mein Lied ist tot und stirbt, ungesungen, wie Tränen, die nie geweint wurden.","Habt Ihr das Gelbe Zeichen gefunden?"];
+const LIEST_N=["Der Satz gehört nicht in dieses Gespräch. Niemand außer mir scheint ihn gehört zu haben.","Die Lippen haben sich bewegt. Die Augen wissen nichts davon.","Dieselbe Stimme, derselbe Tonfall wie eben. Nur die Worte kommen von woanders.","Ich kenne die Zeile. Ich habe sie gelesen. Ich sage nichts dazu."];
+let LIEST_IN=false;
+{ const s0=say; say=function(who,text,opt={}){ const p=s0(who,text,opt);
+   if(LIEST_IN||who==="me"||who==="narr"||opt.voice||!ST||!ST.flags||mode!=="play"||!actors[who]||ST.flags.k6||LIEST_AUS.test(ST.room||"")) return p;
+   const L=liestL(); if(L<2) return p; const F=ST.flags; F.liestC=(F.liestC||0)+1; if(F.liestC<Math.max(7,32-3*L)) return p; F.liestC=0;
+   return p.then(async()=>{ if(mode!=="play"||!actors[who]) return; LIEST_IN=true; try{ F.liestN=(F.liestN||0)+1; const z=LIEST_Z[(F.liestN*3+liestHash(who))%LIEST_Z.length];
+     await s0(who,"„"+z+"“"); await s0("narr",LIEST_N[(F.liestN-1)%LIEST_N.length]);
+     if(F.liestN===1){ note("Seit ich im Stück gelesen habe, sagen Leute mitten im Satz Zeilen daraus und merken es nicht."); await s0("me","Das stand auf der Seite. Wort für Wort. Und es ist niemandem aufgefallen außer mir."); } } finally{ LIEST_IN=false; } }); }; }
+HINTS.push({id:"liest",t:"Das Stück liest mit",a:()=>liestL()>=1&&((ST.flags.gelbN||0)+(ST.flags.liestN||0))>0,h:["Je mehr du vom Stück gelesen hast, desto öfter liegt etwas Gelbes in den Räumen, und desto öfter sagt jemand eine Zeile daraus.","Beides kostet nichts. Das Gelbe verschwindet, wenn du es ansiehst.","Wer fünfmal hingesehen hat, bekommt einen Bonuswürfel."]});
+NEU.unshift(["Das Stück liest mit: Gelb im Raum, Zeilen im Gespräch","Start im Reform Club mit sechs gelesenen Seiten. Im Raum liegt etwas Gelbes: ansehen, es verschwindet. Mit Pembroke reden: nach einigen Sätzen rutscht ihm eine Zeile des Stücks heraus",async()=>{ await neuBase(0); const F=ST.flags; F.sbl={got:{0:1,1:1,2:1,3:1,4:1,5:1,6:1},read:[0,1,2,3,4,5,6]}; F.frag1=F.frag2=F.frag3=1; F.abGelesen=1; F.liestC=5; if(!ST.inv.includes("stueckseiten")) ST.inv.push("stueckseiten"); await neuGo("club",[160,130],"front"); }]);
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }
