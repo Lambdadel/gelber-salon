@@ -27,7 +27,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310440"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310500"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -1867,9 +1867,9 @@ function drawCine(now){
  else if(C.kind==="tor"){ const z=1.02+t*0.02; if(!pic("cine_tor",Math.sin(t*19)*Math.max(0,1-t)*2,0,z)) drawTrain(t); else { cglow(210,90,50,0.12+0.07*Math.sin(t*2.2),"235,235,170"); if(t<0.3){ g.fillStyle=`rgba(255,250,215,${0.7*(1-t/0.3)})`; g.fillRect(0,0,px(320),px(200)); } } }
  else if(C.kind==="lied"){ if(!pic("cine_lied",0,t*0.3,1.04-Math.min(t,8)*0.004)) drawTrain(t); else { cglow(160,60,90,0.07+0.02*Math.sin(t*0.9),"255,230,180"); for(let i=0;i<18;i++){ const f=(t*0.05+i*0.055)%1; px1((i*47)%320+Math.sin(t*0.6+i)*5,40+f*110,1,1,`rgba(255,235,190,${0.4*Math.sin(f*Math.PI)})`); } } }
  else if(C.kind==="loge"){ if(!pic("cine_loge",t*0.7,t*0.6,1.03+t*0.014)) drawTrain(t); else { const k=0.5+0.5*Math.sin(t*2.1); cglow(80,62,6,0.35*k,"255,225,80"); cglow(92,22,14,0.06+0.04*k,"255,235,190"); } }
- else if(C.kind==="treppe"){ if(!pic("cine_treppe",0,-t*0.8,1.04+t*0.01)) drawTrain(t); else { const k=Math.max(0,Math.sin(t*2.3)); cglow(150,95,10,0.25*k,"255,230,90"); } }
+ else if(C.kind==="treppe"){ if(!pic("cine_treppe",0,-t*0.8,1.04+t*0.01)) drawTrain(t); else { const k=Math.max(0,Math.sin(t*2.3)); cglow(145,46-t*0.5,6,0.4*k,"255,230,90"); } }
  else if(C.kind==="chartres2"){ if(!pic("cine_chartres",Math.sin(t*23)*0.3,0,1.02)) drawTrain(t); else { for(let i=0;i<26;i++){ const k=((t*0.18+i*0.04)%1); px1((i*53)%320,k*200,1,4,"rgba(170,190,220,.30)"); } } }
- else if(C.kind==="ankunft"){ if(!pic("cine_ankunft",-t*0.6,0,1.03+t*0.006)) drawTrain(t); else { cglow(180,70,40,0.10+0.04*Math.sin(t*2),"255,210,120"); for(let i=0;i<30;i++){ const k=((t*0.08+i*0.033)%1); px1((i*37)%320,k*200,1,3,"rgba(170,190,220,.35)"); } } }
+ else if(C.kind==="ankunft"){ if(!pic("cine_ankunft",-t*0.6,0,1.03+t*0.006)) drawTrain(t); else { cglow(180,70,40,0.10+0.04*Math.sin(t*2),"255,210,120"); cglow(273,113,14,0.12+0.05*Math.sin(t*7),"255,190,100"); } }
  else if(C.kind==="vorhang"){ const z=1.06-Math.min(t,6)*0.008; if(!pic("cine_vorhang",0,0,z)) drawTrain(t); else {
    const st=img("cine_vorhang_stoff"), fr=img("cine_vorhang_rahmen"); const up=Math.max(0,Math.min(1,(t-1.0)/3.4)), e=up*up*(3-2*up);
    const T=(x,y)=>[px((x-160)*z+160),px((y-100)*z+100)];
@@ -1882,7 +1882,6 @@ function drawCine(now){
  else if(C.kind==="wagen"){ const glow=(x,y,r,al,c)=>{ const gr=g.createRadialGradient(px(x),px(y),0,px(x),px(y),px(r)); gr.addColorStop(0,`rgba(${c},${Math.max(0,al)})`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.beginPath(); g.arc(px(x),px(y),px(r),0,7); g.fill(); };
   if(t<7.2){ const sh=Math.sin(t*17)*0.3; if(!pic("cine_wagen1",2-t*0.35,sh*0.3,1.04+t*0.004)) drawTrain(t); else { const dx=2-t*0.35; glow(140+dx,116,16,0.22+0.05*Math.sin(t*13),"255,220,150"); glow(165+dx,124,28,0.08,"255,210,140"); for(let i=0;i<14;i++){ const k=(t*2.2+i*0.071)%1; px1(56+dx-k*14+Math.sin(i*5)*3,134-k*6-Math.sin(k*3)*3,1,1,`rgba(200,210,230,${0.45*(1-k)})`); } drawRain(t,{ground:170,wind:0.35}); } }
   else { const u=t-7.2, sh=Math.sin(t*21)*0.35; if(!pic("cine_wagen2",0,sh,1.04+u*0.006)) drawTrain(t); else {
-   for(let i=0;i<46;i++){ const k=(i*0.37+u*0.25)%1, x=40+((i*53)%240), y=30+((i*37)%70); px1(x,y+k*3,1,2,`rgba(190,205,230,${0.35*(1-k)})`); }
    glow(164,149,10,0.10+0.04*Math.sin(t*9),"255,180,90"); } }
   if(t>6.6&&t<7.8){ g.fillStyle=`rgba(0,0,0,${1-Math.abs(t-7.2)/0.6})`; g.fillRect(0,0,px(320),px(200)); }
   if(t<1){ g.fillStyle=`rgba(0,0,0,${1-t})`; g.fillRect(0,0,px(320),px(200)); } }
@@ -2833,16 +2832,16 @@ ACT.unterbuehne={
  "look:louis":()=>say(ME(),"Ein Junge, kaum zwanzig, mit Schiebermütze und einer Öllampe. Er sitzt auf der Kiste, als könnte er sie mit seinem Gewicht festhalten."),
  "talk:louis":()=>talkLouis()};
 async function colUnten(){ const F=ST.flags; F.colUnten=1;
- mkActor("colette",{spr:"colette",x:120,y:116,face:"front",name:"Colette",col:"#f0b0b0",pose:"waffe"});
- await narr("Vor der Kiste kniet die Kellnerin aus dem Speisesaal. Sie fährt herum, ein kleiner Revolver in der Hand.");
+ mkActor("colette",{spr:"colette",x:120,y:116,face:"front",name:"Colette",col:"#f0b0b0",pose:"knie"}); holdPose("colette","knie",actors.me&&actors.me.x<120);
+ await narr("Vor der Kiste kniet die Kellnerin aus dem Speisesaal."); holdPose("colette","waffe"); await narr("Sie fährt herum, ein kleiner Revolver in der Hand.");
  await say("colette","„Sie.“ Sie lässt die Waffe sinken, aber nicht ganz. „Ich habe Ihnen gesagt: halb zwölf. Was tun Sie hier unten?“");
  while(true){ const o=[{t:"Was ist in der Kiste?",k:"kiste"},{t:"Warum tun Sie das?",k:"warum"}]; if(F.febColette) o.push({t:"Février schickt mich nicht – aber er hat von Ihnen gesprochen.",k:"feb"}); o.push({t:"Ich halte mich raus. Versprochen.",k:"ok"});
   const k=await choose(o);
   if(k==="kiste"){ await say("colette","„Eine Antwort.“ Sie klopft auf den Deckel. „Um Viertel nach zwölf. Dann sitzen zwei Minister, ein Bankier und dieser Mann in der Loge genau über uns.“"); note("Colette: In der Kiste unter der Bühne liegt eine Bombe – Zündung um 0:15."); ST.bombAt=255; F.bombeBekannt=1; }
   else if(k==="warum"){ await say("colette","„Als er das Theater gebaut hat, hat er Arbeiter gebraucht. Mein Bruder. Meine Cousins. Leute aus meiner Straße.“ Ihre Stimme wird ganz flach. „Sie haben die Bühne fertig gebaut. Dann waren sie weg. Alle.“"); await say("colette","„Die Zeitungen werden sagen: Anarchisten. Gut. Dann wissen sie in den Fabriken, dass man sich wehren kann.“"); note("Colettes Motiv: Vautrin ließ beim Theaterbau ihre Familie und andere Arbeiter verschwinden. Die Bombe soll die Minister treffen und die Arbeiter aufrütteln."); }
   else if(k==="feb"){ await say("colette","„Mon oncle.“ Zum ersten Mal sieht sie unsicher aus. „Er hat das hier gebaut. Er schämt sich. Er schämt sich für alles.“"); F.colVertraut=1; }
-  else { F.colTrust=1; if(actors.colette) actors.colette.pose=null; await say("colette","„Gut.“ Sie steckt den Revolver in die Schürze und steht auf. „Petit Louis kommt um Viertel nach elf und passt auf. Ich warte am Pont de Sèvres. Wenn Sie lebend herauskommen – nehme ich Sie mit.“"); note("Colette wartet nach der Aufführung am Pont de Sèvres. Petit Louis bewacht ab 23:15 die Kiste."); break; } }
- if(actors.colette) actors.colette.pose=null; await walkActor("colette",290,112); delete actors.colette; await tick(3); }
+  else { F.colTrust=1; holdPose("colette",null); await say("colette","„Gut.“ Sie steckt den Revolver in die Schürze und steht auf. „Petit Louis kommt um Viertel nach elf und passt auf. Ich warte am Pont de Sèvres. Wenn Sie lebend herauskommen – nehme ich Sie mit.“"); note("Colette wartet nach der Aufführung am Pont de Sèvres. Petit Louis bewacht ab 23:15 die Kiste."); break; } }
+ holdPose("colette",null); await walkActor("colette",290,112); delete actors.colette; await tick(3); }
 async function louisKommt(){ ST.flags.louisGesehen=1; if(!actors.louis) mkActor("louis",{spr:"louis",x:122,y:118,face:"left",name:"Petit Louis",col:"#f0c890"});
  await narr("Auf der Kiste sitzt jetzt ein Junge mit Schiebermütze, eine Öllampe zwischen den Knien. Als er mich sieht, zieht er ein Messer."); await say("louis","„Bleiben Sie weg! Weg von der Kiste!“"); }
 async function talkLouis(){ const F=ST.flags; if(F.louisWeg) return;
@@ -6911,6 +6910,9 @@ NEU.unshift(
  ["Theater: Wahnsinnsbild","Der Saal mit geschlossenem Vorhang im Wahn, jetzt scharf",async()=>{ await neuBase(5); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo("vtheater",[241,130],"back"); }],
  ["Orlow: neue Klatsch-Bilder","Salon: Orlow klatscht im neuen Stil",async()=>{ await neuBase(3); ST.flags.k5=0; await neuGo("salon"); mkActor("orlow",{spr:"orlow",x:190,y:134,face:"front",name:"Orlow",col:"#e0d8c0",noTurn:1}); actors.orlow.clap=true; }],
  ["Villa-Karte: Grundriss","Neue Karte, alle Räume aufgedeckt. Unten links die Etage wählen (sonst Taste K)",async()=>{ await neuBase(5); ST.seen=ST.seen||{}; for(const k in VKARTE) for(const r in VKARTE[k].rooms) ST.seen[r]=1; await neuGo("halle"); karteOeffnen(); }]);
+NEU.unshift(
+ ["Colette im Keller","Unterbühne, Kapitel 8: Colette kniet vor der Kiste, fährt herum und hält den Revolver",async()=>{ await neuBase(5); Object.assign(ST.flags,{ubIntro:1,colDone:1,colUnten:0}); await neuGo("unterbuehne",[14,128],"right"); }],
+ ["Film: Fahrt zur Villa","Kein Regen mehr, und vor der Scheibe steht jetzt die richtige Villa",()=>neuCine("wagen","",13)]);
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
