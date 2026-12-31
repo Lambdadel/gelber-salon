@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310650"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310715"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -1335,10 +1335,12 @@ async function talkSummer(){ const a=actors.summer; if(!a) return; a.face=actors
  a.face="back"; await narr("Er dreht sich wieder zum Fenster."); zugSumm(true); await narr("Und summt weiter, genau an der Stelle, an der er aufgehört hat."); await say(ME(),line({hale:"Bis Paris sind es noch Stunden. Ich sollte mich setzen, statt ihn anzustarren.",marchand:"Ich setze mich lieber. Wer steht, wird angesehen.",morrow:"Hinsetzen, Jack. Augen zu. Das hat im Graben auch geholfen.",albers:"Ich sollte mich setzen und ein wenig schlafen. Ärztliche Anordnung.",default:"Bis Paris ist es noch weit. Ich sollte mich setzen."})); }
 async function zugSitzen(){ if(ST.flags.chartres) return say(ME(),"Paris ist nicht mehr weit. Ich bleibe lieber stehen.");
  { const L=actors.me.x<160; await walkTo(L?96:208,124); await setzen(L?70:244,126,!L); } await narr("Ich setze mich. Das Summen und das Rattern der Schienen werden eins. Ich schließe die Augen …"); await zugChartres(); }
-async function zugChartres(){ await fadeOut(); ST.flags.chartres=1; await playCine("chartres2",[{t0:0.8,t1:5.6,text:"Ein Ruck. Draußen ein Schild im Nebel.",y:178,size:8,col:"#e8c44a"}],6,null); await sleep(300);
- await narr("… ein Ruck. Der Zug steht. Draußen ein Schild im Nebel: CHARTRES."); fade=0; fadeTarget=0;
+async function zugChartres(){ await fadeOut(); ST.flags.chartres=1; sfx("tuer"); await narr("… ein Ruck. Der Zug steht. Draußen ein Schild im Nebel: CHARTRES."); fade=0; fadeTarget=0;
  const a=actors.summer; if(a){ zugSumm(false); a.pose="hut"; a.poseFlip=false; await say("summer","Der Mann nimmt seinen Hut ab, verbeugt sich vor dem leeren Abteil und geht zur Tür."); a.pose=null; await walkActor("summer",300,124,"right"); delete actors.summer; }
- await narr("Die Tür fällt ins Schloss. Auf dem Tischchen liegt etwas, das vorhin nicht dort lag."); }
+ await narr("Die Tür fällt ins Schloss."); await sleep(300);
+ // erst aussteigen, dann der Blick aus dem Fenster: er steht unter der Laterne, einen Augenblick später nicht mehr
+ await playCine("chartres2",[{t0:0.6,t1:4.0,text:"Draußen, unter der Laterne, zieht er noch einmal den Hut.",y:178,size:8,col:"#e8c44a"},{t0:5.2,t1:8.6,text:"Ich blinzle. Der Bahnsteig ist leer.",y:178,size:8,col:"#e8c44a"}],9,null); fade=0; fadeTarget=0;
+ await narr("Auf dem Tischchen liegt etwas, das vorhin nicht dort lag."); }
 async function zugTuer(){ if(!ST.flags.chartres){ if(!ST.flags.summerTalk) return say(ME(),"Draußen im Gang drängen sich Reisende. Und mir ist, als sollte ich dieses Abteil nicht verlassen, bevor ich ihn angesprochen habe."); return say(ME(),"Der Gang ist voll. Ich setze mich lieber und warte, bis wir da sind."); }
  if(!ST.inv.includes("zugkarte")&&!ST.flags.karteHinweis){ ST.flags.karteHinweis=1; return say(ME(),"Moment. Auf dem Tischchen liegt etwas."); }
  return zugWeiter(); }
@@ -1602,7 +1604,7 @@ async function gesture(t,v){ const m=actors.me; if(!m||!ACTSPR[m.spr]||!t.r) ret
    if((high||push)&&ACT2[m.spr]){ m.act={k2:push?1:0}; await sleep(push?760:680); m.act=null; await sleep(120); return; } }
  const low=t.r[1]>=m.y-14*roomScale(m.y); const put=PUTSPR[m.spr]&&(m.face==="left"||m.face==="right");
  if(put){ m.act={put:1}; await sleep(260); } m.act={k:low?1:0}; await sleep(low?650:520); if(put){ m.act={put:1}; await sleep(260); } m.act=null; await sleep(120); }
-const PUTSPR={albers:1};
+const PUTSPR={}; // Albers behält die Tasche beim Greifen in der linken Hand
 let busyIdle=0, actGen=0, walkPhase=false, queuedClick=null, lastClick={h:null,t:0};
 async function walkPh(x,y){ const my=actGen; walkPhase=true; await walkTo(x,y); if(my===actGen) walkPhase=false; return my===actGen; }
 async function run(v,first,second){
@@ -1646,7 +1648,7 @@ function txt(t,x,y,col,align="center",size=8,outline=true){ t=String(t).replace(
 function wrap(t,maxw,size=8){ g.font=`${size*S}px Px, monospace`; const words=t.split(" "); const lines=[]; let cur=""; for(const w of words){ const tt=cur?cur+" "+w:w; if(g.measureText(tt).width/S>maxw&&cur){ lines.push(cur); cur=w; } else cur=tt; } if(cur) lines.push(cur); return lines; }
 const FW=40, FH=80;
 // Schrittweite je Figur (aus der Fußspanne der Laufbilder): verhindert Rutschen/Ruckeln beim Seitwärtslaufen
-const SIDESTEP={duclos:9.2,adler:9.2,albers:9.2,ashby:9.2,brun:5,chauffeur:5,colette:9.2,diener:9.2,ellery:9.2,hale:9.2,leib:5,marchand:9.2,morrow:9.2,oberle:9.2,orlow:5,pembroke:5,riedel:9.2,riviere:5,summer:9.2,vautrin:9.2};
+const SIDESTEP={duclos:9.2,adler:9.2,albers:9.2,ashby:9.2,brun:5,chauffeur:5,colette:9.2,diener:9.2,ellery:9.2,hale:9.2,leib:5,louis:9.2,marchand:9.2,morrow:9.2,oberle:9.2,orlow:5,pembroke:5,riedel:9.2,riviere:5,summer:9.2,vautrin:9.2};
 function frameOf(a,now){
  const side=a.face==="left"||a.face==="right";
  if(a.walking){ const st=Math.floor((a.dist||0)/(SIDESTEP[a.spr]||6.2)); if(side) return st%8; const nfb=FBN[a.spr]||6, s6=Math.floor((a.dist||0)/(nfb===4?6.2:4.6))%nfb; if(a.face==="back") return 19+s6; return 13+s6; }
@@ -1683,7 +1685,7 @@ const EXTRAS={
   ["gb3",14,134],["ga8",26,142],["ga6",308,140,1],["gb8",318,128,1]].map(([n,x,y,f])=>({n,x,y,flip:!!f})),
  speise:[["ga1",49,93],["gb3",66,93],["ga7",138,93],["gb6",210,93],["ga3",263,93],["gb2",281,93]].map(([n,x,y])=>({n,x,y,sc:0.52,clip:73})),
  salon:[["ga0",52,100],["gb6",88,99,1],["ga5",196,100],["gb7",214,103,1],["ga7",120,128,1],["gb1",326,112],["ga3",380,110,1],["gb4",420,116],["ga2",8,140,1]].map(([n,x,y,f])=>({n,x,y,flip:!!f}))};
-function drawExtra(e){ const s0=e.sc||roomScale(e.y); const want=76*s0; let L=SPR_LV[0]; for(const v of SPR_LV) if(Math.abs(v-want)<Math.abs(L-want)) L=v;
+function drawExtra(e){ const s0=e.sc||roomScale(e.y); const want=76*s0; let L=SPR_LV[0]; for(const v of SPR_LV) if(v<=76&&Math.abs(v-want)<Math.abs(L-want)) L=v;
  const sp=img("ex_"+e.n+"@"+L); if(!sp.complete||!sp.width) return; const x=Math.round(e.x-sp.width/2), y=Math.round(e.y-sp.height+2);
  g.save(); g.imageSmoothingEnabled=false; if(e.clip!=null){ g.beginPath(); g.rect(0,0,4000,e.clip); g.clip(); } else { g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(e.x),Math.round(e.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); }
  if(e.flip){ g.translate(x+sp.width,0); g.scale(-1,1); g.drawImage(sp,0,y); } else g.drawImage(sp,x,y); g.restore(); }
@@ -1711,7 +1713,7 @@ function drawScene(now){
  const R=ROOMS[ST.room]; const bg=img(wahnBg(R.bg,now));
  let ox=0; if(now-shake<500){ ox=Math.sin(now/20)*2*(1-(now-shake)/500); }
  const RW=R.w||320; if(scv.width!==RW){ scv.width=RW; gs.imageSmoothingEnabled=false; }
- { const m=actors.me, tgt=Math.max(0,Math.min(RW-W,(m?m.x:160)-W/2)); if(camRoom!==ST.room){ camX=tgt; camRoom=ST.room; } else camX+=(tgt-camX)*0.09; if(Math.abs(tgt-camX)<0.3) camX=tgt; if(RW<=W) camX=0; }
+ { const m=actors.me, tgt=Math.max(0,Math.min(RW-W,(window.CAM_ZIEL!=null?window.CAM_ZIEL:m?m.x:160)-W/2)); if(camRoom!==ST.room){ camX=tgt; camRoom=ST.room; } else camX+=(tgt-camX)*0.09; if(Math.abs(tgt-camX)<0.3) camX=tgt; if(RW<=W) camX=0; }
  const G0=g; g=gs; S=1; g.clearRect(0,0,RW,SCN_H); g.save();
  if(bg.complete) g.drawImage(bg,0,0,RW,SCN_H);
  if(R.under) R.under(now); if(typeof wahnFx==="function") wahnFx(now,RW); runAnims(now);
@@ -1873,7 +1875,7 @@ function drawCine(now){
  else if(C.kind==="lied"){ if(!pic("cine_lied",0,t*0.3,1.04-Math.min(t,8)*0.004)) drawTrain(t); else { cglow(160,60,90,0.07+0.02*Math.sin(t*0.9),"255,230,180"); for(let i=0;i<18;i++){ const f=(t*0.05+i*0.055)%1; px1((i*47)%320+Math.sin(t*0.6+i)*5,40+f*110,1,1,`rgba(255,235,190,${0.4*Math.sin(f*Math.PI)})`); } } }
  else if(C.kind==="loge"){ if(!pic("cine_loge",t*0.7,t*0.6,1.03+t*0.014)) drawTrain(t); else { const k=0.5+0.5*Math.sin(t*2.1); cglow(80,62,6,0.35*k,"255,225,80"); cglow(92,22,14,0.06+0.04*k,"255,235,190"); } }
  else if(C.kind==="treppe"){ if(!pic("cine_treppe",0,-t*0.8,1.04+t*0.01)) drawTrain(t); else { const k=Math.max(0,Math.sin(t*2.3)); cglow(145,46-t*0.5,6,0.4*k,"255,230,90"); } }
- else if(C.kind==="chartres2"){ if(!pic("cine_chartres",Math.sin(t*23)*0.3,0,1.02)) drawTrain(t); else { for(let i=0;i<26;i++){ const k=((t*0.18+i*0.04)%1); px1((i*53)%320,k*200,1,4,"rgba(170,190,220,.30)"); } } }
+ else if(C.kind==="chartres2"){ if(!pic(t>4.75?"cine_chartres_leer":"cine_chartres",0,0,1.02)) drawTrain(t); else { const bl=Math.max(0,1-Math.abs(t-4.75)/0.16); if(bl>0){ g.fillStyle=`rgba(0,0,0,${bl})`; g.fillRect(0,0,px(W),px(H)); } for(let i=0;i<26;i++){ const k=((t*0.18+i*0.04)%1); px1((i*53)%320,k*200,1,4,"rgba(170,190,220,.30)"); } } }
  else if(C.kind==="ankunft"){ if(!pic("cine_ankunft",-t*0.6,0,1.03+t*0.006)) drawTrain(t); else { cglow(180,70,40,0.10+0.04*Math.sin(t*2),"255,210,120"); } }
  else if(C.kind==="vorhang"){ const z=1.06-Math.min(t,6)*0.008; if(!pic("cine_vorhang",0,0,z)) drawTrain(t); else {
    const st=img("cine_vorhang_stoff"), fr=img("cine_vorhang_rahmen"); const up=Math.max(0,Math.min(1,(t-1.0)/3.4)), e=up*up*(3-2*up);
@@ -1929,7 +1931,7 @@ async function travel(){
  await playCine("abfahrt",[{t0:0.6,t1:8.4,text:"Freitag früh, Saint-Malo. Der Zug nach Paris setzt sich in Bewegung.",y:152,size:8}],9,"zug");
  removeItem("schluessel"); await gotoRoom("zug",[118,134],"right"); }
 async function zugAnkunft(){ zugSumm(false);
- await playCine("chartres",[{t0:1.2,t1:7,text:"In Chartres steht der Bahnsteig leer. Niemand ist ausgestiegen. Und doch ist er fort.",y:150,size:8},{t0:7.5,t1:13,text:"Paris, Gare Montparnasse. Févriers Laden liegt nur ein paar Straßen entfernt.",y:150,size:8,col:"#e8c44a"}],14,"zug");
+ await playCine("chartres",[{t0:1.2,t1:7,text:"In Chartres, sagt der Schaffner, sei niemand ausgestiegen. Und doch ist er fort.",y:150,size:8},{t0:7.5,t1:13,text:"Paris, Gare Montparnasse. Févriers Laden liegt nur ein paar Straßen entfernt.",y:150,size:8,col:"#e8c44a"}],14,"zug");
  note("Im Zug summte ein hagerer Mann – und verschwand in Chartres vom leeren Bahnsteig.");
  await parisStart(); }
 async function chapterCard(a,b){ await playCine("karte",[{t0:0.2,t1:3.6,text:a,y:78,size:9,col:"#a89a80"},{t0:0.6,t1:3.6,text:b,y:94,size:16,col:"#e8c44a"}],4,null); }
@@ -2150,7 +2152,7 @@ ROOMS.mouffetard={get bg(){ return ST&&ST.flags.ladenOffen?"mouffetard_offen":"m
  walk:[[4,143],[476,143],[476,118],[4,117]], scale:[117,0.68,144,0.82],
  actors:{picard:{spr:"picard",x:60,y:123,face:"front",name:"Madame Picard",col:"#f0c8a0"}},
  hot:[
-  {id:"katze",n:"Schwarze Katze",r:[220,78,236,99],walk:[206,121],face:"right",when:()=>!ST.flags.katzeWeg},
+  {id:"katze",n:"Schwarze Katze",r:[219,82,238,99],walk:[206,121],face:"right",when:()=>!ST.flags.katzeWeg},
   {id:"topf",n:"Blumentopf",r:[203,80,223,110],walk:[212,120],face:"back"},
   {id:"fermé",n:"Schild an der Tür",r:[183,62,194,72],walk:[187,119],face:"back"},
   {id:"tuer",n:"Ladentür",r:[172,38,202,108],walk:[187,119],face:"back",get exit(){ return !!(ST&&ST.flags.ladenOffen); }},
@@ -2164,7 +2166,7 @@ ROOMS.mouffetard={get bg(){ return ST&&ST.flags.ladenOffen?"mouffetard_offen":"m
   {id:"obst",n:"Gemüsestand",r:[420,56,460,116],walk:[440,122],face:"back"},{id:"saeule",n:"Litfaßsäule",r:[460,20,480,128],walk:[462,130],face:"right"},
   {id:"picard",n:"Madame Picard",actor:"picard",walk:[84,126],face:"left"}],
  under(now){ if(!ST.flags.laterneAus){ const fl=0.10+0.04*Math.sin(now/170)+0.03*Math.random(); g.fillStyle=`rgba(255,210,120,${fl})`; g.beginPath(); g.ellipse(300,28,16,14,0,0,7); g.fill(); g.fillStyle=`rgba(255,200,110,${fl*0.6})`; g.fillRect(286,120,30,20); } else { g.fillStyle="rgba(10,14,30,.5)"; g.fillRect(292,18,16,20); } },
- props(now){ const o=[...walkersProps([{s:"pass_arb",y:131,v:11,o:100,dir:1},{s:"pass_alte",y:141,v:7,o:10,dir:-1},{s:"pass_herr",y:126,v:8,o:300,dir:-1},{s:"pass_midi",y:136,v:11,o:520,dir:1}],now)]; const K=ST.flags; if(!K.katzeWeg&&!K._katzeSpringt) o.push({y:96,f:()=>prop("pr_katze",228,98)}); return o; },
+ props(now){ const o=[...walkersProps([{s:"pass_baecker",y:131,v:11,o:100,dir:1},{s:"pass_alte",y:141,v:7,o:10,dir:-1},{s:"pass_pfarrer",y:126,v:8,o:300,dir:-1},{s:"pass_arb",y:136,v:11,o:520,dir:1}],now)]; const K=ST.flags; if(!K.katzeWeg&&!K._katzeSpringt) o.push({y:96,f:()=>prop("pr_katze",228,98)}); return o; },
  enter:async()=>{ if(ST.flags.parisIntro) return; ST.flags.parisIntro=1;
   await narr("Paris, Samstag, 17. Oktober 1925. Rue Mouffetard, kurz nach zehn Uhr morgens. Es nieselt.");
   await say(ME(),line({hale:"Le Chat Noir. Févriers Laden. Er sieht aus, als hätte ihn seit Tagen niemand mehr geöffnet.",marchand:"Die Mouffe. Hier habe ich mit sechzehn gesungen, für Kleingeld und Kastanien. Der Buchladen war damals schon alt.",morrow:"Rollläden halb unten, kein Licht. Sieht nicht nach einem Laden aus, der Kunden erwartet.",albers:"Der Absender des Briefes. Wenn Février noch lebt, ist er der einzige, der weiß, was Henry gelesen hat.",ashby:"Was für eine Fassade. Das Grün ist genau die Farbe von altem Kupfer, kurz bevor es zu Gift wird."}));
@@ -2469,8 +2471,11 @@ async function taubenScheuchen(key,txtLine){ if(ST.flags[key]===1) return say(ME
 // Stadtplan von Paris als eigener Bildschirm
 const PARISORTE=[{k:"gare",n:"Gare Montparnasse",x:70,y:146,pos:[300,132],face:"left"},{k:"quai",n:"Quai des Grands-Augustins",x:148,y:102,pos:[14,132],face:"right"},
  {k:"mouffetard",n:"Rue Mouffetard · Le Chat Noir",x:236,y:146,pos:[14,132],face:"right"},{k:"theater",n:"Théâtre de l'Œuvre",x:162,y:44,pos:[14,132],face:"right"}];
+/* Kartenrand: macht sichtbar, dass der Plan hier endet */
+function planRahmen(){ const f=(c,a,b)=>{ g.fillStyle=c; g.fillRect(px(a),px(a),px(320-2*a),px(b)); g.fillRect(px(a),px(180-a-b),px(320-2*a),px(b)); g.fillRect(px(a),px(a),px(b),px(180-2*a)); g.fillRect(px(320-a-b),px(a),px(b),px(180-2*a)); };
+ f("#1c120a",0,3); f("#d8bc88",3,3); f("#4a2f18",6,1); f("#c9a970",7,1); }
 function stadtplanPuz(){ return openPuz({msg:"Wohin? Klick auf einen Ort.",
- draw(now){ puzFrame(); pimg("puz_stadtplan",0,0,320,180); g.fillStyle="rgba(20,12,4,.18)"; g.fillRect(0,0,px(320),px(180));
+ draw(now){ puzFrame(); pimg("puz_stadtplan",0,0,320,180); g.fillStyle="rgba(20,12,4,.18)"; g.fillRect(0,0,px(320),px(180)); planRahmen();
   PARISORTE.forEach(o=>{ const hl=Math.hypot(mouse.x-o.x,mouse.y-o.y)<10, here=ST.room===o.k, p=(Math.sin(now/300)+1)/2;
    g.fillStyle=here?"#e8c44a":hl?"#ffe060":"#b02818"; g.beginPath(); g.arc(px(o.x),px(o.y-6),px(here?4+p:3.5),0,7); g.fill(); g.fillRect(px(o.x-0.5),px(o.y-4),px(1),px(5));
    txt((o.arrow||"")+o.n,o.x+(o.lx||0),o.y+2+(o.ly||0),hl?"#ffe060":here?"#e8c44a":"#fff3d0",o.la||"center",7,true); });
@@ -2492,8 +2497,8 @@ ROOMS.gare={bg:"gare",music:"paris",musvol:0.8,name:"Gare Montparnasse · Vorpla
   {id:"taxi",n:"Taxis",r:[230,62,296,98],walk:[262,112],face:"back"},
   {id:"weiter",n:"Zum Stadtplan",r:[310,104,320,144],walk:[314,130],face:"right",exit:true},
   {id:"junge",n:"Zeitungsjunge",actor:"junge",walk:[92,126],face:"left"}],
- props(now){ return [...walkersProps([{s:"pass_herr",y:126,v:9,o:0,dir:1},{s:"pass_arb",y:139,v:13,o:170,dir:-1},{s:"pass_dame",y:132,v:10,o:330,dir:1},{s:"pass_midi",y:121,v:12,o:520,dir:1},{s:"pass_gend",y:136,v:8,o:700,dir:-1},{s:"pass_alte",y:124,v:6,o:880,dir:-1}],now),
-  ...standersProps([{n:"pr_crowd3",x:250,y:110},{n:"pr_crowd0",x:206,y:107,flip:1},{s:"pass_midi",x:118,y:112},{s:"pass_herr",x:286,y:118,flip:1},{s:"pass_gend",x:330,y:114,flip:1}]), ...taubenProps("tauben1",[[156,122,0],[164,124,1],[172,121,0],[182,125,1],[192,122,0]],now)]; },
+ props(now){ return [...walkersProps([{s:"pass_hut",y:126,v:9,o:0,dir:1},{s:"pass_matrose",y:139,v:12,o:170,dir:-1},{s:"pass_dame",y:132,v:10,o:330,dir:1},{s:"pass_pelz",y:121,v:8,o:520,dir:1},{s:"pass_gend",y:136,v:8,o:700,dir:-1},{s:"pass_herr",y:124,v:7,o:880,dir:-1}],now),
+  ...standersProps([{n:"pr_crowd3",x:250,y:110},{n:"pr_crowd0",x:206,y:107,flip:1}]), ...taubenProps("tauben1",[[156,122,0],[164,124,1],[172,121,0],[182,125,1],[192,122,0]],now)]; },
  enter:async()=>{ if(ST.flags.gareIntro) return; ST.flags.gareIntro=1;
   await narr("Paris, Samstag, 17. Oktober 1925. Gare Montparnasse, kurz nach zehn. Es nieselt.");
   await say(ME(),line({hale:"Paris. Ich war seit dem Krieg nicht mehr hier. Die Stadt hat sich erholt. Ich bin mir nicht sicher, ob ich es habe.",marchand:"Paris! Wie der Regen hier riecht – nach Kaffee und nassem Stein. Ich bin zu Hause und doch nicht.",morrow:"Taxis, Tauben, Zeitungsjungen. Und irgendwo da draußen ein Buchhändler, der seit Tagen kein Licht macht.",albers:"Février, Rue Mouffetard. Wenn ich mich recht erinnere, ist das nicht weit. Ein Blick auf den Stadtplan wird helfen.",ashby:"Paris im Regen. Wer das malen will, braucht kein Gelb. Nur Grau, tausend Sorten Grau."}));
@@ -2533,8 +2538,8 @@ ROOMS.quai={bg:"quai",music:"paris",musvol:0.8,name:"Quai des Grands-Augustins",
   {id:"laterne",n:"Laterne",r:[290,8,306,114],walk:[288,120],face:"right"},
   {id:"weiter",n:"Zum Stadtplan",r:[0,104,8,144],walk:[6,130],face:"left",exit:true},
   {id:"gaspard",n:"Bouquinist",actor:"gaspard",walk:[156,126],face:"left"}],
- props(now){ return [...walkersProps([{s:"pass_dame",y:128,v:10,o:40,dir:1},{s:"pass_herr",y:140,v:9,o:220,dir:-1},{s:"pass_arb",y:134,v:13,o:420,dir:-1},{s:"pass_midi",y:131,v:11,o:640,dir:1}],now),
-  ...standersProps([{n:"pr_crowd1",x:270,y:112,flip:1},{s:"pass_arb",x:96,y:116}]), ...taubenProps("tauben2",[[220,126,1],[230,128,0],[240,125,1],[250,129,0],[258,127,1]],now)]; },
+ props(now){ return [...walkersProps([{s:"pass_blumen",y:128,v:10,o:40,dir:1},{s:"pass_pfarrer",y:140,v:8,o:220,dir:-1},{s:"pass_midi",y:134,v:12,o:420,dir:-1},{s:"pass_hut",y:131,v:10,o:640,dir:1}],now),
+  ...standersProps([{n:"pr_crowd1",x:270,y:112,flip:1}]), ...taubenProps("tauben2",[[220,126,1],[230,128,0],[240,125,1],[250,129,0],[258,127,1]],now)]; },
  enter:async()=>{ if(ST.flags.quaiIntro) return; ST.flags.quaiIntro=1;
   await narr("Die grünen Kästen der Bouquinisten entlang der Seine. Bücher, Stiche, alte Karten – und ein alter Mann, der so aussieht, als hätte er sie alle gelesen."); }};
 ACT.quai={
@@ -2571,7 +2576,7 @@ ROOMS.theater={bg:"theater",music:"laden",musvol:0.6,name:"Vor dem Théâtre de 
   {id:"cafe",n:"Café-Terrasse",r:[268,22,320,106],walk:[286,116],face:"right"},
   {id:"weiter",n:"Zum Stadtplan",r:[0,112,8,144],walk:[6,130],face:"left",exit:true},
   {id:"portier",n:"Portier",actor:"portier",walk:[212,126],face:"right"}],
- props(now){ return [...walkersProps([{s:"pass_arb",y:134,v:13,o:90,dir:1},{s:"pass_dame",y:128,v:10,o:300,dir:-1},{s:"pass_gend",y:140,v:8,o:520,dir:1}],now), ...standersProps([{n:"pr_crowd2",x:292,y:110,flip:1}])]; },
+ props(now){ return [...walkersProps([{s:"pass_pelz",y:134,v:9,o:90,dir:1},{s:"pass_dame",y:128,v:10,o:300,dir:-1},{s:"pass_matrose",y:140,v:11,o:520,dir:1}],now), ...standersProps([{n:"pr_crowd2",x:292,y:110,flip:1}])]; },
  enter:async()=>{ if(ST.flags.theaterIntro) return; ST.flags.theaterIntro=1;
   await narr("Ein schmaler Bau mit Glasdach über dem Eingang. Die Türen sind geschlossen. Am Bühneneingang steht ein Portier und tut so, als bewache er etwas."); }};
 ACT.theater={
@@ -2780,7 +2785,7 @@ ROOMS.garderobe={bg:"garderobe",music:"gang",musvol:0.45,name:"Garderobe",
   {id:"tisch",n:"Schminktisch",r:[54,64,268,98],walk:[100,106],face:"back"},
   {id:"tuch",n:"Seidentücher",r:[248,48,268,64],walk:[256,106],face:"back",when:()=>!ST.flags.tuchGen},
   {id:"gang",n:"Zum Gang",r:[312,84,320,144],walk:[314,126],face:"right",exit:true}],
- enter:async()=>{ if(!ST.flags.gardIntro){ ST.flags.gardIntro=1; await narr("Acht Spiegel mit Glühbirnenrahmen. An der Seitenwand hängt ein neunter, ohne Licht. Perückenköpfe, Puder, Schminke. Auf einer Bank liegen Dutzende weißer Halbmasken in Reihen, wie Gesichter in einem Leichenhaus."); } await k5Raum(); }};
+ enter:async()=>{ if(!ST.flags.gardIntro){ ST.flags.gardIntro=1; await narr("Acht Spiegel mit Glühbirnenrahmen."); window.CAM_ZIEL=420; try{ await sleep(1100); await narr("Und ein neunter. Er hängt abseits an der Seitenwand, ohne Licht."); } finally{ window.CAM_ZIEL=null; } await sleep(700); await narr("Perückenköpfe, Puder, Schminke. Auf einer Bank liegen Dutzende weißer Halbmasken in Reihen, wie Gesichter in einem Leichenhaus."); } await k5Raum(); }};
 ACT.garderobe={
  "use:gang":async()=>{ await walkTo(314,126); await fadeOut(); await gotoRoom("theatergang",[48,100],"front"); },
  "look:spiegel":()=>say(ME(),"Acht Spiegel, acht Plätze. An jedem ein Name auf Kreppband: die Schauspieler. Die Gläser sind sauber geputzt und zeigen – mich. Nur mich."),
@@ -3303,7 +3308,7 @@ function knall(){ rauschen(3.5,2400,0.9); setTimeout(()=>rauschen(4,500,0.6),120
 { const R=ROOMS.unterbuehne, pp=R.props; R.props=function(now){ const o=pp?pp(now):[]; if(ST.flags._versteckt) o.push({y:113,f:()=>patch(R.bg,[58,40,32,74])});
   const lo=actors.louis; if(lo&&!lo.walking&&!lo.hold){ const ph=Math.floor(now/1700)%4; lo.face=ph===1?"right":ph===3?"front":"left"; }
   return o; };
-  const pu=R.under; R.under=function(now){ pu&&pu(now); const lo=actors.louis; if(lo){ const a=0.18+0.08*Math.sin(now/70)+0.05*Math.sin(now/23); const gr=g.createRadialGradient(lo.x+6,lo.y-26,1,lo.x+6,lo.y-26,26); gr.addColorStop(0,`rgba(255,200,110,${a})`); gr.addColorStop(1,"rgba(255,200,110,0)"); g.fillStyle=gr; g.fillRect(lo.x-30,lo.y-60,70,70); }
+  const pu=R.under; R.under=function(now){ pu&&pu(now); const lo=actors.louis; if(lo&&!lo.walking){ const a=0.18+0.08*Math.sin(now/70)+0.05*Math.sin(now/23); const gr=g.createRadialGradient(lo.x+6,lo.y-26,1,lo.x+6,lo.y-26,26); gr.addColorStop(0,`rgba(255,200,110,${a})`); gr.addColorStop(1,"rgba(255,200,110,0)"); g.fillStyle=gr; g.fillRect(lo.x-30,lo.y-60,70,70); }
    const so=actors.souffleur; if(so&&ST.flags.dunkel){ const a=0.22+0.1*Math.sin(now/40); const gr=g.createRadialGradient(so.x-8,so.y-34,1,so.x-8,so.y-34,34); gr.addColorStop(0,`rgba(255,210,120,${a})`); gr.addColorStop(1,"rgba(255,210,120,0)"); g.fillStyle=gr; g.fillRect(so.x-50,so.y-80,90,90); } }; }
 
 /* ---------- 16-Bit-Klang: Instrumente aus mehreren Oszillatoren, Hall, Stereo ---------- */
@@ -4203,7 +4208,7 @@ async function lichtAus(){ const F=ST.flags; F.dunkel=1; addItem("sicherung"); F
 const VKARTE={
  eg:{t:"Erdgeschoss",rooms:{auffahrt:[152,24,"Auffahrt"],theatergang:[56,52,"Theatergang"],vtheater:[8,52,"Theater"],garderobe:[56,80,"Garderobe"],halle:[152,52,"Halle"],kueche:[200,52,"Küche"],garage:[248,52,"Garage"],
   speise:[104,80,"Speisesaal"],salon:[152,80,"Salon"],galerie:[200,80,"Galerie"],bibliothek:[248,80,"Bibliothek"],wintergarten:[152,108,"Wintergarten"],arbeitszimmer:[248,108,"Arbeitszimmer"]},
-  links:[["auffahrt","halle"],["halle","theatergang"],["theatergang","vtheater"],["theatergang","garderobe"],["halle","kueche"],["kueche","garage"],["halle","salon"],["salon","speise"],["salon","galerie"],["galerie","bibliothek"],["salon","wintergarten"],["bibliothek","arbeitszimmer"],["speise","galerie",1]]},
+  links:[["auffahrt","halle"],["halle","theatergang"],["theatergang","vtheater"],["theatergang","garderobe"],["halle","kueche"],["kueche","garage"],["halle","salon"],["salon","speise"],["salon","galerie"],["galerie","bibliothek"],["salon","wintergarten"],["bibliothek","arbeitszimmer"],["speise","galerie"],["speise","kueche"]]},
  og:{t:"Obergeschoss",rooms:{og_vautrin:[20,44,"Vautrin"],og_helene:[68,44,"Hélène"],og_gast:[116,44,"Gästezimmer"],og_bad:[164,44,"Bad"],wkammer:[212,44,"Wäsche"],og_dach:[260,44,"Dachboden"],og_flur:[20,80,"Galerieflur",280]},
   links:[["og_vautrin","og_flur"],["og_helene","og_flur"],["og_gast","og_flur"],["og_bad","og_flur"],["wkammer","og_flur"],["og_dach","og_flur"]],
   extra:[[20,112,"Haupttreppe ↓ Halle (bewacht)"],[200,112,"Dienstbotentreppe ↓ Küche"]]},
@@ -4593,7 +4598,7 @@ function katalogPuz(){ let lade=null, karte=null, done=0; const L=Object.keys(KA
 ACT.museum["look:katalog"]=()=>say(ME(),"Der Zettelkatalog: Holzkästen voller Karteikarten, alphabetisch. Irgendwo hier muss das Stück verzeichnet sein.");
 ACT.museum["use:katalog"]=ACT.museum["open:katalog"]=async()=>{ await walkTo(176,110); setFace("me","back"); if(ST.inv.includes("leihschein")||ST.flags.katGeholt) return say(ME(),"Ich habe die Signatur schon: 11795.k.31.");
  const ok=await katalogPuz(); if(!ok) return; addItem("leihschein"); await say(ME(),"Jetzt den Leihschein an einem der Pulte abgeben."); };
-ACT.museum["use:pulte"]=ACT.museum["give:pulte:leihschein"]=ACT.museum["use:pulte:leihschein"]=ACT.museum["use:leihschein:pulte"]=async()=>{ await walkTo(250,134); setFace("me","back");
+ACT.museum["use:pulte"]=ACT.museum["give:pulte:leihschein"]=ACT.museum["use:pulte:leihschein"]=ACT.museum["use:leihschein:pulte"]=async()=>{ await walkTo(230,118); setFace("me","back");
  if(!ST.inv.includes("leihschein")) return ST.flags.katGeholt?say(ME(),"Der Saaldiener hat mir den Band schon gebracht."):say(ME(),"Ohne Leihschein bringt mir hier niemand etwas.");
  ST.inv=ST.inv.filter(i=>i!=="leihschein"); ST.flags.katGeholt=1; await narr("Ein Saaldiener nimmt den Schein, verschwindet zwischen den Regalen und kommt nach einer Ewigkeit mit einer Mappe zurück."); await tick(0);
  ST.flags.bm1896=1; addItem("katalog1896");
@@ -5505,7 +5510,7 @@ function sheetFrame(spr,s,fr,x,y,flip){ const K=1.0, want=76*s*K; let L=SPR_LV[0
  const FW=Math.round(im.width/NFR), FH=im.height; g.save(); g.imageSmoothingEnabled=false; g.fillStyle="rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(Math.round(x),Math.round(y),Math.round(7*s),2,0,0,7); g.fill();
  if(flip){ g.translate(Math.round(x)*2,0); g.scale(-1,1); } g.drawImage(im,fr*FW,0,FW,FH,Math.round(x-FW/2),Math.round(yy-FH+2),FW,FH); g.restore(); return true; }
 { const _wp=walkersProps; walkersProps=function(list,now){ const RWd=roomW(); const out=[]; const old=[];
-  list.forEach(p=>{ if(!p.s){ old.push(p); return; } const span=RWd+60, t=now/1000, d=t*p.v*2.3+p.o; let x=((d)%span+span)%span-30; if(p.dir<0) x=RWd-x; const s=roomScale(p.y); const fr=Math.floor(d/(8.2*s))%8;
+  list.forEach(p=>{ if(!p.s){ old.push(p); return; } const span=RWd+60, t=now/1000, d=t*p.v*3.4+p.o; let x=((d)%span+span)%span-30; if(p.dir<0) x=RWd-x; const s=roomScale(p.y); const fr=Math.floor(d/(10.6*s))%8;
    WALKP.push([x,p.y]); out.push({y:p.y,f:()=>{ sheetFrame(p.s,s,fr,x,p.y,p.dir<0); }}); });
   return out.concat(_wp(old,now)); }; }
 /* Tauben weichen Passanten aus: kurz auffliegen und ein Stück weiter landen */
@@ -5665,7 +5670,7 @@ addEventListener("keydown",e=>{ if((e.key==="c"||e.key==="C")&&mode==="play"&&!M
 { const _mk=mkActor; mkActor=function(id,o){ const vis=id!=="me"&&mode==="play"&&fade<0.5&&ST&&!(o&&o.alpha!=null)&&!actors[id]; _mk(id,o); if(vis){ actors[id].alpha=0; actorFade(id,1,520); } }; }
 /* ---------- Statisten: Atmen/Gewicht verlagern, beim Applaus mitklatschen ---------- */
 let APPL_UNTIL=0; { const _ap2=applaus; applaus=async function(ms){ APPL_UNTIL=performance.now()+ms; return _ap2(ms); }; }
-drawExtra=function(e){ const s0=e.sc||roomScale(e.y); const want=76*s0; let L=SPR_LV[0]; for(const v of SPR_LV) if(Math.abs(v-want)<Math.abs(L-want)) L=v;
+drawExtra=function(e){ const s0=e.sc||roomScale(e.y); const want=76*s0; let L=SPR_LV[0]; for(const v of SPR_LV) if(v<=76&&Math.abs(v-want)<Math.abs(L-want)) L=v;
  const sp=img("ex_"+e.n+"@"+L); if(!sp.complete||!sp.width) return; const now=performance.now(); const x=Math.round(e.x-sp.width/2), y=Math.round(e.y-sp.height+2);
  const clap=now<APPL_UNTIL, ph=((now/1000+(e.x*0.37+e.y*0.11))%3.6), up=clap?Math.floor((now+e.x*41)/160)%2:(ph>1.8?1:0), sway=0;
  const W=sp.width, H=sp.height, cut=Math.round(H*(clap?0.55:0.6));
@@ -5680,7 +5685,7 @@ drawExtra=function(e){ const s0=e.sc||roomScale(e.y); const want=76*s0; let L=SP
 /* ---------- eigene Icons für bisher geteilte Items ---------- */
 ["matin","platte2","sicherungsplan","drahtkarte","akte","empfehlung","lupe","seiten","knopf","serviette","pensionschl","foto3","theobrief","uhrschl","notenblatt","logenschl","rollenheft","zange","loeschpapier","leihschein","katalog1896","pembnotiz","helexemplar","passierschein","bauakte","polizeibericht","flachmann","riechsalz","einladung2"].forEach(k=>{ if(ITEMS[k]) ITEMS[k].icon=k; });
 /* ---------- Stadtplan: Beschriftungen ohne Überlappung, Saint-Cloud am Westrand ---------- */
-{ const L={stcloud:{x:10,y:96,lx:-3,ly:-19,la:"left",arrow:"◂ ",n:"Saint-Cloud (bei Tag)"},lutetia:{ly:-19},bn:{ly:0},charenton:{la:"right",lx:6},quai:{la:"left",lx:6,ly:-6},prefecture:{ly:-19},theater:{ly:-19},rotonde:{ly:1},gaite:{ly:0}};
+{ const L={stcloud:{x:24,y:92,lx:-14,ly:2,la:"left",arrow:"",n:"Saint-Cloud (bei Tag)"},lutetia:{ly:-19},bn:{ly:0},charenton:{la:"right",lx:6},quai:{la:"left",lx:6,ly:-6},prefecture:{ly:-19},theater:{ly:-19},rotonde:{ly:1},gaite:{ly:0}};
   const fix=()=>{ (window.PARISORTE_ALL||PARISORTE).forEach(o=>{ if(L[o.k]) Object.assign(o,L[o.k]); }); };
   const _sp2=stadtplanPuz; stadtplanPuz=function(){ fix(); return _sp2(); }; }
 /* ---------- Wahnsinn: bei sinkender Stabilität zeigen Orte ihr wahres Gesicht ---------- */
@@ -6208,7 +6213,7 @@ const NEU=[
  ["Film: Abfahrt (Intro)","Zug von oben – Dampf ohne weißen Klecks",()=>neuCine("abfahrt","",8)],
  ["Film: Ankunft","Zwischensequenz an der Auffahrt",()=>neuCine("ankunft","Das Tor öffnet sich, bevor der Wagen hält.",6,"auffahrt")],
  ["Film: Treppe","Vautrin auf der Treppe",()=>neuCine("treppe","An seiner Hand glänzt ein Ring mit einem gelben Stein.",6,"vautrin")],
- ["Film: Chartres","Halt im Nebel",()=>neuCine("chartres2","Ein Ruck. Draußen ein Schild im Nebel.",6)],
+ ["Film: Chartres","Halt im Nebel",()=>neuCine("chartres2","Unter der Laterne zieht er den Hut. Dann ist der Bahnsteig leer.",9)],
  ["Film: Der Schrei","Beginn Kapitel 5",()=>neuCine("schrei","Ein Schrei aus dem Wintergarten.",6)],
  ["Film: Vorhang","Beginn Kapitel 6 – der Vorhang (Canva) hebt sich",()=>neuCine("vorhang","",7,"akt1")],
  ["Film: Der Fremde","Stufe 3",()=>neuCine("fremder","Zehn vor zwölf.",6)],
@@ -6575,10 +6580,10 @@ Object.keys(MOUTHPOS).forEach(k=>{ if(!MOUTHPOS[k+"_livree"]) MOUTHPOS[k+"_livre
 
 /* Wegfindung: keine doppelten Wege (erst zum Hotspot, dann vom Skript woanders hin) */
 let RUN_TGT=null, RUN_TALKED=false;
-{ const _r=run; run=async function(v,first,second){ RUN_TGT=second&&second.hot&&second.hot.walk&&!second.hot.exit?second.hot:null; RUN_TALKED=false; try{ return await _r(v,first,second); } finally{ RUN_TGT=null; } }; }
+{ const _r=run; run=async function(v,first,second){ RUN_TGT=second&&second.hot&&second.hot.walk?second.hot:null; RUN_TALKED=false; try{ return await _r(v,first,second); } finally{ RUN_TGT=null; } }; }
 { const _s=say; say=async function(...a){ RUN_TALKED=true; return _s(...a); }; const _n=narr; narr=async function(...a){ RUN_TALKED=true; return _n(...a); }; const _c=choose; choose=async function(...a){ RUN_TALKED=true; return _c(...a); }; }
 { const _w=walkTo; walkTo=async function(x,y,...a){ const t=RUN_TGT, m=actors.me;
-   if(t&&!RUN_TALKED&&m&&!walkPhase){ RUN_TGT=null; const w=t.walk; if(Math.abs(m.x-w[0])<14&&Math.abs(m.y-w[1])<10&&Math.hypot(x-w[0],y-w[1])<260) return true; }
+   if(t&&(t.exit||!RUN_TALKED)&&m&&!walkPhase){ RUN_TGT=null; const w=t.walk; if(Math.abs(m.x-w[0])<14&&Math.abs(m.y-w[1])<10&&(t.exit||Math.hypot(x-w[0],y-w[1])<260)) return true; }
    return _w(x,y,...a); }; }
 // Leitern: Hotspot-Laufpunkt folgt der Leiter
 { const H=ROOMS.bibliothek.hot.find(h=>h.id==="leiter"); if(H) Object.defineProperty(H,"walk",{configurable:true,get(){ return [LEITER_STOPS[ST.flags.leiterPos||0]+12,104]; }}); }
@@ -6888,11 +6893,12 @@ NEU.unshift(
 /* ================= Villa-Karte als gezeichneter Grundriss (Räume und Türen wie im Spiel) ================= */
 { /* Raumrechtecke in Spielpunkten: [x0,y0,x1,y1] */
  const u=(o,b)=>[b[0]*.32,(b[1]-o)*.32,b[2]*.32,(b[3]-o)*.32], G={
- eg:{o:13,r:{vtheater:[38,86,214,354],theatergang:[214,138,414,242],garderobe:[214,242,324,356],halle:[414,112,574,275],kueche:[574,112,738,275],garage:[738,112,952,277],speise:[320,277,442,466],salon:[442,277,587,413],galerie:[587,277,739,466],bibliothek:[739,277,882,413],arbeitszimmer:[739,413,882,545],wintergarten:[410,466,618,612],auffahrt:[424,34,562,112],_gang:[442,413,587,466]}},
- og:{o:0,r:{og_vautrin:[30,100,220,334],og_helene:[220,100,392,334],og_gast:[392,100,532,334],og_bad:[532,100,657,334],wkammer:[657,100,778,334],og_dach:[778,100,972,334],og_flur:[30,334,972,456]}},
+ eg:{o:8,r:{vtheater:[23,79,208,352],theatergang:[208,132,411,228],garderobe:[208,228,301,352],halle:[411,104,573,257],kueche:[573,104,742,257],garage:[742,104,953,257],speise:[579,257,743,415],salon:[421,257,579,415],galerie:[482,415,743,535],arbeitszimmer:[743,257,921,415],bibliothek:[743,415,921,566],wintergarten:[301,257,421,422],auffahrt:[418,22,565,104]}},
+ og:{o:39,r:{og_vautrin:[30,118,190,319],og_helene:[190,118,345,319],og_gast:[345,118,495,319],og_bad:[495,118,620,319],wkammer:[620,118,745,319],og_flur:[30,319,745,452],og_dach:[796,118,970,359]}},
  kg:{o:0,r:{probebuehne:[60,112,237,340],kulissenlager:[237,112,415,340],sicherungen:[415,112,564,340],weinkeller:[564,112,741,340],unterbuehne:[741,112,944,340],kellergang:[60,340,944,474]}}};
  const KR={}; for(const k in G){ KR[k]={}; for(const r in G[k].r) KR[k][r]=u(G[k].o,G[k].r[r]); } window._KR=KR;
- const TREPPE={eg:[[172,38,"↑"],[222,71,"↑↓"],[118,48,"↓"]],og:[[300,130,"↓ Küche"]],kg:[[34,128,"↑ Küche"],[272,128,"↑ Theatergang"]]};
+ const TREPPE={eg:[[172,68,"↑"],[190,68,"↑↓"],[91,60,"↓"]],og:[[212,121,"↑ Dachboden"],[212,109,"↓ Küche"],[36,109,"↓ Halle"]],kg:[[34,128,"↑ Küche"],[272,128,"↑ Theatergang"]]};
+ const TUER=[[157.3,30.8,0,"auffahrt","halle"],[131.7,53.8,1,"halle","theatergang"],[66.7,53.8,1,"theatergang","vtheater"],[80.2,70.4,0,"theatergang","garderobe"],[183.3,53.8,1,"halle","kueche"],[237.5,53.8,1,"kueche","garage"],[143.8,79.8,0,"halle","salon"],[185.4,104.8,1,"salon","speise"],[227.1,79.8,0,"kueche","speise"],[134.6,104.8,1,"salon","wintergarten"],[169.8,130.8,0,"salon","galerie"],[211.5,130.8,0,"speise","galerie"],[237.9,148.5,1,"galerie","bibliothek"],[252.1,130.4,0,"arbeitszimmer","bibliothek"]];
  const TAB=[["eg","Erdgeschoss"],["og","Obergeschoss"],["kg","Keller"]], tabR=i=>[8,158+i*13,58,11];
  const hl=b=>mouse.x>=b[0]&&mouse.x<b[0]+b[2]&&mouse.y>=b[1]&&mouse.y<b[1]+b[3], ZU=[262,184,50,11];
  const plate=(t,x,y,col,s)=>{ g.font=`${s*S}px Px, monospace`; const w=g.measureText(t).width/S+5; g.fillStyle="rgba(10,7,4,.82)"; g.fillRect(px(x-w/2),px(y-1.5),px(w),px(s+3)); g.strokeStyle="#7a5a26"; g.lineWidth=Math.max(1,S*.35); g.strokeRect(px(x-w/2),px(y-1.5),px(w),px(s+3)); txt(t,x,y,col,"center",s,false); };
@@ -6902,11 +6908,12 @@ NEU.unshift(
   if(im.complete&&im.width){ g.save(); g.imageSmoothingEnabled=false; g.drawImage(im,0,0,px(W),px(H)); g.restore(); }
   const da=r=>r==="_gang"?!!(seen.speise||seen.galerie):!!(seen[r]||ST.room===r||(r==="wkammer"&&seen.og_flur));
   for(const r in KE){ const b=KE[r]; if(!da(r)){ g.fillStyle="rgba(7,6,8,.86)"; g.fillRect(px(b[0]),px(b[1]),px(b[2]-b[0]),px(b[3]-b[1])); } }
+  if(karteEtage==="eg") for(const [x,y,v,a,b] of TUER){ if(!da(a)&&!da(b)) continue; const w=v?3:9,h=v?9:3; g.fillStyle="#2a1608"; g.fillRect(px(x-w/2-.75),px(y-h/2-.75),px(w+1.5),px(h+1.5)); g.fillStyle="#c89040"; g.fillRect(px(x-w/2),px(y-h/2),px(w),px(h)); }
   for(const r in KE){ if(r==="_gang") continue; const b=KE[r], cx=(b[0]+b[2])/2, cur=ST.room===r, w=b[2]-b[0];
    if(cur){ g.strokeStyle=`rgba(255,220,90,${0.65+0.35*Math.sin(now/300)})`; g.lineWidth=px(1); g.strokeRect(px(b[0]+1),px(b[1]+1),px(w-2),px(b[3]-b[1]-2)); }
    const y=r==="auffahrt"?b[1]+9:b[3]-b[1]<45?(b[1]+b[3])/2-3:b[1]+(b[3]-b[1])*.56; if(!da(r)){ txt("?",cx,y,"#8a7a5a","center",8,true); continue; }
    const n=(E[r]||[])[2]||r; g.font=`${6*S}px Px, monospace`; const s=g.measureText(n).width/S+6>w?5:6; plate(n,cx,y,cur?"#ffe068":"#ecdcb0",s); if(cur) txt("● hier",cx,y+9,"#ffe068","center",5,true); }
-  const tr={eg:{0:"halle",1:"kueche",2:"theatergang"},og:{0:"og_flur"},kg:{0:"kellergang",1:"kellergang"}}[karteEtage]; TREPPE[karteEtage].forEach(([x,y,t],i)=>{ if(da(tr[i])) txt(t,x,y,"#9ad0ff","center",6,true); });
+  const tr={eg:{0:"halle",1:"kueche",2:"theatergang"},og:{0:"og_flur",1:"og_flur",2:"og_flur"},kg:{0:"kellergang",1:"kellergang"}}[karteEtage]; TREPPE[karteEtage].forEach(([x,y,t],i)=>{ if(da(tr[i])) txt(t,x,y,"#9ad0ff","center",6,true); });
   if(karteEtage==="kg"&&ST.flags.tunnelOffen) txt("Tunnel → Seineufer",(KE.weinkeller[0]+KE.weinkeller[2])/2,28,"#9ae08a","center",6,true);
   plate("Villa Vautrin, Saint-Cloud",56,5,"#e8c44a",7); TAB.forEach(([k,t],i)=>btn(tabR(i),t,k===karteEtage)); btn(ZU,"Schließen (K)",false); };
  karteClick=function(){ const i=[0,1,2].find(i=>hl(tabR(i))); if(i!=null){ karteEtage=TAB[i][0]; return; } mode="play"; };
@@ -6954,7 +6961,7 @@ function bwChance(v){ let n=0; for(let e=0;e<10;e++){ let gut=0; for(let z=0;z<1
 // Anzeige: oben und im Charakterbogen
 function wuerfelBild(x,y,h){ const im=img("ui_wuerfel"); if(!im.complete||!im.width) return; g.drawImage(im,px(x),px(y),px(h*im.width/im.height),px(h)); }
 { const d0=drawMenu; drawMenu=function(){ d0(); if(mode!=="play"||!ST||!bwN()) return; wuerfelBild(BW_X,0.5,14); txt("×"+bwN(),BW_X+16,3,"#e8c44a","left",7,true); }; }
-{ const d0=drawBogen; drawBogen=function(now){ d0(now); if(!(ST&&ST.char===BOGEN_CH&&ST.flags)) return; const n=bwN(); for(let i=0;i<BW_MAX;i++){ g.globalAlpha=i<n?1:0.18; wuerfelBild(92+i*13,179,11); } g.globalAlpha=1; }; }
+{ const d0=drawBogen; drawBogen=function(now){ d0(now); if(!(ST&&ST.char===BOGEN_CH&&ST.flags)) return; const n=bwN(); for(let i=0;i<BW_MAX;i++){ g.globalAlpha=i<n?1:0.18; wuerfelBild(92+i*15,177,14); } g.globalAlpha=1; }; }
 // Claire Aumont, die Darstellerin der Cassilda: drei Spuren im Haus
 { const A=ACT.garderobe, k0=A["look:kostueme"]; A["look:kostueme"]=async()=>{ await k0(); if(ST.flags.claire1) return; ST.flags.claire1=1;
    await narr("Im Kragen von Cassildas Kleid ist ein Wäscheband eingenäht: „C. Aumont“. In der Tasche steckt eine Postkarte nach Rouen, seit Wochen beschrieben und nie abgeschickt.");
@@ -6974,21 +6981,22 @@ NEU.unshift(
  ["Spuren von Claire Aumont","Zwei von drei Spuren sind schon gefunden. Die Kostüme ansehen bringt den Würfel",async()=>{ await neuBase(4); Object.assign(ST.flags,{claire2:1,claire3:1}); await neuGo("garderobe"); }]);
 /* ================= Hinweis-Menü nach dem Erstentwurf (Canva MAHfJXeanQ8): Laternenknopf, Briefe, Handschrift ================= */
 let HINT_GROSS=null;
-const uiBild=(n,x,y,w,h)=>{ const im=img(n); if(!im.complete||!im.width) return; const s=g.imageSmoothingEnabled; g.imageSmoothingEnabled=true; g.drawImage(im,px(x),px(y),px(w),px(h??w*im.height/im.width)); g.imageSmoothingEnabled=s; };
+const uiBild=(n,x,y)=>{ const im=img(n); if(!im.complete||!im.width) return; const o=g.imageSmoothingEnabled; g.imageSmoothingEnabled=false; g.drawImage(im,px(Math.round(x)),px(Math.round(y)),px(im.width),px(im.height)); g.imageSmoothingEnabled=o; }; // ein Bildpunkt = ein Spielpunkt
 wuerfelBild=function(x,y,h){ uiBild("ui_wuerfel",x,y,h); };
-drawLaterne=function(){ if(mode!=="play"||dlg||!ST) return; const hl=mouse.y<15&&mouse.x>=275&&mouse.x<291; g.save(); g.globalAlpha=hl||HINT_OPEN?1:0.88; uiBild("ui_laterne",hl?275.5:276,hl?0:0.5,hl?15:14); g.restore(); };
-function briefZeilen(t,w,s){ g.font=`${s*S}px Brief, cursive`; const L=[]; let c=""; for(const o of t.split(" ")){ const n=c?c+" "+o:o; if(c&&g.measureText(n).width/S>w){ L.push(c); c=o; } else c=n; } if(c) L.push(c); return L; }
-function briefText(L,x,y,s,zl,col){ g.font=`${s*S}px Brief, cursive`; g.textAlign="left"; g.textBaseline="top"; g.fillStyle=col||"#3a2412"; L.forEach((l,i)=>g.fillText(l,px(x),px(y+i*zl))); }
+drawLaterne=function(){ if(mode!=="play"||dlg||!ST) return; const hl=mouse.y<15&&mouse.x>=275&&mouse.x<291; g.save(); g.globalAlpha=hl||HINT_OPEN?1:0.88; uiBild("ui_laterne",276,hl?0:1); g.restore(); };
+function briefZeilen(t,w,s){ t=String(t).replace(/f(?=[il])/g,"f\u200C"); g.font=`${s*S}px Px, monospace`; const L=[]; let c=""; for(const o of t.split(" ")){ const n=c?c+" "+o:o; if(c&&g.measureText(n).width/S>w){ L.push(c); c=o; } else c=n; } if(c) L.push(c); return L; }
+function briefText(L,x,y,s,zl,col){ g.font=`${s*S}px Px, monospace`; g.textAlign="left"; g.textBaseline="top"; g.fillStyle=col||"#3a2412"; L.forEach((l,i)=>g.fillText(l,px(x),px(y+i*zl))); }
 const BRIEF_X=[89.7,160,230];
 drawHints=function(now){ if(!HINT_OPEN||!HINT_CUR) return; const h=HINT_CUR, st=hintStufe(h); g.fillStyle="#0a0705"; g.fillRect(0,0,px(W),px(H)); uiBild("ui_hinweise",0,0,320,200);
  let tip=st>=3?"Klicke auf einen Brief, um ihn noch einmal zu lesen.":st>0?"Lies die offenen Briefe oder brich das nächste Siegel.":"Brich das erste Siegel für einen kleinen Wink.";
- for(let i=0;i<3;i++){ const cx=BRIEF_X[i], offen=i<st, frei=i===st, hov=HINT_GROSS==null&&i<=st&&Math.abs(mouse.x-cx)<32&&mouse.y>=68&&mouse.y<142, dy=hov?-1.5:0; g.save(); if(!offen&&!frei) g.globalAlpha=0.5;
-  if(offen){ uiBild("ui_brief_offen",cx-31.5,68.6+dy,63); const L=briefZeilen(hintText(h,i),44,5); const Z=L.slice(0,4); if(L.length>4) Z[3]=Z[3].replace(/.{2}$/,"")+" …"; briefText(Z,cx-23,84+dy,5,7.6); }
+ ["Wink","Hinweis","Lösung"].forEach((t,i)=>{ const x=Math.round(BRIEF_X[i]); g.fillStyle="#1a0f06"; g.fillRect(px(x-14),px(131),px(28),px(7)); txt(t,x,131,i<=st?"#ffe08a":"#a88a50","center",6,false); });
+ for(let i=0;i<3;i++){ const cx=BRIEF_X[i], offen=i<st, frei=i===st, hov=HINT_GROSS==null&&i<=st&&Math.abs(mouse.x-cx)<32&&mouse.y>=68&&mouse.y<142, dy=hov?-2:0; g.save(); if(!offen&&!frei) g.globalAlpha=0.5;
+  if(offen){ uiBild("ui_brief_offen",cx-31.5,69+dy); const L=briefZeilen(hintText(h,i),46,6); const Z=L.slice(0,4); if(L.length>4) Z[3]=Z[3].replace(/.{2}$/,"")+" …"; briefText(Z,Math.round(cx-23),Math.round(86+dy),6,8); }
   else uiBild(i===2?"ui_brief_rot":"ui_brief_gold",cx-(i===2?30.2:29.6),77.5+dy,i===2?60.5:59.2); g.restore();
   if(hov&&frei&&i===2) tip=HINT_ERK[h.id]?"Dieser Brief verrät die ganze Lösung. Dann gibt es dafür keine Erkenntnis.":"Dieser Brief verrät die ganze Lösung."; }
  txt(h.t,160,163,"#e5c66a","center",9,true); txt(tip,160,176,"#c8b898","center",7,true); txt("Schließen",160,189,mouse.y>=186&&HINT_GROSS==null?"#ffe060":"#9ad0ff","center",8,true);
- if(HINT_GROSS!=null){ g.fillStyle="rgba(4,3,2,.72)"; g.fillRect(0,0,px(W),px(H)); uiBild("ui_brief_gross",47,22,226,150); const t=hintText(h,HINT_GROSS); let s=13, L; do{ s-=0.5; L=briefZeilen(t,178,s); }while(L.length*s*1.35>98&&s>6);
-  g.font=`${9*S}px Px, monospace`; txt(["Wink","Hinweis","Lösung"][HINT_GROSS],160,33,HINT_GROSS===2?"#8a2418":"#7a5418","center",9,false); briefText(L,71,50+Math.max(0,(98-L.length*s*1.35)/2),s,s*1.35); txt("Klick: zurück",160,181,"#9ad0ff","center",8,true); } };
+ if(HINT_GROSS!=null){ g.fillStyle="rgba(4,3,2,.72)"; g.fillRect(0,0,px(W),px(H)); uiBild("ui_brief_gross",47,22,226,150); const t=hintText(h,HINT_GROSS); let s=11, L; do{ s-=1; L=briefZeilen(t,178,s); }while(L.length*s*1.35>98&&s>6);
+  g.font=`${9*S}px Px, monospace`; txt(["Wink","Hinweis","Lösung"][HINT_GROSS],160,33,HINT_GROSS===2?"#8a2418":"#7a5418","center",9,false); briefText(L,71,Math.round(50+Math.max(0,(98-L.length*s*1.35)/2)),s,Math.round(s*1.35)); txt("Klick: zurück",160,181,"#9ad0ff","center",8,true); } };
 hintClick=function(){ const h=HINT_CUR; if(HINT_GROSS!=null){ HINT_GROSS=null; sfx("tick"); return; } if(!h){ HINT_OPEN=false; return; } const st=hintStufe(h);
  for(let i=0;i<3;i++) if(Math.abs(mouse.x-BRIEF_X[i])<32&&mouse.y>=68&&mouse.y<142){ if(i>st) return; if(i===st){ ST.flags.hintS[h.id]=st+1; sfx("knarr"); save(); } else sfx("tick"); HINT_GROSS=i; return; }
  if(mouse.y>=186||mouse.x<42||mouse.x>278||mouse.y<34) HINT_OPEN=false; };
@@ -7001,8 +7009,17 @@ async function coletteZittert(){ const c=actors.colette; if(!c) return; await sl
  while(actors.colette===c&&c._zit){ await sleep(110+Math.random()*260); if(actors.colette!==c||!c._zit) break; holdPose("colette",c.pose==="w4"?"w4b":"w4",colFlip()); } }
 async function coletteSteckt(){ if(!actors.colette) return; colettePose("w5"); await sleep(650); colettePose("w6"); await sleep(900); holdPose("colette",null); }
 for(const p of ["knie","w1","w2","w3","w4","w4b","w5","w6"]) for(const L of [55,58,61,64]) img("spr_colette_"+p+"@"+L);
-["ui_laterne","ui_wuerfel","ui_hinweise","ui_brief_offen","ui_brief_gold","ui_brief_rot","ui_brief_gross","cine_vorhang_koepfe"].forEach(n=>img(n)); document.fonts&&document.fonts.load("20px Brief");
+["ui_laterne","ui_wuerfel","ui_hinweise","ui_brief_offen","ui_brief_gold","ui_brief_rot","ui_brief_gross","cine_vorhang_koepfe","cine_chartres_leer"].forEach(n=>img(n)); document.fonts&&document.fonts.load("20px Brief");
 { const i=NEU.findIndex(x=>x[0]==="Colette im Keller"); if(i>=0) NEU[i][1]="Unterbühne: Colette dreht sich um, steht auf, zieht, zittert, senkt die Waffe und steckt sie weg"; const v=NEU.findIndex(x=>x[0]==="Hinweis-Briefe"); if(v>=0) NEU.unshift(NEU.splice(v,1)[0]); for(const n of ["Film: Vorhang","Film: Ankunft","Film: Fahrt zur Villa","Colette im Keller"]){ const k=NEU.findIndex(x=>x[0]===n); if(k>=0) NEU.unshift(NEU.splice(k,1)[0]); } }
+NEU.unshift(
+ ["Paris: neue Passanten","Am Bahnhof gehen zwölf verschiedene Pariser durchs Bild, ruhiger Gang, keine stehenden Doppelgänger",async()=>{ await neuBase(2); ST.flags.gareIntro=1; ST.flags.geldInfo=1; if(ST.money==null){ ST.money=60; addItem("geld"); } await neuGo("gare",[160,130],"right"); }],
+ ["Paris: Mephisto und Ladentür","Kleine Katze auf dem Prellstein. Der Ladenschlüssel liegt schon im Inventar: Er schließt auch auf, wenn man direkt vor der Tür steht",async()=>{ await neuBase(2); await neuGo("mouffetard",[187,121],"back"); if(!ST.inv.includes("ladenschluessel")) addItem("ladenschluessel"); }],
+ ["Stadtplan von Paris","Kein Pfeil mehr bei Saint-Cloud, der Plan hat einen Rand",async()=>{ await neuBase(2); ST.flags.gareIntro=1; ST.flags.geldInfo=1; if(ST.money==null){ ST.money=60; addItem("geld"); } await neuGo("gare",[300,132],"left"); stadtplan(); }],
+ ["Zug: Halt in Chartres","Erst steigt der Mann aus, dann sieht man ihn auf dem Bahnsteig, dann ist er fort",async()=>{ await neuBase(1); ST.flags.summerTalk=1; await neuGo("zug",[118,134],"right"); await zugChartres(); }],
+ ["Louis läuft","Petit Louis geht durch die Unterbühne: nach links, rechts, nach vorn und nach hinten",async()=>{ await neuBase(6); ST.flags.louisDa=1; ST.flags.louisGesehen=1; ST.flags.louisSteht=0; const _en=ROOMS.unterbuehne.enter; ROOMS.unterbuehne.enter=null; try{ await neuGo("unterbuehne",[200,132],"left"); }finally{ ROOMS.unterbuehne.enter=_en; } if(!actors.louis) mkActor("louis",{spr:"louis",x:78,y:120,face:"left",name:"Petit Louis",col:"#f0c890"}); holdPose("louis",null); for(let i=0;i<3&&ST.room==="unterbuehne"&&actors.louis;i++){ await walkActor("louis",270,120); if(!actors.louis) break; actors.louis.face="front"; await walkActor("louis",270,140); if(!actors.louis) break; await walkActor("louis",80,140); if(!actors.louis) break; await walkActor("louis",80,116); } }],
+ ["Albers: Tasche links","Albers läuft hin und her und greift, die Tasche bleibt immer in der linken Hand",async()=>{ NEU_CH="albers"; await neuBase(4); await neuGo("salon",[120,130],"right"); const m=()=>actors.me; await walkTo(330,130); for(const f of ["right","left","front","back"]) for(const k of [0,1]){ setFace("me",f); m().act={k}; await sleep(800); m().act=null; await sleep(250); } await walkTo(120,130); }],
+ ["Garderobe: der neunte Spiegel","Beim ersten Betreten schwenkt die Kamera zum dunklen Spiegel an der rechten Seitenwand",async()=>{ await neuBase(5); ST.flags.gardIntro=0; await neuGo("garderobe"); const e=ROOMS.garderobe.enter; if(!ST.flags.gardIntro) await e(); }],
+ ["Hinweise in Pixeloptik","Briefe, Laterne und Würfel im groben Bildraster des Spiels",async()=>{ await neuBase(4); await neuGo("wintergarten"); ST.flags.bw=3; hintOpen(); }]);
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
