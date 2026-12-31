@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701011730"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701011745"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -5847,9 +5847,9 @@ async function salonKlingel(){ const F=ST.flags; F._klingelT=performance.now(); 
  await tick(1); }
 { const _kd=kochDa; kochDa=function(){ return _kd()&&!((ST.flags.kochWegBis||0)>(ST.time||0)); };
   const R=ROOMS.kueche, pu=R.under; R.under=function(now){ pu&&pu(now); // Glockenbrett an der Wand rechts vom Fenster
-   const kb=img("pr_schluesselbrett"); if(kb.complete&&kb.width) g.drawImage(kb,303,30);
-   const gb=img("pr_glockenbrett"); if(gb.complete&&gb.width) g.drawImage(gb,371,26);
-   const swing=(ST.flags.kochWegBis||0)>(ST.time||0); if(swing&&gb.complete&&gb.width){ const dx=Math.round(Math.sin(now/90)); if(dx) g.drawImage(gb,2,3,7,14,373+dx,29,7,14); } };
+   const kb=img("pr_schluesselbrett"); if(kb.complete&&kb.width) g.drawImage(kb,299,25);
+   const gb=img("pr_glockenbrett"); if(gb.complete&&gb.width) g.drawImage(gb,366,21);
+   const swing=(ST.flags.kochWegBis||0)>(ST.time||0); if(swing&&gb.complete&&gb.width){ const dx=Math.round(Math.sin(now/90)); if(dx) g.drawImage(gb,8,19,9,12,374+dx,40,9,12); } };
   R.hot.splice(R.hot.length-2,0,{id:"glocken",n:"Glockenbrett",r:[370,25,390,63],walk:[380,100],face:"back"});
   Object.assign(ACT.kueche,{"look:glocken":()=>say(ME(),"Ein Glockenbrett mit vier Messingglocken und Schildchen: SALON, SPEISESAAL, CHAMBRE 1, CHAMBRE 2. "+((ST.flags.kochWegBis||0)>(ST.time||0)?"Die Glocke „SALON“ zittert noch nach.":"Wenn oben jemand am Klingelzug zieht, muss hier unten einer hinauf.")),
    "use:glocken":()=>say(ME(),"Von hier unten kann ich niemanden rufen. Die Glocken antworten nur auf die Klingelzüge oben.")});
@@ -8236,7 +8236,7 @@ NEU.unshift(["Carcosa: Ankunft","Neues Kapitel: Wer das Manuskript im Dunkeln li
 /* Fundstücke liegen sichtbar im Raum und verschwinden, wenn man sie nimmt */
 { const a0=addItem; addItem=function(k,...a){ if(ST&&ST.flags){ (ST.flags.hatte=ST.flags.hatte||{})[k]=1; } return a0.call(this,k,...a); };
   const weg=(k,fl)=>ST.inv.includes(k)||(ST.flags.hatte&&ST.flags.hatte[k])||(fl&&ST.flags[fl]);
-  const FUND=[["ashcombe","loeschpapier",146,81,0.7,"loeschGelesen"],["laden","zettel",207,63,0.4,"zettel"],["garderobe","seidentuch",178,86,0.75,"tuchGen"],["garderobe","schere",212,84,0.4,"schereGen"],["rotonde","serviette",236,81,0.38,"servietteGen"],["kueche","kellerschl",309.5,60,0.3,"kellerschlGen"],
+  const FUND=[["ashcombe","loeschpapier",146,81,0.7,"loeschGelesen"],["laden","zettel",207,63,0.4,"zettel"],["garderobe","seidentuch",178,86,0.75,"tuchGen"],["garderobe","schere",212,84,0.4,"schereGen"],["rotonde","serviette",236,81,0.38,"servietteGen"],["kueche","kellerschl",308,57,0.3,"kellerschlGen"],
    ["arbeitszimmer","brieffoeffner",174,101,0.8,"azTake"],["arbeitszimmer","notizblock",170,88,0.4,"azTake"],["sf_salon","kabschl",204,38,0.4,"sfKab9"],["zug","zugkarte",140,74,0.45,null,()=>!!ST.flags.chartres],["zug","schwedenholz",-1,-1,0,null]];
   window.FUND=FUND; const by={}; FUND.forEach(f=>{ if(f[2]>=0) (by[f[0]]=by[f[0]]||[]).push(f); });
   Object.keys(by).forEach(r=>{ const R=ROOMS[r]; if(!R) return; const q0=R.props; R.props=function(now){ const L=q0?q0.call(this,now)||[]:[]; by[r].forEach(([_,k,x,y,sc,fl,wann])=>{ if(weg(k,fl)||(wann&&!wann())) return; const I=ITEMS[k]; if(!I) return; L.push({y:y+26,f:()=>prop("it_"+(I.icon||k),x,y,{s:sc})}); }); return L; }; });
