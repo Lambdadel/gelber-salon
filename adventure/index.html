@@ -27,7 +27,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310255"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310304"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -4230,7 +4230,7 @@ const SAAL_ECHT={castel:0,brun:0,riviere:0,orlow:0,ellery:0};
 const SAAL_FUELL=["pembroke","hobbs","brun","ellery","leib","castel","orlow","riviere","marchand","albers","riedel","summer"];
 function saalSitz(i){ return SAAL_SITZE[i]; }
 function saalBesetzt(){ const F=ST.flags; return !!F.k6&&!F.spielEnde; }
-function drawSitzend(spr,x,top,sc,clap,now,seed){ const w=sc<0.47?13:sc<0.53?15:17; const sp=img("pub"+(seed%6+1)+"@"+w); if(!sp.complete||!sp.width) return;
+function drawSitzend(spr,x,top,sc,clap,now,seed){ const w=sc<0.47?9:sc<0.53?11:13; const sp=img("pub"+(seed%6+1)+"@"+w); if(!sp.complete||!sp.width) return;
  const t=(now/1000+seed*0.37), hop=clap?(Math.floor(now/130+seed)%2):(Math.floor(t%3.4)>2?1:0), sway=clap?0:Math.round(Math.sin(t*0.7+seed)*0.4);
  g.save(); g.beginPath(); g.rect(x-12,0,24,top+1); g.clip(); if(ST.flags.dunkel) g.filter="brightness(0.28)"; if(seed%3===1){ g.translate(Math.round(x)*2,0); g.scale(-1,1); } g.drawImage(sp,Math.round(x-sp.width/2)+sway,top+Math.round(sp.height*0.38)-sp.height-hop); g.restore(); }
 let SAAL_KLATSCH=0;
@@ -4242,11 +4242,11 @@ Object.assign(ROOMS.vtheater,{ w:480,
  prep(){ const F=ST.flags, s=STUFE();
   mkActor("oberle",{spr:"oberle",x:417,y:80,sc:0.47,face:"left",name:"Oberle",col:"#d8c8a0",noTurn:1});
   if(saalBesetzt()){
-   Object.entries(SAAL_ECHT).forEach(([id,i])=>{ if(id==="duclos"&&F.duclosTot) return; const p=saalSitz(i); const h=76*p.sc; mkActor(id,{spr:id,x:p.x,y:Math.round(p.top-h*0.27+h),sc:p.sc,clip:p.top+1,face:"back",name:({castel:"Castel",duclos:"Madame Duclos",brun:"Brun",riviere:"Rivière",orlow:"Orlow",ellery:"Ellery"})[id],col:"#e0d8c0",noTurn:1}); });
+   Object.entries(SAAL_ECHT).forEach(([id,i])=>{ if(id==="duclos"&&F.duclosTot) return; const p0=saalSitz(i), p={...p0,sc:({0:0.455,1:0.54,2:0.62})[p0.r]*0.92}; const h=76*p.sc; mkActor(id,{spr:id,x:p.x,y:Math.round(p.top-h*0.27+h),sc:p.sc,clip:p.top+1,face:"back",name:({castel:"Castel",duclos:"Madame Duclos",brun:"Brun",riviere:"Rivière",orlow:"Orlow",ellery:"Ellery"})[id],col:"#e0d8c0",noTurn:1}); });
    if(!F.vautrinUnten){ mkActor("vautrinL",{spr:"vautrin",x:48,y:60,sc:0.52,clip:31,face:"right",name:"Vautrin",col:"#e8d0ff",noTurn:1}); mkActor("adlerL",{spr:"adler",x:78,y:60,sc:0.52,clip:31,face:"right",name:"Adler",col:"#d0d8e0",noTurn:1}); } }
   if(F.vorhangAuf&&!F.dunkel&&!F.spielEnde){ mkActor("cassilda",{spr:"cassilda",x:241,y:80,sc:0.42,face:"front",name:"Cassilda",col:"#ffe68a"});
    mkActor("blasser",{spr:"blasser",x:198,y:79,sc:0.41,face:"front",name:"Ein Blasser",col:"#f0f0f0"}); mkActor("blasser2",{spr:"blasser",x:284,y:79,sc:0.41,face:"front",name:"Ein Blasser",col:"#f0f0f0"});
-   if(!F.souffleurUnten) mkActor("souff",{spr:"souffleur",x:241,y:97,sc:0.3,clip:79,face:"front",name:"Souffleur",col:"#e8e0d0",noTurn:1});
+   /* Souffleur sitzt unsichtbar unter der Haube des Kastens */
    if(s>=3) mkActor("fremder",{spr:"fremder",x:258,y:80,sc:0.43,face:"front",name:"Der Fremde",col:"#fff2b0"}); } },
  hot:[
   {id:"buehne",n:"Bühne",r:STAGE_RECT,walk:[241,93],face:"back"},
@@ -6004,8 +6004,8 @@ WAHN.halle="halle_w"; WAHN.speise="speise_w"; WAHN.galerie3="galerie3_w"; WAHN.b
   R.prep=function(){ pp&&pp.apply(this,arguments); setz(); };
   const ve=R.enter; R.enter=async function(){ setz(); if(ve) await ve.apply(this,arguments); setz(); }; }
 
-/* Theater: Maßstab an Bühne und Sitzreihen angepasst (Proszenium ≈ 6 m, Sitzlehne ≈ 0,9 m) */
-ROOMS.vtheater.scale=[92,0.24,144,0.44];
+/* Theater: Maßstab neu geeicht an Sitzbreite (0,55 m), Saaltür (≈2,9 m) und Proszenium (≈5,7 m) */
+ROOMS.vtheater.scale=[89,0.455,144,1.06];
 ROOMS.laden.scale=[100,0.88,144,1.04]; /* Bibliotheksleiter ≈ 2,6 m, Regale ≈ 2,3 m */
 function cglow(x,y,r,a,c){ const gr=g.createRadialGradient(px(x),px(y),0,px(x),px(y),px(r)); gr.addColorStop(0,`rgba(${c},${a})`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.fillRect(px(x-r),px(y-r),px(2*r),px(2*r)); }
 
