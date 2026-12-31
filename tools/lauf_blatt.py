@@ -8,7 +8,7 @@ G=os.path.dirname(os.path.abspath(__file__))+'/../adventure/gfx/'; W=1536
 def frei(big,vor):
     b=Image.open(big).convert('RGB'); H=round(W*b.height/b.width); b=b.resize((W,H),Image.LANCZOS); v=Image.open(vor).convert('RGBA'); al=np.array(v.getchannel('A')); a=np.array(b)
     if (al>128).mean()>.9:
-        hell=a.min(2)>232; L,k=nd.label(hell); rand=set(np.unique(np.r_[L[0],L[-1],L[:,0],L[:,-1]]))-{0}; m=~np.isin(L,list(rand)); m=nd.binary_opening(m,iterations=2)
+        hell=a.min(2)>232; L,k=nd.label(hell); rand=set(np.unique(np.r_[L[0],L[-1],L[:,0],L[:,-1]]))-{0}; m=~np.isin(L,list(rand)); m=nd.binary_erosion(nd.binary_opening(m,iterations=2),iterations=4)
     else:
         A=np.array(v.getchannel('A').resize((W,H),Image.BICUBIC)); gc=np.where(A>128,cv2.GC_PR_FGD,cv2.GC_PR_BGD).astype('uint8'); r=W//200
         gc[nd.binary_erosion(A>128,iterations=r//2+1)]=cv2.GC_FGD; gc[~nd.binary_dilation(A>128,iterations=r//2+1)]=cv2.GC_BGD
@@ -47,7 +47,8 @@ def baue(d,n):
         def setz(q,slot,k,b,hub=0):
             s=klein(c[q],k); m=mitte(s,.12,.3) if n=='junge' and q in(4,5) else mitte(s); x=round(nz/2-m); x=max(0,min(nz-s.width,x)); y=b-s.height-hub; t=Image.new('RGBA',(nz,alt.height)); t.paste(s,(x,y)); o.paste(t,(slot*nz,0))
         for s,q in enumerate((0,0,1,1,2,2,3,3)): setz(q,s,ka,bot[0])
-        for s,(q,h) in enumerate(((4,0),(4,1),(4,0),(5,0),(5,1),(5,0))): h=h if f>.6 else 0; setz(q,13+s,kb,bot[1],h); 
+        for s,(q,h) in enumerate(((4,0),(4,1),(4,0),(5,0),(5,1),(5,0))):
+            h=h if f>.6 else 0; setz(q,13+s,kb,bot[1],h)
             if n in('gaertner','lavergne') and q==4: o.paste(o.crop((12*nz,0,13*nz,alt.height)),((19+s)*nz,0))   # Gegenstand wechselt sonst die Hand
             else: setz(q+2,19+s,kc,bot[2],h)
         o.save(p)
