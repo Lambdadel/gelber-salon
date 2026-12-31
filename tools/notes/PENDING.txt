@@ -160,3 +160,5 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 31.12., 16:00: Traumwesen (Max 15:47): Greifpose schon ab Griffweite+30, Zupacken in Griffweite (traumReich = Breite der Greifpose*Größe*0,7-10, also 66/33/39/50/46 statt 14), Tempo aller Verfolger mal 0,7, kurzer Sprung beim Packen. Albers: Lücken zwischen Arm und Mantel in den Laufbildern (spr_albers@NN, Bilder 0-7) mit Mantelfarbe geschlossen.
 
 31.12., 16:05: Vautrins Anzug war von vorn fast schwarz, von der Seite violett, hinten mit schwarzem Kragenband. Mit tools/vautrin_anzug.py an die Seitenbilder angeglichen (alle Größen, auch die Ring-Pose; Logenbild unverändert, dort färbt das Skript den Sessel mit).
+
+31.12., 16:10: Traumwesen folgen in die Raumtiefe (T.yo, traumY; Sortierung, Größe, Griff und Packen rechnen mit der Tiefe). Passanten: Kopf sprang je Schrittbild bis 2 Bildpunkte seitlich (jedes Bild eine eigene Zeichnung); tools/kopf_ruhig.py verschiebt die acht Schrittbilder aller spr_pass_*@NN, bis der Kopf überall an derselben Stelle sitzt (Spanne jetzt unter 1). Schatten und Figur runden gleich.
