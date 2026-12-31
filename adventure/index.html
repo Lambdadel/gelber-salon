@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701011430"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701011500"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -1718,10 +1718,12 @@ function drawUI(now){
 function drawScene(now){
  const R=ROOMS[ST.room]; const bg=img(wahnBg(R.bg,now));
  let ox=0; if(now-shake<500){ ox=Math.sin(now/20)*2*(1-(now-shake)/500); }
- const RW=R.w||320; if(scv.width!==RW){ scv.width=RW; gs.imageSmoothingEnabled=false; }
+ const RW=R.w||320; /* Grafikumschalter (Test): hochaufgelöste Fassung des Hintergrunds, Szene wird dann vierfach fein gezeichnet */
+ let K=1, hdI=null; if(OPT.hd&&HDBG[R.bg]&&!TFX&&bg===img(R.bg)){ hdI=img(HDBG[R.bg]); if(hdI.complete&&hdI.width) K=4; else hdI=null; }
+ if(scv.width!==RW*K||scv.height!==SCN_H*K){ scv.width=RW*K; scv.height=SCN_H*K; gs.imageSmoothingEnabled=false; }
  { const m=actors.me, tgt=Math.max(0,Math.min(RW-W,(window.CAM_ZIEL!=null?window.CAM_ZIEL:m?m.x:160)-W/2)); if(camRoom!==ST.room){ camX=tgt; camRoom=ST.room; } else camX+=(tgt-camX)*0.09; if(Math.abs(tgt-camX)<0.3) camX=tgt; if(RW<=W) camX=0; }
- const G0=g; g=gs; S=1; g.clearRect(0,0,RW,SCN_H); g.save();
- if(bg.complete) g.drawImage(bg,0,0,RW,SCN_H);
+ const G0=g; g=gs; S=1; g.setTransform(K,0,0,K,0,0); g.clearRect(0,0,RW,SCN_H); g.save();
+ if(hdI){ g.imageSmoothingEnabled=true; g.drawImage(hdI,0,0,RW,SCN_H); g.imageSmoothingEnabled=false; } else if(bg.complete) g.drawImage(bg,0,0,RW,SCN_H);
  if(R.under) R.under(now); if(typeof wahnFx==="function") wahnFx(now,RW); runAnims(now);
  // Flackern der Fenster
  if(ST.room==="auffahrt"&&Math.random()<0.02){ g.fillStyle="rgba(255,200,80,.05)"; g.fillRect(px(184),px(18),px(80),px(64)); }
@@ -1736,7 +1738,7 @@ function drawScene(now){
  if(R.fg){ const f=img(R.fg); if(f.complete) g.drawImage(f,0,0,RW,SCN_H); }
  drawExitMarks(now);
  if(showHot&&!dlg&&mode==="play") drawHotHints(now);
- g.restore(); g=G0; S=4; g.imageSmoothingEnabled=false; if(!(typeof traumBlit==="function"&&traumBlit(now,ox))) g.drawImage(scv,Math.round(camX),0,W,SCN_H,px(ox),0,px(W),px(SCN_H));
+ g.restore(); g=G0; S=4; g.imageSmoothingEnabled=false; if(!(typeof traumBlit==="function"&&traumBlit(now,ox))) g.drawImage(scv,Math.round(camX*K),0,W*K,SCN_H*K,px(ox),0,px(W),px(SCN_H));
  // Stabilität
  if(ST){ const c=CHARS[ST.char]; if(ST.time!=null||ST.lb!=null) txt(clockTxt()+(ST.att?"  ·  Aufmerksamkeit "+Math.min(ST.att,AUFM_VOLL)+"/"+AUFM_VOLL:""),14,2,"#c8c0a8","left",7,true); if(mode==="play"&&!dlg){ const hl=mouse.y<11&&mouse.x<11; txt("≡",4,1,hl||MENU?"#ffe060":"rgba(168,154,128,.55)","left",8,true); } txt("STA "+ST.sta,316,2,ST.sta<CHARS[ST.char].sta-3?"#ff9a80":"#c8c0a8","right",7,true); }
  // Sprechtext
@@ -3374,8 +3376,8 @@ function grusel(){ if(!MUS.ctx||!FXAN()) return; musInit(); const C=MUS.ctx, t=C
  ACT[rn]["use:weiter2"]=async()=>{ await (ACT[rn]["use:weiter"])(); }; });
 
 /* ---------- Einstellungen ---------- */
-const OPT=Object.assign({txt:1},JSON.parse(localStorage.getItem("gs-adv-opt")||"{}"));
-function optSave(){ localStorage.setItem("gs-adv-opt",JSON.stringify({txt:OPT.txt,fx:OPT.fx,heads:OPT.heads,marks:OPT.marks,klick:OPT.klick?1:0,raumklang:OPT.raumklang===0?0:1})); }
+const OPT=Object.assign({txt:1},JSON.parse(localStorage.getItem("gs-adv-opt")||"{}")); const HDBG={club3:"hd_club3"};
+function optSave(){ localStorage.setItem("gs-adv-opt",JSON.stringify({txt:OPT.txt,fx:OPT.fx,heads:OPT.heads,marks:OPT.marks,klick:OPT.klick?1:0,raumklang:OPT.raumklang===0?0:1,klar:OPT.klar?1:0,hd:OPT.hd?1:0})); }
 // Geräusche laufen über einen eigenen Regler, unabhängig von der Musik
 function FXAN(){ return (OPT.fx??0.6)>0; }
 function fxBus(C){ if(!MUS.fx||MUS.fx.context!==C){ MUS.fx=C.createGain(); MUS.fx.gain.value=0.7*(OPT.fx??0.6); MUS.fx.connect(C.destination); } return MUS.fx; }
@@ -3387,6 +3389,7 @@ function optRows(){ return [
  ["Sprachausgabe",audioOn?"an":"aus",()=>{ audioOn=!audioOn; if(!audioOn&&curAudio){ curAudio.pause(); } }],
  ["Raumklang",OPT.raumklang===0?"aus":"an",()=>{ OPT.raumklang=OPT.raumklang===0?1:0; optSave(); }],
  ["Textgeschwindigkeit",OPT.klick?"nur per Klick":OPT.txt>1.2?"langsam":OPT.txt<0.8?"schnell":"normal",()=>{ if(OPT.klick){ OPT.klick=0; OPT.txt=1; } else if(OPT.txt>1.2) OPT.txt=0.65; else if(OPT.txt<0.8){ OPT.klick=1; OPT.txt=1; } else OPT.txt=1.5; optSave(); }],
+ ["Grafik (Test, nur Reform Club)",OPT.hd?"Original":"Pixel",()=>{ OPT.hd=OPT.hd?0:1; optSave(); if(OPT.hd) Object.keys(HDBG).forEach(k=>img(HDBG[k])); }],
  ["Schrift",OPT.klar?"klar":"pixelig",()=>{ OPT.klar=OPT.klar?0:1; optSave(); }],
  ["Sprechköpfe",OPT.heads===0?"aus":"an",()=>{ OPT.heads=OPT.heads===0?1:0; optSave(); }],
  ["Ausgänge markieren",OPT.marks===0?"aus":"an",()=>{ OPT.marks=OPT.marks===0?1:0; optSave(); }],
@@ -8731,6 +8734,7 @@ const RZC=zugChartres; zugChartres=async function(){ const F=ST.flags; if(F.rast
 HINTS.push({id:"traum4",t:"Der Traum vom Watt",a:()=>ST.room==="traum4",h:["Im Schrankbett liegst du selbst. Das Netz um die Türen bekommst du mit den Händen nicht auf.","Im Tang vorn links liegt eine Glasscherbe.","Benutze die Scherbe mit dem Schrankbett. Dem Wesen kannst du vorher die Scherbe hinhalten, dann steht es eine Weile still.","Danach kommt die Flut und das Bett treibt. Nimm das Tau vom Wrack links hinten und benutze es mit dem Schrankbett."]},
  {id:"traum5",t:"Der Traum vom Zug",a:()=>ST.room==="traum5",h:["Lies das Schild unter der Notbremse.","Dein Fahrschein liegt im Koffer auf der Ablage links. Solange er gültig ist, hält der Zug nicht.","Gib den Fahrschein dem Schaffner. Danach schnell zur Notbremse rechts und ziehen.","Der Zug hält in der falschen Stadt. Geh nicht durch die Türen. Benutze den gelochten Fahrschein mit dem Fenster und sieh durch das Loch."]},
  {id:"traum6",t:"Der Traum von den Laden",a:()=>ST.room==="traum6",h:["Die Lade mit dem gelben Rand hat keinen Namen.","Nimm einen Zettel vom Pult links und benutze ihn mit der Lade.","Die Lade öffnen kannst du nur, wenn das Wesen weit genug weg ist. Lock es zur einen Seite und lauf unten an ihm vorbei.","Danach steht ein falscher Name an der Lade. Nimm den Federhalter vom Pult, benutze ihn mit der Lade und öffne sie noch einmal, wieder mit Abstand."]});
+NEU.unshift(["Grafikumschalter (Test im Reform Club)","Menü, Optionen, Zeile Grafik: zwischen Pixel und Original wechseln. Gilt vorerst nur für den Hintergrund dieses einen Raums",async()=>{ await neuBase(0); ST.flags.clubIntro=1; await neuGo("club",[300,112],"left"); }]);
 NEU.unshift(["Träume, zweite Etappe: die Flut im Watt","Beginnt nach dem Durchschneiden des Netzes: Tau vom Wrack holen, mit dem Schrankbett benutzen. Eigene Effekte: steigende Flut, treibender Tang, Rahmen aus Tang und Netzen",async()=>{ await reiseTest2(4,[150,122],{bett:1,x:300}); }],
  ["Träume, zweite Etappe: Halt in Carcosa","Beginnt nach der Notbremse: Die Türen führen auf den Bahnsteig (Falle). Gelochten Fahrschein mit dem Fenster benutzen. Eigene Effekte: gelbgrünes Licht, Türme, flatternde Fahrscheine",async()=>{ await reiseTest2(5,[170,124],{koffer:1,gelocht:1}); addItem("traumbillet2"); }],
  ["Träume, zweite Etappe: der falsche Name","Beginnt nach dem Öffnen der Lade: Federhalter vom Pult nehmen, mit der Lade benutzen, Lade mit Abstand öffnen. Eigene Effekte: offene Laden, nasse Laken, fallende Zettel",async()=>{ await reiseTest2(6,[200,132],{zettel:1,x:300}); }]);
