@@ -179,3 +179,9 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 - Gelb: vier Canva-Bilder gfx/gelb_band/maske/rose/handschuh (Originale in /mnt/project-files/adventure/originale/). gelbDa(raum) entscheidet per Hash und Lesestufe, Platz automatisch am vorderen Rand der Lauffläche (gelbPos). Ansehen: verschwindet (F.gelb[raum]), F.gelbN zählt, beim 5. ein Bonuswürfel. Nicht in Träumen, Carcosa, 1922, Kammer, während der Aufführung.
 - Zeilen: say-Wrapper; nach max(7, 32-3*L) Sätzen anwesender Figuren folgt eine Zeile aus LIEST_Z und ein Erzählsatz. Nur mode play, nicht bei vertonten Sätzen.
 - Fünf weitere Ideen der Liste: 2 und 3 im Gespräch, Zeitdruck von Max abgelehnt (Frust).
+
+[1.1., 01:00] Der falsche Gast und Gäste warnen (Max: „mach weiter“ auf den Vorschlag des Koordinators). Block vor dem TOUR-Block.
+- FG_G: brun (Wintergarten), orlow (Galerie), riviere (neu: steht nach dem Diner in der Halle bei der Standuhr, vorher war sie bis zur Aufführung nirgends). Menü fgMenu erscheint, wenn das alte Gespräch erledigt ist (brunDone usw.), nach dinerEnde, vor k6.
+- F.fg = ausgeloster falscher Gast, F.fgQ = welche Antwort falsch ist (0 Madame Vautrin, 1 Diner). F.fgA[g] = gestellte Fragen. F.gewarnt[g], F.fgWeg, F.fgVerraten, F.fgKlar, F.fgEnd.
+- Entfernen der Figuren überall über den k6Filter-Wrapper (fgWegSet). Schlussszene im souffleurkasten-Wrapper. Nachsatz im reiseNachsatz-Wrapper. Fragen kosten 1 Minute, sonst kein Zeitdruck (Max lehnt Zeitdruck ab).
+- Alle 61 Räume mit gelben Dingen angesehen (Kontaktbögen), Größen angepasst.
