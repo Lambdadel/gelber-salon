@@ -27,7 +27,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310150"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310156"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -1576,11 +1576,13 @@ async function click(right){
  const iv=invAt(x,y);
  if(iv==="up"){ invScroll=Math.max(0,invScroll-1); return; } if(iv==="down"){ if((invScroll+2)*4<ST.inv.length) invScroll++; return; }
  if(iv&&iv.item){ const it=iv.item; const vv=right||verb==="walk"?"look":verb;
-  if(pending){ return run(pending.verb,pending.obj,{item:it}); }
+  if(pending){ if(pending.verb==="use"&&pending.obj.item===it){ pending=null; verb="walk"; return run("use",null,{item:it,only:true}); } return run(pending.verb,pending.obj,{item:it}); }
+  if(vv==="use"&&((ACT[ST.room]||{})["use:"+it]||(ACT.all&&ACT.all["use:"+it]))){ verb="walk"; return run("use",null,{item:it,only:true}); }
   if(vv==="look"){ verb="walk"; return run("look",null,{item:it,only:true}); }
   if(vv==="use"||vv==="give"){ pending={verb:vv,obj:{item:it}}; return; }
   verb="walk"; return run(vv,null,{item:it,only:true}); }
  if(y>=SCN_H) return;
+ if(pending&&pending.verb==="use"&&actors.me){ const m=actors.me, sc=roomScale(m.y), wx=x+camX; if(Math.abs(wx-m.x)<12*sc&&y<=m.y+2&&y>=m.y-96*sc){ const it=pending.obj.item; pending=null; verb="walk"; return run("use",null,{item:it,only:true}); } }
  const h=hotAt(x,y);
  if(!h){ pending=null; verb="walk"; busy=true; const my=++actGen; try{ await walkPh(x+camX,y); } finally{ if(my===actGen){ busy=false; walkPhase=false; } } return; }
  if(pending){ return run(pending.verb,pending.obj,{hot:h}); }
@@ -6544,6 +6546,9 @@ lichtAus=async function(){ const F=ST.flags; F.dunkel=1; addItem("sicherung"); F
 
 { const R=ROOMS.sicherungen, pu=R.under; R.under=function(now){ pu&&pu(now); const so=actors.souffleur; if(so&&ST.flags.dunkel){ const up=so.pose==="streich"; const cx=so.x+(up?10:-6), cy=so.y-(up?58:34); const a=0.24+0.1*Math.sin(now/40)+0.04*Math.sin(now/13);
   const gr=g.createRadialGradient(cx,cy,1,cx,cy,40); gr.addColorStop(0,`rgba(255,210,120,${a})`); gr.addColorStop(1,"rgba(255,210,120,0)"); g.fillStyle=gr; g.fillRect(cx-44,cy-44,88,88); } }; }
+
+ACT.all["use:abschrift"]=async()=>{ if(!ST.flags._abschriftNochmal){ ST.flags._abschriftNochmal=1; await say(ME(),"Ich lese Henrys Übersetzung noch einmal. „… und wo die schwarzen Sterne aufgehen …“ Ich falte sie schnell wieder zusammen."); await sanity(1); }
+ else await say(ME(),"Nein. Einmal noch, und ich höre nicht mehr auf."); };
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
