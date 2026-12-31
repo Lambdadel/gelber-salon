@@ -511,5 +511,23 @@
    "Sprich mit allen Personen, und lies die Hinweismappe (N): Dort steht, was du schon weißt.",
    "Die Komplettlösung (PDF) beschreibt jeden Schritt, falls du ganz festhängst."
   ]
+ },
+ {
+  "id": "schluss",
+  "t": "Schlussakt",
+  "h": [
+   "Das Tor ist offen, aber noch hat nicht jeder den Saal verlassen.",
+   "Drei Dinge halten das Stück auch jetzt noch auf: Dunkelheit, Feuer am Manuskript – oder eine Stimme, die nicht dazugehört.",
+   "Hat dein Gegenlied schon einmal gewirkt: Cassilda noch einmal ansprechen (vom Platz aus +10 %). Sonst Bühnensicherung im Sicherungsraum ziehen und im Dunkeln durch die Falltür an den Souffleurkasten. Ist die Bombe scharf, zündet sie um 0:15."
+  ]
+ },
+ {
+  "id": "gegenlied",
+  "t": "Das andere Lied",
+  "h": [
+   "Cassilda hört zu. Sie weiß es nur nicht.",
+   "Sprich sie an und setz etwas Eigenes dagegen. Jede Figur kann das auf ihre Art, einmal in jedem Akt.",
+   "Erst hinsetzen (Sitzreihen benutzen), dann Cassilda ansprechen. Jeder Erfolg hält das Stück länger auf und gibt Stabilität zurück. Drei Erfolge – oder zwei, wenn der letzte im Schlussakt gelingt – beenden das Stück."
+  ]
  }
 ]

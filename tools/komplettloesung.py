@@ -9,6 +9,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 import os, datetime
 F='/usr/share/fonts/truetype/google-fonts/ofl/crimsontext/'
+if not os.path.isdir(F): F=os.environ.get('CRIMSON_DIR','/tmp/fonts').rstrip('/')+'/'  # sonst CrimsonText-*.ttf aus github.com/google/fonts (ofl/crimsontext) dorthin laden
 pdfmetrics.registerFont(TTFont('Crimson',F+'CrimsonText-Regular.ttf'))
 pdfmetrics.registerFont(TTFont('CrimsonB',F+'CrimsonText-Bold.ttf'))
 pdfmetrics.registerFont(TTFont('CrimsonI',F+'CrimsonText-Italic.ttf'))
@@ -205,13 +206,14 @@ h1('Kapitel 8 · Der Wintergarten (22:40–23:00)')
 bullets(['Madame Duclos steht im Teich und wird herausgeholt. Mit ihr reden: Um 23:50 erscheint der Fremde, und der <b>Souffleur lässt das Buch nur los, wenn das Licht ausgeht</b>.',
  'Adler (falls in Kapitel 5 der Handel steht) verrät den Fluchtweg und lässt dich später in die <b>Loge</b>.',
  '<b>Garderobe</b> (über den Theatergang hinter der Halle): Halbmaske, <b>Seidentuch</b> (Augenbinde), <b>Schminkschere</b> am Schminktisch. Im neunten Spiegel steht der Narr.',
- '<b>Unterbühne</b> (Wendeltreppe im Gang): Hat man im Diner mit Colette gesprochen, trifft man sie hier an der Bombe – „Ich halte mich raus“ macht sie zur Verbündeten. Den <b>Zettel am Balken</b> (Sicherungsplan von L. G.) nehmen. Die Kiste ist die Bombe (Zündung 23:35). Rechts geht es in den Kellergang.',
+ '<b>Unterbühne</b> (Wendeltreppe im Gang): Hat man im Diner mit Colette gesprochen, trifft man sie hier an der Bombe – „Ich halte mich raus“ macht sie zur Verbündeten. Den <b>Zettel am Balken</b> (Sicherungsplan von L. G.) nehmen. Die Kiste ist die Bombe (Zündung 0:15). Rechts geht es in den Kellergang.',
  '<b>Sicherungsraum</b> (Kellergang, Tür mit Warnschild): hier sitzt jetzt der Hauptsicherungskasten.',
  '<b>Weinkeller</b> (Eisentür): Das Rollregal wegschieben → <b>Schmugglertunnel</b> zur Seine.',
  'Henri an der Theatertür: mit der Durchreibung und Überreden bekommt man den <b>Theaterschlüssel</b> (Ausgang nach 23:30). <b>Eigene Wege:</b> Jede Figur hat eine besondere Frage (Morrow: wo er gedient hat · Marchand: Charme · Albers: das Zittern seiner Hände · Ashby: ihn zeichnen · Hale: die lateinische Inschrift) – sie bringt den Schlüssel sofort. Oder Henri Luciens <b>Mitgliedsbuch</b> geben.'])
-h1('Kapitel 9 · Die Aufführung (23:00–24:00)')
-p('Stufen: 23:00 erster Akt · 23:30 Türen verriegelt, zweiter Akt (See, zwei Sonnen) · 23:50 der Fremde · 24:00 Demaskierung = Ende 4. Mit dem Seidentuch (Benutzen) verliert man weniger Stabilität. Solange das Licht brennt, kann man nicht einfach zur Bühne laufen – erst im Dunkeln erreicht man Souffleurkasten und Bühne. Den eigenen Platz benutzen = hinsetzen und zusehen.')
-h2('Die Bombe entschärfen (sonst um 23:35 Ende 2)')
+h1('Kapitel 9 · Die Aufführung (23:00–0:15)')
+p('<b>Zeit in Takten:</b> Umsehen kostet nichts, Handlungen füllen einen Takt, ein Takt sind fünf Minuten. Links oben stehen Akt, Takte und – wenn man von ihr weiß – die Zeit bis zur Bombe.')
+p('<b>Erster Akt</b> 23:00 (6 Takte) · <b>Zweiter Akt</b> 23:30, Türen verriegelt, See von Hali (4 Takte) · <b>Dritter Akt</b> 23:50, Maskenball, der Fremde (2 Takte) · <b>Schlussakt</b> ab 0:00, das Tor steht offen (höchstens 3 Takte) · 0:15 zündet die Bombe. Stockt das Stück (Gegenlied, Kamerabrand, Ehering), verschieben sich die Akte nach hinten – die Bombe nicht. Mit dem Seidentuch (Benutzen) verliert man weniger Stabilität. Solange das Licht brennt, kann man nicht einfach zur Bühne laufen – erst im Dunkeln erreicht man Souffleurkasten und Bühne. Den eigenen Platz benutzen = hinsetzen und zusehen.')
+h2('Die Bombe entschärfen (sonst um 0:15 Ende 2)')
 steps(['Ab 23:15 hockt <b>Petit Louis</b> neben der Kiste und springt mit dem Messer auf. Wege, ihn zu entwaffnen: <b>Luciens Mitgliedsbuch</b> zeigen (wirkt sofort) · „Colette will nicht, dass du hier stirbst“ (Überreden, leichter mit Colettes Vertrauen) · <b>eigener Weg jeder Figur</b>: Morrow Faustkampf, Marchand singt „Le Temps des cerises“, Albers verbindet seine Hand, Ashby zeichnet ihn, Hale erzählt vom Mai 1871. Vorher helfen „Du hast Angst. Ich auch.“, „Wer sitzt da oben?“ und der Flachmann. Lügen („Polizei!“) lässt ihn fliehen. Hat man sein Vertrauen gewonnen, kann man ihn bitten zu <b>bleiben</b>: Er hält die Lampe und verrät Colettes Merksatz „Grün zuerst, Schwarz zuletzt“.',
  'Alternative: den <b>Leibwächtern</b> in der Halle von der Bombe erzählen – sie räumen die Kiste weg (Louis wird gefasst, Vautrins Leute behalten dich im Auge).',
  'Kiste öffnen, die <b>Karte im Deckel</b> nehmen, mit der <b>Schminkschere</b> die Drähte schneiden.'])
@@ -226,20 +228,29 @@ steps(['Vor der <b>Theatertür</b> im Theatergang reicht ein Diener jedem Gast e
 box('Sicherungen, von links: (1) Halle ganz links → 1. (2) Bühne und Saal nebeneinander, Bühne links. (4) Küche direkt links neben der Garage. (5) Garage nicht ganz rechts. (3) Obergeschoss nicht neben Bühne oder Saal. (6) Küche höher als Bühne.<br/>Probiert man Bühne/Saal auf 2/3, bleiben 4–6: Küche 4, Garage 5, Obergeschoss 6 – alles erfüllt. Andere Lagen scheitern an (3), (5) oder (6). → <b>1 Halle · 2 Bühne · 3 Saal · 4 Küche · 5 Garage · 6 Obergeschoss</b>. Die Bühnensicherung ist die <b>zweite</b>. Der Hauptschalter ist verplombt.')
 h2('Weitere Möglichkeiten im Saal')
 bullets(['<b>Kamera anzünden</b> (Feuer auf die Kamera, Glück): Der Nitrofilm brennt, das Stück stockt 15 Minuten, die Wachen verlassen die Loge.',
- '<b>Gegenlied</b>: Cassilda ansprechen und singen (Marchand am besten) – verzögert das Stück, höchstens zweimal.',
+ 
  '<b>Loge</b>: nur über Adlers Fürsprache oder nach dem Kamerabrand. Vautrin erst den <b>Ehering</b>, dann <b>Hélènes Tagebuch</b> oder <b>Hélènes Brief</b> zeigen → er lässt selbst den Vorhang fallen (Ende 3).',
  'Saal verlassen: bis 23:30 frei; danach nur mit Henris Schlüssel, als Morrow mit Gewalt oder durch die Falltür.'])
+h2('Das andere Lied (neues Finale)')
+steps(['In den Sitzreihen <b>Platz nehmen</b> (+10 % auf die Probe), dann <b>Cassilda ansprechen</b>. Jede Figur hat ihr eigenes Gegenmittel: Hale Horaz auf Latein (50), Marchand Chanson (80), Morrow „Tipperary“ (50), Albers führt ihren Atem (60), Ashby nennt die wahren Farben (70).',
+ 'Pro Akt gibt es <b>eine</b> Gelegenheit, für Marchand zwei. Jeder Erfolg lässt die Kulisse aufflackern, gibt Stabilität zurück, hält das Stück auf und macht den nächsten Versuch um 10 % leichter. Im dritten Akt ist er um 15 %, im Schlussakt um 10 % schwerer.',
+ 'Nach dem <b>dritten Erfolg</b> – oder nach dem zweiten, wenn er im <b>Schlussakt</b> gelingt – hört Cassilda auf: „Weitermachen, bis zum Ende“ wählen. Danach fliehen (Ende 8).'])
+h2('Der Schlussakt')
+bullets(['Nach der Demaskierung ist noch nicht Schluss. Es bleiben höchstens drei Takte: noch ein <b>Lied</b>, <b>Licht aus</b> und das Manuskript, oder der <b>Tunnel</b>.',
+ 'Ist die Bombe scharf, schließt sie um 0:15 das Tor – mit allen, die noch da sind (Ende 2). Ist sie entschärft und niemand hält das Stück auf, folgt Ende 4. Auch wer durch den Tunnel flieht, während das Tor offen steht, entkommt dem nicht.',
+ 'Wer vor 0:15 mit einem guten Ende entkommt, ohne die Bombe zu entschärfen: Sie zerreißt dann ein leeres Theater.'])
 h1('Alle Enden')
-p('<b>Eigene Enden:</b> Jede der fünf Figuren hat ein eigenes gutes Ende. Erreicht man einen der guten Ausgänge (Vorhang fällt, Hélène, Flucht, Nach London), endet die Geschichte mit dem Epilog dieser Figur: Hale „Die letzte Seite“, Marchand „Die letzte Vorstellung“, Morrow „Motor läuft“, Albers „Befund“, Ashby „Das letzte Bild“. Die Niederlagen (Asche und Ruinen, Der zweite Akt, Dunkelheit) sind für alle möglich.')
+p('<b>Eigene Enden:</b> Jede der fünf Figuren hat ein eigenes gutes Ende. Erreicht man einen der guten Ausgänge (Vorhang fällt, Hélène, Flucht, Nach London, Das andere Lied), endet die Geschichte mit dem Epilog dieser Figur: Hale „Die letzte Seite“, Marchand „Die letzte Vorstellung“, Morrow „Motor läuft“, Albers „Befund“, Ashby „Das letzte Bild“. Die Niederlagen (Asche und Ruinen, Der zweite Akt, Dunkelheit) sind für alle möglich.')
 p('<b>Bonus-Ende – Carcosa:</b> Es gibt acht reguläre Enden (fünf eigene, drei Niederlagen). Wer alle fünf eigenen Enden gesehen hat, findet im Titelmenü den Punkt „✦ Der zweite Akt ✦“.')
 table([['Nr.','Titel','So erreicht man es'],
  ['1','Der Vorhang fällt','Licht aus, verstecken, Manuskript im Souffleurkasten <b>verbrennen</b>.'],
- ['2','Asche und Ruinen','Die Bombe nicht entschärfen; um 23:35 explodiert sie. Wer im Weinkeller ist, überlebt.'],
+ ['2','Asche und Ruinen','Die Bombe nicht entschärfen; um 0:15 explodiert sie. Wer nicht im Theatertrakt ist, überlebt.'],
  ['3','Hélène','In der Loge Vautrin Ehering und Tagebuch zeigen.'],
- ['4','Der zweite Akt','Nichts tun bis Mitternacht – oder das Manuskript im Dunkeln aufschlagen und dem Sog erliegen.'],
+ ['4','Der zweite Akt','Bombe entschärft und den Schlussakt bis 0:15 verstreichen lassen – oder das Manuskript im Dunkeln aufschlagen und dem Sog erliegen.'],
  ['5','Flucht nach Paris','Vor dem Finale durch den Schmugglertunnel fliehen (oder früher mit dem Wagen).'],
  ['6','Dunkelheit','Licht aus, aber vom Souffleur erwischt werden – das Manuskript verschwindet.'],
- ['7','Nach London','Im Souffleurkasten das Manuskript <b>mitnehmen</b> statt verbrennen.']],[12*mm,38*mm,115*mm])
+ ['7','Nach London','Im Souffleurkasten das Manuskript <b>mitnehmen</b> statt verbrennen.'],
+ ['8','Das andere Lied','Cassilda mit dem Gegenlied aus dem Stück holen.']],[12*mm,38*mm,115*mm])
 n('Der Nachspann hängt davon ab, wie man flieht (Tunnel: Colette wartet am Pont de Sèvres, wenn sie dir vertraut und du die Bombe nicht entschärft hast; Wagen: Adler), ob Oberles Film verbrannt ist und was mit der Bombe geschah.')
 
 import json as _j
