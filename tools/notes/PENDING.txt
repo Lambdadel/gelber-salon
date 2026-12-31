@@ -111,3 +111,5 @@ OFFEN: nur noch Schluss-Punkte (Grafikumschalter, Entwicklung-Menü, Vertonung o
 - OFFEN, klein: einige ex_g*-Bilder (Publikum) werden in Größen über @76 angefragt, die es nicht gibt (404, z. B. ex_gb8@82).
 - ERLEDIGT 31.12., wartet auf Max' Test: Punkt 2 (Theater) und neue Villa-Karte. Publikum: gfx/pub1–12, Zuteilung im Block „Theater: Publikum abwechslungsreich“; Loge: spr_vautrin_loge@40, spr_adler_loge@40 (Brüstung ist ins Bild geschnitten). Karte: gfx/karte_eg|og|kg.png, Raumrechtecke im Block „Villa-Karte als gezeichneter Grundriss“; Vorlagen tools/ref/ref_karte_*.png.
 - ENTSCHIEDEN 31.12. (Max): Raumaufbau der Villa bleibt wie im Spiel, Cockpit-Karten dienen nur als Stil- und Möbelvorlage.
+- ERLEDIGT 31.12., wartet auf Max' Test: Punkt 3 (cine_ankunft, cine_wagen2, cine_treppe, cine_loge neu; spr_colette_knie neu). Colettes Waffenpose gab es schon, die Leerlauf-Animation hat sie überschrieben; jetzt mit holdPose() festgehalten.
+- HINWEIS: Canva lehnt Colette mit Revolver ab (Sicherheitsfilter, 3 Versuche). Vorhandene Pose spr_colette_waffe bleibt.
