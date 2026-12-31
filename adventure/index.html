@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612311840"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612311930"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -8197,6 +8197,94 @@ NEU.unshift(["Bombe: grüner Draht, Karte oben rechts","Unterbühne mit Schere u
 NEU.unshift(["Einlass ins Theater ohne Hänger","Kapitel 11 von vorn: Maske nehmen und dabei wild klicken – der Weg in den Saal läuft trotzdem durch, der Vorhang hebt sich",async()=>{ await neuBase(5); ST.flags._k6go=1; ST.time=180; await neuGo("theatergang",[270,104],"front"); await k6Start(); }]);
 /* Im Dunkeln (Licht aus) sind die Figuren unter der Bühne und im Sicherungsraum mit abgedunkelt */
 { const _da9=drawActor; drawActor=function(a,id,now){ if(ST&&ST.flags&&ST.flags.dunkel&&(ST.room==="sicherungen"||ST.room==="unterbuehne")){ g.save(); g.filter="brightness(0.55)"; try{ _da9(a,id,now); } finally{ g.restore(); } } else _da9(a,id,now); }; }
+/* ================= Nachtquartier und Träume (Idee Max, 31.12.) ================= */
+ITEMS.traumkrug={n:"Krug vom Waschtisch",icon:"krug",look:"Der Krug vom Waschtisch. Im Traum ist er schwerer als wach, auch wenn er leer ist."};
+ITEMS.traumkrugvoll={n:"Krug mit Seewasser",icon:"krug",look:"Schwarzes Wasser aus dem See. Es schwappt nicht. Es wartet."};
+RG.london.push("kammer","traum1");
+ROOMS.kammer={bg:"kammer",music:"london",musvol:0.45,name:"Russell Hotel · Zimmer 9",
+ walk:[[4,143],[316,143],[316,106],[250,97],[90,94],[84,106],[4,108]],scale:[96,0.86,144,1.14],
+ hot:[{id:"bett",n:"Bett",def:"use",r:[8,40,84,100],walk:[70,108],face:"left"},{id:"bild",n:"Stich von St Paul's",r:[54,16,82,36],walk:[70,106],face:"back"},{id:"spiegel",n:"Spiegel",r:[102,18,118,42],walk:[108,98],face:"back"},{id:"waschtisch",n:"Waschtisch",r:[94,44,120,90],walk:[108,98],face:"back"},{id:"tisch",n:"Schreibtisch",r:[126,42,174,90],walk:[150,98],face:"back"},{id:"fenster",n:"Fenster",r:[190,0,234,66],walk:[212,98],face:"back"},{id:"schrank",n:"Kleiderschrank",def:"open",r:[250,10,290,94],walk:[268,102],face:"back"},{id:"tuer",n:"Zimmertür",def:"open",r:[296,6,318,104],walk:[300,110],face:"right",exit:true}],
+ enter:async()=>{ const F=ST.flags; if(F.kammerAbend&&!F.kammerIntro){ F.kammerIntro=1; await narr("Das Russell Hotel am Russell Square. Pembroke zahlt das Zimmer, Nummer neun, dritter Stock. Ein Bett, ein Waschtisch, ein Fenster auf die Laterne."); await say(ME(),line({hale:"Vier Wände und keine Bücher. Ich hätte nicht gedacht, dass mich das einmal beruhigt.",marchand:"Kleiner als jede Garderobe, in der ich je gesungen habe. Und stiller.",morrow:"Ein Bett, das nicht schaukelt. Mehr brauche ich nicht.",albers:"Sauber, kühl, ein Fenster. Schlaf ist auch eine Behandlung.",ashby:"Die Tapete hat Streifen. Ich werde sie zählen, bevor ich einschlafe. Das weiß ich jetzt schon."})); }
+  else if(F.kammerAbend) await narr("Abend. Zimmer neun, die Laterne vor dem Fenster, der Regen."); } };
+function kammerNacht(){ return !!ST.flags.kammerAbend; }
+ACT.kammer={
+ "look:bett":()=>say(ME(),kammerNacht()?"Ein schmales Eisenbett. Die Decke ist grau und riecht nach Seife. Ich bin müder, als ich zugeben will.":"Zerwühlt. Ich habe mich im Schlaf gegen etwas gewehrt."),
+ "use:bett":()=>kammerSchlafen(), "open:bett":()=>kammerSchlafen(),
+ "look:bild":()=>say(ME(),"Ein Stich von St Paul's. Die Kuppel ist das Einzige in London, das nie nass aussieht."),
+ "look:spiegel":()=>say(ME(),kammerNacht()?"Ich sehe müde aus. Aber ich sehe aus wie ich. Das ist heute schon etwas.":"Ich sehe aus wie jemand, der geträumt hat."),
+ "look:waschtisch":()=>say(ME(),"Krug, Schüssel, ein Handtuch mit dem Monogramm des Hotels. Das Wasser ist kalt."),
+ "use:waschtisch":async()=>{ const F=ST.flags, k="wasch_"+(F.naechte||0)+(kammerNacht()?"a":"m"); if(F[k]) return say(ME(),"Noch einmal hilft nicht mehr."); F[k]=1; await say(ME(),"Kaltes Wasser ins Gesicht. Für einen Moment ist alles nur Wasser."); staHeal(1); },
+ "look:tisch":()=>say(ME(),"Ein kleiner Schreibtisch, eine Lampe mit grünem Schirm. Hotelpapier, ein Federhalter, nichts sonst."),
+ "use:tisch":async()=>{ const n=(ST.notes||[]).length; await say(ME(),n?"Ich gehe meine Notizen durch. "+n+" Einträge. Aufgeschrieben wirkt alles kleiner, als es ist.":"Ich habe noch nichts, was sich aufzuschreiben lohnt."); },
+ "look:fenster":()=>say(ME(),kammerNacht()?"Regen auf dem Russell Square. Unter der Laterne steht niemand. Ich sehe trotzdem zweimal hin.":"Ein grauer Londoner Morgen. Die Laterne brennt noch, als hätte man sie vergessen."),
+ "open:fenster":()=>say(ME(),"Das Fenster bleibt zu. Was draußen ist, soll draußen bleiben."),
+ "look:schrank":()=>say(ME(),"Ein Kleiderschrank aus dunklem Holz. Er ist tiefer, als das Zimmer es erlaubt. Sage ich mir. Ich messe nicht nach."),
+ "open:schrank":()=>say(ME(),"Mein Mantel, mein Koffer, drei leere Bügel. Die Bügel schwingen noch."),
+ "look:tuer":()=>say(ME(),"Die Zimmertür. Der Schlüssel steckt von innen."),
+ "open:tuer":()=>kammerRaus(), "use:tuer":()=>kammerRaus() };
+async function kammerRaus(){ if(kammerNacht()) return say(ME(),"Draußen ist es Nacht und nass, und alles, wo ich hinwill, hat geschlossen. Ich sollte schlafen."); await walkTo(300,110); return londonPlan(); }
+async function kammerSchlafen(){ const F=ST.flags; if(!kammerNacht()) return say(ME(),"Es ist Morgen. Wenn ich mich jetzt hinlege, stehe ich heute nicht mehr auf.");
+ const k=await choose([{t:"(Hinlegen und schlafen)",k:"ja",silent:1},{t:"(Noch nicht)",k:"nein",silent:1}]); if(k!=="ja") return;
+ const n=(F.naechte||0)+1; await say(ME(),"Ich lösche die Lampe. Die Laterne draußen malt das Fensterkreuz an die Decke."); await fadeOut();
+ if(TRAEUME[n]) return TRAEUME[n]();
+ await narr("Ich schlafe, ohne zu träumen. Oder ich erinnere mich nicht."); return kammerMorgen(2,null); }
+async function kammerMorgen(heil,txt){ const F=ST.flags; F.naechte=(F.naechte||0)+1; F.kammerAbend=0; ["traumkrug","traumkrugvoll"].forEach(k=>{ if(ST.inv.includes(k)) removeItem(k); });
+ await gotoRoom("kammer",[78,110],"right"); await narr(txt||"Morgen. Das Zimmer ist wieder so lang, wie es sein soll."); if(heil>0) staHeal(heil); }
+const TRAEUME={};
+/* London führt abends ins Hotel statt gleich auf den Stadtplan */
+{ const lp=londonPlan; londonPlan=async function(){ const F=ST.flags; if(ST.lb==null) ST.lb=0; const nach=Math.min(10,ST.lb+(ST.lbCost||0)); const faellig=(nach>=2)+(nach>=5)+(nach>=8);
+   if(nach<10&&faellig>(F.naechte||0)&&ST.room!=="kammer"){ if(F.naechte==null) F.naechte=faellig-1; ST.lb=nach; ST.lbCost=0; F.kammerAbend=1; await fadeOut(); await narr("Der Tag ist um. In London schließt alles, was mir weiterhilft."); return gotoRoom("kammer",[296,112],"left"); }
+   return lp.apply(this,arguments); };
+  const _ct2=clockTxt; clockTxt=function(){ if(ST&&ST.lb!=null&&ST.time==null&&ST.flags&&ST.flags.kammerAbend&&(ST.room==="kammer"||ST.room==="traum1")) return ST.room==="kammer"?LBL[Math.max(0,ST.lb-1)].replace("Abend","Nacht"):"Irgendwann"; return _ct2(); }; }
+
+/* ---------- Traum 1: Das Zimmer, das zu lang ist ---------- */
+const TR1=()=>(ST.flags.tr1=ST.flags.tr1||{n:0,dist:-1});
+function tr1DingX(){ const T=TR1(); const mx=actors.me?actors.me.x:200; return Math.round(52+(Math.max(70,mx-22)-52)*(5-Math.max(0,T.dist))/5); }
+ROOMS.traum1={bg:"traum1",music:"carcosa",musvol:0.4,name:"Zimmer 9",
+ walk:[[52,143],[316,143],[316,106],[240,97],[62,94],[48,112]],scale:[94,0.56,144,0.9],
+ prep(){ const T=TR1(), h=this.hot.find(q=>q.id==="ding"); if(h){ const x=tr1DingX(); h.r=[x-10,40,x+10,116]; h.walk=[Math.min(300,x+30),118]; } },
+ props(now){ const T=TR1(), L=[]; if(T.dist>=0){ const x=tr1DingX(), bob=Math.round(Math.sin(now/700)*1.2); L.push({y:117,f:()=>prop("traumding",x,117+bob,{s:0.86})}); } return L; },
+ under(now){ /* Mondspiegelung zittert */ const t=now/1000; g.save(); g.globalAlpha=0.35; g.fillStyle="#e8d890"; for(let i=0;i<6;i++){ const y=62+i*9, w=3+Math.sin(t*1.7+i)*2; g.fillRect(Math.round(17-w/2),y,Math.round(w),1); } g.restore(); },
+ hot:[{id:"wasser",n:"Schwarzes Wasser",r:[0,48,46,143],walk:[56,118],face:"left"},{id:"monde",n:"Zwei Monde",r:[6,4,38,40],walk:[60,112],face:"left"},{id:"bett",n:"Bett",r:[58,56,102,92],walk:[86,98],face:"back"},{id:"waschtisch",n:"Waschtisch",def:"take",r:[108,40,132,86],walk:[120,96],face:"back"},{id:"fenster",n:"Fenster",r:[140,0,194,68],walk:[166,96],face:"back"},{id:"tisch",n:"Schreibtisch",r:[196,56,230,88],walk:[214,98],face:"back"},{id:"schrank",n:"Versunkener Schrank",def:"open",r:[244,36,284,96],walk:[262,106],face:"back"},{id:"tuer",n:"Tür",def:"open",r:[302,24,318,98],walk:[300,108],face:"right"},{id:"buecher",n:"Bücher auf dem Boden",r:[84,122,112,143],walk:[116,134],face:"left"},{id:"ding",n:"Das Blätternde",def:"talk",r:[42,40,62,116],walk:[90,118],face:"left",when:()=>TR1().dist>=0}],
+ enter:async()=>{ const T=TR1(); if(T.intro) return; T.intro=1; await narr("Ich wache auf. Nein. Ich stehe schon, und das Zimmer ist zu lang."); await narr("Die Streifen der Tapete laufen nach oben und hören nicht auf. Wo die Wand mit den Bildern war, liegt schwarzes Wasser unter zwei Monden."); await say(ME(),line({hale:"Ein Traum. Ich weiß, dass es einer ist. Das hat noch nie geholfen.",marchand:"Ich kenne das. Die Bühne, auf der man steht, und man weiß den Text nicht.",morrow:"Flandern war schlimmer. Flandern war wenigstens wach.",albers:"Hypnagoge Bilder. Ich benenne sie, also habe ich sie im Griff. Fast.",ashby:"Endlich stimmen die Farben. Das macht mir mehr Angst als alles andere."})); } };
+async function tr1Zug(){ const T=TR1(); T.n++; if(T.dist<0){ if(T.n>=2){ T.dist=5; ROOMS.traum1.prep(); sfx("nein"); await narr("Im Wasser hebt sich etwas. Es steigt nicht heraus, es blättert sich heraus: Lumpen, Manuskriptseiten, und wo ein Gesicht sein müsste, ein Bündel weißer Halbmasken."); await say(ME(),"Es hat keine Augen. Es sieht mich trotzdem an. Mit allen."); } return false; }
+ T.dist--; ROOMS.traum1.prep(); if(T.dist>0){ await narr(["","Es steht jetzt dicht hinter mir. Ich höre Papier atmen.","Es ist näher gekommen. Ich habe es nicht gehen sehen.","Das Rascheln wird lauter.","Es hat sich bewegt, während ich nicht hinsah."][T.dist]||"Es kommt näher."); return false; }
+ await narr("Eine Hand aus Papier legt sich auf meine Schulter. Die Masken beugen sich zu mir herunter, alle fünf, und jede flüstert eine andere Zeile."); await sanity(roll(1,4)+2); await fadeOut(); await kammerMorgen(0,"Ich fahre hoch. Das Laken klebt, mein Herz hämmert. Morgen. Zimmer neun. Auf meiner Schulter ist ein Abdruck, schmal wie eine Buchseite."); note("Traum im Russell Hotel: ein Wesen aus Manuskriptseiten und Masken hat mich berührt."); return true; }
+ACT.traum1={
+ "look:wasser":()=>say(ME(),"Das Wasser ist glatt wie Tinte. Es reicht bis an die Dielen und kein Stück weiter, als hielte es sich an eine Abmachung."),
+ "use:wasser":async()=>{ await say(ME(),"Ich tauche die Hand hinein. Es ist nicht nass. Es ist kalt wie ein Name, den man vergessen hat."); await sanity(2); await tr1Zug(); },
+ "use:wasser:traumkrug":async()=>{ removeItem("traumkrug"); addItem("traumkrugvoll"); await say(ME(),"Ich schöpfe. Das Wasser steigt in den Krug, ohne dass ich ihn eintauche."); await tr1Zug(); },
+ "look:monde":async()=>{ const T=TR1(); await say(ME(),"Zwei Monde. Der kleinere steht vor dem größeren, und trotzdem ist er weiter weg."); if(!T.mond){ T.mond=1; note("Traum: ein schwarzer See unter zwei Monden, mitten in meinem Hotelzimmer."); } },
+ "look:bett":async()=>{ const T=TR1(); T.bett=1; await say(ME(),line({hale:"Im Bett liegt jemand. Graues Haar, eine Hand auf der Decke. Das bin ich. Ich schlafe schlecht.",marchand:"Im Bett liegt eine Frau mit meinem Gesicht. Sie bewegt die Lippen. Sie singt im Schlaf, und ich höre nichts.",morrow:"Im Bett liegt ein Mann und hat die Fäuste geballt. Das bin ich. So schlafe ich also.",albers:"Im Bett liege ich. Atmung flach, Lider unruhig. Ich würde mich wecken, wenn ich meine Patientin wäre.",ashby:"Im Bett liege ich und bin als Einziges im Zimmer farblos."})); await say(ME(),"Solange der da schläft, komme ich hier nicht hinaus."); },
+ "use:bett":async()=>{ await say(ME(),"Ich rüttle an meiner eigenen Schulter. Meine Hand geht hindurch wie durch Rauch."); await say(ME(),"Mit den Händen wecke ich mich nicht. Mit etwas Kaltem vielleicht."); TR1().bett=1; await tr1Zug(); },
+ "use:bett:traumkrug":()=>say(ME(),"Der Krug ist leer. Und das Wasser aus der Leitung gibt es hier nicht."),
+ "use:bett:traumkrugvoll":async()=>{ removeItem("traumkrugvoll"); await narr("Ich kippe den Krug über dem Schlafenden aus. Das schwarze Wasser fällt langsam, wie etwas, das es sich noch überlegt."); await narr("Im Bett reiße ich die Augen auf. Und stehe nicht mehr im Zimmer."); const T=TR1(); await fadeOut();
+   await kammerMorgen(T.seite?1:3,"Morgen. Mein Kissen ist nass, und der Krug auf dem Waschtisch ist leer. Das Zimmer ist wieder so lang, wie es sein soll."); note("Traum im Russell Hotel: Ich habe mich selbst geweckt, mit Wasser aus einem See unter zwei Monden."); },
+ "look:waschtisch":()=>say(ME(),ST.inv.includes("traumkrug")||ST.inv.includes("traumkrugvoll")?"Die Schüssel steht noch da. Der Spiegel darüber zeigt das Zimmer ohne mich.":"Krug und Schüssel, wie im wachen Zimmer. Nur der Spiegel darüber zeigt das Zimmer ohne mich."),
+ "take:waschtisch":async()=>{ if(ST.inv.includes("traumkrug")||ST.inv.includes("traumkrugvoll")) return say(ME(),"Den Krug habe ich schon."); addItem("traumkrug"); await say(ME(),"Ich nehme den Krug. Er ist leer und trotzdem schwer."); await tr1Zug(); },
+ "use:waschtisch":async()=>ACT.traum1["take:waschtisch"](),
+ "look:fenster":async()=>{ const T=TR1(); await say(ME(),"Die gelben Vorhänge wehen ins Zimmer, obwohl das Fenster zu ist. Draußen liegt nicht der Russell Square. Draußen stehen Türme, und hinter den Türmen noch ein Mond."); if(!T.fen){ T.fen=1; await sanity(1); } },
+ "open:fenster":async()=>{ await say(ME(),"Ich lege die Hand an den Riegel. Draußen dreht sich in jedem Turm ein Licht zu mir um. Ich lasse los."); await tr1Zug(); },
+ "look:tisch":()=>say(ME(),"Der Schreibtisch. Die Lampe brennt nicht, und trotzdem wirft sie einen Schatten. Auf dem Hotelpapier steht etwas in meiner Schrift, das ich nie geschrieben habe: „Wer schläft, kommt nicht durch die Tür.“"),
+ "look:schrank":()=>say(ME(),"Der Kleiderschrank ist bis zu den Knien in den Dielen versunken, schief wie ein Schiff. Aus dem Spalt um ihn herum steigt kalte Luft."),
+ "open:schrank":async()=>{ await say(ME(),"Hinter meinem Mantel führt eine Treppe nach unten. Von dort unten singt jemand. Ich kenne das Lied nicht. Noch nicht."); await say(ME(),"Nicht heute Nacht."); await tr1Zug(); },
+ "look:tuer":()=>say(ME(),"Die Zimmertür. Der Schlüssel steckt von außen."),
+ "open:tuer":async()=>{ const T=TR1(); await walkTo(300,108); await fadeOut(); const d=T.dist; await gotoRoom("traum1",[64,112],"right"); await narr("Ich gehe hinaus. Und komme herein, am anderen Ende, mit nassen Schuhen. Es ist dasselbe Zimmer."); T.tuer=(T.tuer||0)+1; if(T.tuer>=2) await say(ME(),"Durch die Tür gehe ich nur im Kreis. Der, der hinausmuss, liegt im Bett."); await tr1Zug(); },
+ "look:buecher":async()=>{ await say(ME(),"Bücher, überall, aufgeschlagen und mit dem Gesicht nach unten. Als hätte jemand sie zum Schweigen gebracht."); },
+ "take:buecher":async()=>{ const T=TR1(); if(T.buch) return say(ME(),"Eines habe ich umgedreht. Die anderen lasse ich liegen."); T.buch=1; await say(ME(),"Ich drehe eines um. Auf jeder Seite steht derselbe Satz, in immer kleinerer Schrift:"); await narr("„Du liegst noch im Bett. Weck dich, bevor es zu Ende gelesen hat.“"); await tr1Zug(); },
+ "open:buecher":async()=>ACT.traum1["take:buecher"](), "use:buecher":async()=>ACT.traum1["take:buecher"](),
+ "look:ding":()=>say(ME(),"Größer als ein Mensch und dünner. Lumpen und Seiten, gelb wie altes Papier. Fünf Masken, wo ein Kopf sein müsste, und jede hält den Kopf ein wenig anders schief."),
+ "talk:ding":async()=>{ const T=TR1(); if(T.seite) { await narr("Die Masken wenden sich mir zu. Es hat mir gegeben, was es geben wollte."); return; }
+   await narr("Es raschelt. Aus seiner Brust löst sich eine Seite und bleibt zwischen zwei Papierfingern hängen. Es hält sie mir hin."); const k=await choose([{t:"(Die Seite nehmen und lesen)",k:"ja",silent:1},{t:"(Zurückweichen)",k:"nein",silent:1}]);
+   if(k==="ja"){ T.seite=1; await narr("Drei Zeilen, in einer Schrift, die ich aus Henrys Wohnung kenne. Ich verstehe sie. Das ist das Schlimme: Ich verstehe sie sofort."); await sanity(3); const m=bwGib(1,"Im Traum gelesen"); toastTxt=m; toastUntil=performance.now()+2600; note("Traum: Das Wesen aus Seiten hat mir eine Zeile zu lesen gegeben. Ich weiß sie noch. Ich wollte, ich wüsste sie nicht."); }
+   else await say(ME(),"Nein. Wach lese ich es nicht, und im Schlaf erst recht nicht."); await tr1Zug(); },
+ "give:ding:traumkrugvoll":async()=>{ await narr("Ich halte ihm den Krug hin. Die Masken neigen sich darüber, alle fünf, und für einen Atemzug steht es still. Dann richtet es sich wieder auf."); const T=TR1(); if(!T.krugGab){ T.krugGab=1; T.dist=Math.min(5,T.dist+2); ROOMS.traum1.prep(); await say(ME(),"Es ist zurückgewichen. Vor seinem eigenen Wasser."); } },
+ "use:ding:traumkrugvoll":async()=>ACT.traum1["give:ding:traumkrugvoll"]() };
+TRAEUME[1]=async()=>{ ST.flags.tr1={n:0,dist:-1}; await gotoRoom("traum1",[150,116],"front"); };
+HINTS.push({id:"traum1",t:"Der Traum",a:()=>ST.room==="traum1",h:["Sieh dir das Bett genau an. Wer liegt darin?","Mit den Händen weckst du den Schläfer nicht. Auf dem Waschtisch steht ein Krug.","Nimm den Krug, fülle ihn am schwarzen Wasser und benutze ihn mit dem Bett. Jede Handlung lässt das Wesen näher kommen; der volle Krug hält es einmal auf Abstand."]});
+WAHN.kammer="traum1";
+NEU.unshift(["Traum: erste Nacht in London","Zimmer im Russell Hotel am Montagabend: Bett benutzen, dann den Traum spielen (Krug nehmen, am See füllen, den Schläfer wecken)",async()=>{ await neuBase(0); ST.lb=2; ST.lbCost=0; ST.flags.kammerAbend=1; ST.flags.naechte=0; await neuGo("kammer",[296,112],"left"); }]);
+NEU.unshift(["Traum: das Wesen aus Seiten","Mitten im Traum, das Wesen ist schon da und zwei Schritte entfernt",async()=>{ await neuBase(0); ST.lb=2; ST.lbCost=0; ST.flags.kammerAbend=1; ST.flags.naechte=0; ST.flags.tr1={n:3,dist:2,intro:1}; await neuGo("traum1",[200,118],"left"); }]);
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }
