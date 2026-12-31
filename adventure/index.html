@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612311005"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612311020"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -1548,7 +1548,7 @@ function hotAt(x,y){ if(y>=SCN_H) return null; const R=ROOMS[ST.room]; x+=camX;
  for(let i=R.hot.length-1;i>=0;i--){ const h=R.hot[i]; if(h.when&&!h.when()) continue; if(h.actor){ const a=actors[h.actor]; if(!a) continue; const s=(a.sc||roomScale(a.y))*((window.SPR_K&&SPR_K[a.spr])||1); const w=10*s, hh=78*s; if(x>a.x-w&&x<a.x+w&&y>a.y-hh&&y<Math.min(a.y,a.clip??999)) return h; } }
  for(const h of R.hot){ if(h.when&&!h.when()) continue; if(h.sprite&&R.sprites){ const o=R.sprites.find(q=>q.id===h.sprite); if(o&&(!o.when||o.when())){ const r=sprRect(o); if(x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3]) return h; } } }
  { let best=null, ba=1e9; for(const h of R.hot){ if(h.when&&!h.when()) continue; if(h.r&&x>=h.r[0]&&x<=h.r[2]&&y>=h.r[1]&&y<=h.r[3]){ const a=(h.r[2]-h.r[0])*(h.r[3]-h.r[1]); if(a<ba){ ba=a; best=h; } } } if(best) return best; }
- const ex=(EXTRAS[R.extras]||[]).slice().sort((a,b)=>b.y-a.y).find(e=>{ const s=e.sc||roomScale(e.y); return x>e.x-9*s&&x<e.x+9*s&&y>e.y-76*s&&y<Math.min(e.y,e.clip??999); });
+ const ex=((ST&&ST.flags.k6?null:EXTRAS[R.extras])||[]).slice().sort((a,b)=>b.y-a.y).find(e=>{ const s=e.sc||roomScale(e.y); return x>e.x-9*s&&x<e.x+9*s&&y>e.y-76*s&&y<Math.min(e.y,e.clip??999); });
  if(ex) return {id:"gaeste",n:"Gäste",walk:[Math.max(4,Math.min(roomW()-4,ex.x+(ex.x<roomW()/2?16:-16))),Math.min(142,ex.y+4)],face:ex.x<roomW()/2?"left":"right"};
  return null; }
 function invAt(x,y){ if(y<154||x<172) return null; if(x<186){ return y<177?"up":"down"; } const col=Math.floor((x-188)/33), row=Math.floor((y-155)/22); if(col<0||col>3||row<0||row>1) return null; const i=invScroll*4+row*4+col; return ST.inv[i]?{item:ST.inv[i]}:null; }
@@ -1720,7 +1720,7 @@ function drawScene(now){
  // Flackern der Fenster
  if(ST.room==="auffahrt"&&Math.random()<0.02){ g.fillStyle="rgba(255,200,80,.05)"; g.fillRect(px(184),px(18),px(80),px(64)); }
  const list=Object.entries(actors).map(([id,a])=>({y:a.y,f:()=>drawActor(a,id,now)}));
- (EXTRAS[R.extras]||[]).forEach(e=>list.push({y:e.y,f:()=>drawExtra(e)}));
+ ((ST&&ST.flags.k6?null:EXTRAS[R.extras])||[]).forEach(e=>list.push({y:e.y,f:()=>drawExtra(e)}));
  if(R.props) R.props(now).forEach(o=>list.push(o));
  if(R.occ) R.occ.forEach(o=>list.push({y:o[4],f:()=>patch(R.bg,[o[0],o[1],o[2]-o[0],o[3]-o[1]])}));
  if(R.obj) R.obj.forEach(o=>{ if(o.when&&!o.when()) return; list.push({y:o.y,f:()=>patchPoly(o.bg||R.bg,o.p)}); });
@@ -4243,7 +4243,7 @@ const SAAL_REIHEN=[ // links: [x,Oberkante Lehne]; rechts gespiegelt um die Mitt
  {r:2,w:15,p:[[92,92],[103,96.5],[115,99],[128,101],[143,102.5],[160,103],[180,104],[200,104],[220,104.5]]}];
 const SAAL_SITZE=(()=>{ const out=[]; SAAL_REIHEN.forEach(R=>R.p.forEach(([x,t])=>{ const sc=R.w===11?0.44:R.w===13?0.5:0.56; out.push({r:R.r,x,top:Math.round(t),sc}); out.push({r:R.r,x:482-x,top:Math.round(t),sc}); })); return out; })();
 const SAAL_BESETZT=(()=>{ const idx=SAAL_SITZE.map((p,i)=>i); const sc=i=>(Math.sin(i*12.9898)*43758.5453)%1; idx.sort((a,b)=>Math.abs(sc(a))-Math.abs(sc(b))); return new Set(idx.slice(0,40)); })();
-const SAAL_ECHT={castel:0,brun:0,riviere:0,orlow:0,ellery:0};
+const SAAL_ECHT={castel:0,brun:0,riviere:0,duclos:0,orlow:0,ellery:0};
 { const front=[...SAAL_BESETZT].filter(i=>SAAL_SITZE[i].r>=2).sort((a,b)=>SAAL_SITZE[a].x-SAAL_SITZE[b].x); const ids=Object.keys(SAAL_ECHT); ids.forEach((id,k)=>{ SAAL_ECHT[id]=front[Math.floor((k+0.5)*front.length/ids.length)]; }); }
 const SAAL_FUELL=["pembroke","hobbs","brun","ellery","leib","castel","orlow","riviere","marchand","albers","riedel","summer"];
 function saalSitz(i){ return SAAL_SITZE[i]; }
@@ -4280,7 +4280,7 @@ Object.assign(ROOMS.vtheater,{ w:480,
   {id:"oberle",n:"Oberle",actor:"oberle",walk:[424,104],face:"back"},
   {id:"vautrinL",n:"Vautrin in der Loge",actor:"vautrinL",walk:[50,110],face:"back"},{id:"adlerL",n:"Adler in der Loge",actor:"adlerL",walk:[70,110],face:"back"},
   {id:"ellery",n:"Ellery",actor:"ellery",walk:[180,128],face:"back"},{id:"orlow",n:"Orlow",actor:"orlow",walk:[300,128],face:"back"},{id:"brun",n:"Brun",actor:"brun",walk:[150,128],face:"back"},
-  {id:"castel",n:"Castel",actor:"castel",walk:[110,128],face:"back"},{id:"riviere",n:"Rivière",actor:"riviere",walk:[340,128],face:"back"}],
+  {id:"castel",n:"Castel",actor:"castel",walk:[110,128],face:"back"},{id:"duclos",n:"Madame Duclos",actor:"duclos",walk:[241,128],face:"back"},{id:"riviere",n:"Rivière",actor:"riviere",walk:[340,128],face:"back"}],
  props(now){ { const ob=actors.oberle, F=ST.flags; if(ob){ const dreht=F.k6&&F.vorhangAuf&&!F.spielEnde&&!F.filmWeg&&!F.dunkel&&!ob.talk; ob.pose=dreht?"kurbel"+(Math.floor(now/140)%4+1):null; ob.poseFlip=true; if(dreht&&Math.floor(now/140)!==ob._kt){ ob._kt=Math.floor(now/140); if(ob._kt%4===0&&Math.abs((actors.me?actors.me.x:0)-ob.x)<140) sfx("tick"); } } }
   if(!saalBesetzt()) return []; const o=[]; let k=0; const kl=now<SAAL_KLATSCH;
   const echt=new Set(Object.values(SAAL_ECHT)); SAAL_BESETZT.forEach(i=>{ if(echt.has(i)) return; const p=saalSitz(i), spr=SAAL_FUELL[(i*7)%SAAL_FUELL.length];
@@ -4294,7 +4294,7 @@ ACT.vtheater["look:platz"]=()=>say(ME(),saalBesetzt()?"Vierzig Samtsessel im Hal
 ACT.vtheater["look:vautrinL"]=ACT.vtheater["look:adlerL"]=()=>ACT.vtheater["look:loge"]();
 ACT.vtheater["talk:vautrinL"]=ACT.vtheater["talk:adlerL"]=()=>loge();
 ACT.vtheater["give:vautrinL:ehering"]=()=>loge("ehering"); ACT.vtheater["give:vautrinL:tagebuch"]=()=>loge("tagebuch"); ACT.vtheater["give:vautrinL:helbrief"]=()=>loge("helbrief");
-["castel","brun","riviere","orlow","ellery","vautrinL","adlerL"].forEach(k=>K6SAAL.add(k));
+["castel","brun","riviere","orlow","ellery","duclos","vautrinL","adlerL"].forEach(k=>K6SAAL.add(k));
 /* Applaus im Saal: echte NPCs klatschen mit ihren Rückenansichten, die übrigen Gäste ebenfalls */
 { const _ap=applaus; applaus=async function(ms){ if(ST.room==="vtheater") SAAL_KLATSCH=performance.now()+ms; return _ap(ms); }; }
 
@@ -5990,7 +5990,7 @@ HINTS.splice(HINTS.length-1,0,{id:"parkett",t:"Das Parkett",a:()=>inR("galerie")
 { const R=ROOMS.kulissenlager; R.bg="kulissenlager2"; R.walk=[[54,97],[470,97],[478,104],[478,143],[2,143],[2,112],[20,104]]; R.scale=[96,0.64,144,1.02];
   const H={gang:{r:[8,14,52,98],walk:[30,110]},kisten:{r:[62,12,112,96],walk:[88,104]},truhe:{r:[170,58,234,95],walk:[202,104]},leinwand:{r:[236,12,304,95],walk:[262,104]},
    leinwand2:{r:[312,2,426,86],walk:[370,102]},leiter:{r:[428,8,472,96],walk:[448,104]},lucien:{r:[132,82,170,104],walk:[172,110]},jacques:{r:[232,104,308,122],walk:[268,128]},
-   nische:{r:[352,32,392,80],walk:[372,102]}};
+   nische:{r:[350,46,386,88],walk:[372,102]}};
   R.hot.forEach(h=>{ if(H[h.id]) Object.assign(h,H[h.id]); });
   if(!R.hot.find(h=>h.id==="seil")) R.hot.splice(R.hot.length-1,0,{id:"seil",n:"Seilzug",r:[426,2,432,70],walk:[430,102],face:"back"}); else Object.assign(R.hot.find(h=>h.id==="seil"),{r:[426,2,432,70],walk:[430,102]});
   R.blocks=[{r:[133,96,169,104]},{r:[234,110,306,121]}];
@@ -5999,11 +5999,11 @@ HINTS.splice(HINTS.length-1,0,{id:"parkett",t:"Das Parkett",a:()=>inR("galerie")
    out.push({y:120,f:()=>{ const im=img("kl_jacques"); if(im.complete&&im.width) g.drawImage(im,px(270-im.width/2),px(121-im.height),px(im.width),px(im.height)); }});
    // Seil vom Rollenzug an der Decke zur Klampe
    out.push({y:80,f:()=>{ const sl=pimgL("pr_seil"),sk=pimgL("pr_sack"); if(sl) for(let y=0;y<62;y+=6) g.drawImage(sl,px(427),px(y),px(3),px(6)); if(sk){ const t=!ST.flags.seilZug?0:RT.seil?Math.min(1,(now-RT.seil)/1500):1; g.drawImage(sk,px(422),px(12+30*t),px(13),px(30)); } }});
-   if(ST.flags.seilZug) out.push({y:86,f:()=>{ const t=RT.seil?Math.min(1,(now-RT.seil)/1500):1, h=Math.round(82*t); const bg=img(R.bg);
-    const mw=pimgL("pr_mauer"); if(mw) g.drawImage(mw,px(312),px(0),px(115),px(87));
-    if(!ST.flags.zangeGen){ const zi=pimgL("it_zange"),sk=pimgL("pr_sack"); if(zi) g.drawImage(zi,px(364),px(62),px(12),px(12)); if(sk) g.drawImage(sk,0,40,37,47,px(361),px(69),px(20),px(15)); }
+   if(ST.flags.seilZug) out.push({y:79,f:()=>{ const t=RT.seil?Math.min(1,(now-RT.seil)/1500):1, h=Math.round(82*t); const bg=img(R.bg);
+    const mw=pimgL("pr_mauer"); if(mw) g.drawImage(mw,px(307),px(0),px(125),px(94));
+    if(!ST.flags.zangeGen){ const zi=pimgL("it_zange"),sk=pimgL("pr_sack"); if(zi) g.drawImage(zi,px(362),px(64),px(10),px(10)); if(sk) g.drawImage(sk,0,40,37,47,px(359),px(71),px(17),px(13)); }
     if(bg.complete&&bg.width&&h<86) g.drawImage(bg,313,h,113,86-h,px(313),px(0),px(113),px(86-h));
-    g.fillStyle="#3a2a20"; g.fillRect(px(311),px(Math.max(0,86-h-3)),px(117),px(4)); }});
+    if(h<82) g.fillStyle="#3a2a20", g.fillRect(px(311),px(Math.max(0,86-h-3)),px(117),px(4)); }});
    return out; };
 }
 
@@ -6018,7 +6018,7 @@ async function setzen(x,y,flip,pose){ const m=actors.me; if(!m) return; await an
 
 WAHN.halle="halle_w"; WAHN.speise="speise_w"; WAHN.galerie3="galerie3_w"; WAHN.bibliothek3="bibliothek3_w"; WAHN.wintergarten="wintergarten_w"; ["club3","ashcombe3","yard3","leichenhalle3","oxford3","verlag3","museum","highgate"].forEach(b=>WAHN[b]=b+"_w"); ["zug","gare","quai","mouffetard","laden2","hinterzimmer3","keller3","theater","rotonde3"].forEach(b=>WAHN[b]=b+"_w"); ["gaite2","gaite_zimmer","lutetia3","prefecture3","bn3","charenton3","stcloud","seineufer"].forEach(b=>WAHN[b]=b+"_w"); ["arbeitszimmer3", "kueche3", "garage3", "og_flur", "og_vautrin3", "og_helene3", "og_gast3", "og_bad3", "og_dach2", "kellergang", "probebuehne", "kulissenlager2", "sicherungen", "theatergang", "garderobe3", "unterbuehne", "weinkeller2"].forEach(b=>WAHN[b]=b+"_w"); WAHN.auffahrt="auffahrt_w"; WAHN.vtheater_a="vtheater_a_w";
 /* Theater: während der Vorstellung sitzt das Publikum (von hinten gesehen) */
-{ const R=ROOMS.vtheater, SITZ=["ellery","orlow","brun","castel","riviere"]; const pp=R.prep;
+{ const R=ROOMS.vtheater, SITZ=["ellery","orlow","brun","castel","riviere","duclos"]; const pp=R.prep;
   const setz=()=>{ if(!ST.flags.k6||ST.flags.spielEnde) return; SITZ.forEach(id=>{ const a=actors[id]; if(a&&!a.walking){ a.pose="sitb"; a.face="back"; a.poseFlip=false; } }); };
   R.prep=function(){ pp&&pp.apply(this,arguments); setz(); };
   const ve=R.enter; R.enter=async function(){ setz(); if(ve) await ve.apply(this,arguments); setz(); }; }
@@ -6874,16 +6874,16 @@ NEU.unshift(
  const PUB={}, rnd=n=>{ const v=Math.sin(n*78.233+4.1)*43758.5453; return v-Math.floor(v); };
  const order=[...SAAL_BESETZT].sort((a,b)=>SAAL_SITZE[a].r-SAAL_SITZE[b].r||SAAL_SITZE[a].x-SAAL_SITZE[b].x), cnt={};
  order.forEach(i=>{ const p=SAAL_SITZE[i], bad=new Set(); order.forEach(j=>{ if(PUB[j]==null) return; const q=SAAL_SITZE[j]; if(Math.abs(q.x-p.x)<(q.r===p.r?46:22)) bad.add(PUB[j].k); });
-  let best=1,bs=1e9; for(let k=1;k<=12;k++){ const s=(cnt[k]||0)*1.2+rnd(i*13+k)+(bad.has(k)?9:0); if(s<bs){ bs=s; best=k; } } cnt[best]=(cnt[best]||0)+1; PUB[i]={k:best,f:rnd(i+77)<0.5}; });
+  let best=1,bs=1e9; for(let k=1;k<=19;k++){ const s=(cnt[k]||0)*1.2+rnd(i*13+k)+(bad.has(k)?9:0); if(s<bs){ bs=s; best=k; } } cnt[best]=(cnt[best]||0)+1; PUB[i]={k:best,f:rnd(i+77)<0.5}; });
  window._PUB=PUB;
- for(let k=1;k<=12;k++) [9,11,13].forEach(w=>img("pub"+k+"@"+w));
- drawSitzend=function(spr,x,top,sc,clap,now,seed){ const w=sc<0.47?9:sc<0.53?11:13, P=PUB[seed]||{k:seed%12+1}; const sp=img("pub"+P.k+"@"+w); if(!sp.complete||!sp.width) return;
-  const t=now/1000+seed*0.37, hop=clap?(Math.floor(now/130+seed)%2):(Math.floor(t%3.4)>2?1:0), sway=clap?0:Math.round(Math.sin(t*0.7+seed)*0.4), vis=Math.min(sp.height,Math.round(w*0.68));
+ for(let k=1;k<=19;k++) [9,11,13].forEach(w=>img("pub"+k+"@"+w));
+ drawSitzend=function(spr,x,top,sc,clap,now,seed){ const w=sc<0.47?9:sc<0.53?11:13, P=PUB[seed]||{k:seed%19+1}; const sp=img("pub"+P.k+"@"+w); if(!sp.complete||!sp.width) return;
+  const t=now/1000+seed*0.37, hop=clap?(Math.floor(now/130+seed)%2):(Math.floor(t%3.4)>2?1:0), sway=clap?0:Math.round(Math.sin(t*0.7+seed)*0.4), vis=sp.height-1;
   g.save(); g.beginPath(); g.rect(x-14,0,28,top+1); g.clip(); if(ST.flags.dunkel) g.filter="brightness(0.28)"; if(P.f){ g.translate(Math.round(x)*2,0); g.scale(-1,1); }
   g.drawImage(sp,Math.round(x-sp.width/2)+sway,top+1-vis-hop); g.restore(); };
  /* Castel, Brun, Rivière, Orlow, Ellery saßen zu tief hinter der Lehne und waren unsichtbar */
  const lv=a=>{ const want=76*a.sc; let L=SPR_LV[0]; for(const v of SPR_LV) if(Math.abs(v-want)<Math.abs(L-want)) L=v; return L; };
- const tief=()=>{ if(!saalBesetzt()) return; Object.entries(SAAL_ECHT).forEach(([id,i])=>{ const a=actors[id]; if(!a||a.pose!=="sitb"||a.walking) return; const top=SAAL_SITZE[i].top; a.sc=[0.4,0.42,0.45][SAAL_SITZE[i].r]; const L2=lv(a); a.clip=top+1; a._sy=a.y=top+1-8-2+Math.round(L2*56/76); });
+ const tief=()=>{ if(!saalBesetzt()) return; Object.entries(SAAL_ECHT).forEach(([id,i])=>{ const a=actors[id]; if(!a||a.pose!=="sitb"||a.walking) return; const top=SAAL_SITZE[i].top; a.sc=[0.4,0.42,0.45][SAAL_SITZE[i].r]; const L2=lv(a); a.clip=top+1; a._sy=a.y=top+1-13+Math.round(L2*56/76); });
   [["vautrinL",44],["adlerL",70]].forEach(([id,x])=>{ const a=actors[id]; if(a){ a.x=x; a.y=60; a.sc=40/76; a.clip=48; a.pose="loge"; } }); };
  const R=ROOMS.vtheater, p0=R.prep, e0=R.enter, q0=R.props; R.prep=function(){ const r=p0&&p0.apply(this,arguments); tief(); return r; }; R.enter=async function(){ tief(); if(e0) await e0.apply(this,arguments); tief(); };
  R.props=function(now){ const kl=now<SAAL_KLATSCH; Object.keys(SAAL_ECHT).forEach((id,k)=>{ const a=actors[id]; if(a&&a._sy&&a.pose==="sitb"&&!a.walking) a.y=a._sy-(kl?Math.floor(now/130+k)%2:0); }); return q0?q0.apply(this,arguments):[]; };
@@ -7227,6 +7227,8 @@ const NEU_INTRO=["ainsIntro","ashIntro","azIntro","barlowIntro","bibIntro","bnIn
     for(const w of text.split(" ")){ const q=(Z[Z.length-1]+" "+w).trim(); if(g.measureText(q).width/S>296&&Z[Z.length-1]) Z.push(w); else Z[Z.length-1]=q; }
     const Y=141-Z.length*8; px1(4,Y-2,312,Z.length*8+4,"rgba(8,6,12,.82)"); Z.forEach((z,i)=>txt(z,160,Y+i*8,"#e8d8a0","center",6,false)); }; }
 NEU.unshift(["Lautstärke Geräusche","Optionen: eigener Regler für Geräusche. Beim Klick auf die Pfeile hörst du eine Probe",async()=>{ await neuBase(4); await neuGo("halle",[160,138],"front"); OPT_RET="play"; mode="opt"; }]);
+NEU.unshift(["Kulissenlager: neue Wand","Seil benutzen: Leinwand rollt sich auf, dahinter jetzt dieselbe Wand mit gemauerter Nische",async()=>{ await neuBase(6); await neuGo("kulissenlager",[402,110],"right"); }]);
+NEU.unshift(["Aufführung: alle Gäste im Saal","Jeder Gast sitzt als eigene Figur im Theater, Halle und Salon sind bis auf Personal leer",async()=>{ await neuBase(6); Object.assign(ST.flags,{k6:1,vorhangAuf:1}); await neuGo("vtheater",[241,132],"back"); }]);
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
