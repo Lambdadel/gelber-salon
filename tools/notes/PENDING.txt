@@ -138,3 +138,8 @@ OFFEN: nur noch Schluss-Punkte (Grafikumschalter, Entwicklung-Menü, Vertonung o
 - Korrekturen: Cognac (Tom, Finch) und Manschettenknopf verlassen das Inventar; Collins hat Pose „theke“.
 - Schlüsse schalten sechs neue Fragen frei (SFRAG). Eigene Wege aller fünf Figuren und das Fotopuzzle sind durchgespielt. Offen: neue Traumräume haben noch keine Wahnsinnsbilder und keine zweite Canva-Fassung für Effekte.
 - Falle: Räume, die nicht in RG.london/zug/paris stehen, gelten als Villa und werden nachts schwarz. Neue Räume dort eintragen.
+
+Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
+- Reiseträume haben je eine zweite Etappe (T.st2): Watt = Flut, Tau vom Wrack (traumtau); Wagen = Halt in Carcosa, gelochter Fahrschein (traumbillet2) mit Fenster; Saal = falscher Name, Federhalter (traumfeder). Zweite Canva-Fassungen traum4b/5b/6b (reiseBlende), Teilchen fx_tang/fx_scheine/fx_zettel (reiseTeile), eigener Panikrahmen je Wesen fx_panik1/2/4/5/6 (traumJagd o.fx). Werkzeug: tools/traum_effekte.py.
+- Grafikumschalter: auf Max' Wunsch (31.12., 14:21) vorerst NUR als Test im ersten Raum (Reform Club). OPT.hd, Tabelle HDBG {pixelbild: hd-bild}, drawScene zeichnet die Szene dann vierfach fein (K=4). hd_club3.png ist KEIN echtes Canva-Original, sondern club3 mit Canva vergroessert (Originale der alten Raeume liegen nicht im Repo). Moebel und Figuren bleiben Pixel. Erst ausbauen, wenn Max es sagt.
+- Nebenbei: Option Schrift (klar/pixelig) wurde nicht gespeichert, jetzt schon.
