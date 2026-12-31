@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310905"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310925"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -5668,13 +5668,14 @@ addEventListener("keydown",e=>{ if((e.key==="c"||e.key==="C")&&mode==="play"&&!M
 { const _mk=mkActor; mkActor=function(id,o){ const vis=id!=="me"&&mode==="play"&&fade<0.5&&ST&&!(o&&o.alpha!=null)&&!actors[id]; _mk(id,o); if(vis){ actors[id].alpha=0; actorFade(id,1,520); } }; }
 /* ---------- Statisten: Atmen/Gewicht verlagern, beim Applaus mitklatschen ---------- */
 let APPL_UNTIL=0; { const _ap2=applaus; applaus=async function(ms){ APPL_UNTIL=performance.now()+ms; return _ap2(ms); }; }
-drawExtra=function(e){ const s0=e.sc||roomScale(e.y); const want=76*s0; let L=SPR_LV[0]; for(const v of SPR_LV) if(v<=76&&Math.abs(v-want)<Math.abs(L-want)) L=v;
- const sp=img("ex_"+e.n+"@"+L); if(!sp.complete||!sp.width) return; const now=performance.now(); const x=Math.round(e.x-sp.width/2), y=Math.round(e.y-sp.height+2);
- const clap=now<APPL_UNTIL, ph=((now/1000+(e.x*0.37+e.y*0.11))%3.6), up=clap?Math.floor((now+e.x*41)/160)%2:(ph>1.8?1:0), sway=0;
+const GAST_SC={ga1:.95,ga3:.95,ga5:.94,ga7:.95,ga9:.95,gb3:.94,gb5:.91,gb7:.93};
+drawExtra=function(e){ const s0=(e.sc||roomScale(e.y))*(GAST_SC[e.n]||1); const want=76*s0; let L=SPR_LV[0]; for(const v of SPR_LV) if(Math.abs(v-want)<Math.abs(L-want)) L=v;
+ const now=performance.now(), clap=now<APPL_UNTIL, z=(now/1000+e.x*1.37+e.y*0.71)%19; const nm="ex_"+e.n+(clap?"_c":z<4.5?"_b":"")+"@"+L; let sp=img(nm); if(!sp.complete||!sp.width) sp=img("ex_"+e.n+"@"+L); if(!sp.complete||!sp.width) return; const x=Math.round(e.x-sp.width/2), y=Math.round(e.y-sp.height+2);
+ const ph=((now/1000+(e.x*0.37+e.y*0.11))%3.6), up=clap?Math.floor((now+e.x*41)/160)%2:(ph>1.8?1:0);
  const W=sp.width, H=sp.height, cut=Math.round(H*(clap?0.55:0.6));
  g.save(); g.imageSmoothingEnabled=false; if(e.clip!=null){ g.beginPath(); g.rect(0,0,4000,e.clip); g.clip(); } else { g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(e.x),Math.round(e.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); }
  if(e.flip){ g.translate(x+W,0); g.scale(-1,1); g.translate(-x,0); }
- g.drawImage(sp,0,cut,W,H-cut,x,y+cut,W,H-cut); g.drawImage(sp,0,0,W,cut,x+sway,y-up,W,cut+up); g.restore(); };
+ g.drawImage(sp,0,cut,W,H-cut,x,y+cut,W,H-cut); g.drawImage(sp,0,0,W,cut,x,y-up,W,cut+up); g.restore(); };
 /* ---------- Statisten weichen Figuren aus (nicht ineinander stehen) ---------- */
 { const _gr=gotoRoom; gotoRoom=async function(r,pos,face){ const res=_gr.apply(this,arguments); let tries=0; const go=()=>{ if(ST.room!==r&&tries++<60) return setTimeout(go,50); try{ const R=ROOMS[ST.room]; const ex=EXTRAS[R&&R.extras]; if(!ex) return;
    const W=R.w||320, A=Object.values(actors);
