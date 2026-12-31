@@ -8,7 +8,8 @@ G=os.path.dirname(os.path.abspath(__file__))+'/../adventure/gfx/'; W=1536
 def frei(big,vor):
     b=Image.open(big).convert('RGB'); H=round(W*b.height/b.width); b=b.resize((W,H),Image.LANCZOS); v=Image.open(vor).convert('RGBA'); al=np.array(v.getchannel('A')); a=np.array(b)
     if (al>128).mean()>.9:
-        hell=a.min(2)>232; L,k=nd.label(hell); rand=set(np.unique(np.r_[L[0],L[-1],L[:,0],L[:,-1]]))-{0}; m=~np.isin(L,list(rand)); m=nd.binary_erosion(nd.binary_opening(m,iterations=2),iterations=4)
+        ecke=np.median(np.concatenate([a[:9].reshape(-1,3),a[-9:].reshape(-1,3)]),0); hell=a.min(2)>232 if ecke.min()>232 else np.abs(a.astype(int)-ecke).max(2)<22  # einfarbiger Grund, weiß oder grau
+        L,k=nd.label(hell); rand=set(np.unique(np.r_[L[0],L[-1],L[:,0],L[:,-1]]))-{0}; gr=nd.sum(hell,L,range(1,k+1)); sat=(a.max(2).astype(int)-a.min(2)); ms=nd.mean(sat,L,range(1,k+1)); rand|={j+1 for j in range(k) if gr[j]>350 and ecke.min()<=232 and ms[j]<sat[:9].mean()+3}; m=~np.isin(L,list(rand)); m=nd.binary_erosion(nd.binary_opening(m,iterations=2),iterations=4)  # Löcher nur bei echtem Grundgrau
     else:
         A=np.array(v.getchannel('A').resize((W,H),Image.BICUBIC)); gc=np.where(A>128,cv2.GC_PR_FGD,cv2.GC_PR_BGD).astype('uint8'); r=W//200
         gc[nd.binary_erosion(A>128,iterations=r//2+1)]=cv2.GC_FGD; gc[~nd.binary_dilation(A>128,iterations=r//2+1)]=cv2.GC_BGD
