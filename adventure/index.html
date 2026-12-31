@@ -3679,7 +3679,7 @@ ROOMS.highgate={bg:"highgate",music:"erkunden",musvol:0.6,name:"Highgate Cemeter
   if(!ST.flags.grauWeg) mkActor("summer",{spr:"summer",x:252,y:78,sc:0.34,face:"front",name:"Mann in Grau",col:"#c0c0c8",noTurn:1}); },
  hot:[
   {id:"grab",n:"Offenes Grab",r:[95,95,205,118],walk:[150,124],face:"back"},
-  {id:"sarg",n:"Sarg",r:[200,90,265,115],walk:[232,122],face:"back"},
+  {id:"sarg",n:"Sarg",r:[200,90,265,115],walk:[246,128],face:"back"},
   {id:"engel",n:"Steinengel",r:[15,0,60,85],walk:[40,118],face:"back"},
   {id:"gruft",n:"Gruft",r:[270,0,318,100],walk:[294,116],face:"back"},
   {id:"stelle",n:"Wo der Mann stand",r:[238,64,266,82],walk:[252,116],face:"back",when:()=>ST.flags.grauWeg&&!ST.inv.includes("knopf")},
@@ -7771,6 +7771,17 @@ NEU.unshift(["Schreckpose bei Stabilitätsproben","Die Figur fasst sich an die S
   /* vorderer Stuhl des Spielers liegt vor der Figur */
   const q0=R.props; R.props=function(now){ const L=q0?q0.call(this,now)||[]:[]; const m=actors.me; if(m&&m.clip===80&&!ST.flags.k4) L.push({y:m.y+1,f:()=>{ const im=img(R.bg); if(!im.complete) return; g.save(); g.beginPath(); g.rect(168,79,21,30); g.clip(); g.drawImage(im,0,0); g.restore(); }}); return L; }; }
 NEU.unshift(["Diner: Sitzordnung","Alle Gäste sitzen auf den gemalten Stühlen, die Figuren passen zur Tischgröße",async()=>{ await neuBase(3); ST.flags.adlerDa=1; await neuGo("speise",[178,107],"back"); }]);
+/* ================= Wegfindung: Eckpunkte jeder Lauffläche dienen automatisch als Wegpunkte ================= */
+{ const CACHE=new WeakMap();
+  function ecken(P){ let E=CACHE.get(P); if(E) return E; E=[]; const n=P.length;
+    for(let i=0;i<n;i++){ const v=P[i], a=P[(i+n-1)%n], b=P[(i+1)%n]; const u1=[a[0]-v[0],a[1]-v[1]], u2=[b[0]-v[0],b[1]-v[1]], l1=Math.hypot(...u1)||1, l2=Math.hypot(...u2)||1; let dx=u1[0]/l1+u2[0]/l2, dy=u1[1]/l1+u2[1]/l2; const l=Math.hypot(dx,dy); if(l<0.05){ dx=-u1[1]/l1; dy=u1[0]/l1; } else { dx/=l; dy/=l; }
+      for(const k of [3,-3,5,-5]){ const q=[v[0]+dx*k,v[1]+dy*k]; if(inPoly(q[0],q[1],P)){ E.push(q); break; } } }
+    CACHE.set(P,E); return E; }
+  navPath=function(x0,y0,x1,y1){ const R=ROOMS[ST.room], P=R.walk; if(!P||segFrei(P,x0,y0,x1,y1)) return [[x1,y1]];
+    const N=[[x0,y0],...(R.nav||[]),...ecken(P),[x1,y1]], n=N.length, D=new Array(n).fill(1e9), prev=new Array(n).fill(-1), done=new Array(n).fill(false); D[0]=0;
+    for(let it=0;it<n;it++){ let u=-1; for(let i=0;i<n;i++) if(!done[i]&&(u<0||D[i]<D[u])) u=i; if(u<0||D[u]>=1e9) break; done[u]=true; if(u===n-1) break;
+      for(let v=0;v<n;v++){ if(done[v]) continue; const w=Math.hypot(N[u][0]-N[v][0],N[u][1]-N[v][1]); if(D[u]+w<D[v]&&segFrei(P,N[u][0],N[u][1],N[v][0],N[v][1])){ D[v]=D[u]+w; prev[v]=u; } } }
+    if(prev[n-1]<0) return [[x1,y1]]; const path=[]; for(let v=n-1;v>0;v=prev[v]) path.unshift(N[v]); return path; }; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
