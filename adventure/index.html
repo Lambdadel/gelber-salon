@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310950"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612311010"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -3644,7 +3644,7 @@ function archivPuz(){ const M=["Jan.","Feb.","März","April","Mai","Juni","Juli"
  return openPuz({msg:"Welche Schublade? (Klick auf eine Schublade)",
   draw(now){ puzFrame(); puzGrund(ROOMS.verlag.bg); px1(8,10,200,162,"rgba(14,8,4,.85)");
    M.forEach((m,i)=>{ const X=AX(i), Y=AY(i), hl=mouse.x>=X&&mouse.x<X+60&&mouse.y>=Y&&mouse.y<Y+44; pimg("puz_schub_a",X,Y); if(hl) px1(X,Y,60,44,"rgba(255,220,140,.14)"); txt("1925 · "+m,X+30,Y+11,"#2a1808","center",6,false); });
-   g.fillStyle="rgba(228,216,188,.95)"; g.fillRect(px(214),px(12),px(100),px(116)); let yy=16; HINT.forEach(l=>{ wrap(l,92,6).forEach(w=>{ txt(w,218,yy,"#2a1c10","left",6,false); yy+=8; }); yy+=3; });
+   pimg("puz_zettel",214,12); let yy=16; HINT.forEach(l=>{ wrap(l,92,6).forEach(w=>{ txt(w,218,yy,"#2a1c10","left",6,false); yy+=8; }); yy+=3; });
    puzFoot(); if(done&&now-done>900) closePuz(res); },
   click(x,y){ if(done) return; if(puzBack(x,y)) return; const i=M.findIndex((m,i)=>{ const X=AX(i), Y=AY(i); return x>=X&&x<X+60&&y>=Y&&y<Y+44; }); if(i<0) return;
    if(i===5){ sfx("ok"); PUZ.msg="Juni. Zwischen Rechnungen: ein Brief mit Berliner Absender."; done=performance.now(); res=true; } else { sfx("klack"); PUZ.msg="„1925 · "+M[i]+"“: Rechnungen, Absagen, ein Gedicht über Tauben. Nichts aus Berlin."; } } }); }
@@ -4472,15 +4472,15 @@ function klavierPuz(){ let seq=[], done=0, flash=null, showNote=false;
  const whites=KLAV.filter(k=>k.w), WX0=40, KW=30;
  const keyPos=k=>{ const wi=whites.indexOf(k); if(k.w) return {x:WX0+wi*KW,y:70,w:KW-1,h:90}; const prev=KLAV[KLAV.indexOf(k)-1]; const pi=whites.indexOf(prev); return {x:WX0+(pi+1)*KW-9,y:70,w:18,h:54}; };
  return openPuz({msg:"Tasten anklicken. Fünf Töne – dann lauscht der Flügel.",
-  draw(now){ puzFrame(); g.fillStyle="#120c0a"; g.fillRect(0,0,px(320),px(180)); g.fillStyle="#050405"; g.fillRect(px(30),px(26),px(260),px(140)); g.fillStyle="#2a1a10"; g.fillRect(px(30),px(26),px(260),px(40));
+  draw(now){ puzFrame(); puzGrund(ROOMS[ST.room].bg); px1(28,24,264,142,"#0a0605"); pimg("puz_klappe",30,26);
    txt("PLEYEL",160,34,"#c8a860","center",8,true);
    KLAV.filter(k=>k.w).concat(KLAV.filter(k=>!k.w)).forEach(k=>{ const p=keyPos(k), on=flash&&flash.k===k&&now-flash.t<250; const hov=mouse.x>=p.x&&mouse.x<p.x+p.w&&mouse.y>=p.y&&mouse.y<p.y+p.h;
-    g.fillStyle=k.w?(on?"#e8d890":hov?"#fffbe8":"#eee6d4"):(on?"#806030":hov?"#3a3030":"#141014"); g.fillRect(px(p.x),px(p.y),px(p.w),px(p.h));
-    if(k.w){ g.fillStyle="#9a9080"; g.fillRect(px(p.x+p.w-1),px(p.y),px(1),px(p.h)); txt(k.n,p.x+p.w/2,p.y+p.h-12,"#6a5a48","center",7,false); } else txt(k.n,p.x+p.w/2,p.y+p.h-10,"#8a8070","center",6,false); });
+    pimg(k.w?"puz_taste_w":"puz_taste_s",p.x,p.y); if(on||hov) px1(p.x,p.y,p.w,p.h,on?"rgba(255,190,60,.38)":"rgba(255,245,200,.16)");
+    if(k.w){ txt(k.n,p.x+p.w/2,p.y+p.h-11,"#24140a","center",7,false); } else txt(k.n,p.x+p.w/2,p.y+p.h-10,"#8a8070","center",6,false); });
    // gespielte Töne
    seq.forEach((n,i)=>txt(n,110+i*22,48,done?"#ffe68a":"#e8d8b0","center",9,true));
    for(let i=seq.length;i<5;i++) txt("·",110+i*22,48,"#6a5a48","center",9,true);
-   if(showNote){ g.fillStyle="rgba(232,222,196,.97)"; g.fillRect(px(40),px(30),px(240),px(70)); ["Cassildas Lied – Schluss","","   H  ·  A  ·  D  ·  E  ·  S","","„Rückwärts, wie alles in Carcosa.“ – H."].forEach((l,i)=>txt(l,160,38+i*11,"#2a1c10","center",8,false)); }
+   if(showNote){ pimg("puz_papier",40,28,240,76); ["Cassildas Lied – Schluss","","   H  ·  A  ·  D  ·  E  ·  S","","„Rückwärts, wie alles in Carcosa.“ – H."].forEach((l,i)=>txt(l,160,38+i*11,"#2a1c10","center",8,false)); }
    puzFoot(); if(ST.inv.includes("notenblatt")&&!PUZ.msg){ const hl=mouse.y>=182&&mouse.x>=120&&mouse.x<210; txt("Notenblatt lesen",150,184,hl?"#ffe060":"#9ad0ff","left",8,false); }
    if(ST.inv.includes("notenblatt")&&PUZ.msg){ const hl=mouse.y>=182&&mouse.x>=210&&mouse.x<268; txt("Noten",230,184,hl?"#ffe060":"#9ad0ff","left",8,false); }
    if(done&&now-done>2400) closePuz(true); },
@@ -4568,8 +4568,8 @@ ACT.ashcombe["take:loesch"]=async()=>{ if(ST.inv.includes("loeschpapier")||ST.fl
 function loeschPuz(){ let flip=false, done=0;
  const L=["Février – „Le Chat Noir“","Rue Mouffetard · Paris","","INTERDIT · 13.XII.1895","nur zwei Akte –","der zweite nie gespielt","","Gordon Sq. 14"];
  return openPuz({msg:"Verkehrte Schrift. Vielleicht hilft das Fensterlicht.",
-  draw(now){ puzFrame(); const lit=flip; g.fillStyle="#1a1a24"; g.fillRect(0,0,px(320),px(180));
-   g.fillStyle=lit?"#e8e4d0":"#cfc6b0"; g.fillRect(px(50),px(14),px(220),px(150)); if(lit){ g.fillStyle="rgba(255,255,230,.35)"; g.fillRect(px(50),px(14),px(220),px(150)); }
+  draw(now){ puzFrame(); const lit=flip; puzGrund(ROOMS[ST.room].bg);
+   pimg("puz_papier",50,14); if(lit){ g.fillStyle="rgba(255,255,230,.35)"; g.fillRect(px(50),px(14),px(220),px(150)); }
    g.save(); if(!flip){ g.translate(px(320),0); g.scale(-1,1); } L.forEach((l,i)=>txt(l,160,24+i*15,lit?"rgba(30,30,70,.85)":"rgba(40,40,80,.45)","center",8,false)); g.restore();
    g.save(); g.globalAlpha=lit?0.9:0.35; if(!flip){ g.translate(px(320),0); g.scale(-1,1); } g.strokeStyle="#9a7a10"; g.lineWidth=px(1.4); const cx=230,cy=140; g.beginPath(); g.arc(px(cx),px(cy),px(9),0.6,5.4); g.stroke(); g.beginPath(); g.moveTo(px(cx),px(cy-12)); g.quadraticCurveTo(px(cx+14),px(cy),px(cx),px(cy+12)); g.stroke(); g.restore();
    puzFoot(); if(!done){ const hl=mouse.y>=166&&mouse.y<178&&mouse.x>=100&&mouse.x<220; g.fillStyle=hl?"#3a3446":"#2a2636"; g.fillRect(px(100),px(166),px(120),px(12)); txt("Gegen das Licht halten",160,168,hl?"#ffe060":"#9ad0ff","center",8,false); }
@@ -4591,7 +4591,7 @@ function katalogPuz(){ let lade=null, karte=null, done=0; const L=Object.keys(KA
  return openPuz({msg:"Eine Schublade wählen, dann eine Karte anklicken.",
   draw(now){ puzFrame(); puzGrund(ROOMS.museum.bg);
    L.forEach((k,i)=>{ const x=22+i*72, hl=mouse.x>=x&&mouse.x<x+64&&mouse.y>=2&&mouse.y<44; pimg("puz_schub_k",x,lade===k?3:1); if(hl||lade===k) px1(x,lade===k?3:1,64,42,"rgba(255,220,140,.14)"); txt(k,x+32,(lade===k?3:1)+10,"#2a1808","center",7,false); });
-   if(lade){ KAT[lade].forEach((c,i)=>{ const y=48+i*24, hl=mouse.x>=30&&mouse.x<290&&mouse.y>=y&&mouse.y<y+20; g.fillStyle=karte===i?"#fffbe8":hl?"#f4ecd4":"#e8dec4"; g.fillRect(px(30),px(y),px(260),px(20)); txt(c[0],38,y+3,"#2a1c10","left",7,true); if(karte===i) txt(c[1],38,y+12,"#5a3a20","left",6,false); else txt("…",38,y+11,"#8a7a60","left",6,false); }); }
+   if(lade){ KAT[lade].forEach((c,i)=>{ const y=48+i*24, hl=mouse.x>=30&&mouse.x<290&&mouse.y>=y&&mouse.y<y+20; pimg("puz_karte",30,y); if(karte===i||hl) px1(30,y,260,20,karte===i?"rgba(255,250,220,.4)":"rgba(255,250,220,.2)"); txt(c[0],38,y+2,"#1c1008","left",7,false); if(karte===i) txt(c[1],38,y+12,"#5a3a20","left",6,false); else txt("…",38,y+11,"#5a4630","left",6,false); }); }
    else txt("Le Roi en Jaune · 1895 · Paris – wo steht das Stück?",160,90,"#c8b898","center",7,false);
    puzFoot(); if(done&&now-done>2200) closePuz(true); },
   click(x,y){ if(done) return; if(puzBack(x,y)) return; const i=L.findIndex((k,j)=>x>=22+j*72&&x<86+j*72&&y>=2&&y<44); if(i>=0){ lade=L[i]; karte=null; sfx("klack"); return; }
