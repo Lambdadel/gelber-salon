@@ -760,7 +760,8 @@
   "h": [
    "Im Schrankbett liegst du selbst. Das Netz um die Türen bekommst du mit den Händen nicht auf.",
    "Im Tang vorn links liegt eine Glasscherbe.",
-   "Benutze die Scherbe mit dem Schrankbett. Dem Wesen kannst du die Scherbe hinhalten, dann steht es eine Weile still."
+   "Benutze die Scherbe mit dem Schrankbett. Dem Wesen kannst du vorher die Scherbe hinhalten, dann steht es eine Weile still.",
+   "Danach kommt die Flut und das Bett treibt. Nimm das Tau vom Wrack links hinten und benutze es mit dem Schrankbett."
   ]
  },
  {
@@ -769,7 +770,8 @@
   "h": [
    "Lies das Schild unter der Notbremse.",
    "Dein Fahrschein liegt im Koffer auf der Ablage links. Solange er gültig ist, hält der Zug nicht.",
-   "Gib den Fahrschein dem Schaffner. Danach schnell zur Notbremse rechts und ziehen."
+   "Gib den Fahrschein dem Schaffner. Danach schnell zur Notbremse rechts und ziehen.",
+   "Der Zug hält in der falschen Stadt. Geh nicht durch die Türen. Benutze den gelochten Fahrschein mit dem Fenster und sieh durch das Loch."
   ]
  },
  {
@@ -778,7 +780,8 @@
   "h": [
    "Die Lade mit dem gelben Rand hat keinen Namen.",
    "Nimm einen Zettel vom Pult links und benutze ihn mit der Lade.",
-   "In die Lade steigen kannst du nur, wenn das Wesen weit genug weg ist. Lock es zur einen Seite und lauf unten an ihm vorbei."
+   "Die Lade öffnen kannst du nur, wenn das Wesen weit genug weg ist. Lock es zur einen Seite und lauf unten an ihm vorbei.",
+   "Danach steht ein falscher Name an der Lade. Nimm den Federhalter vom Pult, benutze ihn mit der Lade und öffne sie noch einmal, wieder mit Abstand."
   ]
  },
  {
