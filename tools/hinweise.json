@@ -780,5 +780,14 @@
    "Nimm einen Zettel vom Pult links und benutze ihn mit der Lade.",
    "In die Lade steigen kannst du nur, wenn das Wesen weit genug weg ist. Lock es zur einen Seite und lauf unten an ihm vorbei."
   ]
+ },
+ {
+  "id": "sfrag",
+  "t": "Schlüsse im Gespräch",
+  "h": [
+   "Ein Schluss aus der Mappe ist auch eine Frage, die man jemandem stellen kann.",
+   "Sprich die Person an, um die es in dem Schluss geht. Die neue Frage steht ganz oben.",
+   "Vautrin (Hélène), Castel (die Arbeiter), Colette (halb zwölf), Adler (der Film), Riedel (der Abend von 1896), Oberle (das Licht)."
+  ]
  }
 ]

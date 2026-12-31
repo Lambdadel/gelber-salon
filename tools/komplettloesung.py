@@ -299,6 +299,7 @@ table([['Schluss','Hinweis 1','Hinweis 2'],
  ['Das Zeichen','Henrys Handfläche','Zeichen in den Halbmasken'],
  ['Abgeholt','„Der Leihende trägt Gelb“','Päckchen in gelbem Tuch'],
  ['Halb zwölf','Strichlisten in der Standuhr','Türen schließen um 23:30']],[34*mm,62*mm,62*mm])
+p('<b>Neue Fragen:</b> Sechs Schlüsse lassen sich jemandem ins Gesicht sagen. Die Person ansprechen, die Frage steht dann ganz oben: Vautrin (Hélène), Castel, Colette (danach vertraut sie dir), Adler, Riedel (Der Abend von 1896) und Oberle (Das Licht). Das geht bis zum Beginn der Aufführung.')
 h2('Sieben versteckte Seiten des Stücks')
 p('An sieben Orten liegt ein gelbliches Blatt sichtbar im Bild. Nehmen legt es zu den <b>Seiten des Stücks</b> im Inventar; dort <b>benutzen</b> heißt lesen. Jede gelesene Seite kostet 2 Stabilität und lässt die verstörte Welt früher aufblitzen. Bei der 1., 3., 5. und 7. Seite gibt es einen Bonuswürfel.')
 bullets(['London: Blackwell’s in Oxford, am Boden links.','Überfahrt: Laderaum, rechts bei den Kisten.','Kervys: Kapelle, links am Boden.','Paris: Hinterzimmer des Buchladens, rechts.','Paris: Zimmer in der Rue de la Gaîté, rechts.','Villa: Garderobe, links.','Villa: Probebühne im Keller, links.'])
