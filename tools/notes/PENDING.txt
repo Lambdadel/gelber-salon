@@ -107,5 +107,7 @@ OFFEN: nur noch Schluss-Punkte (Grafikumschalter, Entwicklung-Menü, Vertonung o
 - IDEE 31.12.: Spielbares Bonus-Kapitel in Carcosa (statt nur 8. Ende) – mehrere Räume (See, Türme, Palast), eigene Rätsel; wartet auf Max-Entscheidung
 - ERLEDIGT 31.12. (Max bestätigt): Charakterbogen, Publikumsgröße. Fähigkeitsliste bei allen 5 Figuren geprüft: vollständig.
 - ERLEDIGT 31.12., wartet auf Max' Test: Finale-Umbau (Block „Finale-Umbau“ in index.html). Einträge im Testfeld „Finale: …“ und „Film: …“. Endbildschirm blättert lange Texte seitenweise.
-- OFFEN, gehört zu Theater (Punkt 2): Vautrin/Adler in der Loge seltsam platziert; viele gleiche Publikumsposen.
+- ERLEDIGT 31.12.: Vautrin/Adler in der Loge seltsam platziert; viele gleiche Publikumsposen.
 - OFFEN, klein: einige ex_g*-Bilder (Publikum) werden in Größen über @76 angefragt, die es nicht gibt (404, z. B. ex_gb8@82).
+- ERLEDIGT 31.12., wartet auf Max' Test: Punkt 2 (Theater) und neue Villa-Karte. Publikum: gfx/pub1–12, Zuteilung im Block „Theater: Publikum abwechslungsreich“; Loge: spr_vautrin_loge@40, spr_adler_loge@40 (Brüstung ist ins Bild geschnitten). Karte: gfx/karte_eg|og|kg.png, Raumrechtecke im Block „Villa-Karte als gezeichneter Grundriss“; Vorlagen tools/ref/ref_karte_*.png.
+- ENTSCHIEDEN 31.12. (Max): Raumaufbau der Villa bleibt wie im Spiel, Cockpit-Karten dienen nur als Stil- und Möbelvorlage.

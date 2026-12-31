@@ -27,7 +27,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310412"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310440"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -6825,11 +6825,11 @@ GOOD_END.push(8);
 
 /* ---- Anzeige: Akt und Takte ---- */
 { const l0=loop; loop=function(now){ l0(now); if(mode!=="play"||!finLive()||!ST.flags.vorhangAuf||dlg||MENU||sayResolve) return; const a=finAkt(); g.save();
-   txt(AKTE[a],14,11,a>=4?"#ff9a80":"#e8c44a","left",6,true);
+   txt(AKTE[a],46,3,a>=4?"#ff9a80":"#e8c44a","left",6,true);
    const n=a>=4?3:[0,6,4,2][a], v=a>=4?(ST.schlussT||0):Math.round((ST.play||0)/5)-AKT_VON[a], blink=performance.now()-FIN.beat<900;
-   for(let i=0;i<n;i++){ px1(14+i*6,20,4,2,i<v?(blink&&i===v-1?"#fff2b0":"#e8c44a"):"rgba(168,154,128,.4)"); }
-   if((ST.halt||0)>0&&a<4) txt("stockt",14+n*6+2,17,"#9ad0ff","left",6,true);
-   if(ST.flags.bombeBekannt&&bombeScharf()&&ST.time>=195){ const r=(ST.bombAt||255)-ST.time; txt("Bombe: "+r+" Min.",14,25,r<=15?"#ff8060":"#c8c0a8","left",6,true); }
+   for(let i=0;i<n;i++){ px1(90+i*6,6,4,2,i<v?(blink&&i===v-1?"#fff2b0":"#e8c44a"):"rgba(168,154,128,.4)"); }
+   if((ST.halt||0)>0&&a<4) txt("stockt",90+n*6+2,3,"#9ad0ff","left",6,true);
+   if(ST.flags.bombeBekannt&&bombeScharf()&&ST.time>=195){ const r=(ST.bombAt||255)-ST.time; txt("Bombe: "+r+" Min.",152,3,r<=15?"#ff8060":"#c8c0a8","left",6,true); }
    g.restore(); }; }
 
 /* ---- Endbildschirm: lange Texte seitenweise statt abgeschnitten ---- */
@@ -6859,6 +6859,58 @@ NEU.unshift(
 { const i=NEU.findIndex(e=>e[0]==="Film: Der Fremde"); NEU.splice(i<0?NEU.length:i,0,
  ["Film: Zweiter Akt","Aktwechsel – der See von Hali",()=>neuCine("akt2","Am See von Hali.",7.6,"akt2")],["Film: Dritter Akt","Aktwechsel – der Maskenball",()=>neuCine("akt3","Der Ball der Masken.",7.6,"fremd")],
  ["Film: Demaskierung","Beginn Schlussakt",()=>neuCine("tor","Er nimmt die Maske ab.",8,"fremd")],["Film: Das andere Lied","Neues Finale",()=>neuCine("lied","Die Leinwand fällt.",9.6)]); }
+
+/* ================= Theater: Publikum abwechslungsreich, Stammgäste sichtbar, Loge besetzt ================= */
+{ /* 12 Rückenansichten; Nachbarn in derselben und der nächsten Reihe nie gleich, bunte Mischung links wie rechts */
+ const PUB={}, rnd=n=>{ const v=Math.sin(n*78.233+4.1)*43758.5453; return v-Math.floor(v); };
+ const order=[...SAAL_BESETZT].sort((a,b)=>SAAL_SITZE[a].r-SAAL_SITZE[b].r||SAAL_SITZE[a].x-SAAL_SITZE[b].x), cnt={};
+ order.forEach(i=>{ const p=SAAL_SITZE[i], bad=new Set(); order.forEach(j=>{ if(PUB[j]==null) return; const q=SAAL_SITZE[j]; if(Math.abs(q.x-p.x)<(q.r===p.r?46:22)) bad.add(PUB[j].k); });
+  let best=1,bs=1e9; for(let k=1;k<=12;k++){ const s=(cnt[k]||0)*1.2+rnd(i*13+k)+(bad.has(k)?9:0); if(s<bs){ bs=s; best=k; } } cnt[best]=(cnt[best]||0)+1; PUB[i]={k:best,f:rnd(i+77)<0.5}; });
+ window._PUB=PUB;
+ for(let k=1;k<=12;k++) [9,11,13].forEach(w=>img("pub"+k+"@"+w));
+ drawSitzend=function(spr,x,top,sc,clap,now,seed){ const w=sc<0.47?9:sc<0.53?11:13, P=PUB[seed]||{k:seed%12+1}; const sp=img("pub"+P.k+"@"+w); if(!sp.complete||!sp.width) return;
+  const t=now/1000+seed*0.37, hop=clap?(Math.floor(now/130+seed)%2):(Math.floor(t%3.4)>2?1:0), sway=clap?0:Math.round(Math.sin(t*0.7+seed)*0.4), vis=Math.min(sp.height,Math.round(w*0.68));
+  g.save(); g.beginPath(); g.rect(x-14,0,28,top+1); g.clip(); if(ST.flags.dunkel) g.filter="brightness(0.28)"; if(P.f){ g.translate(Math.round(x)*2,0); g.scale(-1,1); }
+  g.drawImage(sp,Math.round(x-sp.width/2)+sway,top+1-vis-hop); g.restore(); };
+ /* Castel, Brun, Rivière, Orlow, Ellery saßen zu tief hinter der Lehne und waren unsichtbar */
+ const lv=a=>{ const want=76*a.sc; let L=SPR_LV[0]; for(const v of SPR_LV) if(Math.abs(v-want)<Math.abs(L-want)) L=v; return L; };
+ const tief=()=>{ if(!saalBesetzt()) return; Object.entries(SAAL_ECHT).forEach(([id,i])=>{ const a=actors[id]; if(!a||a.pose!=="sitb"||a.walking) return; const top=SAAL_SITZE[i].top; a.sc=[0.4,0.42,0.45][SAAL_SITZE[i].r]; const L2=lv(a); a.clip=top+1; a._sy=a.y=top+1-8-2+Math.round(L2*56/76); });
+  [["vautrinL",44],["adlerL",70]].forEach(([id,x])=>{ const a=actors[id]; if(a){ a.x=x; a.y=60; a.sc=40/76; a.clip=48; a.pose="loge"; } }); };
+ const R=ROOMS.vtheater, p0=R.prep, e0=R.enter, q0=R.props; R.prep=function(){ const r=p0&&p0.apply(this,arguments); tief(); return r; }; R.enter=async function(){ tief(); if(e0) await e0.apply(this,arguments); tief(); };
+ R.props=function(now){ const kl=now<SAAL_KLATSCH; Object.keys(SAAL_ECHT).forEach((id,k)=>{ const a=actors[id]; if(a&&a._sy&&a.pose==="sitb"&&!a.walking) a.y=a._sy-(kl?Math.floor(now/130+k)%2:0); }); return q0?q0.apply(this,arguments):[]; };
+}
+/* ================= Villa-Karte als gezeichneter Grundriss (Räume und Türen wie im Spiel) ================= */
+{ /* Raumrechtecke in Spielpunkten: [x0,y0,x1,y1] */
+ const u=(o,b)=>[b[0]*.32,(b[1]-o)*.32,b[2]*.32,(b[3]-o)*.32], G={
+ eg:{o:13,r:{vtheater:[38,86,214,354],theatergang:[214,138,414,242],garderobe:[214,242,324,356],halle:[414,112,574,275],kueche:[574,112,738,275],garage:[738,112,952,277],speise:[320,277,442,466],salon:[442,277,587,413],galerie:[587,277,739,466],bibliothek:[739,277,882,413],arbeitszimmer:[739,413,882,545],wintergarten:[410,466,618,612],auffahrt:[424,34,562,112],_gang:[442,413,587,466]}},
+ og:{o:0,r:{og_vautrin:[30,100,220,334],og_helene:[220,100,392,334],og_gast:[392,100,532,334],og_bad:[532,100,657,334],wkammer:[657,100,778,334],og_dach:[778,100,972,334],og_flur:[30,334,972,456]}},
+ kg:{o:0,r:{probebuehne:[60,112,237,340],kulissenlager:[237,112,415,340],sicherungen:[415,112,564,340],weinkeller:[564,112,741,340],unterbuehne:[741,112,944,340],kellergang:[60,340,944,474]}}};
+ const KR={}; for(const k in G){ KR[k]={}; for(const r in G[k].r) KR[k][r]=u(G[k].o,G[k].r[r]); } window._KR=KR;
+ const TREPPE={eg:[[172,38,"↑"],[222,71,"↑↓"],[118,48,"↓"]],og:[[300,130,"↓ Küche"]],kg:[[34,128,"↑ Küche"],[272,128,"↑ Theatergang"]]};
+ const TAB=[["eg","Erdgeschoss"],["og","Obergeschoss"],["kg","Keller"]], tabR=i=>[8,158+i*13,58,11];
+ const hl=b=>mouse.x>=b[0]&&mouse.x<b[0]+b[2]&&mouse.y>=b[1]&&mouse.y<b[1]+b[3], ZU=[262,184,50,11];
+ const plate=(t,x,y,col,s)=>{ g.font=`${s*S}px Px, monospace`; const w=g.measureText(t).width/S+5; g.fillStyle="rgba(10,7,4,.82)"; g.fillRect(px(x-w/2),px(y-1.5),px(w),px(s+3)); g.strokeStyle="#7a5a26"; g.lineWidth=Math.max(1,S*.35); g.strokeRect(px(x-w/2),px(y-1.5),px(w),px(s+3)); txt(t,x,y,col,"center",s,false); };
+ const btn=(b,t,on)=>{ g.fillStyle=on?"#5a3a12":"rgba(14,10,6,.88)"; g.fillRect(px(b[0]),px(b[1]),px(b[2]),px(b[3])); g.strokeStyle=on||hl(b)?"#e8c44a":"#7a5a26"; g.lineWidth=Math.max(1,S*.4); g.strokeRect(px(b[0]),px(b[1]),px(b[2]),px(b[3])); txt(t,b[0]+b[2]/2,b[1]+2.5,on||hl(b)?"#ffe8a0":"#c8b48a","center",6,false); };
+ ["eg","og","kg"].forEach(k=>{ VKARTE[k].bild="karte_"+k; });
+ drawKarte=function(now){ g.fillStyle="#0a0806"; g.fillRect(0,0,px(W),px(H)); const im=img("karte_"+karteEtage), seen=ST.seen||{}, E=VKARTE[karteEtage].rooms, KE=KR[karteEtage];
+  if(im.complete&&im.width){ g.save(); g.imageSmoothingEnabled=false; g.drawImage(im,0,0,px(W),px(H)); g.restore(); }
+  const da=r=>r==="_gang"?!!(seen.speise||seen.galerie):!!(seen[r]||ST.room===r||(r==="wkammer"&&seen.og_flur));
+  for(const r in KE){ const b=KE[r]; if(!da(r)){ g.fillStyle="rgba(7,6,8,.86)"; g.fillRect(px(b[0]),px(b[1]),px(b[2]-b[0]),px(b[3]-b[1])); } }
+  for(const r in KE){ if(r==="_gang") continue; const b=KE[r], cx=(b[0]+b[2])/2, cur=ST.room===r, w=b[2]-b[0];
+   if(cur){ g.strokeStyle=`rgba(255,220,90,${0.65+0.35*Math.sin(now/300)})`; g.lineWidth=px(1); g.strokeRect(px(b[0]+1),px(b[1]+1),px(w-2),px(b[3]-b[1]-2)); }
+   const y=r==="auffahrt"?b[1]+9:b[3]-b[1]<45?(b[1]+b[3])/2-3:b[1]+(b[3]-b[1])*.56; if(!da(r)){ txt("?",cx,y,"#8a7a5a","center",8,true); continue; }
+   const n=(E[r]||[])[2]||r; g.font=`${6*S}px Px, monospace`; const s=g.measureText(n).width/S+6>w?5:6; plate(n,cx,y,cur?"#ffe068":"#ecdcb0",s); if(cur) txt("● hier",cx,y+9,"#ffe068","center",5,true); }
+  const tr={eg:{0:"halle",1:"kueche",2:"theatergang"},og:{0:"og_flur"},kg:{0:"kellergang",1:"kellergang"}}[karteEtage]; TREPPE[karteEtage].forEach(([x,y,t],i)=>{ if(da(tr[i])) txt(t,x,y,"#9ad0ff","center",6,true); });
+  if(karteEtage==="kg"&&ST.flags.tunnelOffen) txt("Tunnel → Seineufer",(KE.weinkeller[0]+KE.weinkeller[2])/2,28,"#9ae08a","center",6,true);
+  plate("Villa Vautrin, Saint-Cloud",56,5,"#e8c44a",7); TAB.forEach(([k,t],i)=>btn(tabR(i),t,k===karteEtage)); btn(ZU,"Schließen (K)",false); };
+ karteClick=function(){ const i=[0,1,2].find(i=>hl(tabR(i))); if(i!=null){ karteEtage=TAB[i][0]; return; } mode="play"; };
+ const o0=karteOeffnen; karteOeffnen=function(){ ["eg","og","kg"].forEach(k=>img("karte_"+k)); return o0(); };
+}
+NEU.unshift(
+ ["Theater: Publikum und Loge","12 verschiedene Rückenansichten, Stammgäste auf ihren Plätzen, Vautrin und Adler sitzen in der Loge. Jeder zweite Klick: Applaus",async()=>{ window._pubI=!window._pubI; await neuFinale({t:205,p:5,f:{}}); actors.me.x=window._pubI?120:241; if(!window._pubI) applaus(6000); }],
+ ["Theater: Wahnsinnsbild","Der Saal mit geschlossenem Vorhang im Wahn, jetzt scharf",async()=>{ await neuBase(5); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo("vtheater",[241,130],"back"); }],
+ ["Orlow: neue Klatsch-Bilder","Salon: Orlow klatscht im neuen Stil",async()=>{ await neuBase(3); ST.flags.k5=0; await neuGo("salon"); mkActor("orlow",{spr:"orlow",x:190,y:134,face:"front",name:"Orlow",col:"#e0d8c0",noTurn:1}); actors.orlow.clap=true; }],
+ ["Villa-Karte: Grundriss","Neue Karte, alle Räume aufgedeckt. Unten links die Etage wählen (sonst Taste K)",async()=>{ await neuBase(5); ST.seen=ST.seen||{}; for(const k in VKARTE) for(const r in VKARTE[k].rooms) ST.seen[r]=1; await neuGo("halle"); karteOeffnen(); }]);
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
