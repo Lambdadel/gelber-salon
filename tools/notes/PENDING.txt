@@ -158,3 +158,5 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 31.12., 15:50: Max fand die freigestellten Bretter unpassend (wie aufgeklebt). Jetzt von Canva ins Küchenbild gemalt (Vorlage tools/ref/raum/kueche_bretter.png, Ergebnis MAHfTpSdx0o); pr_schluesselbrett/pr_glockenbrett sind seither deckende Ausschnitte mit weichem Rand bei 299,25 und 366,21. Merke: Wandgegenstände nicht freigestellt aufsetzen, sondern in den Raum malen lassen und als Ausschnitt übernehmen.
 
 31.12., 16:00: Traumwesen (Max 15:47): Greifpose schon ab Griffweite+30, Zupacken in Griffweite (traumReich = Breite der Greifpose*Größe*0,7-10, also 66/33/39/50/46 statt 14), Tempo aller Verfolger mal 0,7, kurzer Sprung beim Packen. Albers: Lücken zwischen Arm und Mantel in den Laufbildern (spr_albers@NN, Bilder 0-7) mit Mantelfarbe geschlossen.
+
+31.12., 16:05: Vautrins Anzug war von vorn fast schwarz, von der Seite violett, hinten mit schwarzem Kragenband. Mit tools/vautrin_anzug.py an die Seitenbilder angeglichen (alle Größen, auch die Ring-Pose; Logenbild unverändert, dort färbt das Skript den Sessel mit).
