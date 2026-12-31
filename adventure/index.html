@@ -27,7 +27,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310210"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310224"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -5636,9 +5636,9 @@ function bogenWerte(c){ return [["Verborgenes erkennen",SPOT[c]],["Psychologie",
 function drawBogen(now){ const c=BOGEN_CH, C=CHARS[c]; g.fillStyle="#0e0b08"; g.fillRect(0,0,px(W),px(H));
  g.fillStyle="#d8c8a0"; g.fillRect(px(8),px(6),px(304),px(188)); g.strokeStyle="#6a4a20"; g.lineWidth=S; g.strokeRect(px(10)+S/2,px(8)+S/2,px(300)-S,px(184)-S);
  const sp=img("spr_"+c+"@76"); if(sp.complete&&sp.width){ const fw=Math.round(sp.width/NFR); g.drawImage(sp,10*fw,0,fw,sp.height,px(44-fw/2),px(30),px(fw),px(sp.height)); }
- txt(C.n,48,13,"#3a2410","center",7,false); txt(C.d,48,112,"#5a4020","center",6,false);
- const stNow=(ST&&ST.char===c&&ST.sta!=null)?ST.sta:C.sta; txt("Stabilität "+stNow+" / "+C.sta,44,124,"#7a2a18","center",7,false);
- wrap(C.txt,74,6).slice(0,6).forEach((l,i)=>txt(l,44,138+i*8,"#4a3418","center",6,false));
+ txt(C.n,48,13,"#3a2410","center",7,false); { const dl=(c==="hale"?["Literatur-","wissenschaftler, 46"]:wrap(C.d,72,6)).slice(0,2); dl.forEach((l,i)=>txt(l,44,109+i*7,"#5a4020","center",6,false)); }
+ const stNow=(ST&&ST.char===c&&ST.sta!=null)?ST.sta:C.sta; txt("Stabilität "+stNow+" / "+C.sta,44,127,"#7a2a18","center",7,false);
+ wrap(C.txt,68,6).slice(0,6).forEach((l,i)=>txt(l,44,140+i*8,"#4a3418","center",6,false));
  txt("Fertigkeiten (Erfolgschance in %)",196,12,"#3a2410","center",7,false);
  const L=bogenWerte(c); L.forEach(([n,v],i)=>{ const y=26+i*11; txt(n,92,y,"#3a2410","left",6,false); g.fillStyle="#bca878"; g.fillRect(px(194),px(y+1),px(90),px(6)); g.fillStyle=v>=60?"#4a7a3a":v>=40?"#8a7a2a":"#8a3a22"; g.fillRect(px(194),px(y+1),px(Math.round(90*v/100)),px(6)); txt(String(v),298,y,"#3a2410","center",6,false); });
  txt("Klick: zurück",196,184,"#6a5030","center",6,false); }
@@ -6356,10 +6356,10 @@ function fremdDraw(now){ if(!ST||mode!=="play"||FR.room!==ST.room) return; if(!F
   return _c(right); }; }
 
 /* ================= Raumklang: leise Geräuschkulisse pro Raum (prozedural) ================= */
-const RK_MAP={club:"feuer uhr regen",ashcombe:"uhr regen",auffahrt:"wind",speise:"uhr",halle:"uhr",salon:"feuer",galerie:"wind",bibliothek:"feuer uhr",arbeitszimmer:"uhr",
- wintergarten:"tropfen regen",mouffetard:"strasse",laden:"uhr",hinterzimmer:"uhr",keller:"tropfen",gare:"strasse dampf",quai:"wasser wind",theatergang:"wind",
- unterbuehne:"tropfen",weinkeller:"tropfen",yard:"strasse regen",leichenhalle:"tropfen summen",oxford:"uhr regen",verlag:"uhr strasse",museum:"wind",highgate:"wind",
- kueche:"feuer tropfen",garage:"tropfen",og_flur:"uhr wind",og_vautrin:"wind",og_helene:"uhr",og_gast:"wind",og_bad:"tropfen",og_dach:"wind regen",kellergang:"tropfen",
+const RK_MAP={club:"feuer uhr",ashcombe:"uhr",auffahrt:"wind",speise:"uhr",halle:"uhr",salon:"feuer",galerie:"wind",bibliothek:"feuer uhr",arbeitszimmer:"uhr",
+ wintergarten:"tropfen",mouffetard:"strasse",laden:"uhr",hinterzimmer:"uhr",keller:"tropfen",gare:"strasse dampf",quai:"wasser wind",theatergang:"wind",
+ unterbuehne:"tropfen",weinkeller:"tropfen",yard:"strasse",leichenhalle:"tropfen summen",oxford:"uhr",verlag:"uhr strasse",museum:"wind",highgate:"wind",
+ kueche:"feuer tropfen",garage:"tropfen",og_flur:"uhr wind",og_vautrin:"wind",og_helene:"uhr",og_gast:"wind",og_bad:"tropfen",og_dach:"wind",kellergang:"tropfen",
  probebuehne:"wind",kulissenlager:"wind",sicherungen:"summen",rotonde:"strasse",lutetia:"strasse",prefecture:"uhr strasse",bn:"uhr",charenton:"wind tropfen",
  stcloud:"wind",seineufer:"wasser wind",gaite_zimmer:"uhr"};
 const RK={L:{},timer:null,next:{},uhrT:0,uhrS:0};
@@ -6379,8 +6379,8 @@ function rkLayer(C,k){ if(RK.L[k]) return RK.L[k]; const out=C.createGain(); out
  return RK.L[k]=L; }
 function rkClick(C,t,f,dur,vol,type){ const o=C.createOscillator(), e=C.createGain(); o.type=type||"sine"; o.frequency.setValueAtTime(f,t); e.gain.setValueAtTime(0.0001,t); e.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol),t+0.004); e.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(e); e.connect(C.destination); o.start(t); o.stop(t+dur+0.05); return o; }
 function rkBurst(C,t,f,q,dur,vol){ const n=rkNoise(C), b=C.createBiquadFilter(); b.type="bandpass"; b.frequency.value=f; b.Q.value=q; const e=C.createGain(); e.gain.setValueAtTime(0.0001,t); e.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol),t+0.01); e.gain.exponentialRampToValueAtTime(0.0001,t+dur); n.connect(b); b.connect(e); e.connect(C.destination); n.start(t,Math.random()*2); n.stop(t+dur+0.05); }
-function rkWant(){ if(!ST||!ST.room||(mode!=="play"&&mode!=="cine")) return []; if(typeof summErlaubt==="function"&&ST.room==="zug") return []; const m=RK_MAP[ST.room]; return m?m.split(" "):[]; }
-function rkTick(){ if(!MUS.ctx||MUS.ctx.state!=="running") return; const C=MUS.ctx, t=C.currentTime, want=rkWant(), lv=rkLvl()*(mode==="cine"?0.5:1)*(typeof AMB!=="undefined"&&AMB.on?0.7:1);
+function rkWant(){ if(!ST||!ST.room||mode!=="play") return []; if(typeof summErlaubt==="function"&&ST.room==="zug") return []; const m=RK_MAP[ST.room]; return m?m.split(" "):[]; }
+function rkTick(){ if(!MUS.ctx||MUS.ctx.state!=="running") return; const C=MUS.ctx, t=C.currentTime, want=rkWant(), lv=0.5*rkLvl()*(typeof AMB!=="undefined"&&AMB.on?0.7:1);
  const set=new Set(want); for(const k of want) rkLayer(C,k);
  for(const [k,L] of Object.entries(RK.L)){ const tgt=set.has(k)?L.base*lv:0; L.out.gain.cancelScheduledValues(t); L.out.gain.setTargetAtTime(tgt,t,0.6); }
  if(!lv) return; const due=k=>{ if(!(t>=(RK.next[k]||0))) return false; return true; };
@@ -6555,6 +6555,16 @@ ACT.all["use:abschrift"]=async()=>{ if(!ST.flags._abschriftNochmal){ ST.flags._a
 const LIVREE_SPR={hale:1};
 { const _da=drawActor; drawActor=function(a,id,now){ if(id==="me"&&ST&&ST.flags&&ST.flags.livree&&LIVREE_SPR[ST.char]&&a.spr===ST.char){ const o=a.spr; a.spr=o+"_livree"; try{ return _da(a,id,now); } finally{ a.spr=o; } } return _da(a,id,now); }; }
 Object.keys(MOUTHPOS).forEach(k=>{ if(!MOUTHPOS[k+"_livree"]) MOUTHPOS[k+"_livree"]=MOUTHPOS[k]; });
+
+/* Wegfindung: keine doppelten Wege (erst zum Hotspot, dann vom Skript woanders hin) */
+let RUN_TGT=null, RUN_TALKED=false;
+{ const _r=run; run=async function(v,first,second){ RUN_TGT=second&&second.hot&&second.hot.walk&&!second.hot.exit?second.hot:null; RUN_TALKED=false; try{ return await _r(v,first,second); } finally{ RUN_TGT=null; } }; }
+{ const _s=say; say=async function(...a){ RUN_TALKED=true; return _s(...a); }; const _n=narr; narr=async function(...a){ RUN_TALKED=true; return _n(...a); }; const _c=choose; choose=async function(...a){ RUN_TALKED=true; return _c(...a); }; }
+{ const _w=walkTo; walkTo=async function(x,y,...a){ const t=RUN_TGT, m=actors.me;
+   if(t&&!RUN_TALKED&&m&&!walkPhase){ RUN_TGT=null; const w=t.walk; if(Math.abs(m.x-w[0])<14&&Math.abs(m.y-w[1])<10&&Math.hypot(x-w[0],y-w[1])<260) return true; }
+   return _w(x,y,...a); }; }
+// Leitern: Hotspot-Laufpunkt folgt der Leiter
+{ const H=ROOMS.bibliothek.hot.find(h=>h.id==="leiter"); if(H) Object.defineProperty(H,"walk",{configurable:true,get(){ return [LEITER_STOPS[ST.flags.leiterPos||0]+12,104]; }}); }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
