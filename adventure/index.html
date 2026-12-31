@@ -27,7 +27,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310156"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310209"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -6175,6 +6175,7 @@ const NEU=[
  ["Wahnsinn: Galerie","Galerie bei niedriger Stabilität",async()=>{ await neuBase(4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo("galerie",[300,128],"left"); }],
  ["Wahnsinn: Villa-Räume","Jeder Klick: nächster Villa-Raum bei niedriger Stabilität (dauerhaft verändert)",async()=>{ const L=[["speise","back"],["auffahrt","back"],["vtheater","back"],["arbeitszimmer","back"],["kueche","back"],["garage","back"],["og_flur","back"],["og_vautrin","back"],["og_helene","back"],["og_gast","back"],["og_bad","back"],["og_dach","back"],["kellergang","back"],["probebuehne","back"],["kulissenlager","back"],["sicherungen","back"],["theatergang","back"],["garderobe","back"],["unterbuehne","back"],["weinkeller","back"]]; window._vilI=((window._vilI??-1)+1)%L.length; const [r,f]=L[window._vilI]; await neuBase(5); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo(r,null,f); }],
  ["Wahnsinn: Gedanken der Figur","Stabilität sinkt in Schritten – die gewählte Figur kommentiert Stufe 1, Stufe 2 und das Flackern (Figur oben wählen)",async()=>{ await neuBase(4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.7); await neuGo("salon",null,"back"); busy=true; try{ await sleep(600); await sanity(Math.round(CHARS[NEU_CH].sta*0.1)); await sleep(1500); await sanity(Math.round(CHARS[NEU_CH].sta*0.3)); await sleep(1500); await sanity(1); } finally{ busy=false; } }],
+ ["Livree: Butler & Dienstmädchen","In der Halle mit Livree im Gepäck – Livree benutzen (anziehen/ausziehen), herumlaufen, Dinge benutzen, hinsetzen. Bisher: Hale als Butler",async()=>{ await neuBase(4); ST.flags.k4=1; if(!ST.inv.includes("livree")) ST.inv.push("livree"); ST.flags.livree=1; await neuGo("halle",[160,120]); }],
  ["Bombe: Louis","Unterbühne 23:20 – Louis sitzt neben der Kiste. Neue Posen, viele Gesprächswege, eigener Weg je Figur (Figur oben wählen); mit Mitgliedsbuch + Flachmann",async()=>{ await neuBase(6); ST.flags.k5=1; ST.flags.k6=1; ST.time=200; ST.bombAt=215; ST.flags.bombeBekannt=1; ST.flags.colTrust=1; ST.flags.louisDa=1; ["mitgliedsbuch","flachmann","schere"].forEach(i=>{ if(!ST.inv.includes(i)) ST.inv.push(i); }); await neuGo("unterbuehne",[230,124]); }],
  ["Licht aus: der Souffleur","Sicherungsraum während der Aufführung – Kasten öffnen, Bühnensicherung (2.) ziehen: Souffleur kommt mit Streichholz, sucht, wühlt / packt zu. Mit Livree eine Extra-Option",async()=>{ await neuBase(6); ST.flags.k5=1; ST.flags.k6=1; ST.time=205; ST.flags.livree=1; if(!ST.inv.includes("kerze_an")) ST.inv.push("kerze_an"); await neuGo("sicherungen",[166,118]); }],
  ["Raumklang","Jeder Klick: nächster Raum mit eigener Geräuschkulisse (Feuer, Uhr, Regen, Wind, Tropfen, Straße, Wasser, Summen) – Ton einschalten",async()=>{ const L=["club","halle","salon","wintergarten","mouffetard","keller","quai","sicherungen","og_dach","gare"]; window._rkI=((window._rkI??-1)+1)%L.length; const r=L[window._rkI]; await neuBase(r==="club"?0:r==="mouffetard"||r==="keller"?2:r==="quai"||r==="gare"?1:4); await neuGo(r,null,"back"); musInit(); MUS.ctx.resume&&MUS.ctx.resume(); toastTxt="Raumklang: "+r+" – "+(RK_MAP[r]||""); toastUntil=performance.now()+3000; }],
@@ -6549,6 +6550,11 @@ lichtAus=async function(){ const F=ST.flags; F.dunkel=1; addItem("sicherung"); F
 
 ACT.all["use:abschrift"]=async()=>{ if(!ST.flags._abschriftNochmal){ ST.flags._abschriftNochmal=1; await say(ME(),"Ich lese Henrys Übersetzung noch einmal. „… und wo die schwarzen Sterne aufgehen …“ Ich falte sie schnell wieder zusammen."); await sanity(1); }
  else await say(ME(),"Nein. Einmal noch, und ich höre nicht mehr auf."); };
+
+/* Livree: eigene Figurengrafik (Butler/Dienstmädchen), sobald angezogen */
+const LIVREE_SPR={hale:1};
+{ const _da=drawActor; drawActor=function(a,id,now){ if(id==="me"&&ST&&ST.flags&&ST.flags.livree&&LIVREE_SPR[ST.char]&&a.spr===ST.char){ const o=a.spr; a.spr=o+"_livree"; try{ return _da(a,id,now); } finally{ a.spr=o; } } return _da(a,id,now); }; }
+Object.keys(MOUTHPOS).forEach(k=>{ if(!MOUTHPOS[k+"_livree"]) MOUTHPOS[k+"_livree"]=MOUTHPOS[k]; });
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
