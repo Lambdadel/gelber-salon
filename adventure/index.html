@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612311720"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612311810"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -3102,13 +3102,13 @@ async function lichtAus(){ const F=ST.flags; F.dunkel=1; addItem("sicherung"); F
  if(FIST[ST.char]>=50&&await skill("Faustkampf",FIST[ST.char])){ await narr("Ich ramme ihm den Ellbogen unters Kinn. Er taumelt gegen die Kulissen, und die Wolken begraben ihn."); F.souffleurUnten=1; return; }
  await narr("Er schleudert mich gegen einen Balken. Als ich wieder sehen kann, ist er weg – mit dem Streichholz. Oben schreien sie immer noch."); await sanity(2); delete actors.souffleur;
  F.spielEnde=1; F.manuWeg=1; F.endeTyp=6; await narr("Das Stück ist vorbei. Im Dunkeln. Aber irgendwo da oben trägt jemand ein Buch in gelbem Leinen hinaus."); await fluchtWahl(); }
-async function souffleurkasten(){ const F=ST.flags; F.manuGesehen=1;
- await narr("Ich klettere die Leiter hinauf, drücke die Falltür auf und krieche im Dunkeln an der Bühnenkante entlang. Meine Hand findet Holz, ein Pult – und Leinen.");
+async function souffleurkasten(nochmal){ const F=ST.flags; F.manuGesehen=1;
+ if(!nochmal) await narr("Ich klettere die Leiter hinauf, drücke die Falltür auf und krieche im Dunkeln an der Bühnenkante entlang. Meine Hand findet Holz, ein Pult – und Leinen.");
  const r=await souffleurPuz(); if(!r) { F.manuGesehen=0; return; }
  if(r==="brennen"&&!(F.berichtGen||F.anselmeLicht||ST.inv.includes("rollenheft")||ST.inv.includes("helexemplar")||F.brennVersuch)){ F.brennVersuch=1;
   await narr("Ich halte die Flamme an das Papier. Es kräuselt sich, schwärzt sich – und glättet sich wieder. Die Seiten blättern von selbst um, zu einer Stelle, an der mein Name steht.");
   await narr("Niemand hat mir gesagt, wie man dieses Buch vernichtet. Ich weiß nur, dass es nicht will.");
-  if(!await skill("Willenskraft",45)){ await sanity(roll(2,6)); await narr("Ich lasse das Streichholz fallen. Meine Finger zittern. Noch einmal. Ich muss es noch einmal versuchen."); F.manuGesehen=0; return souffleurkasten(); }
+  if(!await skill("Willenskraft",45)){ await sanity(roll(2,6)); await narr("Ich lasse das Streichholz fallen. Meine Finger zittern. Noch einmal. Ich muss es noch einmal versuchen."); F.manuGesehen=0; return souffleurkasten(1); }
   await narr("Ich zwinge die Flamme zurück auf das Papier und halte sie dort, bis meine Fingerkuppen Blasen werfen."); await sanity(roll(1,3)); }
  if(r==="brennen"){ F.manuBrennt=1; F.spielEnde=1; F.endeTyp=1;
   await narr("Das Papier fängt sofort, als hätte es darauf gewartet. Für einen Moment sehe ich im Feuerschein Worte über die Seiten laufen, die eben noch nicht da waren. Dann ist es nur Asche.");
@@ -3150,11 +3150,11 @@ function sicherungPuz(){ ST.fuse=ST.fuse||[1,1,1,1,1,1]; let showPlan=false, don
    FUSE_X.forEach((x,i)=>{ const hl=Math.abs(mouse.x-x)<12&&mouse.y>48&&mouse.y<98; if(!ST.fuse[i]){ g.fillStyle="#140f0a"; g.fillRect(px(x-12),px(48),px(24),px(48)); g.fillStyle="#3a2c1c"; g.beginPath(); g.arc(px(x),px(72),px(6),0,7); g.fill(); }
     if(hl){ g.strokeStyle="#ffe060"; g.lineWidth=S; g.strokeRect(px(x-13),px(47),px(26),px(50)); } txt(String(i+1),x,103,"#3a2a18","center",7,false); });
    const hk=mouse.x>262&&mouse.x<294&&mouse.y>28&&mouse.y<122; if(hk) txt("Hauptschalter",278,124,"#ffe060","center",7,true);
-   if(ST.inv.includes("sicherungsplan")){ const hl=mouse.y>=182&&mouse.x>=130&&mouse.x<200; txt("Zettel lesen",130,184,hl?"#ffe060":"#9ad0ff","left",8,false); }
+   if(ST.inv.includes("sicherungsplan")){ const hl=mouse.y<17&&mouse.x<80; g.fillStyle="rgba(0,0,0,.6)"; g.fillRect(px(4),px(4),px(72),px(12)); txt("Zettel lesen",40,6,hl?"#ffe060":"#9ad0ff","center",7,false); }
    if(showPlan){ g.fillStyle="rgba(228,216,188,.97)"; g.fillRect(px(18),px(10),px(284),px(112)); const L=["Sicherungen, von links (L. G.):","1. Die Halle bekommt die erste, wie immer.","2. Bühne und Saal nebeneinander, die Bühne links.","3. Das Obergeschoss nicht neben Bühne oder Saal.","4. Garage und Küche sind Nachbarn, die Küche links.","5. Die Garage nicht ganz rechts.","6. Die Küche hat eine höhere Nummer als die Bühne."]; L.forEach((l,i)=>txt(l,26,16+i*14,"#2a1c10","left",7,false)); }
    puzFoot(); if(done&&now-done>1100) closePuz(res); },
   click(x,y){ if(done) return; if(showPlan){ showPlan=false; return; } if(puzBack(x,y)) return;
-   if(y>=182&&x>=130&&x<200&&ST.inv.includes("sicherungsplan")){ showPlan=true; return; }
+   if(y<17&&x<80&&ST.inv.includes("sicherungsplan")){ showPlan=true; return; }
    if(x>262&&x<294&&y>28&&y<122){ sfx("nein"); PUZ.msg="Der Hauptschalter ist mit Draht festgebunden und verplombt. Mit einem Siegel: einer gelben Spirale."; return; }
    const i=FUSE_X.findIndex(fx=>Math.abs(x-fx)<12); if(i<0||y<46||y>100) return;
    if(ST.fuse[i]){ if(!ST.flags.k6){ sfx("nein"); PUZ.msg="Noch läuft nichts. Wenn ich jetzt eine herausdrehe, setzt sie einfach jemand wieder ein."; return; }
@@ -3173,11 +3173,11 @@ function bombePuz(){ ST.cut=ST.cut||[]; let showCard=false, done=0, res=null;
    WIRES.forEach((w,i)=>{ const cut=ST.cut.includes(i), hl=Math.hypot(mouse.x-w.x,mouse.y-w.y)<10;
     if(cut){ g.fillStyle="#120c06"; g.fillRect(px(w.x-4),px(w.y-4),px(8),px(8)); g.fillStyle="#d0a060"; g.fillRect(px(w.x-5),px(w.y-1),px(2),px(2)); g.fillRect(px(w.x+3),px(w.y-1),px(2),px(2)); }
     if(hl&&!cut){ g.strokeStyle="#ffe060"; g.lineWidth=S; g.beginPath(); g.arc(px(w.x),px(w.y),px(9),0,7); g.stroke(); txt(w.c,w.x,w.y+11,"#ffe060","center",7,true); } });
-   if(ST.inv.includes("drahtkarte")){ const hl=mouse.y>=182&&mouse.x>=130&&mouse.x<200; txt("Karte lesen",130,184,hl?"#ffe060":"#9ad0ff","left",8,false); }
+   if(ST.inv.includes("drahtkarte")){ const hl=mouse.y<17&&mouse.x>=244; g.fillStyle="rgba(0,0,0,.6)"; g.fillRect(px(244),px(4),px(72),px(12)); txt("Karte lesen",280,6,hl?"#ffe060":"#9ad0ff","center",7,false); }
    if(showCard){ g.fillStyle="rgba(228,216,188,.97)"; g.fillRect(px(30),px(20),px(260),px(90)); ["Für Louis, falls es abgebrochen werden muss:","Nie zuerst den roten.","Der schwarze kommt immer zuletzt.","Grün vor Gelb.","Rot gleich nach Gelb.","Und dann lauf. – F."].forEach((l,i)=>txt(l,40,28+i*13,"#2a1c10","left",7,false)); }
    puzFoot(); if(done&&now-done>1400) closePuz(res); },
   click(x,y){ if(done) return; if(showCard){ showCard=false; return; } if(puzBack(x,y)) return;
-   if(y>=182&&x>=130&&x<200&&ST.inv.includes("drahtkarte")){ showCard=true; return; }
+   if(y<17&&x>=244&&ST.inv.includes("drahtkarte")){ showCard=true; return; }
    const i=WIRES.findIndex(w=>Math.hypot(x-w.x,y-w.y)<10); if(i<0||ST.cut.includes(i)) return;
    if(!hatSchneide()){ sfx("nein"); PUZ.msg="Mit bloßen Fingern? Die Drähte sind fest verschraubt. Ich brauche etwas Scharfes."; return; }
    const need=ST.cut.length; sfx("klick");
@@ -5162,6 +5162,7 @@ ACT.all["give:castel:bauakte"]=async()=>{ await say("castel","Der Minister sieht
  if(F.flucht==="tunnel"){ if(F.tunnelAussen) pre.push("Am Ende des Tunnels steht das Gitter offen, so wie ich es aufgebrochen habe. Ich stolpere ans Ufer, ins nasse Gras, und atme."); else pre.push("Am Ende des Tunnels: ein verrostetes Gitter. Verschlossen. Ich reiße mir die Hände an Rost und Dornen auf, bis das Schloss endlich nachgibt."); }
  if(F.polizei) pre.push("Am Ende der Auffahrt warten zwei Männer in Zivil. Lavergne hat Wort gehalten. Sie stellen keine Fragen – noch nicht.");
  if(F.riviereAkte) pre.push("Am Montag druckt Le Matin die Bauakte. Minister Castel tritt am Dienstag zurück.");
+ const kr="Der Tunnel ist niedrig und nass. Ich krieche, bis meine Knie bluten, und dann rieche ich den Fluss."; if(F.flucht==="tunnel"&&pre.length&&s.startsWith(kr)){ s=kr+"\n\n"+pre.shift()+s.slice(kr.length); }
  return (pre.length?pre.join("\n\n")+"\n\n":"")+s; }; }
 
 /* ================= Mehr Details: Umgebungsanimationen + zusätzliche Hotspots ================= */
@@ -6498,12 +6499,12 @@ talkLouis=async function(){ const F=ST.flags; if(F.louisWeg) return; if(F.louisH
  const c=ST.char;
  while(true){ const o=[];
   if(!F.lAngst) o.push({t:"Du hast Angst. Ich auch.",k:"angst"});
-  if(!F.lName) o.push({t:"Wie heißt du?",k:"name"});
+  if(!F.lName) o.push({t:kennt("louis")?"Petit Louis. Warum nennen sie dich so?":"Wie heißt du?",k:"name"});
   if(!F.lOben) o.push({t:"Weißt du, wer da oben alles sitzt?",k:"oben"});
   if(has("mitgliedsbuch")&&!F.louisBuch) o.push({t:"(Luciens Mitgliedsbuch zeigen)",k:"buch"});
   if(F.colDone||F.febColette||F.colUnten||F.colTrust) o.push({t:"Colette will nicht, dass du hier stirbst. Geh.",k:"col"});
   const sig={morrow:"(Faustkampf) Gib mir das Messer.",marchand:"(Gesang) Leise „Le Temps des cerises“ singen",albers:"(Medizin) Deine Hand blutet. Lass mich sehen.",ashby:"(Malerei) Ihn im Lampenlicht zeichnen",hale:"(Bibliotheksnutzung) Vom Mai 1871 erzählen – wer damals wirklich starb"}[c];
-  if(sig&&!F["lSig_"+c]) o.push({t:sig,k:"sig"});
+  if(sig&&!F["lSig_"+c]) o.push({t:sig,k:"sig",silent:/^(marchand|ashby|hale)$/.test(c)?1:0});
   if(!F.lLuege) o.push({t:"(Lügen) Die Polizei ist schon im Kellergang!",k:"luege"});
   if(has("flachmann")&&!F.lFlach) o.push({t:"(Flachmann anbieten)",k:"flach"});
   o.push({t:"Schon gut.",k:"bye"});
@@ -6749,7 +6750,7 @@ stufe2=async function(){ const inS=ST.room==="vtheater", uhr=clockTxt();
   if(blind()){ await say(ME(),"Ich ziehe das Tuch über die Augen. Ich höre den See trotzdem."); await sanity(1); }
   else if(!await skillOnce("st2","Stabilität",ST.sta)) await sanity(roll(1,6)); else await sanity(1);
   if(ST.flags.maskeAuf) await say(ME(),"Die Maske ist heiß geworden. Sie will, dass ich hinsehe."); }
- else await narr("Von oben, gedämpft: das Geräusch schwerer Riegel."+(ST.time<=212?" Halb zwölf.":"")+" Dann ein Wind, wo kein Wind sein kann.");
+ else await narr((["unterbuehne","weinkeller","kellergang","sicherungen","probebuehne","kulissenlager"].includes(ST.room)?"Von oben, gedämpft":"Aus dem Theater, gedämpft")+": das Geräusch schwerer Riegel."+(ST.time<=212?" Halb zwölf.":"")+" Dann ein Wind, wo kein Wind sein kann.");
  note(uhr+" – Zweiter Akt. Die Türen sind verriegelt."); };
 stufe3=async function(){ const inS=ST.room==="vtheater", uhr=clockTxt(); grusel();
  if(inS){ if(!blind()){ await playCine("akt3",[{t0:0.6,t1:3.4,text:"Dritter Akt.",y:178,size:8,col:"#e8c44a"},{t0:3.8,t1:7.2,text:"Der Ball der Masken.",y:178,size:8,col:"#e8c44a"}],7.6,"fremd"); }
@@ -8192,6 +8193,8 @@ NEU.unshift(["Carcosa: Ankunft","Neues Kapitel: Wer das Manuskript im Dunkeln li
   window.FUND=FUND; const by={}; FUND.forEach(f=>{ if(f[2]>=0) (by[f[0]]=by[f[0]]||[]).push(f); });
   Object.keys(by).forEach(r=>{ const R=ROOMS[r]; if(!R) return; const q0=R.props; R.props=function(now){ const L=q0?q0.call(this,now)||[]:[]; by[r].forEach(([_,k,x,y,sc,fl,wann])=>{ if(weg(k,fl)||(wann&&!wann())) return; const I=ITEMS[k]; if(!I) return; L.push({y:y+26,f:()=>prop("it_"+(I.icon||k),x,y,{s:sc})}); }); return L; }; });
   NEU.unshift(["Fundstücke im Bild","Jeder Klick: nächster Ort, an dem ein Gegenstand sichtbar liegt und beim Nehmen verschwindet",async()=>{ const L=[["ashcombe",0,[150,120]],["laden",1,[190,125]],["garderobe",6,[190,125]],["rotonde",6,[240,130]],["kueche",4,[170,125]],["arbeitszimmer",4,[160,130]]]; window._fuI=((window._fuI??-1)+1)%L.length; const q=L[window._fuI]; await neuBase(q[1]); const R=ROOMS[q[0]], e=R.enter; R.enter=null; await neuGo(q[0],q[2],"back"); R.enter=e; }]); }
+NEU.unshift(["Bombe: grüner Draht, Karte oben rechts","Unterbühne mit Schere und Karte: Kiste öffnen. Der grüne Draht ist jetzt grün, „Karte lesen“ steht oben rechts",async()=>{ await neuFinale({t:200,p:20,r:"unterbuehne",f:{warn1:1}}); ["schere","drahtkarte","streich"].forEach(k=>{ if(!ST.inv.includes(k)) addItem(k); }); }]);
+NEU.unshift(["Einlass ins Theater ohne Hänger","Kapitel 11 von vorn: Maske nehmen und dabei wild klicken – der Weg in den Saal läuft trotzdem durch, der Vorhang hebt sich",async()=>{ await neuBase(5); ST.flags._k6go=1; ST.time=180; await neuGo("theatergang",[270,104],"front"); await k6Start(); }]);
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }
@@ -8200,6 +8203,8 @@ NEU.unshift(["Carcosa: Ankunft","Neues Kapitel: Wer das Manuskript im Dunkeln li
    ST=JSON.parse(JSON.stringify(G0)); ST.endings=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); if(!ST.endings.includes("carcosa")){ ST.endings.push("carcosa"); localStorage.setItem("gs-adv-endings",JSON.stringify(ST.endings)); }
    ST.char=ch; ST.inv=CHARS[ch].start.filter(k=>k!=="einladung"); ST.sta=CHARS[ch].sta; ST.flags={kennt:{},clubIntro:1,intro:1,k4:1,k5:1}; Object.keys(KENN).forEach(k=>ST.flags.kennt[k]=1); addItem("kinderbild"); mode="play"; await carcosaStart(); };
   carcosaEnde=async function(){ startAt="carcosa"; mode="select"; }; }
+/* Geführte Wege (Zwischenszenen) lassen sich nicht mehr durch einen Klick abbrechen: sonst blieb z. B. der Einlass ins Theater hängen und der Vorhang hob sich nie */
+{ const w9=walkTo; walkTo=function(x,y,...a){ if(walkPhase||busy||mode!=="play") return w9.call(this,x,y,...a); busy=true; const g9=actGen; return Promise.resolve(w9.call(this,x,y,...a)).finally(()=>{ if(actGen===g9) busy=false; }); }; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
