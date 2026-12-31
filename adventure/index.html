@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612311545"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310845"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -7050,6 +7050,8 @@ setInterval(()=>{ try{ sndTick(); }catch(e){} },120);
   const vor=setInterval(()=>{ if(MUS.ctx){ clearInterval(vor); ["fauch","schloss","knarr","bremsen","regen","strasse","fenster"].forEach(sndBuf); } },500); }
 { const z0=zugChartres; zugChartres=async function(){ ZUG_STEHT=true; try{ await z0(); if(ST&&ST.room==="zug") sndOnce("pfiff",0.35); } finally{ ZUG_STEHT=false; } }; }
 
+/* Passanten des Intros sofort laden, sonst fehlt der Herr beim Wechsel zur Rückenansicht kurz */
+["spr_pass_herr@46","spr_pass_herr_up@58","spr_pass_dame@46"].forEach(n=>img(n));
 /* ================= London: der Herr auf der Treppe bleibt gleichmäßig (kein Größensprung, kein Flackern) ================= */
 { const s0=sheetFrameZ; sheetFrameZ=function(spr,s,fr,x,y,flip,sheet){ if(!sheet) return s0(spr,s,fr,x,y,flip,sheet); const im=img(sheet+"@58"); if(!im.complete||!im.width) return; const FW=im.width/4, k=76*s/58, w=FW*k, h=im.height*k;
   g.fillStyle="rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(px(x),px(y),px(7*s),px(1.6),0,0,7); g.fill(); g.save(); g.imageSmoothingEnabled=false; g.drawImage(im,fr*FW,0,FW,im.height,(x-w/2)*S,(y-h+2)*S,w*S,h*S); g.restore(); }; }
@@ -7190,7 +7192,7 @@ NEU.unshift(
  ["Livree: Umziehen und Fragen","Erst in einen leeren Raum gehen, dann umziehen. Danach stellt das Personal Fragen",async()=>{ await neuBase(4); ST.flags.k4=1; ST.flags.livreeGen=1; if(!ST.inv.includes("livree")) addItem("livree"); await neuGo("og_flur",null,"front"); }],
  ["Bühne aus der Nähe","Während der Aufführung „Schau an“ → Bühne: Blick durchs Opernglas, je Akt ein eigenes Bild",async()=>{ TEST=true; for(const a of [1,2,3,4]) await buehneNah(a); mode="neu"; }]);
 /* ================= Filme erst zeigen, wenn ihre Bilder da sind; keine Notzeichnungen mehr ================= */
-const CINE_BILDER={faehre:["cine_meer","cine_sturm","fx_schiff","fx_wellen"],explosion:["cine_explo_saal","cine_explo_villa"],abfahrt:["cine_bahn","fx_zug"],schrei:["cine_schrei"],fremder:["cine_fremder"],akt2:["cine_akt2"],akt3:["cine_akt3"],tor:["cine_tor"],lied:["cine_lied"],loge:["cine_loge"],treppe:["cine_treppe"],chartres2:["cine_chartres","cine_chartres_leer"],ankunft:["cine_ankunft"],vorhang:["cine_vorhang","cine_vorhang_koepfe","cine_vorhang_rahmen","cine_vorhang_stoff"],wagen:["cine_wagen1","cine_wagen2"],chartres:["cine_zug_leer"],london:["cine_london","cine_clubaussen","cine_lesezimmer","cine_brief","cine_ashcombe","cine_buch","cine_carcosa"],zug:["cine_faehre","cine_zug","cine_zug_leer"],buehnenah:["cine_vorhang","cine_akt2","cine_akt3","cine_tor"]};
+const CINE_BILDER={faehre:["cine_meer","cine_sturm","fx_schiff","fx_wellen"],explosion:["cine_explo_saal","cine_explo_villa"],abfahrt:["cine_bahn","fx_zug"],schrei:["cine_schrei"],fremder:["cine_fremder"],akt2:["cine_akt2"],akt3:["cine_akt3"],tor:["cine_tor"],lied:["cine_lied"],loge:["cine_loge"],treppe:["cine_treppe"],chartres2:["cine_chartres","cine_chartres_leer"],ankunft:["cine_ankunft"],vorhang:["cine_vorhang","cine_vorhang_koepfe","cine_vorhang_rahmen","cine_vorhang_stoff"],wagen:["cine_wagen1","cine_wagen2"],chartres:["cine_zug_leer"],london:["spr_pass_herr@46","spr_pass_herr_up@58","spr_pass_dame@46","cine_london","cine_clubaussen","cine_lesezimmer","cine_brief","cine_ashcombe","cine_buch","cine_carcosa"],zug:["cine_faehre","cine_zug","cine_zug_leer"],buehnenah:["cine_vorhang","cine_akt2","cine_akt3","cine_tor"]};
 { const schwarz=()=>{ g.fillStyle="#000"; g.fillRect(0,0,px(W),px(H)); }; drawTrain=schwarz; drawLondon=schwarz; drawLetter=schwarz;
   const dc=drawCine; drawCine=function(now){ const C=cine;
     if(C&&!C._da){ const L=CINE_BILDER[C.kind]||[]; if(C._off==null){ C._off=Math.max(0,now-C.start); C._t0=now; }
