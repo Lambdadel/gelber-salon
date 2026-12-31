@@ -37,7 +37,7 @@ def baue(d,n):
     # neue Bildbreite: Schrittbilder müssen ganz hineinpassen (zu beiden Seiten gleich, Figur bleibt mittig)
     halb=w/2
     for i in range(8):
-        k=ks if i<4 else kv if i<6 else kh; m=mitte(c[i],.12,.3) if n=='junge' and i in(4,5) else mitte(c[i]); halb=max(halb,(max(m,c[i].width-m))*k+1)
+        k=ks if i<4 else kv if i<6 else kh; m=mitte(c[i]); halb=max(halb,(max(m,c[i].width-m))*k+1)
     nw=int(np.ceil(halb))*2; nw=max(nw,w+(w%2)) if nw>w else w; print(n,'Breite',w,'->',nw,'Maße %.3f %.3f %.3f'%(ks,kv,kh))
     for p in glob.glob(f'{G}spr_{n}@*.png'):
         alt=Image.open(p).convert('RGBA'); zw=alt.width//25; f=alt.height/ref.height; nz=round(nw*f); nz+= (nz-zw)%2; bot=[alt.crop((i*zw,0,i*zw+zw,alt.height)).getbbox()[3] for i in(8,10,12)]; o=Image.new('RGBA',(nz*25,alt.height))
@@ -45,11 +45,11 @@ def baue(d,n):
         g=lambda i:hoehe(alt.crop((i*zw,0,i*zw+zw,alt.height)))
         ka,kb,kc=g(8)/c[1].height,g(10)/c[4].height,g(12)/c[6].height
         def setz(q,slot,k,b,hub=0):
-            s=klein(c[q],k); m=mitte(s,.12,.3) if n=='junge' and q in(4,5) else mitte(s); x=round(nz/2-m); x=max(0,min(nz-s.width,x)); y=b-s.height-hub; t=Image.new('RGBA',(nz,alt.height)); t.paste(s,(x,y)); o.paste(t,(slot*nz,0))
+            s=klein(c[q],k); m=mitte(s); x=round(nz/2-m); x=max(0,min(nz-s.width,x)); y=b-s.height-hub; t=Image.new('RGBA',(nz,alt.height)); t.paste(s,(x,y)); o.paste(t,(slot*nz,0))
         for s,q in enumerate((0,0,1,1,2,2,3,3)): setz(q,s,ka,bot[0])
         for s,(q,h) in enumerate(((4,0),(4,1),(4,0),(5,0),(5,1),(5,0))):
             h=h if f>.6 else 0; setz(q,13+s,kb,bot[1],h)
-            if n in('gaertner','lavergne') and q==4: o.paste(o.crop((12*nz,0,13*nz,alt.height)),((19+s)*nz,0))   # Gegenstand wechselt sonst die Hand
+            if n=='lavergne' and q==4: o.paste(o.crop((12*nz,0,13*nz,alt.height)),((19+s)*nz,0))   # Gegenstand wechselt sonst die Hand
             else: setz(q+2,19+s,kc,bot[2],h)
         o.save(p)
 if __name__=='__main__':

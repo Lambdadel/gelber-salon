@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612311045"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612311130"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -1335,7 +1335,7 @@ async function talkSummer(){ const a=actors.summer; if(!a) return; a.face=actors
  else { if(await skillOnce("summerPsy","Psychologie",PSY[ST.char])){ await say(ME(),"Er hat mich die ganze Zeit angesehen. Im Fenster. Er weiß, wo jeder in diesem Zug sitzt."); note("Der summende Mann im Zug weiß, wo jeder sitzt – er sieht alles im Spiegel der Scheibe."); await sanity(1); } else await say(ME(),"Graue Augen. Höflich. Leer wie ein Bahnsteig um vier Uhr früh."); }
  a.face="back"; await narr("Er dreht sich wieder zum Fenster."); zugSumm(true); await narr("Und summt weiter, genau an der Stelle, an der er aufgehört hat."); await say(ME(),line({hale:"Bis Paris sind es noch Stunden. Ich sollte mich setzen, statt ihn anzustarren.",marchand:"Ich setze mich lieber. Wer steht, wird angesehen.",morrow:"Hinsetzen, Jack. Augen zu. Das hat im Graben auch geholfen.",albers:"Ich sollte mich setzen und ein wenig schlafen. Ärztliche Anordnung.",default:"Bis Paris ist es noch weit. Ich sollte mich setzen."})); }
 async function zugSitzen(){ if(ST.flags.chartres) return say(ME(),"Paris ist nicht mehr weit. Ich bleibe lieber stehen.");
- { const L=actors.me.x<160; await walkTo(L?96:208,124); await setzen(L?70:244,126,!L); } await narr("Ich setze mich. Das Summen und das Rattern der Schienen werden eins. Ich schließe die Augen …"); await zugChartres(); }
+ { const L=actors.me.x<160; await walkTo(L?96:208,124); await setzen(L?59:243,119,!L); } await narr("Ich setze mich. Das Summen und das Rattern der Schienen werden eins. Ich schließe die Augen …"); await zugChartres(); }
 async function zugChartres(){ await fadeOut(); ST.flags.chartres=1; sfx("bremsen"); await narr("… ein Ruck. Der Zug steht. Draußen ein Schild im Nebel: CHARTRES."); fade=0; fadeTarget=0;
  const a=actors.summer; if(a){ zugSumm(false); a.pose="hut"; a.poseFlip=false; await say("summer","Der Mann nimmt seinen Hut ab, verbeugt sich vor dem leeren Abteil und geht zur Tür."); a.pose=null; await walkActor("summer",300,124,"right"); delete actors.summer; }
  await narr("Die Tür fällt ins Schloss."); await sleep(300);
@@ -1876,7 +1876,7 @@ function drawCine(now){
  else if(C.kind==="lied"){ if(!pic("cine_lied",0,t*0.3,1.04-Math.min(t,8)*0.004)) drawTrain(t); else { cglow(160,60,90,0.07+0.02*Math.sin(t*0.9),"255,230,180"); for(let i=0;i<18;i++){ const f=(t*0.05+i*0.055)%1; px1((i*47)%320+Math.sin(t*0.6+i)*5,40+f*110,1,1,`rgba(255,235,190,${0.4*Math.sin(f*Math.PI)})`); } } }
  else if(C.kind==="loge"){ if(!pic("cine_loge",t*0.7,t*0.6,1.03+t*0.014)) drawTrain(t); else { const k=0.5+0.5*Math.sin(t*2.1); cglow(80,62,6,0.35*k,"255,225,80"); cglow(92,22,14,0.06+0.04*k,"255,235,190"); } }
  else if(C.kind==="treppe"){ if(!pic("cine_treppe",0,-t*0.8,1.04+t*0.01)) drawTrain(t); else { const k=Math.max(0,Math.sin(t*2.3)); cglow(145,46-t*0.5,6,0.4*k,"255,230,90"); } }
- else if(C.kind==="chartres2"){ if(!pic(t>4.75?"cine_chartres_leer":"cine_chartres",0,0,1.02)) drawTrain(t); else { const bl=Math.max(0,1-Math.abs(t-4.75)/0.16); if(bl>0){ g.fillStyle=`rgba(0,0,0,${bl})`; g.fillRect(0,0,px(W),px(H)); } for(let i=0;i<26;i++){ const k=((t*0.18+i*0.04)%1); px1((i*53)%320,k*200,1,4,"rgba(170,190,220,.30)"); } } }
+ else if(C.kind==="chartres2"){ if(!pic(t>4.75?"cine_chartres_leer":"cine_chartres",0,0,1.02)) drawTrain(t); else { const bl=Math.max(0,1-Math.abs(t-4.75)/0.16); if(bl>0){ g.fillStyle=`rgba(0,0,0,${bl})`; g.fillRect(0,0,px(W),px(H)); } g.save(); g.beginPath(); g.rect(px(32),px(18),px(259),px(148)); g.clip(); drawRain(t,{top:14,bot:166,wind:0.08}); g.restore(); } }
  else if(C.kind==="ankunft"){ if(!pic("cine_ankunft",-t*0.6,0,1.03+t*0.006)) drawTrain(t); else { cglow(180,70,40,0.10+0.04*Math.sin(t*2),"255,210,120"); } }
  else if(C.kind==="vorhang"){ const z=1.06-Math.min(t,6)*0.008; if(!pic("cine_vorhang",0,0,z)) drawTrain(t); else {
    const st=img("cine_vorhang_stoff"), fr=img("cine_vorhang_rahmen"); const up=Math.max(0,Math.min(1,(t-1.0)/3.4)), e=up*up*(3-2*up);
@@ -3261,14 +3261,17 @@ async function duclosRetten(){ const d=actors.duclos, dn=actors.diener; teichWat
 
 /* ---------- Zug: fahrende Landschaft im Fenster, Bahnsteig beim Halt ---------- */
 ROOMS.zug.under=function(now){ const t=now/1000; g.save(); g.beginPath(); const X=101,Y=6,Wd=99,Hd=57; if(g.roundRect) g.roundRect(X,Y,Wd,Hd,6); else g.rect(X,Y,Wd,Hd); g.clip();
- if(!ST.flags.chartres){ const im=img("fx_landschaft"); if(im.complete&&im.width){ const sw=im.width, off=(t*14)%sw; for(let k=-1;k<2;k++) g.drawImage(im,Math.round(X-off+k*sw),Y-1+Math.round(Math.sin(t*9)*0.6)); }
-  drawMoon(X+Wd*0.7,Y+9,3.4,1);
+ if(!ZUG_STEHT){ const im=img("fx_landschaft"); if(im.complete&&im.width){ const sw=im.width, off=(t*14)%sw; for(let k=-1;k<2;k++) g.drawImage(im,Math.round(X-off+k*sw),Y-1+Math.round(Math.sin(t*9)*0.6)); }
   // nahe Telegrafenmasten und Büsche rauschen vorbei
   for(let i=0;i<3;i++){ const px2=X+Wd+20-((t*95+i*70)%(Wd+60)); g.fillStyle="rgba(8,10,16,.85)"; g.fillRect(Math.round(px2),Y+8,2,Hd); g.fillRect(Math.round(px2)-5,Y+12,12,1); }
   for(let i=0;i<5;i++){ const bx=X+Wd+30-((t*60+i*53)%(Wd+80)); g.fillStyle="rgba(6,12,10,.9)"; g.beginPath(); g.ellipse(bx,Y+Hd-2,9+(i%3)*3,6,0,0,7); g.fill(); }
   if(Math.random()<0.004) g.fillStyle="rgba(255,240,200,.08)", g.fillRect(X,Y,Wd,Hd);
- } else { const im=img("fx_bahnsteig"); if(im.complete&&im.width) g.drawImage(im,X,Y-1); g.fillStyle="rgba(170,180,200,.18)"; g.fillRect(X,Y,Wd,Hd); }
+ } else { const im=img("fx_bahnsteig"); if(im.complete&&im.width) g.drawImage(im,X,Y-1); }
+ // Regen nur draußen vor der Scheibe: bei der Fahrt fast waagerecht, beim Halt fast senkrecht
+ { const st=ZUG_STEHT, vx=st?6:95, vy=st?85:60; for(let i=0;i<26;i++){ const v=0.75+(i%5)*0.12, y=Y-4+((i*37.3+t*vy*v)%(Hd+8)), x=X+Wd+8-((i*61.7+t*vx*v)%(Wd+16)); g.fillStyle=`rgba(175,195,225,${0.16+(i%3)*0.07})`; for(let k=0;k<(st?3:4);k++) g.fillRect(Math.round(x+(st?0:k)),Math.round(y-(st?k:k*0.6)),1,1); } }
  g.restore(); };
+// Wer im Abteil sitzt, sitzt zwischen den Lehnen: die vordere Armlehne liegt vor der Figur
+{ const p0=ROOMS.zug.props; ROOMS.zug.props=function(now){ const L=p0?p0.call(this,now):[], m=actors.me; if(m&&m.pose==="sit"){ const im=img("zug"); L.push({y:m.y+0.5,f:()=>{ if(!im.complete) return; const R=m.x>160, k=x=>R?302-x:x; g.save(); g.beginPath(); [[8,78],[40,78],[47,80],[51,84],[51,113],[47,124],[8,120]].forEach(([x,y],i)=>i?g.lineTo(k(x),y):g.moveTo(k(x),y)); g.closePath(); g.clip(); g.drawImage(im,0,0); g.restore(); }}); } return L; }; }
 let MOONC=null; function drawMoon(x,y,r,k){ const R=Math.ceil(r)+2; if(!MOONC||MOONC.r!==R){ MOONC=document.createElement("canvas"); MOONC.r=R; MOONC.width=MOONC.height=R*2; }
  const c=MOONC.getContext("2d"); c.clearRect(0,0,R*2,R*2); c.globalCompositeOperation="source-over"; c.fillStyle="rgba(240,236,200,.95)"; c.beginPath(); c.arc(R,R,r,0,7); c.fill();
  c.globalCompositeOperation="destination-out"; c.beginPath(); c.arc(R+r*0.45,R-r*0.25,r*0.88,0,7); c.fill(); c.globalCompositeOperation="source-over"; g.drawImage(MOONC,Math.round(x-R),Math.round(y-R)); }
@@ -6835,7 +6838,7 @@ GOOD_END.push(8);
  const lc=A["look:cassilda"]; A["look:cassilda"]=()=>finLive()&&(ST.flags.liedStufe||0)>=1?say(ME(),"Eine Königin in verblichenem Brokat. Aber einmal, eben, hat sie geschluckt wie jemand, der seinen Text vergessen hat."):lc(); }
 
 /* ---- Anzeige: Akt und Takte ---- */
-{ const l0=loop; loop=function(now){ l0(now); if(mode!=="play"||!finLive()||!ST.flags.vorhangAuf||dlg||MENU||sayResolve) return; const a=finAkt(); g.save();
+{ const l0=loop; loop=function(now){ l0(now); if(mode!=="play"||!finLive()||!ST.flags.vorhangAuf||dlg||MENU||sayResolve) return; const a=finAkt(); g.save(); if(ST.att) g.translate(px(-32),px(9)); /* Platz für die Aufmerksamkeit in der ersten Zeile */
    txt(AKTE[a],46,3,a>=4?"#ff9a80":"#e8c44a","left",6,true);
    const n=a>=4?3:[0,6,4,2][a], v=a>=4?(ST.schlussT||0):Math.round((ST.play||0)/5)-AKT_VON[a], blink=performance.now()-FIN.beat<900;
    for(let i=0;i<n;i++){ px1(90+i*6,6,4,2,i<v?(blink&&i===v-1?"#fff2b0":"#e8c44a"):"rgba(168,154,128,.4)"); }
@@ -7246,6 +7249,7 @@ NEU.unshift(["Aufführung: alle Gäste im Saal","Jeder Gast sitzt als eigene Fig
 NEU.unshift(["Theater: Aufmerksamkeit voll","Voller Saal. Der letzte Punkt Aufmerksamkeit bringt dich in die erste Reihe, ein Gast rückt nach hinten",async()=>{ await neuBase(6); Object.assign(ST.flags,{k6:1,vorhangAuf:1}); ST.att=AUFM_VOLL-1; await neuGo("vtheater",[241,132],"back"); await sleep(1200); await zusehen(); attention(1,"Die Leibwächter"); }]);
 /* Küche nach 22 Uhr: sagen, dass der Koch gegangen ist, statt ihn stillschweigend verschwinden zu lassen */
 { const R=ROOMS.kueche, e0=R.enter; R.enter=async function(){ if(e0) await e0.apply(this,arguments); const F=ST.flags; if(!actors.koch&&!F.kochFortText&&!((F.kochWegBis||0)>(ST.time||0))&&((ST.time||0)>=120||F.k5)){ F.kochFortText=1; await narr("Die Küche ist leer. Der Koch ist kurz nach zehn gegangen, wie jeden Abend. Seine Schürze hängt am Haken, die Töpfe sind noch warm."); } }; }
+NEU.unshift(["Zug: Sitzen und Halt","Die Figur sitzt zwischen den Lehnen; beim Halt steht Chartres im Nebel vor dem Fenster, der Regen bleibt draußen",async()=>{ await neuBase(1); ST.flags.zugIntro=1; ST.flags.summerTalk=1; await neuGo("zug",[118,134],"right"); await zugSitzen(); }]);
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
