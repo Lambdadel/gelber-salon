@@ -18,7 +18,7 @@ def zellen(a,sp,ze):
     return out
 def baue(d,n,sp,ze,slots):
     c=zellen(frei(f'{d}/{n}_st.jpg',f'{d}/{n}_st.vor.png'),sp,ze);sl=slots.split(',')
-    ste=[c[i] for i,s in enumerate(sl) if s in('seite','vorn','hinten')];H=np.median([x.height for x in ste])
+    ste=[c[i] for i,s in enumerate(sl) if s in('seite','vorn','hinten')];H=np.median([x.height for x in ste or [x for x in c if x is not None and x.height>1.6*x.width]])
     for p in glob.glob(f'{G}spr_{n}@*.png'):
         L=p.split('@')[1][:-4];alt=Image.open(p).convert('RGBA');w=alt.width//25;b=alt.crop((10*w,0,11*w,alt.height)).getbbox();bot=b[3];k=(b[3]-b[1])/H if '--k' not in sys.argv else 0
         def bild(im,W,ht,bo,kf=k):
