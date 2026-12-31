@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701020010"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701020100"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -9287,6 +9287,90 @@ let LIEST_IN=false;
      if(F.liestN===1){ note("Seit ich im Stück gelesen habe, sagen Leute mitten im Satz Zeilen daraus und merken es nicht."); await s0("me","Das stand auf der Seite. Wort für Wort. Und es ist niemandem aufgefallen außer mir."); } } finally{ LIEST_IN=false; } }); }; }
 HINTS.push({id:"liest",t:"Das Stück liest mit",a:()=>liestL()>=1&&((ST.flags.gelbN||0)+(ST.flags.liestN||0))>0,h:["Je mehr du vom Stück gelesen hast, desto öfter liegt etwas Gelbes in den Räumen, und desto öfter sagt jemand eine Zeile daraus.","Beides kostet nichts. Das Gelbe verschwindet, wenn du es ansiehst.","Wer fünfmal hingesehen hat, bekommt einen Bonuswürfel."]});
 NEU.unshift(["Das Stück liest mit: Gelb im Raum, Zeilen im Gespräch","Start im Reform Club mit sechs gelesenen Seiten. Im Raum liegt etwas Gelbes: ansehen, es verschwindet. Mit Pembroke reden: nach einigen Sätzen rutscht ihm eine Zeile des Stücks heraus",async()=>{ await neuBase(0); const F=ST.flags; F.sbl={got:{0:1,1:1,2:1,3:1,4:1,5:1,6:1},read:[0,1,2,3,4,5,6]}; F.frag1=F.frag2=F.frag3=1; F.abGelesen=1; F.liestC=5; if(!ST.inv.includes("stueckseiten")) ST.inv.push("stueckseiten"); await neuGo("club",[160,130],"front"); }]);
+/* ================= Der falsche Gast und das Warnen der Gäste (Max 31.12., „mach weiter“) =================
+   Brun, Rivière und Orlow lassen sich nach dem Diner befragen (drei Fragen), mit einem Beweisstück warnen und zur Rede stellen.
+   Einer der drei ist ausgelost nicht mehr er selbst (ST.flags.fg): Eine seiner Antworten widerspricht dem, was man selbst erlebt hat.
+   Nichts davon sperrt etwas: Wer niemanden warnt und niemanden entlarvt, spielt wie bisher, nur mit einer Probe mehr am Souffleurkasten. */
+const FG_G={
+ brun:{n:"Anatole Brun",er:"er",sein:"seinem",done:"brunDone",ev:["ehering","tagebuch","helbrief"],
+  a:["„Seit dem Winter. Vautrin hat drei Bilder gekauft und keins aufgehängt. Seine Frau habe ich nie gesehen. Die war da schon tot, sagt man.“","„Der Fasan war zäh, der Burgunder gut. Ich habe die leeren Stühle gezeichnet, statt zu essen. Acht Stück.“","„Bei einer Probe. Einmal. Das reicht für ein Leben.“"],
+  l:["… Sie hätten Madame Vautrin nie gesehen.","… Sie hätten beim Diner acht leere Stühle gezeichnet.","… Sie seien bei einer Probe gewesen."],
+  nein:"„Ich bin Maler. Zeigen Sie mir etwas, das ich sehen kann. Etwas aus dem Wasser, meinetwegen, oder etwas in ihrer Schrift.“",
+  ja:["Er sieht lange hin. Dann stellt er das Glas ab, zum ersten Mal an diesem Abend.","„Ich habe es gewusst, seit der Probe. Ich wollte nur, dass es mir jemand zeigt.“","„Ich gehe zu Fuß. Bis Paris bin ich nüchtern.“"],
+  nach:"Anatole Brun ist in jener Nacht zu Fuß nach Paris gegangen. Er malt wieder. Türme kommen in seinen Bildern nicht mehr vor."},
+ riviere:{n:"Marthe Rivière",er:"sie",sein:"ihrem",done:"riviereDone",ev:["telegramm","probenplan","sicherungsplan","durchreibung"],
+  a:["„Gar nicht. Ich kenne seine Bauakten besser als ihn. Madame Vautrin ist vor drei Jahren ertrunken, mehr steht in keinem Archiv.“","„Austern, Fasan, ein Burgunder wie Tinte. Und acht Gedecke, vor denen niemand saß. Das schreibe ich auf, nicht das Menü.“","„Nein. Das Theater ist neu, und die Presse war zur Baustelle nicht zugelassen.“"],
+  l:["… Madame Vautrin sei vor drei Jahren ertrunken.","… es habe Austern und Fasan gegeben, und acht Gedecke seien leer geblieben.","… die Presse sei zur Baustelle nicht zugelassen gewesen."],
+  nein:"„Haben Sie etwas Schriftliches? Ein Telegramm, einen Plan, irgendein Papier aus diesem Haus. Ein Gefühl kann ich nicht drucken.“",
+  ja:["Sie liest es zweimal und schreibt nichts mit. Das ist bei ihr kein gutes Zeichen.","„Das ist keine Aufführung. Das ist eine Anordnung.“ Sie klappt den Block zu.","„Ich bin eine schlechte Zeugin, wenn ich tot bin. Ich nehme den Wagen von Le Matin. Kommen Sie nach, wenn Sie können.“"],
+  nach:"Marthe Rivière saß um Mitternacht in einem Wagen nach Paris. Sie hat nie aufgehört, nach diesem Abend zu fragen."},
+ orlow:{n:"Fürst Orlow",er:"er",sein:"seinem",done:"orlowDone",ev:["totenschein","helbrief","tagebuch"],
+  a:["„Seit einundzwanzig. Ich habe ihm Ikonen verkauft. Madame Vautrin hat mir damals Tee gemacht, mit eigener Hand. Ein Jahr später war sie tot.“","„Ich esse abends wenig. Eine Auster, ein Schluck von dem schwarzen Burgunder. Der Fasan war für jüngere Zähne.“","„Nein. In Petersburg hatten wir bessere Theater. Und sicherere.“"],
+  l:["… Madame Vautrin habe Ihnen 1921 Tee gemacht.","… Sie hätten nur eine Auster gegessen und den Fasan stehen lassen.","… Sie seien nie in diesem Theater gewesen."],
+  nein:"„Ein Dokument, bitte. Mit Stempel, oder von ihrer Hand. Ich bin Russe. Ich habe gelernt, nur Papieren zu glauben und auch denen nur halb.“",
+  ja:["Er liest mit dem Finger, Zeile für Zeile, wie man in einer fremden Sprache liest.","„So war es in Petersburg auch. Erst lädt man ein. Dann schließt man die Türen.“","„Mein Chauffeur wartet am Tor. Ich bin zu alt, um zweimal zu spät zu gehen.“ Er verbeugt sich, tief."],
+  nach:"Fürst Orlow ließ seinen Chauffeur wenden, ehe der Vorhang aufging. Er zündet seither jeden Oktober eine Kerze an, für alle, die geblieben sind."}};
+const FG_Q=["Seit wann kennen Sie die Vautrins?","Wie fanden Sie das Diner?","Waren Sie schon einmal in diesem Theater?"];
+const FG_FA=["„Oh, seit Jahren. Madame Vautrin hat mich im Frühjahr selbst eingeladen. Eine bezaubernde Gastgeberin. Sie hat den ganzen Abend für uns gesungen.“","„Vorzüglich. Der Karpfen besonders. Und wie schön, dass die Schauspieler mit uns gegessen haben. Alle acht Stühle besetzt.“"];
+const FG_FL=["… Madame Vautrin habe Sie im Frühjahr selbst eingeladen.","… es habe Karpfen gegeben, und die Schauspieler hätten mitgegessen."];
+const FG_WID=["Madame Vautrin ist seit drei Jahren tot. Niemand hat im Frühjahr für Sie gesungen.","Es gab Austern und Fasan. Und die acht Stühle waren leer, den ganzen Abend."];
+function fgF(){ const F=ST.flags; if(!F.fg){ const k=Object.keys(FG_G); F.fg=k[Math.floor(Math.random()*k.length)]; F.fgQ=Math.random()<0.5?0:1; } F.fgA=F.fgA||{}; F.gewarnt=F.gewarnt||{}; return F; }
+function fgWegSet(){ const F=ST&&ST.flags; if(!F) return []; const a=Object.keys(F.gewarnt||{}); if(F.fgWeg&&F.fg) a.push(F.fg); return a; }
+{ const k0=k6Filter; k6Filter=function(){ k0(); try{ fgWegSet().forEach(g=>{ delete actors[g]; }); }catch(_){ } }; }
+async function fgGeh(g){ const a=actors[g]; if(a){ try{ await Promise.race([walkActor(g,a.x<160?4:316,Math.min(142,a.y+6),a.x<160?"left":"right"),sleep(2600)]); }catch(_){ } delete actors[g]; } }
+async function fgFrage(g,q){ const F=fgF(), G=FG_G[g]; F.fgA[g]=F.fgA[g]||[]; if(!F.fgA[g].includes(q)) F.fgA[g].push(q);
+ const falsch=F.fg===g&&F.fgQ===q; await say(g,falsch?FG_FA[q]:G.a[q]);
+ if(F.fg===g&&q===2&&!falsch) await narr("Dabei lächelt "+G.er+", als hätte "+G.er+" die Frage schon einmal gehört."); await tick(1); }
+async function fgWarnen(g){ const F=fgF(), G=FG_G[g]; await say(ME(),"Gehen Sie, bevor der Vorhang aufgeht. Was heute gespielt wird, ist kein Stück.");
+ const it=G.ev.find(x=>ST.inv.includes(x)); if(!it){ F.fgNein=F.fgNein||{}; F.fgNein[g]=1; return say(g,G.nein); }
+ await narr("Ich zeige: "+ITEMS[it].n+".");
+ if(F.fg===g){ await say(g,"„Wie aufmerksam von Ihnen. Ich werde es Monsieur Vautrin ausrichten. Er weiß gern, wer in seinem Haus liest.“"); await narr("Ich bekomme es zurück. Angesehen wurde es nicht.");
+  if(!F.fgVerraten){ F.fgVerraten=1; attention(1,"Vautrin weiß Bescheid"); } F.fgKlar=1; note("Ich habe "+G.n+" gewarnt. Die Antwort: „Ich werde es Monsieur Vautrin ausrichten.“ So antwortet kein Gast."); return say(ME(),"Das war nicht die Antwort eines Gastes. Das war die Antwort von jemandem, der zum Haus gehört."); }
+ await narr(G.ja[0]); await say(g,G.ja[1]); await say(g,G.ja[2]); await fgGeh(g); F.gewarnt[g]=1; sfx("ok");
+ note(G.n+" hat die Villa vor der Aufführung verlassen. Ein Platz im Theater bleibt leer."); toastTxt=bwGib(1,"Jemanden gewarnt"); toastUntil=performance.now()+2600; await tick(2); }
+async function fgStellen(g){ const F=fgF(), G=FG_G[g], as=(F.fgA[g]||[]).slice().sort();
+ const o=as.map(q=>({t:"Sie sagten, "+((F.fg===g&&F.fgQ===q)?FG_FL[q]:G.l[q]).replace(/^… /,""),k:"q"+q}));
+ if(F.fg===g&&F.fgKlar&&!as.includes(F.fgQ)) o.push({t:"Sie richten Vautrin aus, was man Ihnen anvertraut. Wer sind Sie?",k:"klar"}); o.push({t:"(Nichts. Verzeihung.)",k:"x",silent:1});
+ const k=await choose(o); if(k==="x") return;
+ if(F.fg===g&&(k==="klar"||k==="q"+F.fgQ)){ if(k!=="klar") await say(ME(),FG_WID[F.fgQ]); grusel();
+  await narr(G.n+" lächelt weiter. Das Lächeln bleibt, während das Gesicht darum glatt wird, bleich und ohne Poren, wie Wachs, das auskühlt.");
+  await say(g,"„Sie zählen gut. Er hat gesagt, Sie würden zählen.“"); await say(g,"„Im Saal ist ein Platz für Sie. Es ist der einzige, der heute nicht leer bleiben darf.“");
+  await narr("Ich blinzle. Wo "+G.er+" stand, steht niemand. Niemand im Raum dreht sich um. Niemand vermisst jemanden."); delete actors[g]; F.fgWeg=1; sfx("ok");
+  note("Der falsche Gast: Wer sich "+G.n+" nannte, war es nicht. Die Einladung hat der echte Gast vielleicht nie geöffnet. Vautrin hat jetzt ein Paar Augen weniger im Haus.");
+  erkenntnis("falscherGast"); toastTxt=bwGib(2,"Den falschen Gast gestellt"); toastUntil=performance.now()+2600; await say(ME(),"Einer weniger, der mich im Dunkeln aufhält. Und einer mehr, an den ich heute Nacht nicht denken darf."); return tick(3); }
+ await say(g,F.fg===g?"„Gewiss. Und es stimmt ja auch.“ Das Lächeln rührt sich nicht.":"„Ja. Und? Es stimmt.“"); await say(ME(),"Es stimmt. Das war nicht der Fehler, falls es einen gibt."); }
+async function fgMenu(g){ const F=fgF(), G=FG_G[g];
+ if(!F.fgIntro){ F.fgIntro=1; await say(ME(),"Seit dem Diner sehe ich die Gäste anders an. Einer hat vorhin über einen Witz gelacht, bevor er zu Ende war."); }
+ for(;;){ const as=F.fgA[g]||[], o=[]; FG_Q.forEach((q,i)=>{ if(!as.includes(i)) o.push({t:q,k:"f"+i}); });
+  o.push({t:"(Warnen) Gehen Sie, bevor der Vorhang aufgeht.",k:"w",silent:1,keep:1}); if(as.length||(F.fg===g&&F.fgKlar)) o.push({t:"(Zur Rede stellen) Etwas an dem, was Sie sagten, stimmt nicht.",k:"s",silent:1,keep:1}); o.push({t:"Verzeihung, nichts weiter.",k:"x",keep:1});
+  const k=await choose(o); if(k==="x") return;
+  if(k==="w"){ await fgWarnen(g); if(!actors[g]) return; continue; }
+  if(k==="s"){ await fgStellen(g); if(!actors[g]) return; continue; }
+  await fgFrage(g,+k.slice(1)); } }
+Object.assign(ERK,{falscherGast:"Den falschen Gast zur Rede gestellt"});
+Object.keys(ACT).forEach(r=>{ if(r==="rotonde"||r==="all"||r==="vtheater") return; Object.keys(FG_G).forEach(g=>{ const key="talk:"+g, t0=ACT[r][key], G=FG_G[g]; if(!t0) return;
+  ACT[r][key]=async function(){ const F=ST.flags; if(!VILLA()||!F.dinerEnde||F.k6||!actors[g]||(g==="orlow"&&ST.inv.includes("ikone"))) return t0.apply(this,arguments);
+   if(!F[G.done]) return t0.apply(this,arguments); return fgMenu(g); };
+  G.ev.forEach(it=>{ [["give",g,it],["use",g,it],["use",it,g]].forEach(a=>{ const kk=a.join(":"); if(!ACT[r][kk]&&!ACT.all[kk]) ACT[r][kk]=async function(){ const F=ST.flags; if(!VILLA()||!F.dinerEnde||F.k6) return say(g,"„Später vielleicht.“"); return fgWarnen(g); }; }); }); }); });
+/* Rivière bleibt nach dem Diner in der Halle erreichbar (vorher war sie bis zur Aufführung nirgends) */
+{ const R=ROOMS.halle, p0=R.prep; R.prep=function(){ if(p0) p0.apply(this,arguments); const F=ST.flags; if(F.k4&&F.dinerEnde&&!F.k6&&!actors.riviere&&!(F.gewarnt&&F.gewarnt.riviere)&&!(F.fgWeg&&F.fg==="riviere")) mkActor("riviere",{spr:"riviere",x:400,y:126,face:"left",name:"Marthe Rivière",col:"#a8e0a0"}); };
+  ACT.halle["look:riviere"]=(l0=>function(){ const F=ST.flags; if(F.k4&&F.dinerEnde) return say(ME(),"Die Journalistin steht neben der Standuhr und schreibt im Stehen. Sie hat den Mantel schon über dem Arm, geht aber nicht."); return l0&&l0.apply(this,arguments); })(ACT.halle["look:riviere"]); }
+/* Schluss: Wer nicht gestellt wurde, sitzt im Dunkeln auf der Leiter zum Souffleurkasten */
+{ const s0=souffleurkasten; souffleurkasten=async function(nochmal){ const F=ST.flags;
+   if(F.fg&&!F.fgWeg&&!F.fgEnd&&!(F.gewarnt&&F.gewarnt[F.fg])){ F.fgEnd=1; const G=FG_G[F.fg]; grusel();
+    await narr("Auf der obersten Sprosse sitzt jemand im Dunkeln. "+G.n+", "+(F.fg==="riviere"?"im grünen Abendkleid":"im Frack")+", die Hände im Schoß. Wo das Gesicht war, ist eine glatte, bleiche Fläche.");
+    await say(F.fg,"„Ihr Platz ist im Saal. Er hat ihn eigens freigehalten.“");
+    if(await skill("Stabilität",ST.sta)) await narr("Ich sage den Namen, den es trägt, und dass es ihn gestohlen hat. Es rückt zur Seite, höflich, wie ein Platzanweiser.");
+    else await sanity(F.fgVerraten?4:3,"Ich steige an ihm vorbei. Es fasst nach meinem Knöchel, sanft, und lässt erst los, als ich nicht mehr weiß, wie ich heiße."); }
+   return s0.apply(this,arguments); }; }
+{ const r0=reiseNachsatz; reiseNachsatz=function(n){ const a=r0(n), F=(ST&&ST.flags)||{}; const i=a.length&&/Manuskript, das sich im Dunkeln/.test(a[a.length-1])?a.length-1:a.length, z=[];
+   Object.keys(F.gewarnt||{}).forEach(g=>{ if(FG_G[g]) z.push(g==="riviere"&&F.riviereAkte?"Marthe Rivière saß um Mitternacht in einem Wagen nach Paris. Am Montag stand Castels Name auf Seite eins des Matin.":FG_G[g].nach); });
+   if(F.fg&&FG_G[F.fg]){ const G=FG_G[F.fg]; if(F.fgWeg) z.push("Die Einladung an "+G.n+" fand man Wochen später ungeöffnet in "+G.sein+" Briefkasten. Wer an jenem Abend unter diesem Namen im Salon stand, hat niemand gefragt. Du weißt es.");
+    else if(F.fgEnd||F.fgA) z.push("Von "+G.n+" hat seit jenem Abend niemand mehr gehört. Auf der Gästeliste steht der Name zweimal."); }
+   a.splice(i,0,...z); return a; }; }
+HINTS.push({id:"fgast",t:"Die Gäste",a:()=>VILLA()&&ST.flags.dinerEnde&&!ST.flags.k6&&!ST.flags.fgWeg,h:["Wer mit Brun, Rivière oder Orlow schon gesprochen hat, kann sie nach dem Diner noch einmal ansprechen: drei Fragen, warnen, zur Rede stellen.","Einer der drei sagt etwas, das nicht stimmen kann, über Madame Vautrin oder über das Diner. Stell ihn mit genau diesem Satz zur Rede.","Warnen braucht ein Beweisstück: Brun den Ehering, das Tagebuch oder Hélènes Brief, Rivière Telegramm, Probenplan, Sicherungsplan oder Durchreibung, Orlow Totenschein, Brief oder Tagebuch."]});
+NEU.unshift(["Der falsche Gast und das Warnen","Wintergarten nach dem Diner, mit Ehering. Brun ansprechen: drei Fragen, warnen, zur Rede stellen. In diesem Testfeld ist Brun der falsche Gast; die Antwort über Madame Vautrin kann nicht stimmen",async()=>{ await neuBase(4); const F=ST.flags; F.brunDone=F.riviereDone=F.orlowDone=1; F.dinerEnde=1; F.fg="brun"; F.fgQ=0; ["ehering","telegramm","totenschein"].forEach(x=>{ if(!ST.inv.includes(x)) ST.inv.push(x); }); await neuGo("wintergarten",[200,128],"right"); }]);
+NEU.unshift(["Gäste warnen: ein echter Gast geht","Wie oben, aber Rivière ist die Falsche. Brun mit dem Ehering warnen: Er geht, sein Platz im Theater bleibt leer",async()=>{ await neuBase(4); const F=ST.flags; F.brunDone=F.riviereDone=F.orlowDone=1; F.dinerEnde=1; F.fg="riviere"; F.fgQ=1; ["ehering","telegramm","totenschein"].forEach(x=>{ if(!ST.inv.includes(x)) ST.inv.push(x); }); await neuGo("wintergarten",[200,128],"right"); }]);
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }
