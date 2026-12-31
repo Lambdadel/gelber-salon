@@ -27,7 +27,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310224"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310230"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -6176,6 +6176,7 @@ const NEU=[
  ["Wahnsinn: Villa-Räume","Jeder Klick: nächster Villa-Raum bei niedriger Stabilität (dauerhaft verändert)",async()=>{ const L=[["speise","back"],["auffahrt","back"],["vtheater","back"],["arbeitszimmer","back"],["kueche","back"],["garage","back"],["og_flur","back"],["og_vautrin","back"],["og_helene","back"],["og_gast","back"],["og_bad","back"],["og_dach","back"],["kellergang","back"],["probebuehne","back"],["kulissenlager","back"],["sicherungen","back"],["theatergang","back"],["garderobe","back"],["unterbuehne","back"],["weinkeller","back"]]; window._vilI=((window._vilI??-1)+1)%L.length; const [r,f]=L[window._vilI]; await neuBase(5); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo(r,null,f); }],
  ["Wahnsinn: Gedanken der Figur","Stabilität sinkt in Schritten – die gewählte Figur kommentiert Stufe 1, Stufe 2 und das Flackern (Figur oben wählen)",async()=>{ await neuBase(4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.7); await neuGo("salon",null,"back"); busy=true; try{ await sleep(600); await sanity(Math.round(CHARS[NEU_CH].sta*0.1)); await sleep(1500); await sanity(Math.round(CHARS[NEU_CH].sta*0.3)); await sleep(1500); await sanity(1); } finally{ busy=false; } }],
  ["Livree: Butler & Dienstmädchen","In der Halle mit Livree im Gepäck – Livree benutzen (anziehen/ausziehen), herumlaufen, Dinge benutzen, hinsetzen. Bisher: Hale als Butler",async()=>{ await neuBase(4); ST.flags.k4=1; if(!ST.inv.includes("livree")) ST.inv.push("livree"); ST.flags.livree=1; await neuGo("halle",[160,120]); }],
+ ["Galerie: das Tuch","Galerie mit verhängter Staffelei – Tuch benutzen/ziehen: Tuch rutscht herunter, Bild darunter, Haufen davor",async()=>{ await neuBase(4); ST.flags.k4=1; await neuGo("galerie",[300,130]); }],
  ["Bombe: Louis","Unterbühne 23:20 – Louis sitzt neben der Kiste. Neue Posen, viele Gesprächswege, eigener Weg je Figur (Figur oben wählen); mit Mitgliedsbuch + Flachmann",async()=>{ await neuBase(6); ST.flags.k5=1; ST.flags.k6=1; ST.time=200; ST.bombAt=215; ST.flags.bombeBekannt=1; ST.flags.colTrust=1; ST.flags.louisDa=1; ["mitgliedsbuch","flachmann","schere"].forEach(i=>{ if(!ST.inv.includes(i)) ST.inv.push(i); }); await neuGo("unterbuehne",[230,124]); }],
  ["Licht aus: der Souffleur","Sicherungsraum während der Aufführung – Kasten öffnen, Bühnensicherung (2.) ziehen: Souffleur kommt mit Streichholz, sucht, wühlt / packt zu. Mit Livree eine Extra-Option",async()=>{ await neuBase(6); ST.flags.k5=1; ST.flags.k6=1; ST.time=205; ST.flags.livree=1; if(!ST.inv.includes("kerze_an")) ST.inv.push("kerze_an"); await neuGo("sicherungen",[166,118]); }],
  ["Raumklang","Jeder Klick: nächster Raum mit eigener Geräuschkulisse (Feuer, Uhr, Regen, Wind, Tropfen, Straße, Wasser, Summen) – Ton einschalten",async()=>{ const L=["club","halle","salon","wintergarten","mouffetard","keller","quai","sicherungen","og_dach","gare"]; window._rkI=((window._rkI??-1)+1)%L.length; const r=L[window._rkI]; await neuBase(r==="club"?0:r==="mouffetard"||r==="keller"?2:r==="quai"||r==="gare"?1:4); await neuGo(r,null,"back"); musInit(); MUS.ctx.resume&&MUS.ctx.resume(); toastTxt="Raumklang: "+r+" – "+(RK_MAP[r]||""); toastUntil=performance.now()+3000; }],
@@ -6565,6 +6566,16 @@ let RUN_TGT=null, RUN_TALKED=false;
    return _w(x,y,...a); }; }
 // Leitern: Hotspot-Laufpunkt folgt der Leiter
 { const H=ROOMS.bibliothek.hot.find(h=>h.id==="leiter"); if(H) Object.defineProperty(H,"walk",{configurable:true,get(){ return [LEITER_STOPS[ST.flags.leiterPos||0]+12,104]; }}); }
+
+/* Galerie: Tuch rutscht sichtbar von der Staffelei und bleibt als Haufen davor liegen (Canva-Grafiken) */
+{ const R=ROOMS.galerie; R.under=function(){};
+  const T=R.sprites.find(o=>o.id==="tuch"); const TT=()=>Math.min(1,(performance.now()-(RT.tuchT||0))/900);
+  if(T){ Object.defineProperty(T,"img",{configurable:true,get(){ return (ST.flags.f6||ST.flags._tuch)?"pl_galerie_tuch_offen":"pl_galerie_tuch"; }});
+    R.sprites.push({id:"tuchfall",img:"ob_tuch_fall",x:T.x,y:T.y,base:T.base+0.5,when:()=>ST.flags._tuch===1,anim:()=>{ const t=TT(); return {dy:Math.round(t*t*44),alpha:t<0.8?1:Math.max(0,(1-t)/0.2)}; }});
+    R.sprites.push({id:"tuchhaufen",img:"ob_tuch_haufen",x:T.x+2,y:T.base-10,base:T.base+1,when:()=>ST.flags.f6||ST.flags._tuch===1,anim:()=>({alpha:ST.flags.f6?1:Math.max(0,(TT()-0.7)/0.3)})}); } }
+tuchZiehen=async function(){ await walkTo(318,130); setFace("me","right"); const m=actors.me; m.act={k:0}; await sleep(380);
+ sfx("knarr"); RT.tuchT=performance.now(); ST.flags._tuch=1; m.act=null; await sleep(950); ST.flags._tuch=0; ST.flags.f6=1; sfx("klack");
+ await narr("Ich greife in den schweren Stoff und ziehe. Das schwarze Tuch rutscht von der Staffelei und sackt zu einem Haufen auf dem Parkett zusammen."); };
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
