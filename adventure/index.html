@@ -27,7 +27,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310331"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310412"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -387,7 +387,7 @@ Object.assign(ITEMS,{
 const SPOT={hale:45,marchand:40,morrow:50,albers:45,ashby:55};
 const SNEAK={hale:20,marchand:35,morrow:45,albers:25,ashby:30};
 const PSY={hale:35,marchand:50,morrow:30,albers:60,ashby:40};
-function clockTxt(){ const t=ST.time||0, h=20+Math.floor(t/60), m=t%60; return h+":"+String(m).padStart(2,"0"); }
+function clockTxt(){ const t=ST.time||0, h=(20+Math.floor(t/60))%24, m=t%60; return h+":"+String(m).padStart(2,"0"); }
 async function tick(min){ if(ST.time==null) return; ST._ticked=1; const before=ST.time; ST.time=Math.min(ST.tmax||60,ST.time+min);
  if(before<45&&ST.time>=45&&ST.room==="halle") await adlerKommt();
  if(ST.time>=60&&!ST.flags.gong){ ST.flags.gong=1; await gong(); }
@@ -1494,7 +1494,7 @@ function endScreen(o){ return new Promise(r=>{ ambStop(); musPlay("titel"); endi
 
 /* ---------------- Spiel starten ---------------- */
 let startAt="prolog";
-const CHAPS=[["prolog","Kapitel 1 · London","Reform Club, Ashcombes Wohnung, Scotland Yard, Oxford"],["zug","Kapitel 2 · Die Überfahrt","Fähre und Nachtzug nach Paris"],["paris","Kapitel 3 · Paris","Le Chat Noir, Rue Mouffetard, die Spur nach Saint-Cloud"],["k1","Kapitel 4 · Die Auffahrt","Ankunft an der Villa Vautrin"],["k2","Kapitel 5 · Der Empfang","Eingangshalle und Salon, 20:00 Uhr"],["k3","Kapitel 6 · Das Diner","Speisesaal, 21:00 Uhr"],["k4","Kapitel 7 · Die Villa erkunden","Galerie, Bibliothek, Arbeitszimmer, Wintergarten · 21:45"],["k5","Kapitel 8 · Der Wintergarten","Duclos im Teich, Garderobe, Unterbühne · 22:40"],["k6","Kapitel 9 · Die Aufführung","Das Theater, 23:00 Uhr – bis Mitternacht"]];
+const CHAPS=[["prolog","Kapitel 1 · London","Reform Club, Ashcombes Wohnung, Scotland Yard, Oxford"],["zug","Kapitel 2 · Die Überfahrt","Fähre und Nachtzug nach Paris"],["paris","Kapitel 3 · Paris","Le Chat Noir, Rue Mouffetard, die Spur nach Saint-Cloud"],["k1","Kapitel 4 · Die Auffahrt","Ankunft an der Villa Vautrin"],["k2","Kapitel 5 · Der Empfang","Eingangshalle und Salon, 20:00 Uhr"],["k3","Kapitel 6 · Das Diner","Speisesaal, 21:00 Uhr"],["k4","Kapitel 7 · Die Villa erkunden","Galerie, Bibliothek, Arbeitszimmer, Wintergarten · 21:45"],["k5","Kapitel 8 · Der Wintergarten","Duclos im Teich, Garderobe, Unterbühne · 22:40"],["k6","Kapitel 9 · Die Aufführung","Das Theater, 23:00 Uhr – bis Viertel nach zwölf"]];
 let chapBoxes=[];
 function drawChap(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); txt("Kapitel wählen",160,10,"#e8c44a","center",11,true); chapBoxes=[];
  CHAPS.forEach(([k,t,d],i)=>{ const c=i<5?0:1, x=8+c*156, y=26+(i%5)*31; const hl=mouse.y>=y&&mouse.y<y+28&&mouse.x>x&&mouse.x<x+148; chapBoxes.push([k,x,y]); g.fillStyle=hl?"#2a2440":"#17141f"; g.fillRect(px(x),px(y),px(148),px(28)); txt(t,x+74,y+2,hl?"#ffe060":"#e8e0c8","center",8,true); wrap(d,140,6).slice(0,2).forEach((l,j)=>txt(l,x+74,y+12+j*7,"#a89a80","center",6,false)); });
@@ -1862,6 +1862,10 @@ function drawCine(now){
   px1(0,140,320,60,"rgba(6,6,10,.25)"); }
  else if(C.kind==="schrei"){ if(!pic("cine_schrei",Math.sin(t*20)*Math.max(0,0.8-t)*2,0,1.02+t*0.008)) drawTrain(t); else { cglow(160,120,50,0.05+0.05*Math.sin(t*1.7),"240,230,140"); if(t<0.25){ g.fillStyle=`rgba(255,255,255,${0.5*(1-t/0.25)})`; g.fillRect(0,0,px(320),px(200)); } } }
  else if(C.kind==="fremder"){ if(!pic("cine_fremder",0,0,1.02+t*0.012)) drawTrain(t); else { g.fillStyle=`rgba(40,30,0,${Math.min(0.35,t*0.06)})`; g.fillRect(0,0,px(320),px(200)); if(Math.floor(t*7)%9===0){ g.fillStyle="rgba(0,0,0,.25)"; g.fillRect(0,0,px(320),px(200)); } } }
+ else if(C.kind==="akt2"){ if(!pic("cine_akt2",0,-t*0.5,1.02+t*0.008)) drawTrain(t); else { const k=0.5+0.5*Math.sin(t*1.3); cglow(196,80,26,0.10+0.08*k,"255,225,140"); for(let i=0;i<14;i++){ const f=(t*0.09+i*0.071)%1; px1(60+((i*61)%200)+Math.sin(t+i)*6,128-f*26,8,1,`rgba(220,225,190,${0.22*Math.sin(f*Math.PI)})`); } } }
+ else if(C.kind==="akt3"){ if(!pic("cine_akt3",0,0,1.02+t*0.012)) drawTrain(t); else { cglow(108,56,26,0.10+0.05*Math.sin(t*9),"255,215,130"); cglow(208,56,26,0.10+0.05*Math.sin(t*7+2),"255,215,130"); if(Math.floor(t*6)%13===0){ g.fillStyle="rgba(0,0,0,.22)"; g.fillRect(0,0,px(320),px(200)); } } }
+ else if(C.kind==="tor"){ const z=1.02+t*0.02; if(!pic("cine_tor",Math.sin(t*19)*Math.max(0,1-t)*2,0,z)) drawTrain(t); else { cglow(210,90,50,0.12+0.07*Math.sin(t*2.2),"235,235,170"); if(t<0.3){ g.fillStyle=`rgba(255,250,215,${0.7*(1-t/0.3)})`; g.fillRect(0,0,px(320),px(200)); } } }
+ else if(C.kind==="lied"){ if(!pic("cine_lied",0,t*0.3,1.04-Math.min(t,8)*0.004)) drawTrain(t); else { cglow(160,60,90,0.07+0.02*Math.sin(t*0.9),"255,230,180"); for(let i=0;i<18;i++){ const f=(t*0.05+i*0.055)%1; px1((i*47)%320+Math.sin(t*0.6+i)*5,40+f*110,1,1,`rgba(255,235,190,${0.4*Math.sin(f*Math.PI)})`); } } }
  else if(C.kind==="loge"){ if(!pic("cine_loge",t*0.7,t*0.6,1.03+t*0.014)) drawTrain(t); else { const k=0.5+0.5*Math.sin(t*2.1); cglow(80,62,6,0.35*k,"255,225,80"); cglow(92,22,14,0.06+0.04*k,"255,235,190"); } }
  else if(C.kind==="treppe"){ if(!pic("cine_treppe",0,-t*0.8,1.04+t*0.01)) drawTrain(t); else { const k=Math.max(0,Math.sin(t*2.3)); cglow(150,95,10,0.25*k,"255,230,90"); } }
  else if(C.kind==="chartres2"){ if(!pic("cine_chartres",Math.sin(t*23)*0.3,0,1.02)) drawTrain(t); else { for(let i=0;i<26;i++){ const k=((t*0.18+i*0.04)%1); px1((i*53)%320,k*200,1,4,"rgba(170,190,220,.30)"); } } }
@@ -2654,7 +2658,7 @@ tick=async function(min){ const before=ST.time; if(ST.flags.k5&&!ST.flags.k6) mi
  if(!ST.flags.k6||ST.flags.spielEnde||ST._k6busy) return;
  ST._k6busy=1; try{
   if(!ST.flags.louisDa&&ST.time>=195&&!ST.flags.bombeAus){ ST.flags.louisDa=1; if(ST.room==="unterbuehne") await louisKommt(); }
-  if(!ST.flags.bombeAus&&!ST.flags.bumm&&ST.time>=(ST.bombAt||215)){ ST.flags.bumm=1; await explosion(); return; }
+  if(!ST.flags.bombeAus&&!ST.flags.bumm&&ST.time>=(ST.bombAt||255)){ ST.flags.bumm=1; await explosion(); return; }
   const s=STUFE();
   if(s>=2&&!ST.flags.stufe2){ ST.flags.stufe2=1; await stufe2(); }
   if(STUFE()>=3&&!ST.flags.stufe3){ ST.flags.stufe3=1; await stufe3(); }
@@ -2834,7 +2838,7 @@ async function colUnten(){ const F=ST.flags; F.colUnten=1;
  await say("colette","„Sie.“ Sie lässt die Waffe sinken, aber nicht ganz. „Ich habe Ihnen gesagt: halb zwölf. Was tun Sie hier unten?“");
  while(true){ const o=[{t:"Was ist in der Kiste?",k:"kiste"},{t:"Warum tun Sie das?",k:"warum"}]; if(F.febColette) o.push({t:"Février schickt mich nicht – aber er hat von Ihnen gesprochen.",k:"feb"}); o.push({t:"Ich halte mich raus. Versprochen.",k:"ok"});
   const k=await choose(o);
-  if(k==="kiste"){ await say("colette","„Eine Antwort.“ Sie klopft auf den Deckel. „Um fünf nach halb zwölf. Dann sitzen zwei Minister, ein Bankier und dieser Mann in der Loge genau über uns.“"); note("Colette: In der Kiste unter der Bühne liegt eine Bombe – Zündung um 23:35."); ST.bombAt=215; F.bombeBekannt=1; }
+  if(k==="kiste"){ await say("colette","„Eine Antwort.“ Sie klopft auf den Deckel. „Um Viertel nach zwölf. Dann sitzen zwei Minister, ein Bankier und dieser Mann in der Loge genau über uns.“"); note("Colette: In der Kiste unter der Bühne liegt eine Bombe – Zündung um 0:15."); ST.bombAt=255; F.bombeBekannt=1; }
   else if(k==="warum"){ await say("colette","„Als er das Theater gebaut hat, hat er Arbeiter gebraucht. Mein Bruder. Meine Cousins. Leute aus meiner Straße.“ Ihre Stimme wird ganz flach. „Sie haben die Bühne fertig gebaut. Dann waren sie weg. Alle.“"); await say("colette","„Die Zeitungen werden sagen: Anarchisten. Gut. Dann wissen sie in den Fabriken, dass man sich wehren kann.“"); note("Colettes Motiv: Vautrin ließ beim Theaterbau ihre Familie und andere Arbeiter verschwinden. Die Bombe soll die Minister treffen und die Arbeiter aufrütteln."); }
   else if(k==="feb"){ await say("colette","„Mon oncle.“ Zum ersten Mal sieht sie unsicher aus. „Er hat das hier gebaut. Er schämt sich. Er schämt sich für alles.“"); F.colVertraut=1; }
   else { F.colTrust=1; if(actors.colette) actors.colette.pose=null; await say("colette","„Gut.“ Sie steckt den Revolver in die Schürze und steht auf. „Petit Louis kommt um Viertel nach elf und passt auf. Ich warte am Pont de Sèvres. Wenn Sie lebend herauskommen – nehme ich Sie mit.“"); note("Colette wartet nach der Aufführung am Pont de Sèvres. Petit Louis bewacht ab 23:15 die Kiste."); break; } }
@@ -2855,7 +2859,7 @@ async function kiste(auf){ const F=ST.flags;
  if(F.bombeAus) return say(ME(),"Die Bombe ist still. Vier Drähte, sauber getrennt. Ich will sie trotzdem nicht mehr ansehen.");
  if(actors.louis&&!F.louisWeg) return say("louis","„Finger weg! Ich schwör’s, ich stech zu!“");
  if(!auf) return say(ME(),F.bombeBekannt?"Die Kiste mit Colettes „Antwort“. Ganz leise: ein Ticken.":"Eine Kiste mit der Aufschrift DÉCORS. Der Deckel liegt schief. Darin raschelt Stroh – und etwas tickt.");
- if(!F.bombeGesehen){ F.bombeGesehen=1; F.bombeBekannt=1; ST.bombAt=ST.bombAt||215; await narr("Unter dem Stroh: Dynamitstangen, gebündelt, ein Wecker, eine Batterie. Vier Drähte. Der Zeiger des Weckers steht auf fünf nach halb zwölf."); note("Unter der Bühne liegt eine Bombe – Zündung um 23:35."); addItem("drahtkarte"); await say(ME(),"Im Deckel steckt eine Karte. Ich nehme sie heraus."); }
+ if(!F.bombeGesehen){ F.bombeGesehen=1; F.bombeBekannt=1; ST.bombAt=ST.bombAt||255; await narr("Unter dem Stroh: Dynamitstangen, gebündelt, ein Wecker, eine Batterie. Vier Drähte. Der Zeiger des Weckers steht auf Viertel nach zwölf."); note("Unter der Bühne liegt eine Bombe – Zündung um 0:15."); addItem("drahtkarte"); await say(ME(),"Im Deckel steckt eine Karte. Ich nehme sie heraus."); }
  const ok=await bombePuz(); if(ok==="aus"){ F.bombeAus=1; await say(ME(),"Der Wecker tickt weiter. Aber er ist jetzt nur noch ein Wecker."); note("Ich habe die Bombe entschärft."); if(F.colTrust) F.colVerrat=1; } }
 async function kastenOeffnen(){ const r=await sicherungPuz(); if(r==="buehne") await lichtAus(); }
 async function leiterHoch(){ const F=ST.flags;
@@ -3146,7 +3150,7 @@ const WIRES=[{c:"grün",x:76,y:88,col:"#4a8a4a"},{c:"gelb",x:212,y:78,col:"#d8a0
 function bombePuz(){ ST.cut=ST.cut||[]; let showCard=false, done=0, res=null;
  return openPuz({msg:hatSchneide()?"Mit Schere oder Zange einen Draht anklicken, um ihn durchzuschneiden.":"Ohne Werkzeug komme ich an die Drähte nicht heran.",
   draw(now){ puzFrame(); pimg("puz_bombe",0,0,320,180);
-   const left=Math.max(0,(ST.bombAt||215)-ST.time); g.fillStyle="rgba(0,0,0,.6)"; g.fillRect(px(4),px(4),px(96),px(12)); txt("Zündung: "+clockOf(ST.bombAt||215)+"  ("+left+" Min.)",8,6,left<=10?"#ff8060":"#f0e0b0","left",7,false);
+   const left=Math.max(0,(ST.bombAt||255)-ST.time); g.fillStyle="rgba(0,0,0,.6)"; g.fillRect(px(4),px(4),px(96),px(12)); txt("Zündung: "+clockOf(ST.bombAt||255)+"  ("+left+" Min.)",8,6,left<=10?"#ff8060":"#f0e0b0","left",7,false);
    WIRES.forEach((w,i)=>{ const cut=ST.cut.includes(i), hl=Math.hypot(mouse.x-w.x,mouse.y-w.y)<10;
     if(cut){ g.fillStyle="#120c06"; g.fillRect(px(w.x-4),px(w.y-4),px(8),px(8)); g.fillStyle="#d0a060"; g.fillRect(px(w.x-5),px(w.y-1),px(2),px(2)); g.fillRect(px(w.x+3),px(w.y-1),px(2),px(2)); }
     if(hl&&!cut){ g.strokeStyle="#ffe060"; g.lineWidth=S; g.beginPath(); g.arc(px(w.x),px(w.y),px(9),0,7); g.stroke(); txt(w.c,w.x,w.y+11,"#ffe060","center",7,true); } });
@@ -3159,7 +3163,7 @@ function bombePuz(){ ST.cut=ST.cut||[]; let showCard=false, done=0, res=null;
    if(!hatSchneide()){ sfx("nein"); PUZ.msg="Mit bloßen Fingern? Die Drähte sind fest verschraubt. Ich brauche etwas Scharfes."; return; }
    const need=ST.cut.length; sfx("klick");
    if(i===need){ ST.cut.push(i); if(ST.cut.length===4){ done=performance.now(); res="aus"; sfx("ok"); PUZ.msg="Der letzte Draht. Der Wecker tickt weiter – ins Leere."; } else PUZ.msg="Schnipp. Nichts passiert. Gut."; }
-   else { ST.cut=[]; ST.bombAt=(ST.bombAt||215)-10; sfx("nein"); PUZ.msg="Der Zeiger des Weckers springt vor! Zehn Minuten weniger. Die Drähte sind wieder verbunden – nein, Unsinn. Ich muss von vorn anfangen."; if(ST.bombAt<=ST.time){ done=performance.now(); res="bumm"; } } } }); }
+   else { ST.cut=[]; ST.bombAt=(ST.bombAt||255)-10; sfx("nein"); PUZ.msg="Der Zeiger des Weckers springt vor! Zehn Minuten weniger. Die Drähte sind wieder verbunden – nein, Unsinn. Ich muss von vorn anfangen."; if(ST.bombAt<=ST.time){ done=performance.now(); res="bumm"; } } } }); }
 function clockOf(t){ const m=20*60+t; return String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); }
 
 /* ---------- Rätsel: Souffleurkasten ---------- */
@@ -5642,9 +5646,9 @@ function bogenWerte(c){ return [["Verborgenes erkennen",SPOT[c]],["Psychologie",
 function drawBogen(now){ const c=BOGEN_CH, C=CHARS[c]; g.fillStyle="#0e0b08"; g.fillRect(0,0,px(W),px(H));
  g.fillStyle="#d8c8a0"; g.fillRect(px(8),px(6),px(304),px(188)); g.strokeStyle="#6a4a20"; g.lineWidth=S; g.strokeRect(px(10)+S/2,px(8)+S/2,px(300)-S,px(184)-S);
  const sp=img("spr_"+c+"@76"); if(sp.complete&&sp.width){ const fw=Math.round(sp.width/NFR); g.drawImage(sp,10*fw,0,fw,sp.height,px(44-fw/2),px(30),px(fw),px(sp.height)); }
- txt(C.n,48,13,"#3a2410","center",7,false); { const dl=(c==="hale"?["Literatur-","wissenschaftler, 46"]:wrap(C.d,72,6)).slice(0,2); dl.forEach((l,i)=>txt(l,44,109+i*7,"#5a4020","center",6,false)); }
+ txt(C.n,53,13,"#3a2410","center",7,false); { const dl=(c==="hale"?["Literatur-","wissenschaftler, 46"]:wrap(C.d,72,6)).slice(0,2); dl.forEach((l,i)=>txt(l,44,109+i*7,"#5a4020","center",6,false)); }
  const stNow=(ST&&ST.char===c&&ST.sta!=null)?ST.sta:C.sta; txt("Stabilität "+stNow+" / "+C.sta,44,127,"#7a2a18","center",7,false);
- wrap(C.txt,68,6).slice(0,6).forEach((l,i)=>txt(l,44,140+i*8,"#4a3418","center",6,false));
+ wrap(C.txt,68,6).slice(0,6).forEach((l,i)=>txt(l,49,140+i*8,"#4a3418","center",6,false));
  txt("Fertigkeiten (Erfolgschance in %)",196,12,"#3a2410","center",7,false);
  const L=bogenWerte(c); L.forEach(([n,v],i)=>{ const y=26+i*11; txt(n,92,y,"#3a2410","left",6,false); g.fillStyle="#bca878"; g.fillRect(px(194),px(y+1),px(90),px(6)); g.fillStyle=v>=60?"#4a7a3a":v>=40?"#8a7a2a":"#8a3a22"; g.fillRect(px(194),px(y+1),px(Math.round(90*v/100)),px(6)); txt(String(v),298,y,"#3a2410","center",6,false); });
  txt("Klick: zurück",196,184,"#6a5030","center",6,false); }
@@ -5925,7 +5929,7 @@ addEventListener("keydown",e=>{ if(HINT_OPEN&&(e.key==="Escape"||e.key==="l"||e.
 /* ================= Eigene Enden pro Figur + Bonus-Ende Carcosa ================= */
 const OWN_END={
  hale:{t:"Die letzte Seite",x:"Zurück in Oxford schreibt Thomas Hale die gründlichste Studie, die es über „Le Roi en Jaune“ je geben wird: Herkunft, Aufführungen, Verbote, jedes Zitat belegt. Zweihundertvierzig Seiten.\n\nAm Abend, an dem er sie beendet, liest er die letzte Seite noch einmal – und wirft das ganze Manuskript in den Kamin. In seinen Vorlesungen erwähnt er Chambers nie wieder. Nur manchmal, wenn ein Student fragt, wie man ein gefährliches Buch erkennt, sagt er: „Daran, dass man es zu Ende lesen will.“"},
- marchand:{t:"Die letzte Vorstellung",x:"Céleste Marchand singt im Winter wieder in London, im Café de Paris, vor vollem Haus. Sie singt alles, was man sich wünscht – nur ein Lied nie, so sehr ein Herr in Grau an Tisch neun auch darum bittet.\n\nAls sie im März das Engagement beendet, ist der Tisch neun leer. Auf dem Stuhl liegt eine gelbe Rose. Sie lässt sie liegen, verbeugt sich vor dem leeren Saal und geht, ohne sich umzudrehen. Zum ersten Mal in ihrem Leben ohne Zugabe."},
+ marchand:{t:"Die letzte Vorstellung",x:"Vivienne Marchand singt im Winter wieder in London, im Café de Paris, vor vollem Haus. Sie singt alles, was man sich wünscht – nur ein Lied nie, so sehr ein Herr in Grau an Tisch neun auch darum bittet.\n\nAls sie im März das Engagement beendet, ist der Tisch neun leer. Auf dem Stuhl liegt eine gelbe Rose. Sie lässt sie liegen, verbeugt sich vor dem leeren Saal und geht, ohne sich umzudrehen. Zum ersten Mal in ihrem Leben ohne Zugabe."},
  morrow:{t:"Motor läuft",x:"Jack Morrow kauft von Adlers Abfindung eine kleine Werkstatt in Kent. Er repariert Traktoren und den Morris des Pfarrers, und an den Wochenenden fährt er niemanden irgendwohin.\n\nNur eine Gewohnheit hat er aus Saint-Cloud mitgebracht: Jeden Abend um zehn vor zwölf geht er in die Werkstatt und startet den Motor des alten Lieferwagens. Er weiß nicht genau, wovor er dann fliehen würde. Aber der Motor läuft. Er läuft immer."},
  albers:{t:"Befund",x:"Dr. Margarethe Albers bleibt drei Wochen länger in Paris. In Charenton untersucht sie Anselme Roche und Madame Duclos und schreibt einen Bericht über „eine gelbliche Verfärbung des Nagelbetts bei Personen mit Kontakt zu einem bestimmten Text“.\n\nDie Fachzeitschrift lehnt ab. Albers legt den Bericht in ihren Schreibtisch, neben die eigene Krankenakte, die sie seit Oktober führt. Die Ränder ihrer Fingernägel sind wieder hell. Sie misst es jeden Morgen. Sicher ist sicher."},
  ashby:{t:"Das letzte Bild",x:"Julian Ashby malt den ganzen Winter dasselbe Bild: eine Villa an der Seine, ein Teich, eine Glaskuppel. Er malt es zwölfmal, und zwölfmal schleichen sich am Horizont Türme hinein, die er nicht gemalt hat.\n\nDas dreizehnte Bild zeigt nur den Teich, schwarz, ohne Spiegelung. Er stellt es in einer kleinen Galerie in Chelsea aus. Niemand kauft es, aber die Leute bleiben lange davor stehen. Ashby ist zufrieden. Ein Bild, in dem nichts zurückschaut, ist das einzige, das er noch malen will."}};
@@ -6183,7 +6187,7 @@ const NEU=[
  ["Wahnsinn: Gedanken der Figur","Stabilität sinkt in Schritten – die gewählte Figur kommentiert Stufe 1, Stufe 2 und das Flackern (Figur oben wählen)",async()=>{ await neuBase(4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.7); await neuGo("salon",null,"back"); busy=true; try{ await sleep(600); await sanity(Math.round(CHARS[NEU_CH].sta*0.1)); await sleep(1500); await sanity(Math.round(CHARS[NEU_CH].sta*0.3)); await sleep(1500); await sanity(1); } finally{ busy=false; } }],
  ["Livree: Butler & Dienstmädchen","In der Halle mit Livree im Gepäck – Livree benutzen (anziehen/ausziehen), herumlaufen, Dinge benutzen, hinsetzen. Bisher: Hale als Butler",async()=>{ await neuBase(4); ST.flags.k4=1; if(!ST.inv.includes("livree")) ST.inv.push("livree"); ST.flags.livree=1; await neuGo("halle",[160,120]); }],
  ["Galerie: das Tuch","Galerie mit verhängter Staffelei – Tuch benutzen/ziehen: Tuch rutscht herunter, Bild darunter, Haufen davor",async()=>{ await neuBase(4); ST.flags.k4=1; await neuGo("galerie",[300,130]); }],
- ["Bombe: Louis","Unterbühne 23:20 – Louis sitzt neben der Kiste. Neue Posen, viele Gesprächswege, eigener Weg je Figur (Figur oben wählen); mit Mitgliedsbuch + Flachmann",async()=>{ await neuBase(6); ST.flags.k5=1; ST.flags.k6=1; ST.time=200; ST.bombAt=215; ST.flags.bombeBekannt=1; ST.flags.colTrust=1; ST.flags.louisDa=1; ["mitgliedsbuch","flachmann","schere"].forEach(i=>{ if(!ST.inv.includes(i)) ST.inv.push(i); }); await neuGo("unterbuehne",[230,124]); }],
+ ["Bombe: Louis","Unterbühne 23:20 – Louis sitzt neben der Kiste. Neue Posen, viele Gesprächswege, eigener Weg je Figur (Figur oben wählen); mit Mitgliedsbuch + Flachmann",async()=>{ await neuBase(6); ST.flags.k5=1; ST.flags.k6=1; ST.time=200; ST.bombAt=255; ST.flags.bombeBekannt=1; ST.flags.colTrust=1; ST.flags.louisDa=1; ["mitgliedsbuch","flachmann","schere"].forEach(i=>{ if(!ST.inv.includes(i)) ST.inv.push(i); }); await neuGo("unterbuehne",[230,124]); }],
  ["Licht aus: der Souffleur","Sicherungsraum während der Aufführung – Kasten öffnen, Bühnensicherung (2.) ziehen: Souffleur kommt mit Streichholz, sucht, wühlt / packt zu. Mit Livree eine Extra-Option",async()=>{ await neuBase(6); ST.flags.k5=1; ST.flags.k6=1; ST.time=205; ST.flags.livree=1; if(!ST.inv.includes("kerze_an")) ST.inv.push("kerze_an"); await neuGo("sicherungen",[166,118]); }],
  ["Raumklang","Jeder Klick: nächster Raum mit eigener Geräuschkulisse (Feuer, Uhr, Regen, Wind, Tropfen, Straße, Wasser, Summen) – Ton einschalten",async()=>{ const L=["club","halle","salon","wintergarten","mouffetard","keller","quai","sicherungen","og_dach","gare"]; window._rkI=((window._rkI??-1)+1)%L.length; const r=L[window._rkI]; await neuBase(r==="club"?0:r==="mouffetard"||r==="keller"?2:r==="quai"||r==="gare"?1:4); await neuGo(r,null,"back"); musInit(); MUS.ctx.resume&&MUS.ctx.resume(); toastTxt="Raumklang: "+r+" – "+(RK_MAP[r]||""); toastUntil=performance.now()+3000; }],
  ["Der Fremde im Fenster","Erscheint sofort im Fenster/Spiegel (Testfeld erzwingt ihn); Klick darauf lässt ihn verschwinden",async()=>{ const L=["club","zug","speise","og_gast","salon","rotonde"]; window._frI=((window._frI??-1)+1)%L.length; const r=L[window._frI]; await neuBase(r==="zug"?1:r==="club"?0:r==="rotonde"?3:4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); ST.flags._clubEntry=0; await neuGo(r,null,"back"); setTimeout(()=>fremdShow(performance.now()),900); }],
@@ -6650,6 +6654,211 @@ let PAUSED=false, pauseT0=0, pauseSum=0; { const rn=performance.now.bind(perform
   document.addEventListener("visibilitychange",()=>_pause(document.hidden)); addEventListener("blur",()=>_pause(true)); addEventListener("focus",()=>_pause(false)); addEventListener("pointerdown",()=>_pause(false),true); }
 { const l0=loop; loop=function(now){ l0(now); if(PAUSED){ g.save(); g.fillStyle="rgba(8,6,12,.72)"; g.fillRect(0,0,cv.width,cv.height); txt("Pausiert",160,92,"#e8c44a","center",11,true); txt("Klicken, um fortzusetzen",160,108,"#c8c0a8","center",7,true); g.restore(); } }; }
 try{ ["leibL1","leibL2"].forEach(k=>{ K6KEEP.add(k); K6SAAL.add(k); }); }catch(_){}
+
+/* ================= Finale-Umbau: Takte, Bombe 0:15, Akte, Gegenlied, Schlussakt ================= */
+const FIN={fx:0,fxA:1,beat:0};
+const AKTE=["","Erster Akt","Zweiter Akt","Dritter Akt","Schlussakt"], AKT_VON=[0,0,6,10,12];
+const finLive=()=>!!(ST&&ST.flags&&ST.flags.k6&&!ST.flags.spielEnde);
+const finAkt=()=>{ const F=ST.flags; return F.schluss?4:Math.min(3,STUFE()); };
+const imTheater=()=>["vtheater","unterbuehne","theatergang","garderobe","kulissenlager","probebuehne","sicherungen"].includes(ST.room);
+const bombeScharf=()=>!!(ST&&ST.flags&&!ST.flags.bombeAus&&!ST.flags.bumm);
+["akt2","akt3","tor","lied"].forEach(k=>img("cine_"+k)); ["vtheater_a_akt3","vtheater_a_akt4"].forEach(k=>img(k));
+
+// Alte Spielstände: Zündung 23:35 → 0:15
+function finMigrate(){ if(!ST||!ST.flags||ST.finV) return; ST.finV=1; if(ST.bombAt!=null&&ST.bombAt<=215&&!ST.flags.bumm) ST.bombAt=Math.max(ST.bombAt+40,(ST.time||0)+15);
+ ["notes","log","mappe"].forEach(k=>{ if(Array.isArray(ST[k])) ST[k]=ST[k].map(n=>typeof n==="string"?n.replace("Zündung um 23:35","Zündung um 0:15"):n&&typeof n.t==="string"?{...n,t:n.t.replace("Zündung um 23:35","Zündung um 0:15")}:n); }); }
+
+// Ein Takt = 5 Minuten auf der Uhr. Umsehen kostet nichts, Handlungen füllen den Takt.
+{ const t0=tick; tick=async function(min){ if(!finLive()) return t0(min); ST._ticked=1; if(ST._k6busy) return; finMigrate();
+   ST._k6busy=1; try{ ST.tk=(ST.tk||0)+Math.min(8,min); while(ST.tk>=4&&finLive()&&mode!=="title"){ ST.tk-=4; if(await finTakt()) return; } } finally{ if(ST) ST._k6busy=0; } }; }
+verzoegern=function(m,txt){ ST.halt=(ST.halt||0)+Math.max(1,Math.round(m/5)); toastTxt="Das Stück stockt"+(txt?" · "+txt:""); toastUntil=performance.now()+2400; };
+const TAKT_TXT={1:["Der Hof von Carcosa verneigt sich vor einem leeren Thron.","Die Höflinge zählen die Glockenschläge. Sie kommen auf dreizehn.","Cassilda fragt, wer am Ufer steht. Niemand auf der Bühne will es wissen.","Camilla lacht. Das Lachen kommt eine Sekunde zu spät.","Ein Bote ohne Botschaft tritt auf und wieder ab.","Cassilda sieht zum ersten Mal ins Publikum."],
+ 2:["Die Wellen schlagen an die Bühnenkante. Die erste Reihe hat nasse Schuhe.","Die Sonnen sinken, ohne tiefer zu kommen.","Auf der anderen Seite des Sees gehen Lichter an.","Cassilda singt, und vierzig Lippen singen stumm mit."],
+ 3:["Die Tanzenden drehen sich. Keiner von ihnen atmet.","Der Fremde hat sich nicht bewegt. Er steht trotzdem näher."]};
+async function finTakt(){ const F=ST.flags, a0=STUFE(); ST.time=Math.min(ST.tmax||300,ST.time+5); FIN.beat=performance.now();
+ const T=ST.time, inS=ST.room==="vtheater", scharf=bombeScharf();
+ if(!F.louisDa&&T>=195&&!F.bombeAus){ F.louisDa=1; if(ST.room==="unterbuehne") await louisKommt(); }
+ if(scharf&&T>=(ST.bombAt||255)){ F.bumm=1; await explosion(); return true; }
+ if(scharf) await finWarnung(T);
+ if(F.schluss){ if(F.dunkel) return false; return schlussTakt(); }
+ if(F.spielPause||F.dunkel) return false;
+ if((ST.halt||0)>0){ ST.halt--; toastTxt=clockTxt()+" · Das Stück stockt"; toastUntil=performance.now()+2200; return false; }
+ ST.play=(ST.play||0)+5; const s=STUFE();
+ if(s>=2&&!F.stufe2){ F.stufe2=1; await stufe2(); }
+ else if(s>=3&&!F.stufe3){ F.stufe3=1; await stufe3(); }
+ else if(s>=4){ await schlussakt(); return !finLive(); }
+ else if(inS&&!blind()){ const n=Math.round(ST.play/5)-AKT_VON[a0]-1, L=TAKT_TXT[a0]||[]; if(L[n]){ toastTxt=L[n]; toastUntil=performance.now()+4200; } }
+ return false; }
+async function finWarnung(T){ const F=ST.flags, rest=(ST.bombAt||255)-T, nah=imTheater();
+ if(T>=195&&!F.warn1&&nah){ F.warn1=1; { sfx("tick"); await narr(ST.room==="unterbuehne"?"In der Kiste tickt es. Nicht lauter als vorhin. Aber jetzt höre ich nichts anderes mehr.":(T<=200?"Viertel nach elf. ":"")+"Unter dem Lied, unter den Dielen: ein Ticken. Ganz gleichmäßig. Niemand sonst scheint es zu hören.");
+   await say(ME(),F.bombeBekannt?"Viertel nach zwölf. Dafür hat Colette den Wecker gestellt. Noch "+(rest>=60?"eine Stunde":rest+" Minuten")+".":"Das ist keine Uhr. Uhren hängen an Wänden. Das da kommt von unten."); note(F.bombeBekannt?clockTxt()+" – Die Bombe tickt. Sie zündet um "+clockOf(ST.bombAt||255)+".":clockTxt()+" – Unter der Bühne tickt etwas."); } return; }
+ for(const [m,k] of [[30,"warn2"],[15,"warn3"],[5,"warn4"]]) if(rest<=m&&!F[k]){ F[k]=1; if(m>5) F["warn"+(m===30?2:3)]=1; if(nah||F.bombeBekannt){ sfx("tick"); shake=m===5?performance.now():shake; toastTxt=F.bombeBekannt?"Noch "+rest+" Minuten bis zur Zündung":m===5?"Das Ticken ist jetzt überall":"Das Ticken wird lauter"; toastUntil=performance.now()+3600; } return; } }
+// Hörbares Ticken ab 23:15, zum Ende hin schneller
+let finTickT=0; setInterval(()=>{ if(!finLive()||mode!=="play"||PAUSED||!bombeScharf()||(ST.time||0)<195) return; const r=ST.room; if(r!=="vtheater"&&r!=="unterbuehne") return;
+ const rest=(ST.bombAt||255)-ST.time, iv=rest<=5?450:rest<=15?700:rest<=30?1000:r==="unterbuehne"?1000:2000, n=performance.now(); if(n-finTickT<iv) return; finTickT=n; sfx("tick"); },150);
+
+/* ---- Akte ---- */
+{ const R=ROOMS.vtheater;
+ Object.defineProperty(R,"bg",{configurable:true,get(){ const F=ST&&ST.flags||{}; if(F.dunkel) return "vtheater_a_dunkel"; if(!F.vorhangAuf) return "vtheater_a"; const a=F.schluss?4:STUFE(), n=performance.now();
+  if(FIN.fx>n&&a>1&&a<4){ const left=FIN.fx-n; if(left>900||Math.floor(left/110)%2===0) return "vtheater_a_akt"+Math.max(1,a-FIN.fxA); }
+  return "vtheater_a_akt"+(a>=4?4:a>=3?3:a===2?2:1); }});
+ const pp=R.prep; R.prep=function(){ pp&&pp.apply(this,arguments); const F=ST.flags; if(!F.schluss||F.spielEnde) return; const c=actors.cassilda, f=actors.fremder; if(c) c.x=220; if(f) f.x=243;
+  if((F.gegangen||0)>=1){ delete actors.ellery; delete actors.castel; } if((F.gegangen||0)>=2){ delete actors.riviere; delete actors.orlow; delete actors.vautrinL; delete actors.adlerL; } }; }
+{ const d0=drawSitzend; drawSitzend=function(spr,x,top,sc,clap,now,seed){ const n=ST&&ST.flags.schluss?(ST.flags.gegangen||0):0; if(n&&seed%4<n+1) return; return d0(spr,x,top,sc,clap,now,seed); }; }
+// Der Fremde ohne Maske: unter der Kapuze ist nichts
+{ const d0=drawActor; drawActor=function(a,id,now){ d0(a,id,now); if(id==="fremder"&&ST&&ST.flags.schluss&&ST.room==="vtheater"){ const h=76*(a.sc||0.43), y=Math.round(a.y-h*0.98), x=Math.round(a.x); g.fillStyle="#050308"; g.fillRect(x-1,y,3,4); } }; }
+stufe2=async function(){ const inS=ST.room==="vtheater", uhr=clockTxt();
+ if(inS){ if(!blind()){ musStop(); await playCine("akt2",[{t0:0.6,t1:3.4,text:"Zweiter Akt.",y:178,size:8,col:"#e8c44a"},{t0:3.8,t1:7.2,text:"Am See von Hali.",y:178,size:8,col:"#e8c44a"}],7.6,"akt2"); }
+  await narr("Irgendwann während des Aktwechsels ist die Rückwand der Bühne verschwunden. Wo Holz und Leinwand sein sollten, liegt ein See unter einem fremden Himmel. Zwei Sonnen hängen tief über dem Wasser.");
+  musPlay("akt2"); ROOMS.vtheater.prep();
+  await narr("Hinter mir fallen Riegel ins Schloss. Wind weht in den Saal. Er riecht nach Salz und nach etwas sehr Altem. Neben mir beginnt ein Minister leise zu weinen. Und Cassilda singt.");
+  if(blind()){ await say(ME(),"Ich ziehe das Tuch über die Augen. Ich höre den See trotzdem."); await sanity(1); }
+  else if(!await skillOnce("st2","Stabilität",ST.sta)) await sanity(roll(1,6)); else await sanity(1);
+  if(ST.flags.maskeAuf) await say(ME(),"Die Maske ist heiß geworden. Sie will, dass ich hinsehe."); }
+ else await narr("Von oben, gedämpft: das Geräusch schwerer Riegel."+(ST.time<=212?" Halb zwölf.":"")+" Dann ein Wind, wo kein Wind sein kann.");
+ note(uhr+" – Zweiter Akt. Die Türen sind verriegelt."); };
+stufe3=async function(){ const inS=ST.room==="vtheater", uhr=clockTxt(); grusel();
+ if(inS){ if(!blind()){ await playCine("akt3",[{t0:0.6,t1:3.4,text:"Dritter Akt.",y:178,size:8,col:"#e8c44a"},{t0:3.8,t1:7.2,text:"Der Ball der Masken.",y:178,size:8,col:"#e8c44a"}],7.6,"fremd"); }
+  ROOMS.vtheater.prep(); musPlay("fremd");
+  await say(ME(),"„Drame en deux actes“, stand auf dem Zettel. Zwei Akte. Das hier dürfte es gar nicht geben.");
+  await narr("Der See ist fort. An seiner Stelle ein Saal, höher als dieses Haus. Paare in Elfenbein und Gelb stehen mitten im Tanz still und wenden die Köpfe. Sie sehen nicht Cassilda an. Sie sehen uns an.");
+  if(!blind()) await playCine("fremder",[{t0:0.8,t1:5.6,text:ST.time<=232?"Zehn vor zwölf.":"Der Fremde.",y:178,size:8,col:"#f0e0a0"}],6,null);
+  await narr("Zwischen ihnen tritt eine Gestalt hervor, die nicht zur Truppe gehört. Eine glatte, blasse Maske ohne Augenlöcher, ein Umhang in Fetzen, gelb wie alte Zähne.");
+  await narr("Die Schauspieler weichen zurück. Cassilda sinkt auf die Knie. Der Fremde hebt eine Hand zu seiner Maske.");
+  if(blind()) await sanity(1); else if(!await skillOnce("st3","Stabilität",ST.sta)) await sanity(roll(1,8)); else await sanity(roll(1,4)); }
+ else await narr("Über mir spielt eine Tanzkapelle, die niemand engagiert hat. Dann wird es vollkommen still. Vierzig Menschen halten den Atem an. Jemand ist auf die Bühne getreten.");
+ note(uhr+" – Dritter Akt, der Maskenball. Der Fremde steht auf der Bühne. Als Nächstes nimmt er die Maske ab."); };
+
+/* ---- Schlussakt: vom Fall der Maske bis 0:15 ---- */
+async function schlussakt(){ const F=ST.flags, inS=ST.room==="vtheater", scharf=bombeScharf(); F.schluss=1; ST.schlussT=0; grusel();
+ if(inS){ if(actors.me&&actors.me._saal) saalAufstehen();
+  if(!blind()) await playCine("tor",[{t0:0.6,t1:3.4,text:"Er nimmt die Maske ab.",y:178,size:8,col:"#f0e0a0"},{t0:3.8,t1:7.6,text:"Darunter ist nichts. Und es sieht uns an.",y:178,size:8,col:"#f0e0a0"}],8,"fremd");
+  else await narr("Ich höre, wie er die Maske abnimmt. Es klingt wie ein Atemzug, den das ganze Haus gleichzeitig nimmt."); }
+ await chapterCard("Schlussakt","Das Tor"); ROOMS[ST.room].prep&&ROOMS[ST.room].prep(); musPlay("fremd");
+ if(inS){ await narr("Die Wände des Theaters falten sich nach außen wie Papier. Hinter ihnen ist kein Paris mehr. Der See beginnt gleich hinter den Rampenlichtern.");
+  if(blind()) await sanity(roll(1,6)); else if(await skill("Stabilität",ST.sta)) await sanity(roll(1,10)); else await sanity(roll(3,18));
+  if(ST.sta<=0) return torEnde(true);
+  await say(ME(),(F.liedStufe||0)>=1?"Cassilda hat bei meinem Lied gestockt. Vorhin. Sie ist noch irgendwo da drin.":"Noch stehen wir. Noch ist nicht alles gesagt. Ich habe ein paar Minuten, mehr nicht."); }
+ else { await narr("Über mir nimmt jemand eine Maske ab. Ich weiß nicht, woher ich das weiß. Die Balken stöhnen, und durch die Ritzen fällt ein Licht, das zu keiner Lampe gehört."); await sanity(roll(1,4)); if(ST.sta<=0) return torEnde(true); }
+ note(clockOf(ST.time)+" – Schlussakt. Das Tor steht offen. "+(scharf&&F.bombeBekannt?"Um "+clockOf(ST.bombAt||255)+" zündet die Bombe.":"Es bleiben nur Minuten.")+" Gegen das Stück hilft nur, was ihm fremd ist: Dunkelheit, Feuer – oder ein anderes Lied."); }
+async function schlussTakt(){ const F=ST.flags, inS=ST.room==="vtheater"; ST.schlussT=(ST.schlussT||0)+1; const n=ST.schlussT; F.gegangen=Math.min(3,n);
+ if(n===1){ await narr(inS?"In der ersten Reihe stehen Leute auf. Castel. Ellery. Sie gehen nicht zum Ausgang. Sie gehen nach vorn, über die Rampe, und das Wasser reicht ihnen bis zu den Knien.":"Schritte über mir. Viele, langsam, alle in dieselbe Richtung. Zur Bühne."); if(inS&&!blind()) await sanity(1); }
+ else if(n===2){ F.vautrinUnten=1; await narr(inS?"Vautrin kommt die Logentreppe herunter. Er sieht mich nicht. „Hélène“, sagt er, und geht ins Wasser, als ginge er nach Hause.":"Eine Männerstimme ruft oben einen Namen. „Hélène.“ Dann ein Geräusch wie von jemandem, der ins Wasser steigt."); if(inS&&!blind()) await sanity(roll(1,3)); }
+ else if(!bombeScharf()) return torEnde(false);
+ if(ST.sta<=0&&inS) return torEnde(true);
+ ROOMS[ST.room].prep&&ROOMS[ST.room].prep(); return false; }
+async function torEnde(sta){ const F=ST.flags; F.spielEnde=1; grusel();
+ await narr(sta?"Meine Füße gehen los, bevor ich es merke. Das Wasser ist nicht kalt. Es ist, als hätte ich immer darin gestanden.":"Es gibt keinen Saal mehr. Nur Stühle am Ufer eines Sees, und die meisten sind leer.");
+ await narr("Jemand singt. Ich kenne den Text."); await fadeOut(); await ending(4); return true; }
+demaskierung=schlussakt;
+{ const k0=kiste; kiste=async function(...a){ await k0(...a); const F=ST.flags; if(finLive()&&bombeScharf()&&ST.bombAt!=null&&ST.time>=ST.bombAt){ F.bumm=1; return explosion(); } }; }
+{ const l0=load, s0=slotLoad, fix=()=>{ try{ if(ST){ delete ST._k6busy; finMigrate(); } }catch(_){} }; load=async function(){ const r=await l0.apply(this,arguments); fix(); return r; }; slotLoad=async function(){ const r=await s0.apply(this,arguments); fix(); return r; }; }
+explosion=async function(){ const F=ST.flags, tor=!!F.schluss, sicher=!imTheater()||F.flucht;
+ const vor=tor?"Um Viertel nach zwölf klingelt unter einer Bühne, die es kaum noch gibt, ein Wecker.\n\nDas Tor schlägt zu, weil nichts mehr da ist, worin es offen stehen könnte. ":"";
+ const t2=()=>vor+ENDINGS[2].x.replace(tor?"Das Tor bleibt zu. Aber v":"\u0000","V");
+ if(!sicher){ await narr("Unter dem Boden ein Klicken, viel zu laut."); musStop(); await playCine("explosion",[{t0:4.9,t1:10.5,text:"Das Licht ist weiß. Dann ist da nichts mehr.",y:156,size:8}],11,null); F.tot=1; await fadeOut(); return ending(2,t2()); }
+ musStop(); await playCine("explosion",[{t0:5,t1:10.5,text:"Hinter dir bricht das Theater in sich zusammen.",y:156,size:8}],11,null);
+ await narr(["weinkeller","kellergang"].includes(ST.room)?"Die Erde bebt. Staub rieselt aus dem Gewölbe, Flaschen zerspringen. Über mir, dumpf, ein Donnern – und danach Schreie, sehr viele.":"Der Boden springt. Fenster platzen, eine Wand aus Staub rollt durch das Haus. Danach Schreie – und dann, nach und nach, keine mehr."); F.spielEnde=1; await fadeOut(); await ending(2,t2()); };
+
+/* ---- Gegenlied: jede Figur hat ihr eigenes, jeder Akt gibt eine Gelegenheit ---- */
+const LIED={
+ hale:{n:"Latein",v:50,t:"(Horaz dagegen sprechen, laut)",l:["„Integer vitae scelerisque purus …“ Schulstoff. Trocken, regelmäßig, zweitausend Jahre alt. Ich spreche es, wie ich es jedem Erstsemester vorgesprochen habe.","Ich fange die Ode von vorn an, im selben Takt wie sie, nur mit anderen Worten. Ihr Vers hat eine Silbe zu wenig. Es ist ihr nie aufgefallen.","Ich spreche, und zwei Reihen vor mir spricht jemand mit. Ein Minister. Er muss auf derselben Sorte Schule gewesen sein."]},
+ marchand:{n:"Gesang",v:80,t:"(Ein Gegenlied singen)",l:["Ein Chanson aus einem Café in Montmartre, über einen Jungen und ein Fahrrad. Meine Stimme ist dünn gegen den Wind vom See, aber sie ist da.","Zweite Strophe. Ich singe sie nicht gegen Cassilda, ich singe sie für sie. Wie für eine Kollegin, die ihren Einsatz verloren hat.","Dritte Strophe. Der Refrain. Irgendwo hinter mir summt ihn jemand mit, falsch und wunderbar."]},
+ morrow:{n:"Marschlied",v:50,t:"(„Tipperary“ pfeifen und stampfen)",l:["Ich pfeife. „It’s a long way to Tipperary.“ Falsch. Haben wir immer falsch gepfiffen. War trotzdem lauter als die Granaten.","Ich stampfe den Takt mit. Links, rechts. Der Boden macht mit, und auf einmal ist es wieder ein Boden.","Einer nimmt den Takt auf. Dann drei. Dann stampft die halbe Reihe, und keiner von denen war je in Flandern."]},
+ albers:{n:"Psychologie",v:60,t:"(Laut ihren Atem führen, wie bei einer Patientin)",l:["„Einatmen. Vier. Ausatmen. Sechs.“ Ich sage es laut, im Ton der Visite. Cassilda ist Sängerin. Sie kann nicht singen, wenn sie anders atmet.","„Wie heißen Sie? Nicht in dem Stück. Wie hat Ihre Mutter Sie gerufen?“ Ich frage es wieder und wieder, ganz ruhig.","„Und jetzt alle. Einatmen.“ Der ganze Saal holt Luft. Meine Luft. Nicht ihre."]},
+ ashby:{n:"Kunst",v:70,t:"(Laut die wahren Farben nennen)",l:["„Ocker. Leimfarbe. Beinschwarz.“ Ich nenne, was da wirklich ist. Farbe auf Leinwand. Ich weiß, wie man das macht. Ich könnte es besser.","„Die linke Sonne ist Neapelgelb, und sie ist schlecht grundiert.“ An der Stelle, auf die ich zeige, blättert sie ab.","„Das Tor ist Kreide. Kreide und Knochenleim.“ Jemand lacht. Ein echtes Lachen. Es klingt in diesem Raum wie ein Schuss."]}};
+gegenlied=async function(){ const F=ST.flags; if(!finLive()||!STUFE()) return say(ME(),"Sie hört mich nicht.");
+ if(F.dunkel) return say(ME(),"Im Dunkeln hört hier niemand mehr zu.");
+ const a=finAkt(), L=LIED[ST.char], st=F.liedStufe||0, key="lied_"+a, max=ST.char==="marchand"?2:1;
+ if((F[key]||0)>=max) return say(ME(),a>=4?"Ich habe keine Stimme mehr. Es ist gesagt, was zu sagen war.":"Nicht noch einmal. Nicht in diesem Akt. Ich brauche den Atem, wenn es schlimmer wird.");
+ const k=await choose([{t:L.t,k:"sing",silent:1},{t:"(Lieber still sein)",k:"no",silent:1}]); if(k!=="sing") return;
+ F[key]=(F[key]||0)+1; const sitzt=!!(actors.me&&actors.me._saal);
+ const v=Math.max(10,Math.min(95,L.v+st*10+(sitzt?10:0)-(a===3?15:a>=4?10:0)));
+ if(!await skill(L.n,v)){ await narr("Meine Stimme bricht. Cassilda singt weiter, und für einen schrecklichen Augenblick singe ich ihre Melodie mit."); await sanity(1); return tick(4); }
+ F.liedStufe=st+1; await narr(L.l[Math.min(2,st)]);
+ FIN.fxA=1; FIN.fx=performance.now()+(st?5200:3600); shake=performance.now(); musVol(0.35); setTimeout(()=>{ try{ musVol(1); }catch(_){} },st?5200:3600);
+ const c=CHARS[ST.char].sta, plus=Math.min(c-ST.sta,roll(1,4)+st*2); if(plus>0){ ST.sta+=plus; }
+ if(a<4) ST.halt=(ST.halt||0)+1+(st?1:0);
+ toastTxt=(plus>0?"Stabilität +"+plus+" (jetzt "+ST.sta+")":"Ich stehe fest")+(a<4?" · Das Stück stockt":""); toastUntil=performance.now()+3200;
+ if(F.liedStufe===1) await narr(a>=4?"Für einen Moment stockt Cassilda. Das Tor flackert wie eine schlecht gespannte Leinwand.":"Für einen Moment stockt Cassilda. Die Kulisse zittert, und dahinter ist kurz wieder das alte Bild zu sehen, Farbe und Holz.");
+ else if(F.liedStufe===2) await narr("Cassilda verliert eine ganze Zeile. In der dritten Reihe nimmt eine Frau ihre Halbmaske ab und sieht sie an, als wüsste sie nicht, wie sie in ihre Hand gekommen ist.");
+ if(F.liedStufe>=3||(a>=4&&F.liedStufe>=2)) return liedFinale();
+ if(!F.liedNote){ F.liedNote=1; note("Mein Gegenlied hat Cassilda aus dem Text gebracht. In jedem Akt bekomme ich eine neue Gelegenheit – und jedes Mal wirkt es stärker."); }
+ await tick(4); };
+async function liedFinale(){ const F=ST.flags;
+ await narr("Cassilda hört auf zu singen. Zum ersten Mal an diesem Abend. Sie sieht mich an, und es ist niemand in ihrem Blick außer ihr selbst. Sie wartet auf ihren Einsatz.");
+ const k=await choose([{t:"(Weitermachen, bis zum Ende)",k:"go",silent:1},{t:"(Verstummen)",k:"no",silent:1}]);
+ if(k!=="go"){ F.liedStufe=F.schluss?1:2; await narr("Ich schweige. Sie wartet noch einen Atemzug. Dann senkt sie den Kopf, und das andere Lied nimmt sie wieder."); return tick(4); }
+ F.spielEnde=1; F.manuWeg=1; F.endeTyp=8; F.liedEnde=1; if(actors.me&&actors.me._saal) saalAufstehen(); musStop();
+ await playCine("lied",[{t0:0.8,t1:4.2,text:"Die Leinwand fällt.",y:178,size:8,col:"#f0e0c0"},{t0:4.8,t1:9.2,text:"Dahinter ist eine Wand. Einfach nur eine Wand.",y:178,size:8,col:"#f0e0c0"}],9.6,null);
+ if(F.schluss) await narr("Die im Wasser standen, stehen in einer Pfütze auf Bühnenbrettern und sehen auf ihre Schuhe.");
+ await narr("Niemand klatscht. Einer nach dem anderen nehmen sie die Masken ab. Ein alter Mann fragt seine Frau, wie spät es ist.");
+ await say("cassilda","„Claire“, sagt die Frau auf der Bühne heiser. „Ich heiße Claire.“ Sie sagt es noch zweimal, um sicherzugehen.");
+ note("Ich habe Cassilda aus dem Stück geholt. Sie heißt Claire."); erkenntnis("gegenlied"); await fluchtWahl(); }
+ERK.gegenlied="Das Stück mit einem anderen Lied beendet";
+ENDINGS[8]={t:"Das andere Lied",get x(){ return "Das Stück endet nicht. Es wird nur nicht weitergespielt, weil die Frau in der Mitte der Bühne keine Königin mehr ist. Sie heißt Claire Aumont, kommt aus Rouen und hat seit neun Wochen nicht geschlafen.\n\n"+(ST&&ST.flags&&ST.flags.vautrinUnten?"Vautrin sitzt an der Rampe, nass bis zu den Knien, und wartet":"Vautrin bleibt in der Loge sitzen und wartet")+" auf eine Stimme, die nicht mehr kommt. Den Souffleurkasten findet man leer. Aber wer das Manuskript auch hat: Es fehlt ihm jetzt eine Zeile. Man hat sie an diesem Abend gehört, und sie war von jemand anderem."; }};
+GOOD_END.push(8);
+{ const f0=fluchtWahl; fluchtWahl=async function(){ const F=ST.flags; if(!F.liedEnde) return f0(); delete actors.souffleur;
+   await narr("Die Leute stehen auf, höflich, benommen, und suchen ihre Mäntel."+(bombeScharf()?" Unter den Dielen tickt es noch. Ich sage laut, dass es brennt. Das verstehen sie. Sie gehen schneller.":" Draußen starten die Chauffeure die Wagen, wie befohlen."));
+   const o=[{t:"(Durch den Weinkeller und den Tunnel zur Seine)",k:"tunnel",silent:1}]; if(F.adlerDeal||F.adlerWG) o.push({t:"(Mit Adler im Wagen die Auffahrt hinunter)",k:"wagen",silent:1});
+   F.flucht=await choose(o); await fadeOut(); await ending(8,ENDINGS[8].x+"\n\n"+fluchtText()); }; }
+// Wer vor 0:15 entkommt: die Bombe geht trotzdem hoch
+{ const f0=fluchtText; fluchtText=function(){ const F=ST.flags; let t=f0(); if(bombeScharf()&&F.k5) t+="\n\n"+(F.spielEnde?"Um Viertel nach zwölf reißt hinter mir ein Schlag die Nacht auf. Da sind die Wagen schon über die Brücke, und das Theater ist leer. Le Matin schreibt von einer Gasleitung.":"Um Viertel nach zwölf hebt ein Schlag die Straße unter mir. Ich weiß, wer noch im Saal saß. Ich weiß jeden Namen.");
+   return t; }; }
+{ const e0=ending; ending=async function(n,x){ if(n===1&&ST&&ST.flags&&ST.flags.vautrinUnten) x=(x||ENDINGS[1].x).replace("bricht in der Loge zusammen","bricht an der Rampe zusammen"); if(n===1&&ST&&ST.flags&&bombeScharf()&&ST.flags.k5) x=(x||ENDINGS[1].x).replace("Von dem Manuskript bleibt ein Häufchen Asche im Souffleurkasten, das am Morgen niemand wegfegen will.","Von dem Manuskript bleibt ein Häufchen Asche, und um Viertel nach zwölf nicht einmal mehr der Souffleurkasten, in dem es lag."); return e0(n,x); }; }
+{ const t0=tunnelFlucht; tunnelFlucht=async function(){ const F=ST.flags; if(!F.schluss||F.spielEnde||F.dunkel) return t0();
+   const k=await choose([{t:"Jetzt fliehen. Das Tor steht offen, und ich laufe.",k:"go"},{t:"Noch nicht.",k:"no"}]); if(k!=="go") return; F.flucht="tunnel"; await fadeOut();
+   if(bombeScharf()){ F.bumm=1; return explosion(); }
+   F.spielEnde=1; await narr("Ich krieche, bis ich den Fluss rieche. Am Ausgang liegt Wasser vor mir, schwarz und ganz ruhig. Es ist nicht die Seine."); return ending(4); }; }
+
+/* ---- Texte im Schlussakt ---- */
+{ const b0=buehneSehen, f0=fremderSehen, bl0=blasse, l0=loge, lh=leiterHoch, A=ACT.vtheater;
+ fremderSehen=async function(){ if(!ST.flags.schluss) return f0(); if(blind()) return say(ME(),"Ich sehe nicht hin. Ich spüre die Kälte, wo sein Gesicht sein sollte."); await say(ME(),"Er hält die Maske in der Hand wie einen Hut. Darunter ist nichts. Je länger ich hinsehe, desto mehr davon ist da."); if(erstmals("fremdOhne")) await sanity(roll(1,4)); };
+ buehneSehen=async function(){ if(ST.flags.dunkel||!finLive()) return b0(); const s=finAkt(); if(s>=4) return blind()?say(ME(),"Ich höre Wasser, wo die Bühne war."):say(ME(),"Es gibt keine Bühne mehr. Die Rampenlichter brennen, und dahinter beginnt das Ufer.");
+  if(s===3){ if(blind()) return say(ME(),"Ich sehe nicht hin. Ich höre Seide rascheln und keinen einzigen Schritt."); await say(ME(),"Ein Ballsaal, höher als dieses Haus. Die Paare stehen still. Die weißen Masken sind alle hierher gewandt."); if(erstmals("ballLook")) await sanity(1); return; } return b0(); };
+ blasse=async function(){ return ST.flags.schluss?say(ME(),"Sie stehen am Ufer und halten den Leuten die Hand hin, die ins Wasser gehen. Sehr höflich."):bl0(); };
+ loge=async function(it){ return ST.flags.vautrinUnten&&finLive()?say(ME(),"Die Loge ist leer. Auf der Brüstung liegt ein Paar Handschuhe."):l0(it); };
+ leiterHoch=async function(){ return ST.flags.schluss&&finLive()&&!ST.flags.dunkel?say(ME(),"Durch die Ritzen der Falltür tropft Wasser. Dort oben ist kein Saal mehr, in den ich hinaufsteigen könnte. Nicht, solange Licht brennt."):lh(); };
+ for(const v of ["use","open"]) for(const id of ["buehne","souffleur"]){ const f=A[v+":"+id]; if(!f) continue; A[v+":"+id]=async(...a)=>ST.flags.schluss&&finLive()&&!ST.flags.dunkel?say(ME(),id==="buehne"?"Einen Schritt mache ich nach vorn, ohne es zu wollen. Dann halte ich mich an einer Stuhllehne fest. Nicht dorthin.":"Der Souffleur flüstert schneller. Seine Hände liegen auf dem Buch. Erst wenn es dunkel wird, lässt er es los."):f(...a); }
+ A["look:buehne"]=()=>buehneSehen(); A["look:fremder"]=()=>fremderSehen(); ["blasser","blasser2"].forEach(k=>{ A["look:"+k]=A["talk:"+k]=()=>blasse(); });
+ const lc=A["look:cassilda"]; A["look:cassilda"]=()=>finLive()&&(ST.flags.liedStufe||0)>=1?say(ME(),"Eine Königin in verblichenem Brokat. Aber einmal, eben, hat sie geschluckt wie jemand, der seinen Text vergessen hat."):lc(); }
+
+/* ---- Anzeige: Akt und Takte ---- */
+{ const l0=loop; loop=function(now){ l0(now); if(mode!=="play"||!finLive()||!ST.flags.vorhangAuf||dlg||MENU||sayResolve) return; const a=finAkt(); g.save();
+   txt(AKTE[a],14,11,a>=4?"#ff9a80":"#e8c44a","left",6,true);
+   const n=a>=4?3:[0,6,4,2][a], v=a>=4?(ST.schlussT||0):Math.round((ST.play||0)/5)-AKT_VON[a], blink=performance.now()-FIN.beat<900;
+   for(let i=0;i<n;i++){ px1(14+i*6,20,4,2,i<v?(blink&&i===v-1?"#fff2b0":"#e8c44a"):"rgba(168,154,128,.4)"); }
+   if((ST.halt||0)>0&&a<4) txt("stockt",14+n*6+2,17,"#9ad0ff","left",6,true);
+   if(ST.flags.bombeBekannt&&bombeScharf()&&ST.time>=195){ const r=(ST.bombAt||255)-ST.time; txt("Bombe: "+r+" Min.",14,25,r<=15?"#ff8060":"#c8c0a8","left",6,true); }
+   g.restore(); }; }
+
+/* ---- Endbildschirm: lange Texte seitenweise statt abgeschnitten ---- */
+function endSeiten(E){ if(E.pages) return E.pages; const P=[]; let cur=[], h=0; const MAX=122;
+ const flush=()=>{ while(cur.length&&cur[cur.length-1]==="") cur.pop(); if(cur.length) P.push(cur); cur=[]; h=0; };
+ E.text.split("\n").forEach(p=>{ if(!p.trim()){ if(cur.length){ cur.push(""); h+=5; } return; } const L=wrap(p,280,7), own=p.startsWith("— "); if(cur.length&&(own&&h>40||h+L.length*9>MAX)) flush(); L.forEach(l=>{ if(h+9>MAX) flush(); cur.push(l); h+=9; }); }); flush(); return E.pages=P.length?P:[[""]]; }
+drawEnding=function(now){ const E=endingShow; if(!E) return; const P=endSeiten(E), i=E.page||0, last=i>=P.length-1; g.fillStyle="#08070a"; g.fillRect(0,0,px(W),px(H));
+ g.globalAlpha=Math.min(1,(now-(E.pstart||E.start))/(i?500:1200)); if(!i) E.pstart=E.start;
+ txt(E.title,160,16,"#e8c44a","center",13,true); txt(E.sub||"",160,36,"#c8c0a8","center",9,true);
+ let y=54; P[i].forEach(l=>{ if(!l){ y+=5; return; } txt(l,160,y,"#e8e0c8","center",7,false); y+=9; });
+ if(last&&!E.demo){ const L=END_COUNT(), n=ST?L.filter(k=>ST.endings.includes(k)).length:0; txt("Gefundene Enden: "+n+" / "+L.length,160,181,"#777","center",7,false); }
+ txt(last?"Klicken für das Titelbild":"Klicken zum Weiterlesen  ("+(i+1)+"/"+P.length+")",160,190,`rgba(154,208,255,${0.5+0.5*Math.sin(now/400)})`,"center",7,false); g.globalAlpha=1; };
+{ const c0=click; click=async function(...a){ if(mode==="ending"&&endingShow){ const E=endingShow, P=endSeiten(E), i=E.page||0; if(i<P.length-1){ if(performance.now()-(E.pstart||E.start)>400){ E.page=i+1; E.pstart=E.start=performance.now(); } return; } } return c0(...a); }; }
+
+/* ---- Hinweise ---- */
+{ const H=(id,t,a,h)=>({id,t,a,h}); HINTS.unshift(
+ H("schluss","Schlussakt",()=>fl("k6")&&fl("schluss")&&!fl("spielEnde"),["Das Tor ist offen, aber noch hat nicht jeder den Saal verlassen.","Drei Dinge halten das Stück auch jetzt noch auf: Dunkelheit, Feuer am Manuskript – oder eine Stimme, die nicht dazugehört.","Hat dein Gegenlied schon einmal gewirkt: Cassilda noch einmal ansprechen (vom Platz aus +10 %). Sonst Bühnensicherung im Sicherungsraum ziehen und im Dunkeln durch die Falltür an den Souffleurkasten. Ist die Bombe scharf, zündet sie um 0:15."]),
+ H("gegenlied","Das andere Lied",()=>inR("vtheater")&&fl("k6")&&!fl("spielEnde")&&!fl("schluss")&&!fl("dunkel"),["Cassilda hört zu. Sie weiß es nur nicht.","Sprich sie an und setz etwas Eigenes dagegen. Jede Figur kann das auf ihre Art, einmal in jedem Akt.","Erst hinsetzen (Sitzreihen benutzen), dann Cassilda ansprechen. Jeder Erfolg hält das Stück länger auf und gibt Stabilität zurück. Drei Erfolge – oder zwei, wenn der letzte im Schlussakt gelingt – beenden das Stück."])); }
+
+/* ---- Testfeld ---- */
+async function neuFinale(o){ await neuBase(5); Object.assign(ST.flags,{k5:1,k6:1,vorhangAuf:1,stufe2:0,stufe3:0},o.f||{}); ST.finV=1; ST.tmax=300; ST.time=o.t; ST.play=o.p; ST.halt=0; ST.tk=0; ST.bombAt=255; await neuGo(o.r||"vtheater",o.r?null:[241,130],"back"); }
+NEU.unshift(
+ ["Finale: Akte 1–3","Jeder Klick: ein Takt vor dem nächsten Aktwechsel. Einmal hinsetzen oder reden, dann wechselt die Szene",async()=>{ window._finI=((window._finI??-1)+1)%2; await neuFinale(window._finI?{t:225,p:45,f:{stufe2:1,warn1:1}}:{t:205,p:25,f:{warn1:1}}); }],
+ ["Finale: Gegenlied","Zweiter Akt, ein Lied hat schon gewirkt – Cassilda ansprechen (Figur oben wählen, jede hat ihr eigenes)",async()=>{ await neuFinale({t:215,p:35,f:{stufe2:1,warn1:1,liedStufe:1,lied_1:1}}); }],
+ ["Finale: Schlussakt","Direkt nach der Demaskierung, zwei Lieder haben gewirkt – singen, fliehen oder abwarten",async()=>{ await neuFinale({t:235,p:55,f:{stufe2:1,stufe3:1,warn1:1,warn2:1,bombeBekannt:1,liedStufe:1}}); ST.play=60; await schlussakt(); }],
+ ["Finale: Bombe 0:15","Unterbühne um 0:05, die Bombe ist scharf und tickt",async()=>{ await neuFinale({t:245,p:60,r:"unterbuehne",f:{stufe2:1,stufe3:1,schluss:1,bombeBekannt:1,louisDa:1,louisWeg:1,warn1:1,warn2:1,warn3:1}}); if(!ST.inv.includes("schere")) ST.inv.push("schere"); }]);
+{ const i=NEU.findIndex(e=>e[0]==="Film: Der Fremde"); NEU.splice(i<0?NEU.length:i,0,
+ ["Film: Zweiter Akt","Aktwechsel – der See von Hali",()=>neuCine("akt2","Am See von Hali.",7.6,"akt2")],["Film: Dritter Akt","Aktwechsel – der Maskenball",()=>neuCine("akt3","Der Ball der Masken.",7.6,"fremd")],
+ ["Film: Demaskierung","Beginn Schlussakt",()=>neuCine("tor","Er nimmt die Maske ab.",8,"fremd")],["Film: Das andere Lied","Neues Finale",()=>neuCine("lied","Die Leinwand fällt.",9.6)]); }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen

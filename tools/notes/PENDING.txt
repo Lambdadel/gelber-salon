@@ -105,3 +105,7 @@ OFFEN: nur noch Schluss-Punkte (Grafikumschalter, Entwicklung-Menü, Vertonung o
 - TODO 31.12.: Inventar-Icon Dienstmädchenkleid für Frauen (Canva, statt grüner Jacke)
 - TODO 31.12.: Orlow Theater-Posen (clap, clapb, sitb) noch im alten Stil → an neues Modell angleichen (Canva)
 - IDEE 31.12.: Spielbares Bonus-Kapitel in Carcosa (statt nur 8. Ende) – mehrere Räume (See, Türme, Palast), eigene Rätsel; wartet auf Max-Entscheidung
+- ERLEDIGT 31.12. (Max bestätigt): Charakterbogen, Publikumsgröße. Fähigkeitsliste bei allen 5 Figuren geprüft: vollständig.
+- ERLEDIGT 31.12., wartet auf Max' Test: Finale-Umbau (Block „Finale-Umbau“ in index.html). Einträge im Testfeld „Finale: …“ und „Film: …“. Endbildschirm blättert lange Texte seitenweise.
+- OFFEN, gehört zu Theater (Punkt 2): Vautrin/Adler in der Loge seltsam platziert; viele gleiche Publikumsposen.
+- OFFEN, klein: einige ex_g*-Bilder (Publikum) werden in Größen über @76 angefragt, die es nicht gibt (404, z. B. ex_gb8@82).
