@@ -173,3 +173,9 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 - Ablauf: Zimmer (Tagebuch, Brief, Seite, Spiegel verhängen, Buch) -> Flur (Schleife bis zum Hochzeitsfoto) -> Halle (Riedel, Uhr, Schlüssel in die Palme) -> Bibliothek (Sébastien, Rose, Tagebuch) -> Salontür -> Wintergarten (Teich) -> h22Ende.
 - Todestag bleibt vorerst 4. August (Buch sagt 5.; klärt der Koordinator mit Max).
 - Falle beim Testen: ein unbekannter Gegenstand in ST.inv hält die Zeichenschleife an.
+
+[31.12., 23:50] „Das Stück liest mit“ (Idee 1, Max: „finde ich auch gut“). Block vor dem TOUR-Block.
+- Lesestufe liestL() = gelesene lose Blätter (sblGelesen) + frag1..3 + Abschrift (F.abGelesen), 0 bis 11.
+- Gelb: vier Canva-Bilder gfx/gelb_band/maske/rose/handschuh (Originale in /mnt/project-files/adventure/originale/). gelbDa(raum) entscheidet per Hash und Lesestufe, Platz automatisch am vorderen Rand der Lauffläche (gelbPos). Ansehen: verschwindet (F.gelb[raum]), F.gelbN zählt, beim 5. ein Bonuswürfel. Nicht in Träumen, Carcosa, 1922, Kammer, während der Aufführung.
+- Zeilen: say-Wrapper; nach max(7, 32-3*L) Sätzen anwesender Figuren folgt eine Zeile aus LIEST_Z und ein Erzählsatz. Nur mode play, nicht bei vertonten Sätzen.
+- Fünf weitere Ideen der Liste: 2 und 3 im Gespräch, Zeitdruck von Max abgelehnt (Frust).
