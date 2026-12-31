@@ -27,7 +27,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310241"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310247"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -6608,6 +6608,7 @@ setzen=async function(x,y,flip,pose){ const m=actors.me; if(!m) return; m.face=f
   Object.defineProperty(L,"look",{configurable:true,get(){ if(ST&&FEM[ST.char]) return "Ein dunkelgrünes Kleid mit weißer Schürze und Häubchen, wie es Vautrins Dienstmädchen tragen. Es passt beinahe."+(ST.flags.livree?" (Ich trage es gerade.)":""); return lk.get?lk.get.call(L):lk.value; }});
   const u=ACT.all["use:livree"]; ACT.all["use:livree"]=async()=>{ if(!FEM[ST.char]) return u(); const F=ST.flags; F.livree=!F.livree;
     await say(ME(),F.livree?line({marchand:"Schürze, Häubchen, gesenkter Blick. Im Café de Paris würde mich niemand wiedererkennen.",albers:"Schürze und Häubchen. Eine Ärztin, die Tabletts trägt – niemand wird zweimal hinsehen.",default:"Ich ziehe das Kleid an. Wer Dienstmädchen sieht, sieht nicht hin."}):"Ich ziehe das Dienstmädchenkleid wieder aus."); }; }
+{ const L=ITEMS.livree; Object.defineProperty(L,"icon",{configurable:true,get(){ return ST&&FEM[ST.char]?"livree_w":"livree"; }}); }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
