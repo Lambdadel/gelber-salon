@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701011745"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701011800"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -8302,25 +8302,28 @@ const TRAEUME={};
 function traumSchrei(){ return line({hale:"Nein. Nein, nein, nein! Das steht in keinem Buch, das steht HIER! Weg, ich muss weg!",marchand:"Mon Dieu! Es kommt auf mich zu! Es kommt auf mich zu!",morrow:"Verdammt! Zurück! Bleib mir vom Leib!",albers:"Das ist nicht echt, das ist nicht echt, das ist … es kommt näher! Lauf!",ashby:"Nicht ansehen, nicht ansehen! Oh Gott, es hat mich gesehen!"}); }
 function traumAngst(i){ return [line({hale:"Ich kann nicht denken. Ich kann nicht denken! Dreißig Jahre Bücher, und ich kann nicht denken!",marchand:"Meine Knie geben nach. Nicht jetzt, nicht jetzt!",morrow:"Lauf, Jack! Lauf, verdammt noch mal!",albers:"Puls rast, Hände zittern. Ich weiß, was das ist. Es hilft überhaupt nichts!",ashby:"Es ist direkt hinter mir! Ich spüre es im Nacken!"}),"Es ist schneller geworden! Weg hier, weg!","Ich bekomme keine Luft. Mein Herz schlägt mir bis in den Hals!","Nicht stehen bleiben. Nicht stehen bleiben!","Es streckt etwas nach mir aus! Lauf!"][i%5]; }
 function traumAbst(T,y){ const m=actors.me; if(!m||T.x==null) return 999; return Math.hypot(m.x-T.x,(m.y-y)*1.4); }
-function traumHat(T,y){ const m=actors.me; return !!m&&T.x!=null&&Math.abs(m.x-T.x)<14&&Math.abs(m.y-y)<14; }
+/* Griffweite: so weit reichen die ausgestreckten Arme der Greifpose (Bildbreite mal Größe), abzüglich der Hände am Oberarm */
+function traumReichW(base,s){ const im=img(base+"_greif"); return Math.max(22,Math.min(70,(im.width||100)*s*0.7-10)); }
+function traumReich(y){ const B=(typeof TRAUMBASE!=="undefined")&&TRAUMBASE[y]; return B?traumReichW(B[0],B[1]):22; }
+function traumHat(T,y){ const m=actors.me; return !!m&&T.x!=null&&Math.abs(m.x-T.x)<traumReich(y)&&Math.abs(m.y-y)<14; }
 function traumJagd(now,T,o){ const me=actors.me; if(!me||T.x==null||T.fang) return;
  const dt=Math.min(0.1,Math.max(0,(now-(T._t||now))/1000)); T._t=now; const frei=mode==="play"&&!busy&&!dlg&&!TFX&&!talkText; const dx=me.x-T.x, d=traumAbst(T,o.y);
- if(frei&&now>(T.stopp||0)&&Math.abs(dx)>1) T.x+=Math.sign(dx)*Math.min(Math.abs(dx),o.v*dt);
+ if(frei&&now>(T.stopp||0)&&Math.abs(dx)>1) T.x+=Math.sign(dx)*Math.min(Math.abs(dx),o.v*0.7*dt); /* langsamer, dafür greifen sie schon auf Armlänge */
  const nah=d<70; if(nah&&!me.walking&&mode==="play"&&!me.talk){ me.pose="panik"; me.poseFlip=dx>0; me._panik=1; } else if(me._panik){ me.pose=null; me.poseFlip=false; me._panik=0; }
  if(nah){ const k=(1-d/70), pu=0.5+0.5*Math.sin(now/(160+d*3)); const pr=img(o.fx||"fx_panik"); if(pr.complete&&pr.width){ g.save(); g.globalAlpha=Math.min(1,(0.45+0.45*pu)*k+0.12); g.drawImage(pr,Math.round(camX),0,320,144); g.restore(); } const hb=Math.floor(now/(260+d*6)); if(hb!==T._hb){ T._hb=hb; sfx("tick"); } if(d<34&&frei) shake=now-380; }
  if(frei&&traumHat(T,o.y)){ T.fang=1; busy=true; me.pose="panik"; me.poseFlip=dx>0; (async()=>{ try{ await traumPack(T,o.y); await o.fang(); } finally{ const m2=actors.me; if(m2){ m2.pose=null; m2.poseFlip=false; delete m2.sc; delete m2.zy; } busy=false; } })(); } }
 async function traumErscheint(T,x,txt,txt2){ T.dist=5; T.x=x; T.stopp=performance.now()+1e7; sfx("nein"); shake=performance.now(); const me=actors.me; me.pose="panik"; me.poseFlip=me.x>x; await narr(txt); await say(ME(),txt2); shake=performance.now(); await say(ME(),traumSchrei()); me.pose=null; me.poseFlip=false; T.stopp=performance.now()+2600; T._t=performance.now(); }
-async function traumRuck(T,y,fang,px0){ const me=actors.me; const dx=me.x-T.x; T.x+=Math.sign(dx)*Math.min(Math.max(0,Math.abs(dx)-24),px0||16); T.rk=(T.rk||0)+1; if(traumHat(T,y)){ T.fang=1; await traumPack(T,y); await fang(); const m2=actors.me; if(m2){ m2.pose=null; m2.poseFlip=false; delete m2.sc; delete m2.zy; } return true; } if(T.rk%2===1){ shake=performance.now(); me.pose="panik"; me.poseFlip=dx>0; await say(ME(),traumAngst((T.rk-1)/2|0)); me.pose=null; me.poseFlip=false; } T.stopp=performance.now()+1300; T._t=performance.now(); return false; }
+async function traumRuck(T,y,fang,px0){ const me=actors.me; const dx=me.x-T.x; T.x+=Math.sign(dx)*Math.min(Math.max(0,Math.abs(dx)-(traumReich(y)+10)),px0||16); T.rk=(T.rk||0)+1; if(traumHat(T,y)){ T.fang=1; await traumPack(T,y); await fang(); const m2=actors.me; if(m2){ m2.pose=null; m2.poseFlip=false; delete m2.sc; delete m2.zy; } return true; } if(T.rk%2===1){ shake=performance.now(); me.pose="panik"; me.poseFlip=dx>0; await say(ME(),traumAngst((T.rk-1)/2|0)); me.pose=null; me.poseFlip=false; } T.stopp=performance.now()+1300; T._t=performance.now(); return false; }
 /* Zupacken: Wesen streckt die Arme aus, schließt die Hände um die Oberarme und reißt die Figur hoch (alles eigene Canva-Posen) */
 const TRAUMBASE={117:["traumding",0.86,24],123:["traumding2",0.62,8]};
 async function traumPack(T,y){ const me=actors.me, B=TRAUMBASE[y]; if(!me||!B) return; const re=me.x-T.x>=0; img(B[0]+"_pack"); me.pose="panik"; me.poseFlip=re; shake=performance.now(); await sleep(450);
- const im=img(B[0]+"_pack"), off=(im.width||60)*B[1]/2-5; T._pack=1; T.x=me.x-(re?1:-1)*off; me.sc=roomScale(y); me.zy=y-1; me.y=y-1; me.pose="gepackt"; me.poseFlip=re; shake=performance.now(); sfx("nein");
+ const im=img(B[0]+"_pack"), off=(im.width||60)*B[1]/2-5; { const zx=me.x-(re?1:-1)*off; for(let i=0;i<7;i++){ T.x+=(zx-T.x)*0.45; await sleep(34); } T.x=zx; } T._pack=1; me.sc=roomScale(y); me.zy=y-1; me.y=y-1; me.pose="gepackt"; me.poseFlip=re; shake=performance.now(); sfx("nein");
  for(let i=0;i<B[2];i+=2){ me.y-=2; await sleep(45); } shake=performance.now(); await sleep(650); }
 /* Wesen zeichnen: jede Pose ist ein eigenes Canva-Bild (Gehen 1, Gehen 2, Greifen; blicken nach rechts) */
 function traumDing(now,T,base,x,y,s,bobMs){ const me=actors.me, dx=me?me.x-T.x:1, re=dx>=0; const geht=T._lx!=null&&Math.abs(T.x-T._lx)>0.004; if(geht) T._gt=now; T._lx=T.x; const lauf=now-(T._gt||-1e9)<260;
  const d=me?traumAbst(T,y):999; let n=base, fl=false, ox=0, bob=0;
  if(T._pack){ n=base+"_pack"; fl=!re; ox=Math.round(Math.sin(now/70)*0.7); bob=-Math.round(Math.abs(Math.sin(now/260))*1.5); }
- else if(T.fang||(d<50&&now>(T.stopp||0)&&!T._ruhe)){ n=base+"_greif"; fl=!re; const im=img(n); ox=(re?1:-1)*(im.width||0)*s*0.2; bob=Math.round(Math.sin(now/90)*0.8); }
+ else if(T.fang||(d<traumReichW(base,s)+30&&now>(T.stopp||0)&&!T._ruhe)){ n=base+"_greif"; fl=!re; const im=img(n); ox=(re?1:-1)*(im.width||0)*s*0.2; bob=Math.round(Math.sin(now/90)*0.8); }
  else if(lauf){ n=base+(Math.floor(now/360)%2?"_g1":"_g2"); fl=!re; bob=Math.floor(now/360)%2?0:-1; }
  else bob=Math.round(Math.sin(now/bobMs)*1.2);
  const im=img(n); if(!im.complete||!im.width){ n=base; fl=false; ox=0; } img(base+"_g1"); img(base+"_g2"); img(base+"_greif"); img(base+"_pack");
@@ -8815,6 +8818,7 @@ chapClick=function(){ if(mouse.y>=184&&mouse.y<196){ mode="title"; return; } con
 NEU.unshift(["Kapitelmenü mit Canva-Grafik","Öffnet das neue Kapitelmenü: Theaterhintergrund, Goldrahmen und zu jedem Kapitel ein Ausschnitt aus dem Raumbild. „Zurück“ führt zum Titel",async()=>{ mode="chap"; }]);
 NEU.unshift(["Küche: Schlüsselbrett und Glockenbrett neu","Beide Bretter sind neu aus Canva und hängen an freien Wandstücken: das Schlüsselbrett zwischen Fenster und Wendeltreppe (der Kellerschlüssel hängt am leeren Haken und verschwindet beim Nehmen), das Glockenbrett neben der Tür zur Halle",async()=>{ await neuBase(4); const R=ROOMS.kueche, e=R.enter; R.enter=null; await neuGo("kueche",[340,125],"back"); R.enter=e; }]);
 NEU.unshift(["Paris: Passanten gehen flüssig","Am Bahnhof: Die Passanten nutzen jetzt alle acht Schrittbilder in der richtigen Reihenfolge, im Takt ihrer Strecke. Vorher sprangen sie zwischen vier Posen, der Gendarm sogar in falscher Folge",async()=>{ await neuBase(2); ST.flags.gareIntro=1; ST.flags.geldInfo=1; if(ST.money==null) ST.money=60; await neuGo("gare",[160,130],"front"); }]);
+NEU.unshift(["Träume: Wesen greifen auf Armlänge","Erster Traum im Russell Hotel: Das Wesen streckt die Arme schon aus, wenn es näher kommt, und packt zu, sobald die Hände dich erreichen, nicht erst, wenn es in dir steht. Dafür geht es etwas langsamer. Gilt für alle fünf Verfolger",async()=>{ await neuBase(0); ST.lb=1; { const R=ROOMS.kammer, e=R.enter; R.enter=null; await neuGo("kammer",[78,110],"right"); R.enter=e; } await traumZu(600); await gotoRoom("traum1",[280,125],"left"); const T=TR1(); Object.assign(T,{dist:5,x:70,stopp:performance.now()+2500}); }]);
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }
