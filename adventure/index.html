@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701011545"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701011600"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -1677,10 +1677,13 @@ function drawActor(a,id,now){
  g.save(); g.imageSmoothingEnabled=false; if(a.alpha!=null) g.globalAlpha=Math.max(0,Math.min(1,a.alpha));
  if(a.clip!=null){ g.beginPath(); g.rect(0,0,4000,a.clip); g.clip(); }
  else { g.fillStyle="rgba(0,0,0,.30)"; g.beginPath(); g.ellipse(Math.round(a.x),Math.round(a.y),Math.round(8*s0),Math.max(1,Math.round(2*s0)),0,0,7); g.fill(); }
- if(flip){ g.translate(x+w,0); g.scale(-1,1); g.drawImage(sp,fr*FW,0,FW,FH,0,y,w,h); }
+ /* Grafikumschalter: hochaufgelöstes Figurenblatt, gleiche Bildfolge wie das Pixelblatt */
+ let SP=sp, q=1; if(HDK>1&&!LS&&HDFIG[a.spr]){ const hs=img("hd_spr_"+a.spr); if(hs.complete&&hs.width){ SP=hs; q=hs.height/FH; g.imageSmoothingEnabled=true; } }
+ if(flip){ g.translate(x+w,0); g.scale(-1,1); g.drawImage(SP,fr*FW*q,0,FW*q,FH*q,0,y,w,h); }
  else if(!a.walking){ const ph=((now/1000+(a.x*0.37+a.y*0.11))%3.2), up=(a.clap?Math.floor((now+a.x*37)/170)%2:(ph>1.6?1:0)), cut=Math.round(FH*0.62);
-  g.drawImage(sp,fr*FW,cut,FW,FH-cut,x,y+cut,w,FH-cut); g.drawImage(sp,fr*FW,0,FW,cut,x,y+up,w,cut); }
- else g.drawImage(sp,fr*FW,0,FW,FH,x,y,w,h);
+  g.drawImage(SP,fr*FW*q,cut*q,FW*q,(FH-cut)*q,x,y+cut,w,FH-cut); g.drawImage(SP,fr*FW*q,0,FW*q,cut*q,x,y+up,w,cut); }
+ else g.drawImage(SP,fr*FW*q,0,FW*q,FH*q,x,y,w,h);
+ g.imageSmoothingEnabled=false;
  if(a.talk&&!a.walking&&(fr===10||fr===8)&&Math.floor(now/140)%2){ const M=mouthOf(sp,"spr_"+a.spr+(LS?"_L@":"@")+L,fr,FW,FH,a.spr,LS); if(M){ const bph=((now/1000+(a.x*0.37+a.y*0.11))%3.2), bup=a.clap?Math.floor((now+a.x*37)/170)%2:(bph>1.6?1:0); const mx=flip?M.x:(x+M.x), my=y+M.y+(flip?0:bup); const big=FH>=50; g.fillStyle="rgba(45,14,12,.95)"; g.fillRect(mx-(big&&fr===10?1:0),my,big&&fr===10?2:1,big?2:1); } }
  g.restore();
 }
@@ -1719,7 +1722,7 @@ function drawScene(now){
  const R=ROOMS[ST.room]; const bg=img(wahnBg(R.bg,now));
  let ox=0; if(now-shake<500){ ox=Math.sin(now/20)*2*(1-(now-shake)/500); }
  const RW=R.w||320; /* Grafikumschalter (Test): hochaufgelöste Fassung des Hintergrunds, Szene wird dann vierfach fein gezeichnet */
- let K=1, hdI=null; if(OPT.hd&&HDBG[R.bg]&&!TFX&&bg===img(R.bg)){ hdI=img(HDBG[R.bg]); if(hdI.complete&&hdI.width){ K=4; Object.keys(HDBG).forEach(k=>img(HDBG[k])); } else hdI=null; }
+ let K=1, hdI=null; if(OPT.hd&&HDBG[R.bg]&&!TFX&&bg===img(R.bg)){ hdI=img(HDBG[R.bg]); if(hdI.complete&&hdI.width){ K=4; Object.keys(HDBG).forEach(k=>img(HDBG[k])); Object.keys(HDFIG).forEach(k=>img("hd_spr_"+k)); } else hdI=null; } HDK=K;
  if(scv.width!==RW*K||scv.height!==SCN_H*K){ scv.width=RW*K; scv.height=SCN_H*K; gs.imageSmoothingEnabled=false; }
  { const m=actors.me, tgt=Math.max(0,Math.min(RW-W,(window.CAM_ZIEL!=null?window.CAM_ZIEL:m?m.x:160)-W/2)); if(camRoom!==ST.room){ camX=tgt; camRoom=ST.room; } else camX+=(tgt-camX)*0.09; if(Math.abs(tgt-camX)<0.3) camX=tgt; if(RW<=W) camX=0; }
  const G0=g; g=gs; S=1; g.setTransform(K,0,0,K,0,0); g.clearRect(0,0,RW,SCN_H); g.save();
@@ -3376,7 +3379,7 @@ function grusel(){ if(!MUS.ctx||!FXAN()) return; musInit(); const C=MUS.ctx, t=C
  ACT[rn]["use:weiter2"]=async()=>{ await (ACT[rn]["use:weiter"])(); }; });
 
 /* ---------- Einstellungen ---------- */
-const OPT=Object.assign({txt:1},JSON.parse(localStorage.getItem("gs-adv-opt")||"{}")); const HDBG={club3:"hd_club3",pl_club_sessel:"hd_pl_club_sessel",pl_club_sessel2:"hd_pl_club_sessel2",pl_club_tisch:"hd_pl_club_tisch",pl_club_lampe:"hd_pl_club_lampe"};
+const OPT=Object.assign({txt:1},JSON.parse(localStorage.getItem("gs-adv-opt")||"{}")); let HDK=1; const HDFIG={pembroke:1}; const HDBG={club3:"hd_club3",pl_club_sessel:"hd_pl_club_sessel",pl_club_sessel2:"hd_pl_club_sessel2",pl_club_tisch:"hd_pl_club_tisch",pl_club_lampe:"hd_pl_club_lampe"};
 function optSave(){ localStorage.setItem("gs-adv-opt",JSON.stringify({txt:OPT.txt,fx:OPT.fx,heads:OPT.heads,marks:OPT.marks,klick:OPT.klick?1:0,raumklang:OPT.raumklang===0?0:1,klar:OPT.klar?1:0,hd:OPT.hd?1:0})); }
 // Geräusche laufen über einen eigenen Regler, unabhängig von der Musik
 function FXAN(){ return (OPT.fx??0.6)>0; }
