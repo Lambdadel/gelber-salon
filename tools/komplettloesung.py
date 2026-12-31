@@ -205,7 +205,7 @@ steps(['<b>Wintergarten – Anatole Brun:</b> Nach dem ersten Gespräch bietet e
 h1('Kapitel 8 · Der Wintergarten (22:40–23:00)')
 bullets(['Madame Duclos steht im Teich und wird herausgeholt. Mit ihr reden: Um 23:50 erscheint der Fremde, und der <b>Souffleur lässt das Buch nur los, wenn das Licht ausgeht</b>.',
  'Adler (falls in Kapitel 5 der Handel steht) verrät den Fluchtweg und lässt dich später in die <b>Loge</b>.',
- '<b>Garderobe</b> (über den Theatergang hinter der Halle): Halbmaske, <b>Seidentuch</b> (Augenbinde), <b>Schminkschere</b> am Schminktisch. Im neunten Spiegel steht der Narr.',
+ '<b>Garderobe</b> (über den Theatergang hinter der Halle): Halbmaske, <b>Seidentuch</b> (Augenbinde), <b>Schminkschere</b> am Schminktisch. Im dunklen neunten Spiegel an der rechten Seitenwand steht der Narr.',
  '<b>Unterbühne</b> (Wendeltreppe im Gang): Hat man im Diner mit Colette gesprochen, trifft man sie hier an der Bombe – „Ich halte mich raus“ macht sie zur Verbündeten. Den <b>Zettel am Balken</b> (Sicherungsplan von L. G.) nehmen. Die Kiste ist die Bombe (Zündung 0:15). Rechts geht es in den Kellergang.',
  '<b>Sicherungsraum</b> (Kellergang, Tür mit Warnschild): hier sitzt jetzt der Hauptsicherungskasten.',
  '<b>Weinkeller</b> (Eisentür): Das Rollregal wegschieben → <b>Schmugglertunnel</b> zur Seine.',

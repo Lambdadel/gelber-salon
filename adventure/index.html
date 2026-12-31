@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Der Gelbe Salon · Eine Nacht in Saint-Cloud</title>
 <style>
+@font-face{font-family:"Brief";src:url(fonts/kalam-brief.woff2) format("woff2")}
 @font-face{font-family:"Px";src:url(fonts/pixelify-sans-latin-400-normal.woff2?v=2) format("woff2");unicode-range:U+0000-00FF}
 @font-face{font-family:"Px";src:url(fonts/pixelify-sans-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-024F,U+1E00-1EFF,U+2000-206F}
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
@@ -27,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310355"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310545"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -1871,18 +1872,19 @@ function drawCine(now){
  else if(C.kind==="loge"){ if(!pic("cine_loge",t*0.7,t*0.6,1.03+t*0.014)) drawTrain(t); else { const k=0.5+0.5*Math.sin(t*2.1); cglow(80,62,6,0.35*k,"255,225,80"); cglow(92,22,14,0.06+0.04*k,"255,235,190"); } }
  else if(C.kind==="treppe"){ if(!pic("cine_treppe",0,-t*0.8,1.04+t*0.01)) drawTrain(t); else { const k=Math.max(0,Math.sin(t*2.3)); cglow(145,46-t*0.5,6,0.4*k,"255,230,90"); } }
  else if(C.kind==="chartres2"){ if(!pic("cine_chartres",Math.sin(t*23)*0.3,0,1.02)) drawTrain(t); else { for(let i=0;i<26;i++){ const k=((t*0.18+i*0.04)%1); px1((i*53)%320,k*200,1,4,"rgba(170,190,220,.30)"); } } }
- else if(C.kind==="ankunft"){ if(!pic("cine_ankunft",-t*0.6,0,1.03+t*0.006)) drawTrain(t); else { cglow(180,70,40,0.10+0.04*Math.sin(t*2),"255,210,120"); cglow(273,113,14,0.12+0.05*Math.sin(t*7),"255,190,100"); } }
+ else if(C.kind==="ankunft"){ if(!pic("cine_ankunft",-t*0.6,0,1.03+t*0.006)) drawTrain(t); else { cglow(180,70,40,0.10+0.04*Math.sin(t*2),"255,210,120"); } }
  else if(C.kind==="vorhang"){ const z=1.06-Math.min(t,6)*0.008; if(!pic("cine_vorhang",0,0,z)) drawTrain(t); else {
    const st=img("cine_vorhang_stoff"), fr=img("cine_vorhang_rahmen"); const up=Math.max(0,Math.min(1,(t-1.0)/3.4)), e=up*up*(3-2*up);
    const T=(x,y)=>[px((x-160)*z+160),px((y-100)*z+100)];
-   if(st.complete&&st.width&&e<1){ const x0=18,x1=302,y0=12,y1=149, half=(x1-x0)/2, w=Math.max(6,half*(1-e)+6*e), sway=Math.sin(t*3.1)*e*(1-e)*3;
+   if(st.complete&&st.width&&e<1){ const x0=18,x1=302,y0=12,y1=158, half=(x1-x0)/2, w=Math.max(6,half*(1-e)+6*e), sway=Math.sin(t*3.1)*e*(1-e)*3;
      g.save(); g.globalAlpha=e>0.92?(1-e)/0.08:1;
      for(const side of [0,1]){ const sx=side?st.width/2:0, dx=side?x1-w:x0; const [a,b]=T(dx+(side?-sway:sway),y0), [c,d]=T(dx+w+(side?-sway:sway),y1); g.drawImage(st,sx,0,st.width/2,st.height,a,b,c-a,d-b); }
      g.restore(); }
    if(fr.complete&&fr.width){ const w=320*z,h=200*z; g.drawImage(fr,px(-(w-320)/2),px(-(h-200)/2),px(w),px(h)); }
+   { const ko=img("cine_vorhang_koepfe"); if(ko.complete&&ko.width){ const w=320*z,h=200*z; g.drawImage(ko,px(-(w-320)/2),px(-(h-200)/2),px(w),px(h)); } }
    cglow(160,40,60,0.06+0.03*Math.sin(t*3),"255,230,150"); } }
  else if(C.kind==="wagen"){ const glow=(x,y,r,al,c)=>{ const gr=g.createRadialGradient(px(x),px(y),0,px(x),px(y),px(r)); gr.addColorStop(0,`rgba(${c},${Math.max(0,al)})`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.beginPath(); g.arc(px(x),px(y),px(r),0,7); g.fill(); };
-  if(t<7.2){ const sh=Math.sin(t*17)*0.3; if(!pic("cine_wagen1",2-t*0.35,sh*0.3,1.04+t*0.004)) drawTrain(t); else { const dx=2-t*0.35; glow(140+dx,116,16,0.22+0.05*Math.sin(t*13),"255,220,150"); glow(165+dx,124,28,0.08,"255,210,140"); for(let i=0;i<14;i++){ const k=(t*2.2+i*0.071)%1; px1(56+dx-k*14+Math.sin(i*5)*3,134-k*6-Math.sin(k*3)*3,1,1,`rgba(200,210,230,${0.45*(1-k)})`); } drawRain(t,{ground:170,wind:0.35}); } }
+  if(t<7.2){ const sh=Math.sin(t*17)*0.3; if(!pic("cine_wagen1",2-t*0.35,sh*0.3,1.04+t*0.004)) drawTrain(t); else { const dx=2-t*0.35; glow(140+dx,109,16,0.22+0.05*Math.sin(t*13),"255,220,150"); glow(165+dx,124,28,0.08,"255,210,140"); for(let i=0;i<14;i++){ const k=(t*2.2+i*0.071)%1; px1(56+dx-k*14+Math.sin(i*5)*3,134-k*6-Math.sin(k*3)*3,1,1,`rgba(200,210,230,${0.45*(1-k)})`); } } }
   else { const u=t-7.2, sh=Math.sin(t*21)*0.35; if(!pic("cine_wagen2",0,sh,1.04+u*0.006)) drawTrain(t); else {
    glow(164,149,10,0.10+0.04*Math.sin(t*9),"255,180,90"); } }
   if(t>6.6&&t<7.8){ g.fillStyle=`rgba(0,0,0,${1-Math.abs(t-7.2)/0.6})`; g.fillRect(0,0,px(320),px(200)); }
@@ -2776,7 +2778,7 @@ ROOMS.garderobe={bg:"garderobe",music:"gang",musvol:0.45,name:"Garderobe",
   {id:"tisch",n:"Schminktisch",r:[54,64,268,98],walk:[100,106],face:"back"},
   {id:"tuch",n:"Seidentücher",r:[248,48,268,64],walk:[256,106],face:"back",when:()=>!ST.flags.tuchGen},
   {id:"gang",n:"Zum Gang",r:[312,84,320,144],walk:[314,126],face:"right",exit:true}],
- enter:async()=>{ if(!ST.flags.gardIntro){ ST.flags.gardIntro=1; await narr("Neun Spiegel mit Glühbirnenrahmen. Perückenköpfe, Puder, Schminke. Auf einer Bank liegen Dutzende weißer Halbmasken in Reihen, wie Gesichter in einem Leichenhaus."); } await k5Raum(); }};
+ enter:async()=>{ if(!ST.flags.gardIntro){ ST.flags.gardIntro=1; await narr("Acht Spiegel mit Glühbirnenrahmen. An der Seitenwand hängt ein neunter, ohne Licht. Perückenköpfe, Puder, Schminke. Auf einer Bank liegen Dutzende weißer Halbmasken in Reihen, wie Gesichter in einem Leichenhaus."); } await k5Raum(); }};
 ACT.garderobe={
  "use:gang":async()=>{ await walkTo(314,126); await fadeOut(); await gotoRoom("theatergang",[48,100],"front"); },
  "look:spiegel":()=>say(ME(),"Acht Spiegel, acht Plätze. An jedem ein Name auf Kreppband: die Schauspieler. Die Gläser sind sauber geputzt und zeigen – mich. Nur mich."),
@@ -2835,14 +2837,14 @@ ACT.unterbuehne={
  "talk:louis":()=>talkLouis()};
 async function colUnten(){ const F=ST.flags; F.colUnten=1;
  mkActor("colette",{spr:"colette",x:120,y:116,face:"front",name:"Colette",col:"#f0b0b0",pose:"knie"}); holdPose("colette","knie",actors.me&&actors.me.x<120);
- await narr("Vor der Kiste kniet die Kellnerin aus dem Speisesaal."); holdPose("colette","waffe"); await narr("Sie fährt herum, ein kleiner Revolver in der Hand.");
- await say("colette","„Sie.“ Sie lässt die Waffe sinken, aber nicht ganz. „Ich habe Ihnen gesagt: halb zwölf. Was tun Sie hier unten?“");
+ await narr("Vor der Kiste kniet die Kellnerin aus dem Speisesaal."); await coletteZieht(); await narr("Sie fährt herum, ein kleiner Revolver in der Hand.");
+ coletteZittert(); await say("colette","„Sie.“ Sie lässt die Waffe sinken, aber nicht ganz. „Ich habe Ihnen gesagt: halb zwölf. Was tun Sie hier unten?“");
  while(true){ const o=[{t:"Was ist in der Kiste?",k:"kiste"},{t:"Warum tun Sie das?",k:"warum"}]; if(F.febColette) o.push({t:"Février schickt mich nicht – aber er hat von Ihnen gesprochen.",k:"feb"}); o.push({t:"Ich halte mich raus. Versprochen.",k:"ok"});
   const k=await choose(o);
   if(k==="kiste"){ await say("colette","„Eine Antwort.“ Sie klopft auf den Deckel. „Um Viertel nach zwölf. Dann sitzen zwei Minister, ein Bankier und dieser Mann in der Loge genau über uns.“"); note("Colette: In der Kiste unter der Bühne liegt eine Bombe – Zündung um 0:15."); ST.bombAt=255; F.bombeBekannt=1; }
   else if(k==="warum"){ await say("colette","„Als er das Theater gebaut hat, hat er Arbeiter gebraucht. Mein Bruder. Meine Cousins. Leute aus meiner Straße.“ Ihre Stimme wird ganz flach. „Sie haben die Bühne fertig gebaut. Dann waren sie weg. Alle.“"); await say("colette","„Die Zeitungen werden sagen: Anarchisten. Gut. Dann wissen sie in den Fabriken, dass man sich wehren kann.“"); note("Colettes Motiv: Vautrin ließ beim Theaterbau ihre Familie und andere Arbeiter verschwinden. Die Bombe soll die Minister treffen und die Arbeiter aufrütteln."); }
-  else if(k==="feb"){ await say("colette","„Mon oncle.“ Zum ersten Mal sieht sie unsicher aus. „Er hat das hier gebaut. Er schämt sich. Er schämt sich für alles.“"); F.colVertraut=1; }
-  else { F.colTrust=1; holdPose("colette",null); await say("colette","„Gut.“ Sie steckt den Revolver in die Schürze und steht auf. „Petit Louis kommt um Viertel nach elf und passt auf. Ich warte am Pont de Sèvres. Wenn Sie lebend herauskommen – nehme ich Sie mit.“"); note("Colette wartet nach der Aufführung am Pont de Sèvres. Petit Louis bewacht ab 23:15 die Kiste."); break; } }
+  else if(k==="feb"){ colettePose("w5"); await say("colette","„Mon oncle.“ Zum ersten Mal sieht sie unsicher aus. „Er hat das hier gebaut. Er schämt sich. Er schämt sich für alles.“"); F.colVertraut=1; }
+  else { F.colTrust=1; await coletteSteckt(); await say("colette","„Gut.“ Sie steckt den Revolver in die Schürze. „Petit Louis kommt um Viertel nach elf und passt auf. Ich warte am Pont de Sèvres. Wenn Sie lebend herauskommen – nehme ich Sie mit.“"); note("Colette wartet nach der Aufführung am Pont de Sèvres. Petit Louis bewacht ab 23:15 die Kiste."); break; } }
  holdPose("colette",null); await walkActor("colette",290,112); delete actors.colette; await tick(3); }
 async function louisKommt(){ ST.flags.louisGesehen=1; if(!actors.louis) mkActor("louis",{spr:"louis",x:122,y:118,face:"left",name:"Petit Louis",col:"#f0c890"});
  await narr("Auf der Kiste sitzt jetzt ein Junge mit Schiebermütze, eine Öllampe zwischen den Knien. Als er mich sieht, zieht er ein Messer."); await say("louis","„Bleiben Sie weg! Weg von der Kiste!“"); }
@@ -5601,7 +5603,7 @@ layerRoom("galerie",{"bg":"galerie3","w":432,"scale":[116,0.946,144,1.118],"walk
 
 layerRoom("garage",{"bg":"garage3","w":432,"scale":[98,0.71,144,1.08],"walk":[[36,100],[352,100],[352,104],[414,104],[430,108],[430,143],[2,143],[2,112],[20,104]],"props":[{"id":"delage","img":"pl_garage_delage","x":50,"y":52,"base":103,"foot":[50,94,194,103]},{"id":"maybach","img":"pl_garage_maybach","x":124,"y":52,"base":128,"foot":[124,117,364,128]},{"id":"karten","img":"pl_garage_karten","x":36,"y":97,"base":141,"foot":[36,134,96,141]}],"hot":{"wagen":{"r":[124,52,363,128],"walk":[244,136],"face":"back"},"wagen2":{"r":[50,52,193,103],"walk":[90,112],"face":"back"},"werkbank":{"r":[44,18,94,64],"walk":[60,108],"face":"back"},"karten":{"r":[36,97,97,141],"walk":[104,138],"face":"left"},"tor":{"r":[352,8,420,100],"walk":[384,108],"face":"back"},"kueche":{"r":[0,16,34,104],"walk":[18,112],"face":"left"}},"go":{"*":[30,118]}});
 
-layerRoom("garderobe",{"bg":"garderobe3","w":432,"scale":[98,0.86,144,1.075],"walk":[[2,143],[430,143],[430,100],[372,98],[40,98],[34,110],[2,112]],"props":[{"id":"tisch","img":"pl_garderobe_tisch","x":168,"y":72,"base":112,"foot":[168,104,272,112]}],"hot":{"spiegel":{"r":[100,8,300,68],"walk":[200,120],"face":"back"},"spiegel9":{"r":[302,8,340,68],"walk":[320,104],"face":"back"},"masken":{"walk":[260,120],"face":"back","r":[226,76,268,90]},"kostueme":{"r":[50,15,100,95],"walk":[76,104],"face":"back"},"tisch":{"r":[168,72,273,112],"walk":[220,120],"face":"back"},"tuch":{"walk":[170,120],"face":"back","r":[170,74,187,90]},"gang":{"r":[5,0,40,110],"walk":[44,112],"face":"left"}},"go":{"*":[44,114]}});
+layerRoom("garderobe",{"bg":"garderobe3","w":432,"scale":[98,0.86,144,1.075],"walk":[[2,143],[430,143],[430,100],[372,98],[40,98],[34,110],[2,112]],"props":[{"id":"tisch","img":"pl_garderobe_tisch","x":168,"y":72,"base":112,"foot":[168,104,272,112]}],"hot":{"spiegel":{"r":[108,8,342,64],"walk":[200,120],"face":"back"},"spiegel9":{"r":[396,3,420,64],"walk":[396,106],"face":"right"},"masken":{"walk":[260,120],"face":"back","r":[226,76,268,90]},"kostueme":{"r":[50,15,100,95],"walk":[76,104],"face":"back"},"tisch":{"r":[168,72,273,112],"walk":[220,120],"face":"back"},"tuch":{"walk":[170,120],"face":"back","r":[170,74,187,90]},"gang":{"r":[5,0,40,110],"walk":[44,112],"face":"left"}},"go":{"*":[44,114]}});
 
 layerRoom("hinterzimmer",{"bg":"hinterzimmer3","w":432,"scale":[93,0.76,144,1.08],"walk":[[2,143],[430,143],[430,100],[392,93],[40,93],[2,100]],"props":[{"id":"tisch","img":"pl_hinterzimmer_tisch","x":160,"y":68,"base":118,"foot":[160,106,232,118]},{"id":"korb","img":"pl_hinterzimmer_korb","x":114,"y":93,"base":106,"foot":[114,101,130,106]}],"hot":{"katzeS":{"r":[72,44,80,57],"walk":[86,100],"face":"back"},"katzeW":{"r":[81,44,90,57],"walk":[86,100],"face":"back"},"katzeG":{"r":[91,44,100,57],"walk":[86,100],"face":"back"},"karte":{"r":[58,57,112,61],"walk":[86,100],"face":"back"},"kamin":{"r":[58,61,112,96],"walk":[86,100],"face":"back"},"korb":{"r":[114,93,131,106],"walk":[124,112],"face":"left"},"hzlampe":{"walk":[188,126],"face":"back","r":[167,68,178,90]},"maschine":{"walk":[196,126],"face":"back","r":[188,73,205,87]},"tresor":{"r":[138,41,171,71],"walk":[154,98],"face":"back"},"tisch":{"r":[160,68,233,118],"walk":[196,126],"face":"back"},"fenster":{"r":[200,20,258,72],"walk":[230,98],"face":"back"},"kalender":{"r":[276,30,298,64],"walk":[288,98],"face":"back"},"vorhang":{"r":[312,28,352,92],"walk":[332,96],"face":"back"}},"go":{"*":[332,98]},"amb":[{"t":"glow","x":86,"y":90,"r":14,"c":"255,90,30","a":0.8}]});
 window.MANN_WIN={x:202,y:21,w:54,h:50,bars:[[228,21,3,51]]};
@@ -5902,7 +5904,7 @@ function hintAktuell(){ return HINTS.find(h=>{ try{ return h.a(); }catch(_){ ret
 function hintText(h,i){ const v=h.h[i]; return typeof v==="function"?v():v; }
 function hintStufe(h){ const S=ST.flags.hintS=ST.flags.hintS||{}; return S[h.id]||0; }
 function hintOpen(){ if(!ST||mode!=="play") return; HINT_CUR=hintAktuell(); HINT_OPEN=true; MENU=false; }
-function drawLaterne(){ if(mode!=="play"||dlg||!ST) return; const hl=mouse.y<11&&mouse.x>=278&&mouse.x<290; const c=hl||HINT_OPEN?"#ffe060":"rgba(200,160,64,.75)";
+function drawLaterne(){ if(mode!=="play"||dlg||!ST) return; const hl=mouse.y<15&&mouse.x>=275&&mouse.x<291; const c=hl||HINT_OPEN?"#ffe060":"rgba(200,160,64,.75)";
  px1(282,1,5,1,c); px1(281,2,7,1,c); px1(281,3,1,5,c); px1(287,3,1,5,c); px1(281,8,7,1,c); px1(283,3,3,5,hl?"rgba(255,224,120,.9)":"rgba(255,200,90,.45)"); px1(284,0,1,1,c); }
 function drawHints(now){ if(!HINT_OPEN||!HINT_CUR) return; const h=HINT_CUR, st=hintStufe(h);
  px1(0,0,320,200,"rgba(4,3,2,.78)");
@@ -5924,7 +5926,7 @@ function hintClick(){ const h=HINT_CUR, X=26,Y=14,Hh=150; if(!h){ HINT_OPEN=fals
  for(let i=0;i<3;i++){ const cx=X+44+i*90, cy=Y+34; if(mouse.x>=cx-30&&mouse.x<cx+30&&mouse.y>=cy&&mouse.y<cy+52){ if(i===st){ ST.flags.hintS[h.id]=st+1; sfx("klick"); save(); } return; } }
  HINT_OPEN=false; }
 { const dm=drawMenu; drawMenu=function(){ dm(); drawLaterne(); }; const dh=drawMenuHint; drawMenuHint=function(){ if(!HINT_OPEN) dh(); drawHints(performance.now()); }; }
-{ const ck=click; click=async function(right){ if(HINT_OPEN){ hintClick(); return; } if(mode==="play"&&!MENU&&!dlg&&!sayResolve&&mouse.y<11&&mouse.x>=278&&mouse.x<290){ hintOpen(); return; } return ck(right); }; }
+{ const ck=click; click=async function(right){ if(HINT_OPEN){ hintClick(); return; } if(mode==="play"&&!MENU&&!dlg&&!sayResolve&&mouse.y<15&&mouse.x>=275&&mouse.x<291){ hintOpen(); return; } return ck(right); }; }
 addEventListener("keydown",e=>{ if(HINT_OPEN&&(e.key==="Escape"||e.key==="l"||e.key==="L")){ HINT_OPEN=false; e.stopImmediatePropagation(); return; } if((e.key==="l"||e.key==="L")&&mode==="play"&&!MENU&&!sayResolve&&!dlg&&ST) hintOpen(); },true);
 { const _mi=menuItems; menuItems=function(){ const it=_mi(); const i=it.findIndex(m=>/Mappe/.test(m[0])); it.splice(i<0?1:i+1,0,["✦  Hinweise","L",()=>{ hintOpen(); }]); return it; }; }
 
@@ -6915,7 +6917,7 @@ NEU.unshift(
  ["Villa-Karte: Grundriss","Neue Karte, alle Räume aufgedeckt. Unten links die Etage wählen (sonst Taste K)",async()=>{ await neuBase(5); ST.seen=ST.seen||{}; for(const k in VKARTE) for(const r in VKARTE[k].rooms) ST.seen[r]=1; await neuGo("halle"); karteOeffnen(); }]);
 NEU.unshift(
  ["Colette im Keller","Unterbühne, Kapitel 8: Colette kniet vor der Kiste, fährt herum und hält den Revolver",async()=>{ await neuBase(5); Object.assign(ST.flags,{ubIntro:1,colDone:1,colUnten:0}); await neuGo("unterbuehne",[14,128],"right"); }],
- ["Film: Fahrt zur Villa","Kein Regen mehr, und vor der Scheibe steht jetzt die richtige Villa",()=>neuCine("wagen","",13)]);
+ ["Film: Fahrt zur Villa","Trockene Nacht an der Seine, dann Landstraße. Die Villa taucht erst bei der Ankunft auf",()=>neuCine("wagen","",13)]);
 /* ================= Bonuswürfel: verdient durch Erkenntnisse und Hinweisketten, eingesetzt vor Proben ================= */
 const BW_X=186, BW_MAX=5, BW_JE=3, BW_ABWEHR=/^(Stabilität|Mana|Willenskraft)/;
 // Welcher Hinweis-Brief verrät welche Erkenntnis
@@ -6949,8 +6951,8 @@ function bwChance(v){ let n=0; for(let e=0;e<10;e++){ let gut=0; for(let z=0;z<1
    return s0(name,val); }; }
 // Anzeige: oben und im Charakterbogen
 function wuerfelBild(x,y,h){ const im=img("ui_wuerfel"); if(!im.complete||!im.width) return; g.drawImage(im,px(x),px(y),px(h*im.width/im.height),px(h)); }
-{ const d0=drawMenu; drawMenu=function(){ d0(); if(mode!=="play"||!ST||!bwN()) return; wuerfelBild(BW_X,1,9); txt("×"+bwN(),BW_X+10,2,"#e8c44a","left",7,true); }; }
-{ const d0=drawBogen; drawBogen=function(now){ d0(now); if(!(ST&&ST.char===BOGEN_CH&&ST.flags)) return; const n=bwN(); for(let i=0;i<BW_MAX;i++){ g.globalAlpha=i<n?1:0.18; wuerfelBild(92+i*12,181,8); } g.globalAlpha=1; }; }
+{ const d0=drawMenu; drawMenu=function(){ d0(); if(mode!=="play"||!ST||!bwN()) return; wuerfelBild(BW_X,0.5,14); txt("×"+bwN(),BW_X+16,3,"#e8c44a","left",7,true); }; }
+{ const d0=drawBogen; drawBogen=function(now){ d0(now); if(!(ST&&ST.char===BOGEN_CH&&ST.flags)) return; const n=bwN(); for(let i=0;i<BW_MAX;i++){ g.globalAlpha=i<n?1:0.18; wuerfelBild(92+i*13,179,11); } g.globalAlpha=1; }; }
 // Claire Aumont, die Darstellerin der Cassilda: drei Spuren im Haus
 { const A=ACT.garderobe, k0=A["look:kostueme"]; A["look:kostueme"]=async()=>{ await k0(); if(ST.flags.claire1) return; ST.flags.claire1=1;
    await narr("Im Kragen von Cassildas Kleid ist ein Wäscheband eingenäht: „C. Aumont“. In der Tasche steckt eine Postkarte nach Rouen, seit Wochen beschrieben und nie abgeschickt.");
@@ -6963,10 +6965,42 @@ function wuerfelBild(x,y,h){ const im=img("ui_wuerfel"); if(!im.complete||!im.wi
    note("Probebühne: In Cassildas Rollenheft steht auf jeder Seite „Ich heiße Claire“ – bis der Name fehlt."); await tick(2); }; }
 HELP_PAGES.splice(1,0,["Bonuswürfel",["Wer Umwege geht und kluge Lösungen findet, sammelt Erkenntnisse.","Für je drei Erkenntnisse bekommst du einen Bonuswürfel, dazu je einen,","wenn du alles über Hélène, Claire oder den Neunten herausfindest.","Mehr als fünf Würfel passen nicht in die Tasche.","","Vor einer Probe fragt das Spiel, ob du einen einsetzen willst. Dann wird die","Zehnerstelle zweimal gewürfelt, und der bessere Wurf zählt.","Bei Abwehrwürfen (Stabilität, Mana, Willenskraft) geht das nicht.","","Öffnest du in der Laterne den Lösungsbrief, gibt es für dieses","Rätsel keine Erkenntnis. Dein Vorrat steht im Charakterbogen (C)."]]);
 NEU.unshift(
+ ["Garderobe: acht und ein Spiegel","Acht beleuchtete Spiegel an der Rückwand, der dunkle neunte rechts an der Seitenwand",async()=>{ await neuBase(5); await neuGo("garderobe"); }],
  ["Bonuswürfel einsetzen","Drei Würfel im Vorrat, zwei Proben hintereinander: einmal mit und einmal ohne Würfel probieren",async()=>{ await neuBase(4); ST.flags.bw=3; await neuGo("salon",[160,130],"front"); await skill("Überreden",45); await sleep(1500); await skill("Überreden",45); }],
  ["Bonuswürfel verdienen","Zwei Erkenntnisse sind schon da, die dritte bringt den Würfel. Danach Taste C",async()=>{ await neuBase(4); ST.flags.erk={kochSekt:1,duclosMed:1}; await neuGo("salon",[160,130],"front"); erkenntnis("bibUhr"); }],
  ["Finale: Lied mit Würfel","Zweiter Akt, zwei Bonuswürfel. Cassilda ansprechen und das Gegenlied versuchen",async()=>{ await neuFinale({t:215,p:35,f:{stufe2:1,bombeAus:1,bw:2}}); }],
  ["Spuren von Claire Aumont","Zwei von drei Spuren sind schon gefunden. Die Kostüme ansehen bringt den Würfel",async()=>{ await neuBase(4); Object.assign(ST.flags,{claire2:1,claire3:1}); await neuGo("garderobe"); }]);
+/* ================= Hinweis-Menü nach dem Erstentwurf (Canva MAHfJXeanQ8): Laternenknopf, Briefe, Handschrift ================= */
+let HINT_GROSS=null;
+const uiBild=(n,x,y,w,h)=>{ const im=img(n); if(!im.complete||!im.width) return; const s=g.imageSmoothingEnabled; g.imageSmoothingEnabled=true; g.drawImage(im,px(x),px(y),px(w),px(h??w*im.height/im.width)); g.imageSmoothingEnabled=s; };
+wuerfelBild=function(x,y,h){ uiBild("ui_wuerfel",x,y,h); };
+drawLaterne=function(){ if(mode!=="play"||dlg||!ST) return; const hl=mouse.y<15&&mouse.x>=275&&mouse.x<291; g.save(); g.globalAlpha=hl||HINT_OPEN?1:0.88; uiBild("ui_laterne",hl?275.5:276,hl?0:0.5,hl?15:14); g.restore(); };
+function briefZeilen(t,w,s){ g.font=`${s*S}px Brief, cursive`; const L=[]; let c=""; for(const o of t.split(" ")){ const n=c?c+" "+o:o; if(c&&g.measureText(n).width/S>w){ L.push(c); c=o; } else c=n; } if(c) L.push(c); return L; }
+function briefText(L,x,y,s,zl,col){ g.font=`${s*S}px Brief, cursive`; g.textAlign="left"; g.textBaseline="top"; g.fillStyle=col||"#3a2412"; L.forEach((l,i)=>g.fillText(l,px(x),px(y+i*zl))); }
+const BRIEF_X=[89.7,160,230];
+drawHints=function(now){ if(!HINT_OPEN||!HINT_CUR) return; const h=HINT_CUR, st=hintStufe(h); g.fillStyle="#0a0705"; g.fillRect(0,0,px(W),px(H)); uiBild("ui_hinweise",0,0,320,200);
+ let tip=st>=3?"Klicke auf einen Brief, um ihn noch einmal zu lesen.":st>0?"Lies die offenen Briefe oder brich das nächste Siegel.":"Brich das erste Siegel für einen kleinen Wink.";
+ for(let i=0;i<3;i++){ const cx=BRIEF_X[i], offen=i<st, frei=i===st, hov=HINT_GROSS==null&&i<=st&&Math.abs(mouse.x-cx)<32&&mouse.y>=68&&mouse.y<142, dy=hov?-1.5:0; g.save(); if(!offen&&!frei) g.globalAlpha=0.5;
+  if(offen){ uiBild("ui_brief_offen",cx-31.5,68.6+dy,63); const L=briefZeilen(hintText(h,i),44,5); const Z=L.slice(0,4); if(L.length>4) Z[3]=Z[3].replace(/.{2}$/,"")+" …"; briefText(Z,cx-23,84+dy,5,7.6); }
+  else uiBild(i===2?"ui_brief_rot":"ui_brief_gold",cx-(i===2?30.2:29.6),77.5+dy,i===2?60.5:59.2); g.restore();
+  if(hov&&frei&&i===2) tip=HINT_ERK[h.id]?"Dieser Brief verrät die ganze Lösung. Dann gibt es dafür keine Erkenntnis.":"Dieser Brief verrät die ganze Lösung."; }
+ txt(h.t,160,163,"#e5c66a","center",9,true); txt(tip,160,176,"#c8b898","center",7,true); txt("Schließen",160,189,mouse.y>=186&&HINT_GROSS==null?"#ffe060":"#9ad0ff","center",8,true);
+ if(HINT_GROSS!=null){ g.fillStyle="rgba(4,3,2,.72)"; g.fillRect(0,0,px(W),px(H)); uiBild("ui_brief_gross",47,22,226,150); const t=hintText(h,HINT_GROSS); let s=13, L; do{ s-=0.5; L=briefZeilen(t,178,s); }while(L.length*s*1.35>98&&s>6);
+  g.font=`${9*S}px Px, monospace`; txt(["Wink","Hinweis","Lösung"][HINT_GROSS],160,33,HINT_GROSS===2?"#8a2418":"#7a5418","center",9,false); briefText(L,71,50+Math.max(0,(98-L.length*s*1.35)/2),s,s*1.35); txt("Klick: zurück",160,181,"#9ad0ff","center",8,true); } };
+hintClick=function(){ const h=HINT_CUR; if(HINT_GROSS!=null){ HINT_GROSS=null; sfx("tick"); return; } if(!h){ HINT_OPEN=false; return; } const st=hintStufe(h);
+ for(let i=0;i<3;i++) if(Math.abs(mouse.x-BRIEF_X[i])<32&&mouse.y>=68&&mouse.y<142){ if(i>st) return; if(i===st){ ST.flags.hintS[h.id]=st+1; sfx("knarr"); save(); } else sfx("tick"); HINT_GROSS=i; return; }
+ if(mouse.y>=186||mouse.x<42||mouse.x>278||mouse.y<34) HINT_OPEN=false; };
+{ const o0=hintOpen; hintOpen=function(){ HINT_GROSS=null; o0(); }; }
+/* ================= Colette mit dem Revolver: umdrehen, aufstehen, anlegen, zittern, senken, wegstecken ================= */
+const colFlip=()=>{ const c=actors.colette, m=actors.me; return !!(c&&m&&m.x<c.x); };
+function colettePose(p){ if(actors.colette){ actors.colette._zit=0; holdPose("colette",p,colFlip()); } }
+async function coletteZieht(){ for(const [p,ms] of [["w1",650],["w2",380],["w4",160],["w3",0]]){ if(!actors.colette) return; colettePose(p); if(p==="w4") sfx("klack"); await sleep(ms); } }
+async function coletteZittert(){ const c=actors.colette; if(!c) return; await sleep(500); if(actors.colette!==c||c.pose!=="w3") return; colettePose("w4"); c._zit=1;
+ while(actors.colette===c&&c._zit){ await sleep(110+Math.random()*260); if(actors.colette!==c||!c._zit) break; holdPose("colette",c.pose==="w4"?"w4b":"w4",colFlip()); } }
+async function coletteSteckt(){ if(!actors.colette) return; colettePose("w5"); await sleep(650); colettePose("w6"); await sleep(900); holdPose("colette",null); }
+for(const p of ["knie","w1","w2","w3","w4","w4b","w5","w6"]) for(const L of [55,58,61,64]) img("spr_colette_"+p+"@"+L);
+["ui_laterne","ui_wuerfel","ui_hinweise","ui_brief_offen","ui_brief_gold","ui_brief_rot","ui_brief_gross","cine_vorhang_koepfe"].forEach(n=>img(n)); document.fonts&&document.fonts.load("20px Brief");
+{ const i=NEU.findIndex(x=>x[0]==="Colette im Keller"); if(i>=0) NEU[i][1]="Unterbühne: Colette dreht sich um, steht auf, zieht, zittert, senkt die Waffe und steckt sie weg"; const v=NEU.findIndex(x=>x[0]==="Hinweis-Briefe"); if(v>=0) NEU.unshift(NEU.splice(v,1)[0]); for(const n of ["Film: Vorhang","Film: Ankunft","Film: Fahrt zur Villa","Colette im Keller"]){ const k=NEU.findIndex(x=>x[0]===n); if(k>=0) NEU.unshift(NEU.splice(k,1)[0]); } }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
