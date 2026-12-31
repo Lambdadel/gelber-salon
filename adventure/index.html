@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612312330"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612312345"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -8484,6 +8484,40 @@ NEU.unshift(["Traum: das Wesen aus Seiten","Mitten im Traum, das Wesen ist schon
 NEU.unshift(["Traum: gepackt werden","Traum 1: Das Blätternde steht dicht vor dir. Einfach stehen bleiben: Es greift, packt dich an den Armen und reißt dich hoch",async()=>{ await neuBase(0); ST.lb=2; ST.lbCost=0; ST.flags.kammerAbend=1; ST.flags.naechte=0; ST.flags.tr1={n:3,dist:2,x:150,intro:1}; await neuGo("traum1",[215,118],"left"); }]);
 NEU.unshift(["Traumwesen bewegen sich","Traum 1: Das Blätternde geht jetzt wirklich (zwei Schrittbilder) und streckt die Arme aus, sobald es nah ist. Stehen bleiben und zusehen, dann weglaufen",async()=>{ await neuBase(0); ST.lb=2; ST.lbCost=0; ST.flags.kammerAbend=1; ST.flags.naechte=0; ST.flags.tr1={n:3,dist:2,x:70,intro:1}; await neuGo("traum1",[250,118],"left"); }]);
 NEU.unshift(["Schlüsse ziehen in der Mappe","Mappe mit N öffnen. Zwei Hinweise anklicken, die zusammengehören (hier: Bruns neun Schauspieler und die Gagen für acht). Es gibt einen neuen Eintrag „Schluss“ und einen Bonuswürfel",async()=>{ await neuBase(0); await neuGo("kammer",[200,112],"left"); ["Rotonde: Anatole Brun zählte bei der Probe neun Schauspieler – Vautrin sagt, es seien acht.","Die Rechnungen zeigen Gagen für acht Schauspieler – keine für einen neunten.","Polizeibericht 1896: Das Stück endete, als das Licht ausging und das Soufflierbuch verbrannte – dann war der Fremde fort.","Bibliothek, Fach in der Kaminuhr: „K5 – Hauptsicherung. Wer sie zieht, macht den Saal blind.“"].forEach(note); mode="mappe"; mappeSeite=0; }]);
+/* ---------- Versteckte Seiten des Stücks (sammeln, lesen kostet Stabilität, verändert den Blick) ---------- */
+const SBL=[
+ {r:"oxford",x:150,y:128,t:"„CAMILLA: Ihr, Herr, solltet die Maske ablegen. – DER FREMDE: Wirklich? – CASSILDA: Wirklich, es ist Zeit. Wir alle haben unsere abgelegt, nur Ihr nicht.“ Am Rand, in Henrys Hand: „Hier habe ich aufgehört. Hier hätte ich aufhören sollen.“"},
+ {r:"sf_lade",x:250,y:124,t:"Regieanweisung, sauber abgeschrieben: „Die Bühne bleibt leer. Man hört Wasser. Wer im Saal zuerst hustet, hat verstanden, dass er gemeint ist.“ Darunter eine Reihe Zahlen: neunundneunzig Striche, und einer daneben."},
+ {r:"kv_kapelle",x:120,y:126,t:"Ein Liedtext, und ich kenne die Melodie, ohne sie je gehört zu haben. Jede Strophe endet auf dasselbe Wort, nur die letzte nicht. Dort ist das Papier sauber herausgeschnitten, schmal wie eine Zeile."},
+ {r:"hinterzimmer",x:262,y:127,t:"„NAOTALBA: Wer zählt die Zuschauer? – DER NARR: Niemand. Sie zählen sich selbst, wenn es dunkel wird, und kommen immer auf einen zu viel.“ Jemand hat das Wort „einen“ dreimal unterstrichen."},
+ {r:"gaite_zimmer",x:300,y:122,t:"Eine Rollenliste. Acht Namen, sauber getippt. Der neunte ist von Hand nachgetragen, in jeder Farbe Tinte einmal, als hätten ihn alle im Haus nacheinander geschrieben: „lui-même“."},
+ {r:"garderobe",x:96,y:136,t:"„Der zweite Akt beginnt nicht. Er hat schon begonnen, als der Leser die erste Seite umschlug. Der Vorhang ist nur Höflichkeit.“ Die Seite ist warm, als hätte sie eben noch jemand gehalten."},
+ {r:"probebuehne",x:92,y:118,t:"Die letzte Seite. Sie ist fast leer. In der Mitte steht eine einzige Zeile, und es ist meine Handschrift: der Satz, den ich gleich denken werde. Ich lese ihn, und dann denke ich ihn."}
+];
+ITEMS.stueckseiten={icon:"gelbseite"};
+Object.defineProperty(ITEMS.stueckseiten,"n",{get(){ const F=sblF(); return "Seiten des Stücks ("+Object.keys(F.got).length+" von "+SBL.length+")"; },enumerable:true});
+Object.defineProperty(ITEMS.stueckseiten,"look",{get(){ const F=sblF(), g=Object.keys(F.got).length, u=g-F.read.length; return "Lose Blätter aus „Le Roi en Jaune“, "+g+" von "+SBL.length+". "+(u>0?u+" davon habe ich noch nicht gelesen. (Benutzen: lesen. Das kostet Stabilität.)":"Ich habe alle gelesen, die ich habe. Ich wünschte, das wäre ein Trost."); },enumerable:true});
+function sblF(){ const F=(ST&&ST.flags)||{}; F.sbl=F.sbl||{got:{},read:[]}; return F.sbl; }
+function sblGelesen(){ return (ST&&ST.flags&&ST.flags.sbl)?ST.flags.sbl.read.length:0; }
+async function sblLies(i){ const F=sblF(); if(F.read.includes(i)) return; F.read.push(i); const n=F.read.length; await narr(SBL[i].t); await sanity(2);
+ let m=null; if(n===1){ m=bwGib(1,"Eine Seite des Stücks gelesen"); await say(ME(),"Ich verstehe es sofort. Das ist das Schlimme an diesem Stück: Es erklärt sich selbst."); }
+ if(n===3){ m=bwGib(1,"Drei Seiten gelesen"); note("Seiten des Stücks: Der Fremde legt seine Maske nicht ab, weil er keine trägt. Die Zuschauer zählen sich selbst und kommen auf einen zu viel."); await say(ME(),"Die Dinge sehen mich seit eben anders an. Oder ich sie."); }
+ if(n===5){ m=bwGib(1,"Fünf Seiten gelesen"); note("Seiten des Stücks: Der zweite Akt beginnt mit dem Lesen, nicht mit dem Vorhang. Wer liest, spielt schon mit."); }
+ if(n===SBL.length){ m=bwGib(2,"Alle Seiten gelesen"); note("Seiten des Stücks: Ich habe alle sieben gelesen. Auf der letzten stand mein eigener nächster Gedanke. Ich kenne die Stelle, an der das Stück auf Antwort wartet."); ST.flags.sblAlle=1; await say(ME(),"Sieben Seiten. Ich kenne jetzt die Stelle, an der das Stück Luft holt. Dort kann man hineinsprechen."); }
+ if(m){ toastTxt=m; toastUntil=performance.now()+2600; } }
+async function sblBenutzen(){ const F=sblF(); const i=Object.keys(F.got).map(Number).find(k=>!F.read.includes(k)); if(i==null) return say(ME(),"Ich habe alle gelesen, die ich habe. Noch einmal lese ich sie nicht."); const k=await choose([{t:"(Die nächste Seite lesen)",k:"ja",silent:1},{t:"(Lieber nicht)",k:"nein",silent:1}]); if(k==="ja") await sblLies(i); }
+ACT.all["use:stueckseiten"]=sblBenutzen; ACT.all["open:stueckseiten"]=sblBenutzen;
+SBL.forEach((B,i)=>{ const R=ROOMS[B.r]; if(!R) return; const da=()=>!sblF().got[i];
+ R.hot.push({id:"sblatt",n:"Loses gelbes Blatt",def:"take",r:[B.x-8,B.y-7,B.x+8,B.y+2],walk:[B.x+14,Math.min(142,B.y+5)],face:"left",when:da});
+ const q0=R.props; R.props=function(now){ const L=q0?q0.call(this,now)||[]:[]; if(da()) L.push({y:B.y-6,f:()=>prop("it_gelbseite",B.x,B.y,{s:0.5})}); return L; };
+ ACT[B.r]=ACT[B.r]||{};
+ ACT[B.r]["look:sblatt"]=()=>say(ME(),"Ein einzelnes Blatt, gelblich, eng beschrieben. Es liegt da, als hätte es jemand für mich hingelegt.");
+ ACT[B.r]["take:sblatt"]=async()=>{ const F=sblF(); F.got[i]=1; if(!ST.inv.includes("stueckseiten")) addItem("stueckseiten"); await say(ME(),Object.keys(F.got).length===1?"Eine Seite aus dem Stück. Dieselbe Schrift wie auf Henrys Übersetzung. Ich sollte sie nicht lesen.":"Noch eine Seite. Sie finden mich inzwischen leichter als ich sie."); const k=await choose([{t:"(Gleich lesen)",k:"ja",silent:1},{t:"(Ungelesen einstecken)",k:"nein",silent:1}]); if(k==="ja") await sblLies(i); };
+ ACT[B.r]["use:sblatt"]=ACT[B.r]["take:sblatt"]; });
+/* Gelesene Seiten verschieben den Blick: Wahnbilder kommen früher */
+{ const w0=wahnStufe; wahnStufe=function(){ if(!ST||!ST.char||ST.sta==null) return 0; const n=sblGelesen(); if(!n) return w0(); const r=ST.sta/CHARS[ST.char].sta-n*0.06; return r<=0.35?2:r<=0.65?1:0; }; }
+HINTS.push({id:"sbl",t:"Seiten des Stücks",a:()=>ST.inv.includes("stueckseiten"),h:["Auf der Reise liegen sieben lose gelbe Blätter. Lesen kostet jedes Mal Stabilität, bringt aber Bonuswürfel.","Je mehr du liest, desto früher verändern sich die Räume.","Fundorte: Pembrokes Räume in Oxford, Laderaum der Hyades, Kapelle von Kervys, Févriers Hinterzimmer, Zimmer in der Rue de la Gaîté, Garderobe im Theatergang, Probebühne."]});
+NEU.unshift(["Versteckte Seiten des Stücks","Bei jedem Aufruf dieses Testfelds der nächste von sieben Fundorten eines gelben Blatts. Nehmen, lesen oder einstecken. Im Inventar „Seiten des Stücks“ benutzen = nächste lesen",async()=>{ window._sbI=((window._sbI??-1)+1)%SBL.length; const B=SBL[window._sbI]; const alt=ST&&ST.flags&&ST.flags.sbl, inv=ST&&ST.inv&&ST.inv.includes("stueckseiten"); await neuBase(0); ST.lb=1; if(alt&&window._sbI>0){ ST.flags.sbl=alt; if(inv) addItem("stueckseiten"); } const R=ROOMS[B.r], e=R.enter; R.enter=null; await neuGo(B.r,[B.x+40,Math.min(140,B.y+8)],"left"); R.enter=e; }]);
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }
