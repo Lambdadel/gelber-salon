@@ -27,7 +27,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310209"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310210"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -6503,7 +6503,7 @@ async function louisSignatur(c){ const F=ST.flags, lo=actors.louis, m=actors.me;
 { const k0=kiste; kiste=async function(auf){ const F=ST.flags;
   if(actors.louis&&!F.louisWeg&&!F.louisHilft&&!F.louisEntwaffnet){ holdPose("louis","messer",true); F.louisSteht=1; return say("louis","„Finger weg! Ich schwör’s, ich stech zu!“"); }
   if(auf&&F.louisHilft&&!F.bombeAus&&actors.louis){ actors.louis.x=96; actors.louis.y=122; holdPose("louis","lampe"); await say("louis","„Grün zuerst. Schwarz zuletzt. Das hat sie gesagt.“"); }
-  const r=await k0(auf);
+  const zahm=(F.louisHilft||F.louisEntwaffnet)&&!F.louisWeg; if(zahm) F.louisWeg=1; let r; try{ r=await k0(auf); } finally{ if(zahm) F.louisWeg=0; }
   if(F.bombeAus&&F.louisHilft&&actors.louis&&!F.louisWeg){ F.louisWeg=1; F.louisGerettet=1; await say("louis","Er stellt die Lampe ab und lacht, ein dünnes, verrücktes Lachen. „Ich geh zu ihr. Pont de Sèvres. Sie wird mich hassen.“ An der Tür dreht er sich um. „Merci.“");
     holdPose("louis",null); await walkActor("louis",290,112); delete actors.louis; note("Louis hat geholfen und ist zu Colette gegangen."); }
   return r; }; }
