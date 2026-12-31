@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310935"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310950"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -4514,10 +4514,10 @@ ACT.vtheater["use:loge:logenschl"]=()=>loge();
 ACT.gaite["look:t1"]=()=>say(ME(),"Tür 1. Ninon Valère, steht auf einem Kärtchen.");
 { const o1=ACT.gaite["open:t1"]; ACT.gaite["open:t1"]=ACT.gaite["use:t1"]=ACT.gaite["use:t1:pensionschl"]=async()=>{ const was=ST.flags.gz1; await o1(); if(!ST.flags.gz1) return;
   if(!ST.flags.gSchuh){ ST.flags.gSchuh=1; await narr("In einem der Ballettschuhe steckt ein gefalteter Zettel: „Für den Koffer, falls ich es vergesse: unsere Nacht. Erst der Tag, dann der Monat. – N.“"); note("Zimmer 1, Ninons Ballettschuh: Kofferzahlen = „unsere Nacht – erst der Tag, dann der Monat“."); } }; }
-function kofferPuz(){ ST.koffer=ST.koffer||[0,0,0]; const WX=[130,160,190]; let done=0;
+function kofferPuz(){ ST.koffer=ST.koffer||[0,0,0]; const WX=[136,160,184]; let done=0;
  return openPuz({msg:"Rädchen oben klicken: vorwärts · unten: rückwärts.",
-  draw(now){ puzFrame(); g.fillStyle="#2a1a10"; g.fillRect(px(40),px(40),px(240),px(100)); g.fillStyle="#3c2616"; g.fillRect(px(46),px(46),px(228),px(88)); g.fillStyle="#8a6a30"; g.fillRect(px(110),px(66),px(100),px(40));
-   txt("N. V.",160,120,"#c8a860","center",8,true);
+  draw(now){ puzFrame(); puzGrund(ROOMS.gaite.bg); pimg("puz_koffer",62,38);
+   txt("N. V.",160,113,"#c8a860","center",8,true);
    WX.forEach((x,i)=>{ const v=ST.koffer[i], hl=Math.abs(mouse.x-x)<12&&mouse.y>64&&mouse.y<110; pimg("puz_rad",x-10,70); if(hl) px1(x-10,70,20,32,"rgba(255,255,220,.16)");
     txt(String((v+9)%10),x,71,"rgba(60,40,20,.45)","center",6,false); txt(String(v),x,80,"#2a1808","center",12,false); txt(String((v+1)%10),x,95,"rgba(60,40,20,.45)","center",6,false); });
    puzFoot(); if(done&&now-done>1300) closePuz(true); },
@@ -4610,9 +4610,9 @@ ACT.museum["look:pulte"]=()=>say(ME(),"Lesepulte mit grünen Lampen. Ein Student
 
 /* --- Oxford: Pembrokes Schreibtisch (Zahlenschloss 1908) --- */
 ROOMS.oxford.hot.splice(0,0,{id:"schreibtisch",n:"Pembrokes Schreibtisch",r:[236,82,320,142],walk:[228,128],face:"right"});
-function zahlenPuz(n,loes,titel){ const st=Array(n).fill(0), WX=Array.from({length:n},(_,i)=>160-(n-1)*15+i*30); let done=0;
+function zahlenPuz(n,loes,titel){ const st=Array(n).fill(0), WX=Array.from({length:n},(_,i)=>160-(n-1)*12+i*24); let done=0;
  return openPuz({msg:"Rädchen oben klicken: vorwärts · unten: rückwärts.",
-  draw(now){ puzFrame(); g.fillStyle="#1a120c"; g.fillRect(0,0,px(320),px(180)); g.fillStyle="#3a2414"; g.fillRect(px(60),px(40),px(200),px(100)); g.fillStyle="#8a6a30"; g.fillRect(px(WX[0]-22),px(64),px(WX[n-1]-WX[0]+44),px(44)); txt(titel,160,122,"#c8a860","center",7,true);
+  draw(now){ puzFrame(); puzGrund(ROOMS[ST.room].bg); pimg("puz_lade",35,46); txt(titel,160,132,"#c8a860","center",7,true);
    WX.forEach((x,i)=>{ const v=st[i]; pimg("puz_rad",x-10,70); if(Math.abs(mouse.x-x)<12&&mouse.y>64&&mouse.y<110) px1(x-10,70,20,32,"rgba(255,255,220,.16)"); txt(String((v+9)%10),x,71,"rgba(60,40,20,.45)","center",6,false); txt(String(v),x,80,"#2a1808","center",12,false); txt(String((v+1)%10),x,95,"rgba(60,40,20,.45)","center",6,false); });
    puzFoot(); if(done&&now-done>1300) closePuz(true); },
   click(x,y){ if(done) return; if(puzBack(x,y)) return; const i=WX.findIndex(wx=>Math.abs(x-wx)<12); if(i<0||y<62||y>112) return; st[i]=(st[i]+(y<86?1:9))%10; sfx("tick");
