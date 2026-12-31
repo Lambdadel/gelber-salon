@@ -27,7 +27,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310237"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310241"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -6125,11 +6125,11 @@ ITEMS.livree={n:"Dienerlivree",icon:"livree",get look(){ return "Eine grüne Liv
   const at=attention; attention=function(n,txt){ if(ST&&ST.flags&&ST.flags.livree&&typeof VILLA==="function"&&VILLA()&&!ST.flags.k6){ toastTxt="In der Livree beachtet mich niemand"; toastUntil=performance.now()+1800; return; } return at(n,txt); };
   const ks=kellerSchluessel; kellerSchluessel=async function(){ const F=ST.flags; if(!F.kellerschlGen&&F.livree&&actors.koch){ F.kellerschlGen=1; addItem("kellerschl");
      await say("koch","Der Koch sieht kaum auf. „Du bist neu? Gut. Nimm den Kellerschlüssel und hol zwei Flaschen Bordeaux. Und trödel nicht.“"); erkenntnis("livree"); return; } return ks(); };
-  if(ACT.auffahrt&&ACT.auffahrt["talk:riedel"]){ const tr=ACT.auffahrt["talk:riedel"]; ACT.auffahrt["talk:riedel"]=async(...a)=>{ if(ST.flags.livree&&ST.flags.einlass) return say("riedel","Riedel mustert mich von oben bis unten. „Die Livree sitzt schlecht, Monsieur. Meine Diener tragen die Knöpfe geschlossen.“ Er wendet sich ab – und sagt niemandem etwas."); return tr(...a); }; } }
-ERK.livree="Als Diener verkleidet den Kellerschlüssel bekommen";
+  if(ACT.auffahrt&&ACT.auffahrt["talk:riedel"]){ const tr=ACT.auffahrt["talk:riedel"]; ACT.auffahrt["talk:riedel"]=async(...a)=>{ if(ST.flags.livree&&ST.flags.einlass) return say("riedel","Riedel mustert mich von oben bis unten. "+(FEM[ST.char]?"„Das Häubchen sitzt schief, Mademoiselle. Meine Mädchen tragen es gerade.“":"„Die Livree sitzt schlecht, Monsieur. Meine Diener tragen die Knöpfe geschlossen.“")+" Er wendet sich ab – und sagt niemandem etwas."); return tr(...a); }; } }
+ERK.livree="Als Personal verkleidet den Kellerschlüssel bekommen";
 HINTS.splice(HINTS.findIndex(h=>h.id==="garderobe")+1,0,{id:"livree",t:"Unauffällig sein",a:()=>inR("garderobe")&&fl("k4")&&!fl("livreeGen"),h:["Wer im Haus arbeitet, wird nicht beachtet.","Zwischen den Kostümen hängt eine Dienerlivree.","Kostüme nehmen → Dienerlivree. Benutzen = anziehen: weniger Aufmerksamkeit, und der Koch gibt dir den Kellerschlüssel."]});
 
-{ const A=ACT.halle; if(A){ const tk=A["take:garderobe"]; A["take:garderobe"]=async()=>{ if(ST.flags.k4&&!ST.flags.livreeGen&&(ST.flags.taschen||ST.flags.dienerWach||ST.inv.includes("telegramm")||ST.flags.k4)){ ST.flags.livreeGen=1; addItem("livree"); return say(ME(),"Ganz hinten an der Garderobe, hinter den Pelzen: eine grüne Dienerlivree, frisch gebügelt – zum Wechseln für das Personal. Ich nehme sie mit."); } return tk(); };
+{ const A=ACT.halle; if(A){ const tk=A["take:garderobe"]; A["take:garderobe"]=async()=>{ if(ST.flags.k4&&!ST.flags.livreeGen&&(ST.flags.taschen||ST.flags.dienerWach||ST.inv.includes("telegramm")||ST.flags.k4)){ ST.flags.livreeGen=1; addItem("livree"); return say(ME(),FEM[ST.char]?"Ganz hinten an der Garderobe, hinter den Pelzen: ein dunkelgrünes Dienstmädchenkleid mit weißer Schürze und Häubchen, frisch gestärkt – zum Wechseln für das Personal. Ich nehme es mit.":"Ganz hinten an der Garderobe, hinter den Pelzen: eine grüne Dienerlivree, frisch gebügelt – zum Wechseln für das Personal. Ich nehme sie mit."); } return tk(); };
   const lk=A["look:garderobe"]; A["look:garderobe"]=async()=>{ await lk(); if(ST.flags.k4&&!ST.flags.livreeGen) await say(ME(),"Ganz hinten hängt etwas Grünes zwischen den Pelzen."); }; } }
 { const i=HINTS.findIndex(h=>h.id==="livree"); if(i>=0) HINTS[i]={id:"livree",t:"Unauffällig sein",a:()=>inR("halle","kueche")&&fl("k4")&&!fl("livreeGen"),h:["Wer im Haus arbeitet, wird nicht beachtet.","An der Garderobe in der Halle hängt zwischen den Pelzen etwas Grünes.","Garderobe in der Halle (nach dem Durchsuchen der Mäntel) nochmal nehmen → Dienerlivree. Anziehen: weniger Aufmerksamkeit, der Koch gibt dir den Kellerschlüssel."]}; }
 
@@ -6601,6 +6601,13 @@ setzen=async function(x,y,flip,pose){ const m=actors.me; if(!m) return; m.face=f
 { let wasPlaying=null; const off=()=>{ try{ if(MUS.ctx&&MUS.ctx.state==="running") MUS.ctx.suspend(); }catch(_){} try{ if(typeof curAudio!=="undefined"&&curAudio&&!curAudio.paused){ curAudio.pause(); wasPlaying=curAudio; } }catch(_){} };
   const on=()=>{ try{ if(MUS.ctx&&MUS.ctx.state==="suspended") MUS.ctx.resume(); }catch(_){} try{ if(wasPlaying){ wasPlaying.play().catch(()=>{}); wasPlaying=null; } }catch(_){} };
   document.addEventListener("visibilitychange",()=>{ document.hidden?off():on(); }); addEventListener("blur",off); addEventListener("focus",on); }
+
+/* Livree für Frauen: Dienstmädchenkleid (Name, Beschreibung, Anziehen) */
+{ const L=ITEMS.livree, lk=Object.getOwnPropertyDescriptor(L,"look");
+  Object.defineProperty(L,"n",{configurable:true,get(){ return ST&&FEM[ST.char]?"Dienstmädchenkleid":"Dienerlivree"; }});
+  Object.defineProperty(L,"look",{configurable:true,get(){ if(ST&&FEM[ST.char]) return "Ein dunkelgrünes Kleid mit weißer Schürze und Häubchen, wie es Vautrins Dienstmädchen tragen. Es passt beinahe."+(ST.flags.livree?" (Ich trage es gerade.)":""); return lk.get?lk.get.call(L):lk.value; }});
+  const u=ACT.all["use:livree"]; ACT.all["use:livree"]=async()=>{ if(!FEM[ST.char]) return u(); const F=ST.flags; F.livree=!F.livree;
+    await say(ME(),F.livree?line({marchand:"Schürze, Häubchen, gesenkter Blick. Im Café de Paris würde mich niemand wiedererkennen.",albers:"Schürze und Häubchen. Eine Ärztin, die Tabletts trägt – niemand wird zweimal hinsehen.",default:"Ich ziehe das Kleid an. Wer Dienstmädchen sieht, sieht nicht hin."}):"Ich ziehe das Dienstmädchenkleid wieder aus."); }; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
