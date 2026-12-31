@@ -3758,8 +3758,8 @@ ACT.zug&&(ACT.zug["give:summer:knopf"]=ACT.zug["use:summer:knopf"]=async()=>{ aw
 Object.assign(ITEMS,{
  kellerschl:{n:"Kellerschlüssel",icon:"kellerschl",look:"Ein schwerer Eisenschlüssel mit Pappschild: „CAVE“. Vom Schlüsselbrett in der Küche."},
  helschl:{n:"Schlüssel mit gelbem Band",icon:"helschl",look:"Ein kleiner Messingschlüssel an einem gelben Seidenband. Aus Vautrins Nachttisch. Das Band riecht nach Teichwasser."},
- totenschein:{n:"Totenschein",icon:"totenschein",look:"ACTE DE DÉCÈS. Hélène Vautrin, geb. Marchetti. Todesursache: „Ertrunken, 4. August 1922.“ Kein Fundort der Leiche angegeben."},
- helbrief:{n:"Hélènes Brief",icon:"helbrief",look:"Ein unvollendeter Brief an Sébastien, datiert 4. August 1922: „Wenn Du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“"},
+ totenschein:{n:"Totenschein",icon:"totenschein",look:"ACTE DE DÉCÈS. Hélène Vautrin, geb. Marchetti. Todesursache: „Ertrunken, 5. August 1922.“ Kein Fundort der Leiche angegeben."},
+ helbrief:{n:"Hélènes Brief",icon:"helbrief",look:"Ein unvollendeter Brief an Sébastien, datiert 5. August 1922: „Wenn Du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“"},
  mitgliedsbuch:{n:"Luciens Mitgliedsbuch",icon:"mitgliedsbuch",look:"Syndicat des Charpentiers de la Seine. Lucien Roux, Zimmermann, 23 Jahre. Darin ein Foto: Lucien mit einem Mädchen mit Schürze – Colette."}});
 
 /* ---------- Halle: linke Tür jetzt zum Wirtschaftsflügel ---------- */
@@ -3958,7 +3958,7 @@ async function wandTresor(){ const F=ST.flags; await walkTo(150,130); setFace("m
  const r=await wandtresorPuz(); if(!r) return;
  F.wtOffen=1; addItem("totenschein"); grusel();
  await narr("Die Stahltür schwingt auf. Darin: ein Bündel Briefe mit gelbem Band, ein leerer Platz in der Form eines Buches – und ein amtliches Formular.");
- await say(ME(),"Hélènes Totenschein. „Ertrunken, 4. August 1922.“ Keine Leiche, kein Grab. Nur dieser Stempel."); note("Wandtresor in Vautrins Zimmer (Code 14-5-1, Hochzeitstag): Hélènes Totenschein – ertrunken am 4. August 1922. Das Manuskript liegt nicht mehr dort.");
+ await say(ME(),"Hélènes Totenschein. „Ertrunken, 5. August 1922.“ Keine Leiche, kein Grab. Nur dieser Stempel."); note("Wandtresor in Vautrins Zimmer (Code 14-5-1, Hochzeitstag): Hélènes Totenschein – ertrunken am 5. August 1922. Das Manuskript liegt nicht mehr dort.");
  if(!F.k5) note("Im Tresor ein leerer Platz in Buchform – das Manuskript ist schon unterwegs."); await tick(2); }
 function wandtresorPuz(){ ST.wsafe=ST.wsafe||[0,0,0]; const DX=[75,134,195]; let done=0;
  return openPuz({msg:"Drei Scheiben. Links/rechts klicken: −1/+1 · Rechtsklick: ±10 · dann den Griff.",
@@ -4017,9 +4017,9 @@ async function frisiertisch(){ const F=ST.flags; await walkTo(128,118); setFace(
  if(!F.frisierVersucht){ F.frisierVersucht=1; await say(ME(),"Die Schublade klemmt. Ich ziehe – ein doppelter Boden?"); }
  if(!await skill("Verborgenes erkennen",SPOT[ST.char]+15)){ await tick(1); return say(ME(),"Haarnadeln, Bänder, ein Puderquast. Nichts. Und doch klemmt sie, als läge darunter noch etwas."); }
  F.helbriefGen=1; addItem("helbrief");
- await narr("Unter einem losen Brett: ein Briefbogen, blassblau, mit einem Wasserfleck. Ein unvollendeter Brief an Sébastien, datiert 4. August 1922.");
+ await narr("Unter einem losen Brett: ein Briefbogen, blassblau, mit einem Wasserfleck. Ein unvollendeter Brief an Sébastien, datiert 5. August 1922.");
  await say("helene","„Wenn Du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“",{voice:"helene_brief"});
- note("Hélènes Brief (4. August 1922): „Wenn Du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“ – ein Hebel gegen Vautrin."); await tick(2); }
+ note("Hélènes Brief (5. August 1922): „Wenn Du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“ – ein Hebel gegen Vautrin."); await tick(2); }
 
 /* ---------- O4 Gästezimmer (Madame Duclos) ---------- */
 ROOMS.og_gast={bg:"og_gast",music:"winter",musvol:0.35,name:"Gästezimmer",
@@ -5863,7 +5863,7 @@ async function salonKlingel(){ const F=ST.flags; F._klingelT=performance.now(); 
 { const T=ITEMS.tagebuch; if(T&&T.look) T.look=T.look+"\n6. August. Den Brief an S. lege ich dorthin, wo Maman ihre Briefe versteckte: unter das lose Brett der Lade. Erst anheben, dann ziehen – sonst klemmt sie.";
   const ft=frisiertisch; frisiertisch=async function(){ const F=ST.flags; if(!F.helbriefGen&&ST.inv.includes("tagebuch")){ await walkTo(128,118); setFace("me","back");
     await say(ME(),"Hélène hat es aufgeschrieben: erst anheben, dann ziehen."); F.helbriefGen=1; addItem("helbrief"); sfx("klack");
-    await narr("Die Lade gibt nach. Unter einem losen Brett: ein Briefbogen, blassblau, mit einem Wasserfleck. Ein unvollendeter Brief an Sébastien, datiert 4. August 1922.");
+    await narr("Die Lade gibt nach. Unter einem losen Brett: ein Briefbogen, blassblau, mit einem Wasserfleck. Ein unvollendeter Brief an Sébastien, datiert 5. August 1922.");
     await say("helene","„Wenn Du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“",{voice:"helene_brief"}); erkenntnis("tagebuchLade"); await tick(2); return; }
    return ft(); };
   ACT.og_helene["use:frisier:tagebuch"]=ACT.og_helene["use:tagebuch:frisier"]=()=>frisiertisch(); }
@@ -8166,7 +8166,7 @@ async function caTaenzer(i,was){ const F=caF(); if(F.caHelene) return say(ME(),"
   else if(k==="lied"){ F.caTLied=1; await narr("Ich summe es. Drei Töne, dann drei, dann ein langer. Das Orchester auf dem Balkon kommt aus dem Tritt."); await say("narr","Ihre Lippen bewegen sich mit. An der letzten Zeile hält sie an. „Die hat immer gefehlt“, flüstert sie. „Ich habe damit bezahlt.“"); }
   if(F.caTBild&&F.caTLied){ F.caHelene=1; const p=caTanz().find(q=>q[2]===F.caWer); mkActor("helene",{spr:"helene",x:p[0],y:p[1],face:"front",name:"Hélène",col:"#f4ecd8"}); sfx("klack"); musStop&&musStop();
    await narr("Sie nimmt die Maske ab. Der Walzer bricht mitten im Takt ab. Fünf Tänzer bleiben stehen, wo sie stehen, und wenden uns die Gesichter zu, die sie nicht haben.");
-   await say("helene","„Hélène Vautrin“, sagt sie, vorsichtig, wie man einen Fuß aufs Eis setzt. „Ich bin am vierten August ertrunken. Ich habe sein Buch mit ins Wasser genommen, damit es niemand mehr liest.“"); await say("helene","„Es hat mich stattdessen hierher gelesen.“");
+   await say("helene","„Hélène Vautrin“, sagt sie, vorsichtig, wie man einen Fuß aufs Eis setzt. „Ich bin am fünften August ertrunken. Ich habe sein Buch mit ins Wasser genommen, damit es niemand mehr liest.“"); await say("helene","„Es hat mich stattdessen hierher gelesen.“");
    await say(ME(),"Der Fährmann fährt nur, was einen Schatten wirft. Sie haben noch einen."); await say("helene","„Dann hat drüben jemand nicht aufgehört, an mich zu denken.“ Sie sieht zur Tür. „Er lässt uns nicht gehen, wenn wir ihn nicht fragen. Kommen Sie. Durch die Galerie, die Tür mit der Krone. Ich kenne den Weg, ich bin ihn jeden Abend gegangen.“");
    note("Hélène Vautrin ist in Carcosa. Sie hat ihre Maske abgenommen. Zum König führt die Tür mit der Krone in der Galerie."); F.caBallWeg=1; return; } } }
 async function caHelRede(){ const F=caF(); if(F.caFrei) return say("helene","„Zum See. Ich möchte ihn einmal von der richtigen Seite sehen.“");
@@ -8824,7 +8824,7 @@ NEU.unshift(["Paris: Passanten gehen flüssig","Am Bahnhof: Die Passanten nutzen
 NEU.unshift(["Träume: Wesen greifen auf Armlänge","Erster Traum im Russell Hotel: Das Wesen streckt die Arme schon aus, wenn es näher kommt, und packt zu, sobald die Hände dich erreichen, nicht erst, wenn es in dir steht. Dafür geht es etwas langsamer. Gilt für alle fünf Verfolger",async()=>{ await neuBase(0); ST.lb=1; { const R=ROOMS.kammer, e=R.enter; R.enter=null; await neuGo("kammer",[78,110],"right"); R.enter=e; } await traumZu(600); await gotoRoom("traum1",[280,125],"left"); const T=TR1(); Object.assign(T,{dist:5,x:70,stopp:performance.now()+2500}); }]);
 NEU.unshift(["Träume: Wesen folgen in die Raumtiefe","Erster Traum: nach vorn oder hinten ausweichen hilft nicht mehr. Das Wesen folgt auch in die Tiefe, wird dabei größer oder kleiner und verdeckt richtig",async()=>{ await neuBase(0); ST.lb=1; { const R=ROOMS.kammer, e=R.enter; R.enter=null; await neuGo("kammer",[78,110],"right"); R.enter=e; } await traumZu(600); await gotoRoom("traum1",[260,140],"left"); const T=TR1(); Object.assign(T,{dist:5,x:80,stopp:performance.now()+2500}); }]);
 NEU.unshift(["Paris: Passanten ohne Zittern","Passanten gehen mit vier klar verschiedenen Schrittbildern. Kopf, Körperhöhe und Grundlinie sind in allen Bildern gleich, nichts springt mehr",async()=>{ await neuBase(2); ST.flags.gareIntro=1; ST.flags.geldInfo=1; if(ST.money==null) ST.money=60; await neuGo("gare",[160,130],"front"); }]);
-/* ================= Zwischenspiel: Hélènes Abend, 4. August 1922 (Wunsch Max, 31.12.) =================
+/* ================= Zwischenspiel: Hélènes Abend, 5. August 1922 (Wunsch Max, 31.12.) =================
    Auslöser: Hélènes Tagebuch dabei und der Spiegel in ihrem Zimmer ist aufgedeckt. Übergang = zwei Canva-Nahaufnahmen des Spiegels
    (h22_spiegel_a/b), die überblendet und vergrößert werden. Man spielt Hélène (spr_helene22) durch fünf Räume der Villa von 1922
    (og_helene22, og_flur22, halle22, bibliothek22, wintergarten22). Ihr Wahn = zweite Canva-Fassung je Raum (…_w), die übergeblendet wird. */
@@ -8855,7 +8855,7 @@ Object.assign(ITEMS,{
  h22nadel:{n:"Haarnadeln",icon:"haarnadel",look:"Meine Haarnadeln mit den Margeriten aus Emaille. Lang, dünn, biegsam."},
  h22brief:{n:"Brief an Sébastien",icon:"helbrief",look:"„Wenn Du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“ Weiter bin ich nicht gekommen."},
  h22seite:{n:"Letzte Notenseite",icon:"zettel",look:"Der Schluss des Lieds. Fünf Noten unter der letzten Zeile. Was im Teich singt, kennt sie nicht."},
- h22tb:{n:"Mein Tagebuch",icon:"tagebuch",look:"Drei Einträge. Der letzte trägt das Datum von morgen. Er soll es finden, wenn ich es ihm nicht mehr sagen kann."},
+ h22tb:{n:"Mein Tagebuch",icon:"tagebuch",look:"Drei Einträge. Der letzte ist von heute. Er soll es finden, wenn ich es ihm nicht mehr sagen kann."},
  h22buch:{n:"Das Stück",icon:"manuskript",look:"„Der König in Gelb“. Ich habe nur den ersten Akt lesen wollen. Es ist schwerer, als ein Buch sein darf."},
  h22uhrschl:{n:"Uhrenschlüssel",icon:"uhrschl",look:"Ein winziger Messingschlüssel, das Griffstück ein Pendel. Riedel zieht damit jeden Sonntag die Standuhr auf."}});
 Object.assign(ERK,{helenesAbend:"Hélènes letzten Abend durch den Spiegel gesehen"});
@@ -8881,7 +8881,7 @@ async function h22Spiegel(){ const F=ST.flags; await walkTo(180,96); setFace("me
  await gotoRoom("helene22",[174,104],"back"); fade=0; fadeTarget=0; SPG=null; await ROOMS.helene22.intro(); }
 
 /* ---------- 1. Hélènes Zimmer ---------- */
-ROOMS.helene22={bg:"og_helene22",wb:"og_helene22_w",w:432,music:"winter",musvol:0.1,name:"Hélènes Zimmer · 4. August 1922",
+ROOMS.helene22={bg:"og_helene22",wb:"og_helene22_w",w:432,music:"winter",musvol:0.1,name:"Hélènes Zimmer · 5. August 1922",
  walk:[[2,143],[430,143],[430,98],[2,98]], scale:[76,0.72,144,1.1],
  hot:[
   {id:"spiegel",n:"Spiegel",r:[165,30,182,54],walk:[174,100],face:"back"},
@@ -8899,15 +8899,15 @@ ROOMS.helene22={bg:"og_helene22",wb:"og_helene22_w",w:432,music:"winter",musvol:
  under(now){ h22Wahn(now); },
  props(now){ const S=H22(), L=[]; if(!S.nadel) L.push({y:97,f:()=>prop("it_haarnadel",186,59,{s:0.5})}); if(S.zu) L.push({y:97.5,f:()=>{ const tu=pimgL("pr_tuch"); if(tu){ g.save(); g.filter="sepia(1) saturate(1.3) brightness(1.7)"; g.drawImage(tu,164,29,19,27); g.restore(); } }}); return L; },
  async intro(){ const S=H22(); if(S.intro) return; S.intro=1;
-  await narr("4. August 1922. Die Lampen brennen, die Blumen sind von heute Morgen, und unten im Haus ist es still. Es riecht nach Bohnerwachs und nach den Lilien.");
+  await narr("5. August 1922. Die Lampen brennen, die Blumen sind von heute Morgen, und unten im Haus ist es still. Es riecht nach Bohnerwachs und nach den Lilien.");
   await say(ME(),"Ich habe nicht mehr viel Zeit. Ich weiß nur nicht, woher ich das weiß.");
   await say(ME(),"Aufschreiben, was ich gesehen habe. Ihm sagen, dass er mir nicht folgen soll. Dem Lied sein Ende nehmen. Den Spiegel verhängen. Und dann hinunter."); }};
 function h22Offen(){ const S=H22(), L=[]; if(!S.tb) L.push("das Tagebuch"); if(!S.versteckt) L.push("der Brief"); if(!S.seite) L.push("das Lied"); return L; }
 function h22Fehlt(L){ return L.length===1?"fehlt noch "+L[0]:"fehlen noch "+L.slice(0,-1).join(", ")+" und "+L[L.length-1]; }
 async function h22Tagebuch(){ const S=H22(); if(S.tb) return say(ME(),"Es steht alles darin, was ich sagen kann. Die restlichen Seiten bleiben leer.");
  S.tb=1; await say(ME(),"Ich schlage das Tagebuch auf. Vorgestern, gestern. Die Schrift wird von Tag zu Tag kleiner.");
+ await say(ME(),"Ich schreibe das Datum von heute darüber. Fünfter August.");
  await narr("Meine kleine Uhr auf dem Tisch zeigt halb eins. Unten in der Halle schlägt die Standuhr zehn. Eine von beiden lügt, und ich fürchte, es ist die unten.");
- await say(ME(),"Also schreibe ich das Datum, das meine Uhr mir gibt. Fünfter August.");
  await narr("„Er ist nicht wirklich ein Schauspieler, der Fremde. Er trägt keine Maske. Wenn er sie abnimmt, ist man schon dort. Ich muss es Sébastien sagen, bevor er das Buch findet.“");
  addItem("h22tb"); await say(ME(),"Wenn ich es ihm nicht mehr sagen kann, muss es dieses Heft für mich tun. Ich lege es unten in die Bibliothek, neben seine Lampe."); }
 async function h22Brief(){ const S=H22(); if(S.brief) return say(ME(),"Der Brief ist geschrieben, so weit er sich schreiben ließ.");
@@ -9232,7 +9232,7 @@ async function h22Ende(){ const F=ST.flags; ST.inv=(F.h22inv||[]).slice(); delet
  await narr("1925. Das Zimmer ist blau und kalt, und das Laken hängt wieder über dem Spiegel. Ich habe es nicht aufgehängt. Meine Schuhe sind trocken.");
  if(!ST.inv.includes("haarnadel")){ addItem("haarnadel"); F.bibLade=1; await say(ME(),"In meiner Hand liegt eine Haarnadel mit einer Margerite aus Emaille. Sie ist warm, als hätte sie eben noch jemand getragen."); }
  else await say(ME(),"Die Haarnadel mit der Margerite liegt in meiner Hand. Ich hatte sie in der Tasche. Jetzt ist sie warm.");
- note("Hélènes Abend, 4. August 1922: Sie begann den Brief, als etwas am Teich mit ihrer Stimme sang, und versteckte ihn im doppelten Boden des Frisiertischs. Die letzte Seite des Lieds klemmte sie hinter das Pendel der Standuhr, den Uhrenschlüssel vergrub sie in der Palme im Salon. Vautrin hörte an jenem Abend nur die Stimme am Wasser. Das Buch nahm sie mit in den Teich, damit es niemand mehr liest.");
+ note("Hélènes Abend, 5. August 1922: Sie begann den Brief, als etwas am Teich mit ihrer Stimme sang, und versteckte ihn im doppelten Boden des Frisiertischs. Die letzte Seite des Lieds klemmte sie hinter das Pendel der Standuhr, den Uhrenschlüssel vergrub sie in der Palme im Salon. Vautrin hörte an jenem Abend nur die Stimme am Wasser. Das Buch nahm sie mit in den Teich, damit es niemand mehr liest.");
  if(!F.helbriefGen) F.h22boden=1; erkenntnis("helenesAbend");
  if(!await skill("Stabilität",ST.sta)) await sanity(2,"Ich habe ihre Hände benutzt. Ich weiß noch, wie warm das Wasser war."); else await sanity(1,"Ich weiß noch, wie warm das Wasser war.");
  toastTxt=bwGib(1,"Hélènes Abend"); toastUntil=performance.now()+2600; save(); }
@@ -9240,7 +9240,7 @@ async function h22Ende(){ const F=ST.flags; ST.inv=(F.h22inv||[]).slice(); delet
    await walkTo(180,96); setFace("me","back"); F.helbriefGen=1; F.frisierVersucht=1; sfx("klack"); addItem("helbrief");
    await narr("Ich weiß, wo das Brettchen sitzt. Die Haarnadel fährt in den Spalt, und es springt hoch. Darunter ein vertrockneter Veilchenstrauß und ein Briefbogen, blassblau, mit einem Wasserfleck.");
    await say("helene","„Wenn Du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“",{voice:"helene_brief"});
-   note("Hélènes Brief (4. August 1922): „Wenn Du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“ – ein Hebel gegen Vautrin."); await tick(2); }; }
+   note("Hélènes Brief (5. August 1922): „Wenn Du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“ – ein Hebel gegen Vautrin."); await tick(2); }; }
 function h22Test(S,inv){ const F=ST.flags; F.h22=1; F.h22t=ST.time; F.h22inv=ST.inv.slice(); ST.inv=inv; F.h22s=Object.assign({intro:1,tb:1,brief:1,versteckt:1,boden:1,seite:1,nadel:1,zu:1,buch:1,w:0.4},S); }
 NEU.unshift(["Hélènes Abend: durch den Spiegel ins Jahr 1922","Hélènes Zimmer mit Tagebuch im Gepäck: Spiegel benutzen, näher treten. Als Hélène: Tisch benutzen (Tagebuch, Brief), Haarnadeln nehmen, Schublade öffnen, Brief hinein, Notenheft, Spiegel benutzen, Buch vom Bett nehmen, Tür",async()=>{ await neuBase(4); if(!ST.inv.includes("tagebuch")) ST.inv.push("tagebuch"); const R=ROOMS.og_helene, e=R.enter; R.enter=null; await neuGo("og_helene",[200,104],"left"); R.enter=e; }]);
 NEU.unshift(["Hélènes Abend: Flur ohne Ende","Als Hélène im Flur von 1922: Treppe benutzen führt zweimal zurück in den Flur, der Wahn wächst. Hochzeitsfoto ansehen, dann trägt die Treppe",async()=>{ await neuBase(4); h22Test({},["h22nadel","h22seite","h22tb","h22buch"]); await neuGo("h22flur",[110,104],"front"); }]);
