@@ -1305,7 +1305,7 @@ ROOMS.zug={bg:"zug",music:"zug",musvol:0.45,name:"Abteil erster Klasse",
   {id:"summer",n:"Der summende Mann",actor:"summer",walk:[124,122],face:"right"}],
  enter:async()=>{ zugSumm(!ST.flags.chartres); if(ST.flags.chartres) delete actors.summer;
   if(!ST.flags.zugIntro){ ST.flags.zugIntro=1;
-   await narr("Ein Abteil erster Klasse, Mahagoni und grüner Samt. Draußen zieht die Bretagne vorbei, nass und grau.");
+   await narr("Ein Abteil dritter Klasse im Küstenzug von Kervys: blanke Holzbänke, zwei Sturmlaternen, im Gepäcknetz Fischkörbe. Draußen zieht die Bretagne vorbei, nass und grau.");
    await narr("Am Fenster steht ein hagerer Mann im grauen Anzug. Er summt. Dieselbe Melodie, ohne Anfang und ohne Ende.");
    await say(ME(),line({hale:"Ich kenne diese Melodie nicht. Und doch weiß ich, wie sie weitergeht.",marchand:"Er summt falsch. Nein – er summt richtig, und alles andere ist falsch.",morrow:"Seit Saint-Malo steht er da. Er hat sich nicht ein einziges Mal hingesetzt.",albers:"Ein Tic? Eine Zwangshandlung? Er atmet beim Summen nicht.",ashby:"Ich kenne das Lied. Ich habe es letzte Woche gemalt."})); } }};
 ACT.zug={
@@ -3266,7 +3266,7 @@ async function duclosRetten(){ const d=actors.duclos, dn=actors.diener; teichWat
  await walkActor("diener",80,124,"left"); }
 
 /* ---------- Zug: fahrende Landschaft im Fenster, Bahnsteig beim Halt ---------- */
-ROOMS.zug.under=function(now){ const t=now/1000; g.save(); g.beginPath(); const X=101,Y=6,Wd=99,Hd=57; if(g.roundRect) g.roundRect(X,Y,Wd,Hd,6); else g.rect(X,Y,Wd,Hd); g.clip();
+ROOMS.zug.under=function(now){ const t=now/1000; g.save(); g.beginPath(); const X=102,Y=10,Wd=100,Hd=55; if(g.roundRect) g.roundRect(X,Y,Wd,Hd,2); else g.rect(X,Y,Wd,Hd); g.clip();
  if(!ZUG_STEHT){ const im=img("fx_landschaft"); if(im.complete&&im.width){ const sw=im.width, off=(t*14)%sw; for(let k=-1;k<2;k++) g.drawImage(im,Math.round(X-off+k*sw),Y-1+Math.round(Math.sin(t*9)*0.6)); }
   // nahe Telegrafenmasten und Büsche rauschen vorbei
   for(let i=0;i<3;i++){ const px2=X+Wd+20-((t*95+i*70)%(Wd+60)); g.fillStyle="rgba(8,10,16,.85)"; g.fillRect(Math.round(px2),Y+8,2,Hd); g.fillRect(Math.round(px2)-5,Y+12,12,1); }
@@ -3277,7 +3277,7 @@ ROOMS.zug.under=function(now){ const t=now/1000; g.save(); g.beginPath(); const 
  { const b=img("zug"); if(b.complete&&b.width) regenBlatt(X,Y,Wd,Hd,t,!ZUG_STEHT); }
  g.restore(); };
 // Wer im Abteil sitzt, sitzt zwischen den Lehnen: die vordere Armlehne liegt vor der Figur
-{ const p0=ROOMS.zug.props; ROOMS.zug.props=function(now){ const L=p0?p0.call(this,now):[], m=actors.me; if(m&&m.pose==="sit"){ const im=img("zug"); L.push({y:m.y+0.5,f:()=>{ if(!im.complete) return; const R=m.x>160, k=x=>R?302-x:x; g.save(); g.beginPath(); [[8,78],[40,78],[47,80],[51,84],[51,113],[47,124],[8,120]].forEach(([x,y],i)=>i?g.lineTo(k(x),y):g.moveTo(k(x),y)); g.closePath(); g.clip(); g.drawImage(im,0,0); g.restore(); }}); } return L; }; }
+{ const p0=ROOMS.zug.props; ROOMS.zug.props=function(now){ const L=p0?p0.call(this,now):[], m=actors.me; if(false&&m&&m.pose==="sit"){ const im=img("zug"); L.push({y:m.y+0.5,f:()=>{ if(!im.complete) return; const R=m.x>160, k=x=>R?302-x:x; g.save(); g.beginPath(); [[8,78],[40,78],[47,80],[51,84],[51,113],[47,124],[8,120]].forEach(([x,y],i)=>i?g.lineTo(k(x),y):g.moveTo(k(x),y)); g.closePath(); g.clip(); g.drawImage(im,0,0); g.restore(); }}); } return L; }; }
 let MOONC=null; function drawMoon(x,y,r,k){ const R=Math.ceil(r)+2; if(!MOONC||MOONC.r!==R){ MOONC=document.createElement("canvas"); MOONC.r=R; MOONC.width=MOONC.height=R*2; }
  const c=MOONC.getContext("2d"); c.clearRect(0,0,R*2,R*2); c.globalCompositeOperation="source-over"; c.fillStyle="rgba(240,236,200,.95)"; c.beginPath(); c.arc(R,R,r,0,7); c.fill();
  c.globalCompositeOperation="destination-out"; c.beginPath(); c.arc(R+r*0.45,R-r*0.25,r*0.88,0,7); c.fill(); c.globalCompositeOperation="source-over"; g.drawImage(MOONC,Math.round(x-R),Math.round(y-R)); }
@@ -7910,6 +7910,46 @@ NEU.unshift(["Wahnsinn: Schiff und Kervys","Jeder Klick: nächster Ort, Stabilit
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }
+/* ================= Der Küstenzug von Kervys: einfaches Abteil, Tunnel, der Koffer des summenden Mannes ================= */
+{ const R=ROOMS.zug, A=ACT.zug, H=id=>R.hot.find(h=>h.id===id); R.name="Abteil dritter Klasse";
+  Object.assign(H("fenster"),{r:[102,10,202,65]}); Object.assign(H("gepaeck"),{n:"Fischkörbe",r:[8,0,72,18],walk:[60,126],face:"back"}); Object.assign(H("gepaeck2"),{n:"Koffer im Gepäcknetz",r:[228,0,296,18],walk:[250,124],face:"back"});
+  Object.assign(H("sitz"),{n:"Holzbank",r:[8,62,90,126]}); Object.assign(H("sitz2"),{n:"Holzbank",r:[212,62,296,126]}); Object.assign(H("tisch"),{n:"Klapptisch",r:[118,60,184,80]}); Object.assign(H("lampe"),{n:"Sturmlaterne",r:[74,14,92,44],walk:[96,124],face:"back"});
+  R.hot.push({id:"lampe2",n:"Sturmlaterne",r:[212,14,230,44],walk:[214,124],face:"back"},{id:"tau",n:"Tau",r:[236,124,300,142],walk:[230,134],face:"right"});
+  const F=()=>ST.flags, dunkel=()=>!!ST.flags.zugDunkel;
+  async function nah(){ const f=F(); f.zugD=(f.zugD||0)+1; if(f.zugD===3) await narr("Das Atmen ist näher gekommen. Es riecht nach Tang."); if(f.zugD>=6) return hell(false); }
+  async function hell(selbst){ const f=F(); f.zugDunkel=0; f.zugTunnel=1; if(actors.summer) actors.summer.alpha=1; sfx("klick");
+    if(selbst){ await narr("Das Streichholz zischt. Der Docht fängt, und das Abteil ist wieder da: zwei Bänke, ein Tisch, ein Fenster."); }
+    else { await narr("Ein Pfiff. Graues Licht fällt herein, der Tunnel ist zu Ende. Die Laternen brennen wieder, als wäre nichts gewesen."); await sanity(1); }
+    await narr("Der Mann steht am Fenster, genau wie vorher. Nur seine Schuhe sind nass, und von der Tür bis zu ihm führt eine Spur aus Wasser."); zugSumm(true);
+    if(!await skillOnce("zugTunnel","Stabilität",ST.sta*5>99?95:ST.sta*5)) await sanity(1,"Die Spur führt nicht von der Tür zu ihm. Sie führt von ihm zu meiner Bank und zurück.");
+    note("Im Tunnel gingen beide Laternen aus. Der summende Mann stand danach wieder am Fenster, mit nassen Schuhen."); }
+  async function tunnel(){ const f=F(); f.zugTunnelLos=1; await narr("Ich will mich gerade setzen, da pfeift die Lok. Die Wände rücken heran: ein Tunnel."); sfx("bremsen"); f.zugDunkel=1; f.zugD=0; zugSumm(false); if(actors.summer) actors.summer.alpha=0;
+    await narr("Beide Laternen gehen aus, als hätte sie jemand ausgeblasen. Das Summen bricht ab."); await say(ME(),line({hale:"Still. Im Dunkeln atmet jemand, und nicht dort, wo er stand.",marchand:"Er hat mitten im Takt aufgehört. Das tut man nicht. Jemand atmet.",morrow:"Dunkel. Wie im Stollen. Und irgendwer atmet hier, der vorher nicht da war.",albers:"Atemzüge, flach und nass. Nicht meine. Nicht seine.",ashby:"Schwarz. Nur ein Atmen, und es kommt nicht vom Fenster.",default:"Im Dunkeln atmet jemand. Nicht dort, wo er stand."})); await say(ME(),"Ich brauche Licht. Irgendwo in diesem Abteil muss es Streichhölzer geben."); }
+  const s0=zugSitzen; zugSitzen=async function(){ const f=F(); if(dunkel()){ await say(ME(),"Nicht im Dunkeln. Nicht mit dem Rücken zu dem, was da atmet."); return nah(); } if(f.summerTalk&&!f.chartres&&!f.zugTunnel&&!f.zugTunnelLos) return tunnel(); return s0.apply(this,arguments); };
+  const t0=zugTuer; zugTuer=async function(){ if(dunkel()){ await say(ME(),"Die Tür rührt sich nicht. Entweder klemmt sie, oder jemand hält sie von außen zu."); return nah(); } return t0.apply(this,arguments); };
+  async function laterne(){ const f=F(); if(!dunkel()) return say(ME(),"Eine Sturmlaterne. Sie flackert jedes Mal, wenn der Mann eine Strophe beendet."); if(!f.zugHolz){ await say(ME(),"Ich taste nach der Laterne. Das Glas ist noch warm, aber ich habe kein Feuer."); return nah(); } return hell(true); }
+  async function koerbe(){ const f=F(); if(!dunkel()) return say(ME(),"Weidenkörbe, leer. Sie riechen, als wären sie es erst seit heute Morgen."); if(f.zugHolz){ await say(ME(),"Mehr als die Schachtel finde ich zwischen den Körben nicht."); return nah(); } f.zugHolz=1; sfx("ok"); await say(ME(),"Ich greife zwischen die Körbe. Weide, eine Fischschuppe, dann eine Schachtel, die klappert: Schwedenhölzer. Drei Stück."); }
+  async function koffer(){ const f=F(); if(f.zugKoffer) return say(ME(),"Ich weiß, was in dem Koffer ist. Ich möchte es nicht noch einmal zählen."); if(f.chartres) return say(ME(),"Der Koffer ist fort. Er hat ihn mitgenommen, obwohl er mit leeren Händen ausgestiegen ist.");
+    if(!dunkel()) return say(ME(),"Ein Koffer, der nicht mir gehört. Kein Namensschild, nur ein kleines gelbes Zeichen auf dem Griff. Ich rühre ihn nicht an, solange er mich in der Scheibe sieht.");
+    if(!f.zugHolz){ await say(ME(),"Ich ertaste den Griff und ein offenes Schloss. Darin Samt und steifes Papier. Ohne Licht erkenne ich nichts."); return nah(); }
+    f.zugKoffer=1; await narr("Ich reiße ein Streichholz an und klappe den Deckel auf. Kein Hemd, kein Rasierzeug. Nur gelber Samt mit neun Schlaufen."); await narr("In acht davon steckt je eine Theaterkarte: Reihe 9, Platz 1 bis Platz 8. Die neunte Schlaufe ist leer. Das Streichholz verbrennt mir die Finger.");
+    await sanity(1); note("Im Koffer des summenden Mannes: acht Theaterkarten für Reihe 9, Plätze 1 bis 8. Die neunte Schlaufe ist leer."); return nah(); }
+  Object.assign(A,{"look:lampe":laterne,"use:lampe":laterne,"take:lampe":laterne,"open:lampe":laterne,"look:lampe2":laterne,"use:lampe2":laterne,"take:lampe2":laterne,"open:lampe2":laterne,
+    "look:gepaeck":koerbe,"take:gepaeck":koerbe,"open:gepaeck":koerbe,"use:gepaeck":koerbe,"look:gepaeck2":koffer,"take:gepaeck2":koffer,"open:gepaeck2":koffer,"use:gepaeck2":koffer,
+    "look:sitz":()=>dunkel()?say(ME(),"Die Bank ist irgendwo links von mir. Ich höre das Holz arbeiten."):say(ME(),"Blanke Holzlatten, vom Salz grau gescheuert. Hier habe ich gesessen, seit Kervys."+(ST.flags.summerTalk&&!ST.flags.chartres?" Ich könnte mich wieder setzen und die Augen schließen.":"")),
+    "look:sitz2":()=>say(ME(),dunkel()?"Auf der Bank gegenüber knarrt eine Latte. Dort sitzt niemand. Dort saß niemand.":"Die Bank gegenüber. Kein Abdruck, kein Krümel. Er hat sich wirklich nie gesetzt."),
+    "look:tisch":()=>say(ME(),ST.flags.chartres&&!ST.inv.includes("zugkarte")?"Auf dem Klapptisch liegt eine gelbe Karte. Vorhin lag sie noch nicht da.":dunkel()?"Der Blechbecher klirrt leise. Mehr sehe ich nicht.":"Ein Klapptisch mit einem verbeulten Blechbecher. Der kalte Kaffee darin zittert im Takt der Schienen."),
+    "look:tau":()=>say(ME(),dunkel()?"Etwas Nasses, Schweres am Boden. Hoffentlich das Tau.":"Ein aufgeschossenes Tau, noch nass vom Hafen. Dieser Zug fährt sonst Fisch, keine Menschen."),"take:tau":()=>say(ME(),"Zu schwer und zu nass. Und wozu?"),
+    "look:fenster":()=>dunkel()?say(ME(),"Schwarz. Nur einmal, ganz kurz, spiegelt sich etwas Helles darin. Ein Gesicht, oder eine Maske."):say(ME(),"Hecken, Steinmauern, ein einzelner Baum. Im Glas spiegelt sich das Abteil, und der Mann darin steht ein Stück weiter links als in Wirklichkeit."),
+    "look:tuer":()=>say(ME(),"Eine Schiebetür aus rohen Brettern. Dahinter der Gang und der Geruch nach Fisch.")});
+  const tk=A["take:tisch"]; A["take:tisch"]=async function(){ if(ST.flags.chartres&&!ST.inv.includes("zugkarte")) return tk.apply(this,arguments); return say(ME(),"Den Becher lasse ich stehen. Wer weiß, wer daraus getrunken hat."); };
+  const ts=A["talk:summer"]; A["talk:summer"]=function(){ if(dunkel()) return say(ME(),"Dort, wo er stand, ist niemand. Ich habe die Hand ausgestreckt."); return ts.apply(this,arguments); };
+  const hs=H("summer"); if(hs){ const w0=hs.when; hs.when=()=>!dunkel()&&(!w0||w0()); }
+  /* Dunkelheit im Tunnel: nur die Fensterscheibe bleibt ein grauer Schimmer */
+  const q0=R.props; R.props=function(now){ const L=q0?q0.call(this,now)||[]:[]; if(dunkel()) L.push({y:997,f:()=>{ g.save(); g.fillStyle="rgba(2,3,8,.9)"; g.fillRect(0,0,320,144); g.fillStyle="rgba(60,70,90,.10)"; g.fillRect(102,10,100,55); if(Math.floor(now/2300)%5===0&&now%2300<160){ g.fillStyle="rgba(230,225,200,.10)"; g.beginPath(); g.ellipse(150,34,5,7,0,0,7); g.fill(); } g.restore(); }}); return L; };
+  const p0=R.prep; R.prep=function(){ const r=p0&&p0.apply(this,arguments); if(dunkel()&&actors.summer) actors.summer.alpha=0; return r; }; }
+NEU.unshift(["Küstenzug: neues Abteil","Der Zug ab Kervys ist jetzt ein einfaches Abteil dritter Klasse (Canva), der summende Mann ist geblieben",async()=>{ await neuBase(1); await neuGo("zug",[118,134],"right"); }],
+ ["Küstenzug: Tunnel","Die Laternen gehen aus: Streichhölzer in den Fischkörben finden, den Koffer öffnen, eine Laterne anzünden",async()=>{ await neuBase(1); ST.flags.zugIntro=1; ST.flags.summerTalk=1; await neuGo("zug",[118,134],"right"); await sleep(400); await zugSitzen(); }]);
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
