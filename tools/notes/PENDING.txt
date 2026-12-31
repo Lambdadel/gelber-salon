@@ -1,0 +1,107 @@
+Stand 28.12. 13:06 – pausiert (Nutzungslimit fast erreicht).
+Erledigt & live: Reisekasse, Charakterbogen, Anleitung, Gaîté-Flur + Zimmer 1-4, Mietwagen-Cine, Villa-Fixes, Intro-Passant,
+Bibliothek layered, Albers Tasche (rechts neu, links = L-Sheet), Ashby Laufbilder, act2-Posen (hoch/schieben) fuer 5 Figuren.
+Naechste Schritte: Raeume umbauen (Halle, Salon, Speise, Wintergarten, Laden, Lutetia, Theater, Garage, og_flur, og_dach, Aussen),
+NPC-Ueberlappung in vollen Raeumen, Ainsworth-Laufcheck, Komplettloesung nach jedem Schritt, ganz zuletzt Pixel/Original-Toggle.
+Pipeline: tools/buildroom.py spec (key:key2/key3), inject_rooms.py, Tests /tmp/all.py /tmp/walk.py /tmp/look2.py.
+
+Stand 28.12. 21:20 – pausiert (Limit 100 %).
+Neu erledigt: Lutetia layered (Maße geprüft, Sofa 1.28), Prüfwerkzeug tools/check/checkroom.py + dims.json (Größe/Tür/Wand/Weg + Vergleichsbilder /tmp/cmp),
+Vautrin-Doppelbett, lange Wanne, Wahnsinn-System (WAHN-Map, wahnBg, Stufen 65%/35%), Test salon3_w.
+Offen (vom Nutzer gewünscht): 1) Wahnsinn-Hintergründe weiterer Orte nach OK zum Salon-Test, plus Textverzerrungen;
+2) "Lesen als Versuchung" (Stück-Seiten: Wissen gegen Stabilität);
+3+5) jede Figur ein eigenes gutes Ende (Niederlagen 2/4/6 für alle), nach allen 5 eigenen Enden Bonus: 8. Ende Carcosa ("Der zweite Akt" im Titelmenü).
+Weiter: restliche Räume (Halle, Speise, Wintergarten, Laden, Theater, Garage, og_flur, og_dach, außen) mit Prüfwerkzeug.
+
+=== TODO (Reihenfolge, Stand 30.12.) ===
+- RÄTSEL-RECHERCHE: Rätseldesign aus Monkey Island 1 & 2, Indiana Jones and the Last Crusade, Indiana Jones and the Fate of Atlantis (Indy 4) analysieren (Walkthroughs/Puzzle-Analysen) -> Muster ableiten (z.B. Beleidigungsfechten = Dialog als Waffe, Rätsel mit mehreren Lösungswegen je Charakter wie Fate of Atlantis Team/Fäuste/Köpfchen-Weg, Kombinations-/Fernwirkungsrätsel, Tagebuch als Hinweisquelle, Rätsel über NPC-Routinen, Timing/Ablenkung, Verkleidung). Keine Rätsel kopieren, nur Prinzipien übertragen. Ergebnis: Liste neuer Rätsel pro Kapitel mit Aufwand, passend zu Cthulhu/1925.
+- BUG (Tester): Frau im Teich kann schon VOR der Szene angesprochen werden -> Hotspot/Dialog erst nach Auslösen der Szene freigeben
+- BUG (Tester): Ende 'Explosion' (Asche und Ruinen?) – Text sagt 'ein Mann' -> charakterbezogen formulieren (Frau bei Marchand/weibl. Figuren)
+- Endbild Explosion: Leute laufen noch zum Theater hin -> prüfen; sollten fliehen bzw. stehen/gaffen (Helfer höchstens vereinzelt)
+- Theater (Aufführung): NPC überarbeiten (Sitzplätze, Posen, Idle); Begehbarkeit: man kann einfach zur Bühne laufen -> Laufbereich auf Zuschauerraum/Gänge begrenzen
+- Neue Sitz-Animationen (Canva, je Figur einzeln, Pose für Pose): Spielfigur setzt sich im Theater hin; auch im Zug nutzen
+- SPÄTER (wenn Theater dran ist): Nahaufnahme der Bühne während der Aufführung
+- BUG (Tester): Lautstärke-Regler: Klick auf die Schrift macht leiser, der Pfeil nur lauter -> eindeutige −/+ Buttons (beide Richtungen), Klick auf Text ohne Wirkung oder als Wert-Anzeige
+- BUG (Tester): Garage – Text des Chauffeurs wird gesprochen/angezeigt, obwohl er nicht im Raum ist (spricht 'von draußen') -> Dialog nur wenn Chauffeur anwesend, sonst Figur erscheinen lassen oder Text umformulieren
+- GANZ ZUM SCHLUSS (nach dem Pixel/Original-Grafikumschalter), als OPTION: Vertonung mit ElevenLabs. Schätzung: alles ~650-700k Credits (Standardmodell) bzw. ~350k (Flash); nur NPCs+Erzähler ~100-120k (Creator-Tarif reicht). Stimmen per Voice Design, kapitelweise vertonen.
+- AM ENDE (zusammen mit/nach dem Grafikumschalter): Titelmenü-Punkt "Entwicklung" – Galerie/Zeitleiste alte Grafiken -> aktueller Stand (pro Raum/Figur Versionen + Datum + kurze Notiz), alte Stände aus Git-Historie holen, eigener Ordner gfx/dev/, erst beim Öffnen laden. Erst Highlights (15-20), ggf. ausführlich.
+- Hinweis-Menü (gestuft, EIGENER schön gestalteter Schalter im Menü, passend zum Art-déco-/Salon-Stil) für jede Szene/jedes Rätsel: Stufe 1 kurzer Wink -> Stufe 2 konkreter (Ort/Person/Item) -> Stufe 3 direkte Ansage, was zu tun ist. Erkennt aktuellen Fortschritt automatisch (Flags/Kapitel), Stufen einzeln aufdeckbar, ggf. kleine Wartezeit zwischen Stufen. Hinweise aus der Komplettlösung ableiten, spoilerfrei bis Stufe 3.
+- WEITER AB: Mittwoch 30.12.2026, 15:00 – Hinweis-Menü-Design ABGENOMMEN (Canva MAHfJXeanQ8), damit starten
+- Für die Hinweis-Hilfe: SEPARATE, lückenlose Schritt-für-Schritt-Lösung schreiben (eigene Datei, z.B. tools/hinweise.json) – jede einzelne Aktion: "Sprich mit X über Y", "Nimm Z", "Benutze A mit B", pro Szene/Kapitel und pro Charakter (inkl. Alternativwege/Skill-Fehlschläge). Daraus die 3 Hinweisstufen generieren; Schritte an Spiel-Flags koppeln, damit das Menü den aktuellen Schritt erkennt. Beispielbild Menü: Canva MAHfJXeanQ8 (Briefe Wink/Hinweis/Lösung, Laternen-Schalter).
+- Zug: Nach Gespräch mit summendem Mann ist nicht ersichtlich, dass man sich auf die Sitzbank setzen muss (use:sitz -> Chartres). Fix: nach Dialog Gedankenzeile der Figur ("Ich sollte mich setzen …"), Sitzbank-look-Text als Hinweis, Komplettlösung ergänzen ("auf die Sitzbank setzen") + in Hinweis-Lösung. Sitz-Animation (siehe Theater) hier nutzen.
+- Cutscenes prüfen: Stellen, an denen eine kurze Zwischensequenz gut wirkt (Kandidaten: Ankunft Villa/Vorfahrt Portal, Vautrin auf der Treppe/Empfang, Duclos im Teich (Schrei), Vorhang hebt sich 23 Uhr, Chartres-Halt im Zug, Enden). Liste mit Aufwand vorlegen.
+- Wahnsinn NEUES KONZEPT: erst ab Villa spürbar. Ab Villa: Kulisse permanent je nach Stabilität verändert (verstörende Varianten pro Villa-Raum). Vor der Villa (London/Paris): bei jedem Stabilitätsschaden kurzes Flackern + für 2-3 s das verstörte Bild. Weitere Ideen anbieten: Porträts folgen mit Blick, Spiegelbild falsch, NPC-Sätze kurz verfälscht, gelbes Zeichen taucht in Hintergründen auf, Summen im Ton, falsche Hotspot-Namen bei niedriger STA.
+- BUG/BALANCE (Tester): Ärztin (Albers) kann permanent Pillen nehmen -> begrenzen. Code: use:aspirin entfernt Item (getestet: verschwindet) – Tester-Weg reproduzieren (anderer Klickweg? Medizin an sich selbst? Vitrine Brom/Veronal?). Dann: Aspirin-Dose mit z.B. 3 Anwendungen, Wirkung pro Kapitel 1x, Anzeige Rest im Item-Text.
+- ASHCOMBE / Arthurs Wohnung (erstes Bild):
+  * Auftritt der Spielfigur "ploppt" rein -> sanft: Figur öffnet die Tür und kommt herein (Tür-Anim + Einlaufen, ggf. Fade)
+  * Regen am Fenster: läuft schräg links->rechts im "Wasserfall-Muster" -> neu: senkrechte/leicht schräge Tropfen + Rinnsale an der Scheibe, nur im Fensterbereich
+  * Arthur (Pembroke?/Ashcombe-NPC) wirkt doppelt (Geister-Duplikat? alter + neuer Sprite gleichzeitig) und wird in der Idle-/Dreh-Animation deutlich kleiner und steht weiter hinten -> Skalierung pro Frame vereinheitlichen, Fußpunkt fix, Doppel-Zeichnung entfernen
+- ALLGEMEIN (Regression!): Spielfigur läuft nicht mehr nah an Objekte heran, bleibt auf großem Abstand stehen -> walk-Punkte der Hotspots nach Layer-Umbau prüfen (Blocks zu groß / Laufziel wird an Blockrand geklemmt), in allen umgebauten Räumen testen
+- Julian Ashby: teilweise nicht sauber freigestellt (weiße/helle Ränder, Lücken?) -> alle Sprites prüfen (Lauf-Frames neu, Stand, act2-Posen, alle Größenstufen) auf Magenta/Schwarz-Vorschau, ggf. key3/cleanspr neu bzw. Frame in Canva neu
+- KULISSENLAGER dringend überarbeiten: Leichen durch echte Figuren-Sprites ersetzen (Canva, eigene Liege-/Sitz-Posen, je Figur einzeln), leichte Animation (Atmen? Zucken? bewusst starr); Raum mit checkroom.py prüfen
+- PROPS ANGLEICHEN (alle Layer-Räume, ohne Canva): Palette/Licht/Körnung des Hintergrunds auf Props übertragen + weicher Schatten, damit interaktive Objekte nicht "herausstechen". Auch Deko-Objekte im selben Stil, ausgewählte Hintergrund-Details mit look-Texten.
+- RÄTSEL MIT HINTERGRUND: einige Rätsel über gemalte Hintergrund-Details lösbar machen (z.B. Wandpaneel/Stuck/Bild im BG anklicken -> öffnet Geheimfach, Mechanismus aktiviert etwas anderes im Raum, Lichtschalter ändert Raum). Kandidaten pro Kapitel sammeln, in Komplettlösung + Hinweis-Lösung eintragen.
+
+=== STAND 30.12. 16:30 (Pause bis 20:30) ===
+ERLEDIGT heute: Rätsel K/F/D/J/A/B/G (Klingelzug, Tagebuch-Lade, Erkenntnisse, Sackgassen-Fix Lade, Brun-Wortgefecht, Vautrin-Zitat-Duell, Galerie-Parkett), Lesen als Versuchung, Hinweis-Menü (Laterne/L), eigene Enden + Bonus Carcosa, Wahnsinn neu (Flackern + Villa dauerhaft, Namen verrutschen), alle Tester-Bugs (Laufabstand, Duclos, Ende-Text, Lautstärke, Chauffeur, Zug-Hinweis, Aspirin, Pembroke/Hobbs-Posen, Club-Auftritt, Regen, Ashby/Pembroke Seitenansicht neu), Explosionsbild (Personal, versch. Posen), Kulissenlager neu, Sitzposen seitlich (5) + von hinten (10, Theater), Möbel angeglichen + Schatten, Theatergang gesperrt, Halle_w.
+OFFEN als nächstes: Wahnsinn-Varianten Speise/Wintergarten/Galerie/Bibliothek (Canva, Referenz Bild + salon3_w; Ausrichtung prüfen wie bei halle_w);
+ Cutscene-Liste vorlegen; Theater-Sitzplatz Spielfigur feinjustieren (Reihe/Position); restliche Räume umbauen (Halle, Speise, Wintergarten, Laden, Theater, Garage, og_flur, og_dach, außen); Morrow Frame 7 ok; Bühnen-Nahaufnahme später; dann Grafikumschalter, Entwicklung-Menü, Vertonung.
+=== STAND 30.12. ~17:10 ===
+NEU erledigt: Wahnsinn speise_w, galerie3_w (bibliothek & wintergarten Canva verworfen, nicht deckungsgleich -> prozeduraler Effekt), Garage neu (layered: Maybach, Delage, Kartentisch), Maßstab Theater [92,0.24,144,0.44], Auffahrt [89,0.18..], Laden [100,0.88,144,1.04].
+Raum-Sichtprüfung: Halle, Speise, og_dach, Theater (Paris), Mouffetard ok. Wintergarten leicht groß (Bank) – beobachten.
+OFFEN: Cutscene-Liste mit Nutzer abstimmen; Bühnen-Nahaufnahme; dann Grafikumschalter, Entwicklung-Menü, Vertonung (optional).
+=== STAND 30.12. ~17:20 ===
+Cutscenes eingebaut: ankunft (nach Wagenfahrt), treppe (Empfang Vautrin), chartres2 (Zug), schrei (Kap.8 Wintergarten), vorhang (Kap.9 Start = Bühnen-Nahaufnahme), fremder (23:50, nicht bei Augenbinde).
+Hinweis: Cassilda trägt in "vorhang" helles Kleid, in "fremder" roten Brokat – ggf. angleichen.
+OFFEN: nur noch Schluss-Punkte (Grafikumschalter, Entwicklung-Menü, Vertonung optional) – erst wenn Max sagt, dass alles andere fertig ist.
+
+=== 30.12. abends ===
+- TESTFELD „★ Neuerungen testen“ im Titel (Array NEU vor FIXES_END): JEDE neue Sache dort als Eintrag ergänzen, bis Max grünes Licht gibt; danach Einträge entfernen. Testmodus schreibt keinen Spielstand/keine Enden.
+- Leerlauf-Posen fertig: gaspard, bibliothekarin, diener, oberle, summer (Canva MAHfOcnbMs4, MAHfOc7y2Zc, MAHfOQCJyjs, MAHfOY3Cv58, MAHfOcopsAk)
+- Dienerlivree erledigt (ac33494). Vorhang v3 verworfen (kopierte Fremder-Szene).
+- Wahnsinns-Bilder Bibliothek + Wintergarten fertig (Canva MAHfOdQYxPw/MAHfOTRfcxk, ausgerichtet mit stil/align_w.py + align_flow.py – Methode für künftige _w-Bilder)
+- Theater: echte Gäste bewegen sich; Vautrin/Adler waren schon in der Loge
+- OFFEN (Max 30.12. 20:10 erinnert): Wahnsinn VOR der Villa = für 2–3 s ein echtes verstörtes Bild beim Stabilitätsverlust. Bisher nur Gelb-Flackern+Streifen, weil London/Paris keine _w-Bilder haben. ~24 Räume (London: club, ashcombe, yard, leichenhalle, oxford, verlag, museum, highgate; Reise: zug, gare, quai; Paris: mouffetard, laden, hinterzimmer, keller, theater, rotonde, gaite, gaite_zimmer, lutetia, prefecture, bn, charenton, stcloud, seineufer). Pipeline: Canva generate (Ref Raum + salon3_w) -> upscale -> align_w.py + align_flow.py -> import_wide -> WAHN[bg]. wahnBg zeigt _w außerhalb Villa nur während Flackern.
+- ERLEDIGT 30.12. 22:xx: Wahnsinn vor der Villa komplett (8 London + 17 Reise/Paris). Offen: Speisesaal_w neu, restliche Villa-Räume _w (Küche, Arbeitszimmer, OG, Theater usw.)
+- STIL-REGEL (Max 30.12.): neue Figuren/Posen immer an bisherigen Stil anpassen -> stil/palmatch.py (Palette des Standbilds) + stil/fillholes.py --check nach jedem Ausschneiden
+- AUFGENOMMEN (Max 30.12. 23:49): (a) Der Fremde taucht in Hintergründen auf (kurz, selten, z. B. im Fenster/Spiegel/Türspalt, je nach Stufe häufiger; Canva-Sprite im Spielstil, Palette angleichen); (b) Raum-Geräusche (Ambient je Raum: Regen, Kaminfeuer, Uhrticken, Zug, Straße, Theater-Publikum, Keller-Tropfen). Handouts: NEIN.
+- ERLEDIGT laut Max (30.12. 23:49): Pillen-Begrenzung und Intro-Bild passen.
+- ERLEDIGT 31.12. ~00:30: Wahnsinn Speisesaal (create-design Twitter Header hält Aufbau!) + 17 Villa-Räume. Verworfen: auffahrt (Auto fehlt), vtheater_a (Sitzreihen anders) -> dort weiter Tönung; ggf. später per create-design neu versuchen.
+
+- ENTSCHIEDEN 31.12.: "Drei Schlüssel zur Unterbühne" (Idee C) wird NICHT gebaut – Kap. 8/9 hat schon parallele Ziele (Bombe, Sicherung/Licht, Theaterschlüssel, Loge) mit Kellerschlüssel/Theaterschlüssel/Logenschlüssel; eine Sperre vor der Bombe (23:35) brächte nur Laufwege + Softlock-Risiko und müsste 3 Zugänge (Wendeltreppe, Kellergang, Falltür/Maske) sperren.
+- ERLEDIGT 31.12.: Der Fremde in Fenstern/Spiegeln, Raumklang (Option), eigene Wahnsinns-Gedanken der 5 Figuren.
+- OFFEN: Bühnen-Nahaufnahme während der Aufführung; danach nur Schluss-Punkte.
+- TODO 31.12.: Klingelzug im Salon neu (Canva, Messing/Samt im Salon-Stil, Maßstab prüfen) · Hinweis-Symbol (Laterne) im Bildschirm schöner · Hinweisbriefe zurück zum ersten Entwurf (Canva MAHfJXeanQ8) · Fähigkeits-Posen je Figur an allen Skill-Stellen einsetzen
+- TODO 31.12.: Diener-Idle (Halle) Ausschnitt reparieren + ALLE Idle-Posen auf Ausschnittfehler prüfen · Koch wirft einen nach "nichts verloren" auch raus (außer Livree/abgelenkt) · ALLE selbst erstellten (nicht-Canva) Grafiken inventarisieren und durch Canva-Bilder ersetzen
+- TODO 31.12.: Wegfindung Bibliothek-Leiter (läuft erst zur Regalmitte, dann zur Leiter) fixen + ALLE Wegfindungen prüfen (Umwege, Zwischenpunkte)
+- TODO 31.12.: Galerie – Tuch fällt nicht richtig vom Gemälde, Bild erscheint darüber (Reihenfolge/Animation fixen)
+- (Galerie-Tuch: schwebt nach dem Fallen in der Luft – Position/Endlage komplett falsch)
+- TODO 31.12.: Fürst Orlow – Idle-Ausschnitt fehlerhaft + Modell wirkt alt (Stil prüfen, ggf. komplett neu in Canva)
+- TODO 31.12.: Kulissenlager – Nische hinter dem Seilzug (Leinwand hoch) ist noch selbstgemalt → Canva-Grafik
+- TODO 31.12.: Zug-Sitz benutzen: Arm-Ausstreck-Pose → Schwarzblende → sitzt (komisch) → flüssig hinsetzen; ALLE act/act2/put-Posen auf Ausschnittfehler prüfen
+- ERLEDIGT 31.12.: Pembroke (Arthur) +7 % (SPR_K)
+- TODO 31.12.: Zwischensequenz Tor: Regen überall, obwohl es nicht regnet → Regen weg
+- TODO 31.12.: Vautrin trägt in der Tor-Sequenz schwarzen Anzug → falsch, an Spiel-Vautrin angleichen
+- TODO 31.12.: Vorhang-Szene: Vorhang nicht von Canva + reicht nicht bis unten → neu (Canva); Text kommt zu schnell
+- TODO 31.12.: Colette zieht im Keller (Unterbühne) keine Waffe → Revolver-Pose (Canva)
+- TODO 31.12.: Theatersaal (vtheater): Stühle fehlen links, Proportionen Figuren/Kamera/Tür passen nicht (Figuren auf Podest zu klein ggü. Tür/Kamera) → neu messen, ggf. neues Canva-Bild
+- TODO 31.12.: Theatersaal Wahnsinnsbild (vtheater_a_w): unscharf/verwaschen, Sitzreihen zu groß ggü. Figur → neu (Canva, Schärfe + Maßstab)
+- IDEE/TODO 31.12.: Livree-Grafiken für alle 5 Figuren (Diener/Dienstmädchen), komplett animiert (Laufzyklen) – wartet auf Max-Entscheidung (~25-40 Canva-Bilder)
+- IDEE/TODO 31.12.: In Livree: Vautrins Personal (nicht Colettes Leute) wird misstrauisch und stellt Fragen, die man richtig beantworten muss (Antworten im Spiel lernbar), falsche Antwort → Aufmerksamkeit/rausgeworfen
+- TODO 31.12.: Theatersaal während der Aufführung: Publikum zu groß (Büsten ~40% zu breit ggü. Sitzbreite → auf ~0,85× Sitzbreite), Ausschnitt an der Lehne unsauber, viele gleiche Posen; benannte Gäste (Castel, Brun, Rivière, Orlow, Ellery) ~0,8×; Souffleur im Kasten hängt wild vor dem Thron (nur Kopf/gar nicht zeigen); Vautrin + Adler in der Loge seltsam platziert (sitzend hinter der Balustrade, Stil/Größe prüfen)
+- TODO 31.12.: Halbmaske sichtbar an den Spielfiguren, wenn aufgesetzt (alle Frames/Posen; ggf. auch mit Livree kombinieren)
+- TODO 31.12.: Musik stimmiger/trauriger, pro Ort unterschiedlicher (Max prüft Kostprobe ElevenLabs „Villa bei Nacht“)
+- OFFEN: Livree für Morrow, Ashby (Butler), Marchand, Albers (Dienstmädchen) – nach Max’ OK zu Hale
+- TODO 31.12.: MUSIK neu im 16-Bit-Stil (Samples wie MI2/Gabriel Knight), deutlich gruseliger/trauriger, eigenes Thema je Ort (London, Zug, Paris, Villa, Theater, Keller), zerfällt mit dem Wahnsinn
+- TODO 31.12.: RAUMKLANG mit ElevenLabs-SFX ersetzen (echte Aufnahmen: Uhr, Kamin, Regen, Wind, Tropfen, Straße/Pferde, Dampf, Strom) – aktuelle prozedurale Geräusche wirken irritierend; bis dahin ggf. leiser/aus
+- TODO 31.12.: Intro-Regen: echte Tropfen (Canva/Video) statt selbstgemalter Striche; Regengeräusch nur in Außenszenen, innen „Regen am Fenster“ (ElevenLabs)
+- TODO 31.12.: Intro: Mann beim Treppe-Hinaufgehen blinkt/flackert in der Animation
+- TODO 31.12.: Charakterbogen: Text läuft aus der Box (Beruf-Zeile links, Fähigkeitsliste rechts abgeschnitten)
+- ERLEDIGT 31.12.: Regenrauschen nach dem Intro (Raumklang „regen“ im Club) entfernt, kein Raumklang in Zwischensequenzen
+- TODO 31.12.: Chauffeur (Vautrins Fahrer) ist noch altes Modell (grober, großer Kopf, flaches Oliv) → komplett neu in Canva im Spielstil (dunkelgrüne Fahrer-Livree passend zu Vautrins Dienern), inkl. Lauf/Idle; dazu ALLE NPC-Modelle auf alten Stil prüfen (mit Orlow)
+- TODO 31.12. (GANZ ZUM SCHLUSS, nach Grafikumschalter/Entwicklung/Vertonung): Vollversion als EXE (Electron/Tauri) mit Patcher/Auto-Update; vorher Browser-Ladezeit verbessern (Bilder pro Kapitel nachladen, PNG verlustfrei verkleinern)
+- TODO 31.12.: Umziehen (Livree) nur, wo niemand zusieht (keine NPCs im Raum, sonst Hinweis „nicht vor Zeugen“); getragene Livree → Inventar zeigt stattdessen eigenes Icon „Eigene Kleidung“ (Canva, Anzug bzw. Kleid je nach Figur) zum Zurückziehen
+- TODO 31.12.: Dr. Albers Seitwärts-Lauf nach rechts: linker Arm schwingt vor, aber ohne Arzttasche → betroffene Frames neu (Canva, Tasche durchgehend in der Hand)
+- TODO 31.12.: Inventar-Icon Dienstmädchenkleid für Frauen (Canva, statt grüner Jacke)
+- TODO 31.12.: Orlow Theater-Posen (clap, clapb, sitb) noch im alten Stil → an neues Modell angleichen (Canva)
+- IDEE 31.12.: Spielbares Bonus-Kapitel in Carcosa (statt nur 8. Ende) – mehrere Räume (See, Türme, Palast), eigene Rätsel; wartet auf Max-Entscheidung
