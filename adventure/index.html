@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612311440"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612311530"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -7946,10 +7946,19 @@ NEU.unshift(["Wahnsinn: Schiff und Kervys","Jeder Klick: nächster Ort, Stabilit
   const ts=A["talk:summer"]; A["talk:summer"]=function(){ if(dunkel()) return say(ME(),"Dort, wo er stand, ist niemand. Ich habe die Hand ausgestreckt."); return ts.apply(this,arguments); };
   const hs=H("summer"); if(hs){ const w0=hs.when; hs.when=()=>!dunkel()&&(!w0||w0()); }
   /* Dunkelheit im Tunnel: nur die Fensterscheibe bleibt ein grauer Schimmer */
-  const q0=R.props; R.props=function(now){ const L=q0?q0.call(this,now)||[]:[]; if(dunkel()) L.push({y:997,f:()=>{ g.save(); g.fillStyle="rgba(2,3,8,.9)"; g.fillRect(0,0,320,144); g.fillStyle="rgba(60,70,90,.10)"; g.fillRect(102,10,100,55); if(Math.floor(now/2300)%5===0&&now%2300<160){ g.fillStyle="rgba(230,225,200,.10)"; g.beginPath(); g.ellipse(150,34,5,7,0,0,7); g.fill(); } g.restore(); }}); return L; };
+  const q0=R.props; R.props=function(now){ const L=q0?q0.call(this,now)||[]:[]; if(dunkel()) L.push({y:997,f:()=>{ g.save(); g.fillStyle="rgba(2,3,8,.9)"; g.fillRect(0,0,320,144); g.restore(); }}); return L; };
   const p0=R.prep; R.prep=function(){ const r=p0&&p0.apply(this,arguments); if(dunkel()&&actors.summer) actors.summer.alpha=0; return r; }; }
 NEU.unshift(["Küstenzug: neues Abteil","Der Zug ab Kervys ist jetzt ein einfaches Abteil dritter Klasse (Canva), der summende Mann ist geblieben",async()=>{ await neuBase(1); await neuGo("zug",[118,134],"right"); }],
  ["Küstenzug: Tunnel","Die Laternen gehen aus: Streichhölzer in den Fischkörben finden, den Koffer öffnen, eine Laterne anzünden",async()=>{ await neuBase(1); ST.flags.zugIntro=1; ST.flags.summerTalk=1; await neuGo("zug",[118,134],"right"); await sleep(400); await zugSitzen(); }]);
+{ const u0=ROOMS.zug.under; ROOMS.zug.under=function(now){ if(!ST.flags.zugDunkel) return u0.apply(this,arguments);
+  // Tunnel: keine Landschaft, kein Regen, nur nasser Fels dicht vor der Scheibe
+  g.save(); g.beginPath(); g.rect(102,10,100,55); g.clip(); g.fillStyle="#3c465a"; g.fillRect(102,10,100,55);
+  const t=now/1000; for(let i=0;i<5;i++){ const x=202-((t*190+i*47)%140); g.fillStyle="rgba(150,160,175,"+(0.5+0.2*(i%2))+")"; g.fillRect(x,12+i*11,14+(i*7)%9,1); }
+  if(Math.floor(now/2300)%5===0&&now%2300<160){ g.fillStyle="#e6e1c8"; g.beginPath(); g.ellipse(150,34,5,7,0,0,7); g.fill(); }
+  g.restore(); }; }
+/* Aufgenommenes verschwindet aus dem Bild */
+[["kv_klippe","kvKanne","kv_klippe_ohnekanne",333,74],["sf_kabine","sfBuch","sf_kabine_ohnebuch",157,48]].forEach(([r,fl,n,x,y])=>{ const R=ROOMS[r]; if(!R) return; const u0=R.under; R.under=function(now){ if(ST.flags[fl]){ const i=img(n); if(i.complete&&i.width) g.drawImage(i,x,y); } if(u0) return u0.apply(this,arguments); }; });
+NEU.unshift(["Aufgenommenes verschwindet","Kanne an der Klippe und Auftragsbuch in der Kabine sind nach dem Nehmen nicht mehr im Bild",async()=>{ await neuBase(1); ST.flags.kvKanne=1; await neuGo("kv_klippe",[300,130],"right"); }]);
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
