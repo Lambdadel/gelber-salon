@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612311020"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612311045"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -394,6 +394,7 @@ async function tick(min){ if(ST.time==null) return; ST._ticked=1; const before=S
  if(ST.time>=60&&!ST.flags.gong){ ST.flags.gong=1; await gong(); }
  if(ST.time>=105&&ST.room==="speise"&&!ST.flags.dinerEnde){ ST.flags.dinerEnde=1; await dinerEnde(); }
  if(ST.flags.k4&&ST.time>=150&&!ST.flags.rede){ ST.flags.rede=1; await rede(); } }
+const AUFM_VOLL=4;
 function attention(n,txt){ ST.att=(ST.att||0)+n; toastTxt="Aufmerksamkeit +"+n+(txt?" · "+txt:""); toastUntil=performance.now()+2400; }
 async function skillOnce(key,name,val){ ST.rolls=ST.rolls||{}; if(key in ST.rolls) return ST.rolls[key]; const ok=await skill(name,val); ST.rolls[key]=ok; return ok; }
 const tried=k=>ST.rolls&&(k in ST.rolls);
@@ -584,7 +585,7 @@ async function programm(){
 async function leerePlaetze(){ await say(ME(),"Acht leere Stühle, acht gedeckte Plätze, acht volle Gläser. Die Gläser sind beschlagen, als atmete jemand davor."); if(!ST.flags.leer){ ST.flags.leer=1; note("Die Schauspieler essen nicht – ihre acht Plätze bleiben leer."); } }
 async function sitzplan(){ if(ST.flags.sitz) return say(ME(),"Den Sitzplan habe ich schon gelesen."); ST.flags.sitz=1;
  if(!await skillOnce("sitz","Verborgenes erkennen",SPOT[ST.char])) return say(ME(),"Ein Kellner stellt sich vor die Anrichte. Ich komme nicht heran.");
- await say(ME(),"Der Sitzplan fürs Theater. Minister und Bankiers vorn, Adler und Vautrin in der Loge."); await say(ME(),ST.att>=2||ST.flags.reihe1?"Und mein Name … in der ersten Reihe. Direkt vor der Bühne.":"Mein Name steht in Reihe vier.");
+ await say(ME(),"Der Sitzplan fürs Theater. Minister und Bankiers vorn, Adler und Vautrin in der Loge."); await say(ME(),ST.att>=AUFM_VOLL||ST.flags.reihe1?"Und mein Name … in der ersten Reihe. Direkt vor der Bühne.":"Mein Name steht in der letzten Reihe, am Mittelgang.");
  note("Sitzplan: Adler und Vautrin sitzen in der Loge."); await tick(5); }
 async function talkColette(){
  if(ST.flags.colDone) return say("colette","Sie schenkt nach, ohne mich anzusehen.");
@@ -1732,7 +1733,7 @@ function drawScene(now){
  if(showHot&&!dlg&&mode==="play") drawHotHints(now);
  g.restore(); g=G0; S=4; g.imageSmoothingEnabled=false; g.drawImage(scv,Math.round(camX),0,W,SCN_H,px(ox),0,px(W),px(SCN_H));
  // Stabilität
- if(ST){ const c=CHARS[ST.char]; if(ST.time!=null||ST.lb!=null) txt(clockTxt()+(ST.att?"  ·  Aufmerksamkeit "+ST.att:""),14,2,"#c8c0a8","left",7,true); if(mode==="play"&&!dlg){ const hl=mouse.y<11&&mouse.x<11; txt("≡",4,1,hl||MENU?"#ffe060":"rgba(168,154,128,.55)","left",8,true); } txt("STA "+ST.sta,316,2,ST.sta<CHARS[ST.char].sta-3?"#ff9a80":"#c8c0a8","right",7,true); }
+ if(ST){ const c=CHARS[ST.char]; if(ST.time!=null||ST.lb!=null) txt(clockTxt()+(ST.att?"  ·  Aufmerksamkeit "+Math.min(ST.att,AUFM_VOLL)+"/"+AUFM_VOLL:""),14,2,"#c8c0a8","left",7,true); if(mode==="play"&&!dlg){ const hl=mouse.y<11&&mouse.x<11; txt("≡",4,1,hl||MENU?"#ffe060":"rgba(168,154,128,.55)","left",8,true); } txt("STA "+ST.sta,316,2,ST.sta<CHARS[ST.char].sta-3?"#ff9a80":"#c8c0a8","right",7,true); }
  // Sprechtext
  if(talkText){ const a=actors[talkText.who]; const col=talkText.who==="narr"?"#e8e0c8":(a?a.col:"#fff");
   const lines=wrap(talkText.text,talkText.who==="narr"?280:220,8);
@@ -2950,7 +2951,7 @@ ACT.vtheater={
  ...Object.fromEntries(FIRE.map(f=>["use:kamera:"+f,()=>kameraFeuer(f)])),
  ...Object.fromEntries(FIRE.map(f=>["use:souffleur:"+f,()=>souffleurSaal(f)])),
  "look:podest":()=>say(ME(),"Drei Stufen hinauf zum Kamerapodest."),
- "look:platz":()=>say(ME(),"Mein Samtsessel"+(ST.flags.reihe1?" in der ersten Reihe.":" in Reihe vier.")+" Neben mir atmet ein Minister durch den Mund."),
+ "look:platz":()=>say(ME(),"Mein Samtsessel"+(ST.flags.reihe1?" in der ersten Reihe.":" in der letzten Reihe.")+" Neben mir atmet ein Minister durch den Mund."),
  "use:platz":()=>zusehen(),
  "use:ausgang":()=>saalVerlassen(), "open:ausgang":()=>saalVerlassen(),
  "look:cassilda":()=>say(ME(),"Die Königin in verblichenem Brokat. Ihre Stimme kommt nicht von der Bühne. Sie kommt von direkt neben mir."),
@@ -3385,7 +3386,7 @@ function drawOpt(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); txt("
 function optClick(){ if(mouse.y>=180){ mode=OPT_RET||"play"; return; } optRows().forEach(([n,v,f],i)=>{ const y=30+i*14.5; if(mouse.y>=y-3&&mouse.y<y+11&&mouse.x>40&&mouse.x<280) f(mouse.x); }); }
 
 // Während der Aufführung sitzen alle Gäste im Saal: in den übrigen Räumen nur Diener und Wachen
-const K6KEEP=new Set(["me","leib","leib2","diener","henri","louis","souffleur","souff"]), K6SAAL=new Set(["oberle","cassilda","blasser","blasser2","fremder"]);
+const K6KEEP=new Set(["me","leib","leib2","diener","henri","louis","souffleur","souff","riedel","chauffeur","gaertner"]), K6SAAL=new Set(["oberle","cassilda","blasser","blasser2","fremder"]);
 function k6Filter(){ if(!ST||!ST.flags||!ST.flags.k6) return; Object.keys(actors).forEach(k=>{ if(K6KEEP.has(k)) return; if(ST.room==="vtheater"&&K6SAAL.has(k)) return; delete actors[k]; }); }
 /* ---------- Hinweismappe ---------- */
 let mappeSeite=0, mappeLines=[];
@@ -4242,9 +4243,11 @@ const SAAL_REIHEN=[ // links: [x,Oberkante Lehne]; rechts gespiegelt um die Mitt
  {r:1,w:13,p:[[104,89],[115,93],[127,95.5],[141,97],[156,98],[172,98.5],[190,99],[208,99],[225,99.5]]},
  {r:2,w:15,p:[[92,92],[103,96.5],[115,99],[128,101],[143,102.5],[160,103],[180,104],[200,104],[220,104.5]]}];
 const SAAL_SITZE=(()=>{ const out=[]; SAAL_REIHEN.forEach(R=>R.p.forEach(([x,t])=>{ const sc=R.w===11?0.44:R.w===13?0.5:0.56; out.push({r:R.r,x,top:Math.round(t),sc}); out.push({r:R.r,x:482-x,top:Math.round(t),sc}); })); return out; })();
-const SAAL_BESETZT=(()=>{ const idx=SAAL_SITZE.map((p,i)=>i); const sc=i=>(Math.sin(i*12.9898)*43758.5453)%1; idx.sort((a,b)=>Math.abs(sc(a))-Math.abs(sc(b))); return new Set(idx.slice(0,40)); })();
+const SAAL_MEIN={hinten:SAAL_SITZE.findIndex(p=>p.r===2&&p.x===220),vorn:SAAL_SITZE.findIndex(p=>p.r===0&&p.x===223)}; // eigener Platz: letzte Reihe, bei voller Aufmerksamkeit erste Reihe
+function saalMein(){ return ST&&ST.flags&&ST.flags.platzVorn?SAAL_MEIN.vorn:SAAL_MEIN.hinten; }
+const SAAL_BESETZT=new Set(SAAL_SITZE.map((p,i)=>i)); // jeder Platz ist besetzt, nur der eigene bleibt frei
 const SAAL_ECHT={castel:0,brun:0,riviere:0,duclos:0,orlow:0,ellery:0};
-{ const front=[...SAAL_BESETZT].filter(i=>SAAL_SITZE[i].r>=2).sort((a,b)=>SAAL_SITZE[a].x-SAAL_SITZE[b].x); const ids=Object.keys(SAAL_ECHT); ids.forEach((id,k)=>{ SAAL_ECHT[id]=front[Math.floor((k+0.5)*front.length/ids.length)]; }); }
+{ const front=[...SAAL_BESETZT].filter(i=>SAAL_SITZE[i].r>=2&&i!==SAAL_MEIN.hinten).sort((a,b)=>SAAL_SITZE[a].x-SAAL_SITZE[b].x); const ids=Object.keys(SAAL_ECHT); ids.forEach((id,k)=>{ SAAL_ECHT[id]=front[Math.floor((k+0.5)*front.length/ids.length)]; }); }
 const SAAL_FUELL=["pembroke","hobbs","brun","ellery","leib","castel","orlow","riviere","marchand","albers","riedel","summer"];
 function saalSitz(i){ return SAAL_SITZE[i]; }
 function saalBesetzt(){ const F=ST.flags; return !!F.k6&&!F.spielEnde; }
@@ -4283,13 +4286,13 @@ Object.assign(ROOMS.vtheater,{ w:480,
   {id:"castel",n:"Castel",actor:"castel",walk:[110,128],face:"back"},{id:"duclos",n:"Madame Duclos",actor:"duclos",walk:[241,128],face:"back"},{id:"riviere",n:"Rivière",actor:"riviere",walk:[340,128],face:"back"}],
  props(now){ { const ob=actors.oberle, F=ST.flags; if(ob){ const dreht=F.k6&&F.vorhangAuf&&!F.spielEnde&&!F.filmWeg&&!F.dunkel&&!ob.talk; ob.pose=dreht?"kurbel"+(Math.floor(now/140)%4+1):null; ob.poseFlip=true; if(dreht&&Math.floor(now/140)!==ob._kt){ ob._kt=Math.floor(now/140); if(ob._kt%4===0&&Math.abs((actors.me?actors.me.x:0)-ob.x)<140) sfx("tick"); } } }
   if(!saalBesetzt()) return []; const o=[]; let k=0; const kl=now<SAAL_KLATSCH;
-  const echt=new Set(Object.values(SAAL_ECHT)); SAAL_BESETZT.forEach(i=>{ if(echt.has(i)) return; const p=saalSitz(i), spr=SAAL_FUELL[(i*7)%SAAL_FUELL.length];
-   o.push({y:p.top+8,f:()=>drawSitzend(spr,p.x,p.top,p.sc,kl,now,i)}); k++; });
+  const echt=new Set(Object.values(SAAL_ECHT)); SAAL_BESETZT.forEach(i=>{ if(echt.has(i)||i===saalMein()) return; const p=saalSitz(i), spr=SAAL_FUELL[(i*7)%SAAL_FUELL.length]; const wer=i===SAAL_MEIN.hinten?SAAL_MEIN.vorn:i;
+   o.push({y:p.top+8,f:()=>drawSitzend(spr,p.x,p.top,p.sc,kl,now,wer)}); k++; });
   if(ST.flags.maskeAuf||true){ /* Halbmasken der Gäste sind von hinten nur als weiße Bänder zu sehen */ }
   return o; },
  under(now){ if(ST.flags.dunkel){ g.fillStyle="rgba(0,0,10,.25)"; g.fillRect(0,0,480,144); } }
 });
-ACT.vtheater["look:platz"]=()=>say(ME(),saalBesetzt()?"Vierzig Samtsessel im Halbkreis, alle besetzt. Weiße Halbmasken, schwarze Fräcke, Perlen. Niemand dreht sich um.":"Vierzig leere Samtsessel im Halbkreis vor der Bühne. Auf jedem liegt ein gefaltetes Programmheft.");
+ACT.vtheater["look:platz"]=()=>say(ME(),saalBesetzt()?"Samtsessel im Halbkreis, alle besetzt. Nur "+(ST.flags.platzVorn?"mein Platz ganz vorn":"mein Platz in der letzten Reihe")+" ist noch frei. Weiße Halbmasken, schwarze Fräcke, Perlen. Niemand dreht sich um.":"Vierzig leere Samtsessel im Halbkreis vor der Bühne. Auf jedem liegt ein gefaltetes Programmheft.");
 ["duclos","ellery","orlow","brun","castel","riviere"].forEach(id=>{ ACT.vtheater["look:"+id]=()=>say(ME(),"Von hinten sehe ich nur die weißen Bänder der Halbmaske. Der Blick geht starr zur Bühne."); ACT.vtheater["talk:"+id]=()=>say(ME(),"Ich flüstere einen Namen. Keine Reaktion. Nur die Lippen bewegen sich – im Takt mit Cassilda."); });
 ACT.vtheater["look:vautrinL"]=ACT.vtheater["look:adlerL"]=()=>ACT.vtheater["look:loge"]();
 ACT.vtheater["talk:vautrinL"]=ACT.vtheater["talk:adlerL"]=()=>loge();
@@ -6630,8 +6633,7 @@ setzen=async function(x,y,flip,pose){ const m=actors.me; if(!m) return; m.face=f
 { const L=ITEMS.livree; Object.defineProperty(L,"icon",{configurable:true,get(){ return ST&&FEM[ST.char]?"livree_w":"livree"; }}); }
 
 /* ---- Theater: sitzen auf einem freien Platz, vom Platz aus zusehen/singen, Wachen vor dem Logenaufgang ---- */
-function saalFrei(){ const echt=new Set(Object.values(SAAL_ECHT)); let best=null,bd=1e9; SAAL_SITZE.forEach((p,i)=>{ if(SAAL_BESETZT.has(i)||echt.has(i)||p.r!==(ST.flags.reihe1?2:1)) return; const d=Math.abs(p.x-241); if(d<bd){ bd=d; best=i; } });
- if(best==null) SAAL_SITZE.forEach((p,i)=>{ if(SAAL_BESETZT.has(i)||echt.has(i)) return; const d=Math.abs(p.x-241)+(2-p.r)*30; if(d<bd){ bd=d; best=i; } }); return best; }
+function saalFrei(){ return saalMein(); }
 zusehen=async function(){ const F=ST.flags; if(!F.k6||F.spielEnde) return say(ME(),"Ich setze mich nicht. Nicht jetzt.");
  const i=saalFrei(); const p=SAAL_SITZE[i]; const m=actors.me; await walkTo(p.x<241?232:250,128); setFace("me","back");
  const sc=({0:0.455,1:0.54,2:0.62})[p.r]*0.92, h=76*sc; m.x=p.x; m.y=Math.round(p.top-h*0.27+h); m.sc=sc; m.clip=p.top+1; m.face="back"; m.pose=null; m._saal=1; F._sitzt=1;
@@ -7229,6 +7231,21 @@ const NEU_INTRO=["ainsIntro","ashIntro","azIntro","barlowIntro","bibIntro","bnIn
 NEU.unshift(["Lautstärke Geräusche","Optionen: eigener Regler für Geräusche. Beim Klick auf die Pfeile hörst du eine Probe",async()=>{ await neuBase(4); await neuGo("halle",[160,138],"front"); OPT_RET="play"; mode="opt"; }]);
 NEU.unshift(["Kulissenlager: neue Wand","Seil benutzen: Leinwand rollt sich auf, dahinter jetzt dieselbe Wand mit gemauerter Nische",async()=>{ await neuBase(6); await neuGo("kulissenlager",[402,110],"right"); }]);
 NEU.unshift(["Aufführung: alle Gäste im Saal","Jeder Gast sitzt als eigene Figur im Theater, Halle und Salon sind bis auf Personal leer",async()=>{ await neuBase(6); Object.assign(ST.flags,{k6:1,vorhangAuf:1}); await neuGo("vtheater",[241,132],"back"); }]);
+/* ================= Voller Saal: Aufmerksamkeit voll = Platz in der ersten Reihe, ein Gast rückt nach hinten ================= */
+{ const voll=()=>ST&&ST.flags&&((ST.att||0)>=AUFM_VOLL||ST.flags.reihe1);
+  const at=attention; attention=function(n,txt){ const vor=(ST.att||0)<AUFM_VOLL&&!ST.flags.reihe1; const r=at(n,txt);
+    if(vor&&voll()){ ST.flags.reihe1=1; toastTxt="Aufmerksamkeit voll: Vautrin setzt dich in die erste Reihe"; toastUntil=performance.now()+3600; note("Ich bin zu oft aufgefallen. Vautrin will mich im Theater ganz vorn haben, wo er mich sehen kann."); if(ST.room==="vtheater"&&saalBesetzt()) spaeter(); } return r; };
+  let wartet=false; function spaeter(){ if(wartet) return; wartet=true; const go=()=>{ if(!ST||ST.room!=="vtheater"||!saalBesetzt()||ST.flags.dunkel){ wartet=false; return; } if(busy||dlg||mode!=="play"||sayResolve) return setTimeout(go,300); wartet=false; busy=true; tausch().finally(()=>{ busy=false; }); }; setTimeout(go,300); }
+  async function tausch(){ const F=ST.flags; if(F.platzVorn||F.dunkel||F.spielEnde) return; const sass=!!(actors.me&&actors.me._saal);
+    await narr(sass?"Ein Diener beugt sich über meine Schulter. „Monsieur Vautrin hat Ihnen einen besseren Platz zugedacht.“ Es ist keine Bitte.":"Ein Diener tritt mir in den Weg. „Monsieur Vautrin hat Ihnen einen besseren Platz zugedacht.“ Es ist keine Bitte.");
+    await fadeOut(); if(sass) saalAufstehen(); F.platzVorn=1; if(sass) platzNehmen(); fadeTarget=0; await sleep(700);
+    await narr("In der ersten Reihe ist jemand aufgestanden, ohne sich umzusehen, und sitzt nun hinten auf meinem alten Platz. Vor mir ist nur noch die Bühne."); save(); }
+  function platzNehmen(){ const p=SAAL_SITZE[saalMein()], m=actors.me, sc=({0:0.455,1:0.54,2:0.62})[p.r]*0.92, h=76*sc; m.x=p.x; m.y=Math.round(p.top-h*0.27+h); m.sc=sc; m.clip=p.top+1; m.face="back"; m.pose=null; m._saal=1; ST.flags._sitzt=1; }
+  const e0=ROOMS.vtheater.enter; ROOMS.vtheater.enter=async function(){ if(e0) await e0.apply(this,arguments); if(saalBesetzt()&&voll()&&!ST.flags.platzVorn&&!ST.flags.dunkel){ ST.flags.reihe1=1; await tausch(); } };
+  const z0=zusehen; zusehen=async function(){ await z0(); const F=ST.flags; if(F.platzVorn&&!F.vornSchock&&actors.me&&actors.me._saal){ F.vornSchock=1; await say(ME(),"So nah an der Bühne müsste ich bei den Blassen die Ränder der Masken sehen. Ich sehe keine."); await sanity(1); } }; }
+NEU.unshift(["Theater: Aufmerksamkeit voll","Voller Saal. Der letzte Punkt Aufmerksamkeit bringt dich in die erste Reihe, ein Gast rückt nach hinten",async()=>{ await neuBase(6); Object.assign(ST.flags,{k6:1,vorhangAuf:1}); ST.att=AUFM_VOLL-1; await neuGo("vtheater",[241,132],"back"); await sleep(1200); await zusehen(); attention(1,"Die Leibwächter"); }]);
+/* Küche nach 22 Uhr: sagen, dass der Koch gegangen ist, statt ihn stillschweigend verschwinden zu lassen */
+{ const R=ROOMS.kueche, e0=R.enter; R.enter=async function(){ if(e0) await e0.apply(this,arguments); const F=ST.flags; if(!actors.koch&&!F.kochFortText&&!((F.kochWegBis||0)>(ST.time||0))&&((ST.time||0)>=120||F.k5)){ F.kochFortText=1; await narr("Die Küche ist leer. Der Koch ist kurz nach zehn gegangen, wie jeden Abend. Seine Schürze hängt am Haken, die Töpfe sind noch warm."); } }; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
