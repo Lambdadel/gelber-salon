@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310900"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310935"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -2053,6 +2053,7 @@ function openPuz(p){ return new Promise(r=>{ PUZ=Object.assign(p,{resolve:r,t0:p
 function closePuz(v){ if(!PUZ) return; const r=PUZ.resolve; PUZ=null; mode="play"; r&&r(v); }
 function pimg(n,x,y,w,h){ const im=img(n); if(!im.complete||!im.width) return; g.imageSmoothingEnabled=false; g.drawImage(im,px(x),px(y),px(w??im.width),px(h??im.height)); }
 function puzFrame(title){ g.fillStyle="#08070c"; g.fillRect(0,0,px(W),px(H)); }
+function puzGrund(n){ const im=img(n); if(im.complete&&im.width){ const w=im.height*320/180; g.imageSmoothingEnabled=false; g.drawImage(im,Math.max(0,(im.width-w)/2),0,Math.min(w,im.width),im.height,0,0,px(320),px(180)); } g.fillStyle="rgba(8,5,8,.72)"; g.fillRect(0,0,px(320),px(180)); }
 function puzFoot(){ g.fillStyle="#000"; g.fillRect(0,px(180),px(W),px(20)); if(PUZ.msg){ const L=wrap(PUZ.msg,250,7); if(L.length===1) txt(PUZ.msg,8,184,"#e8e0c8","left",7,false); else { const L2=wrap(PUZ.msg,250,6); L2.slice(0,2).forEach((l,i)=>txt(l,8,181+i*9,"#e8e0c8","left",6,false)); } }
   const hl=mouse.y>=182&&mouse.x>=270; txt("Zurück",312,184,hl?"#ffe060":"#9ad0ff","right",8,false); }
 function puzBack(x,y){ if(y>=182&&x>=270){ closePuz(false); return true; } return false; }
@@ -3641,8 +3642,8 @@ async function archivFund(gesagt){ const F=ST.flags; if(F.adlerBrief) return; F.
 function archivPuz(){ const M=["Jan.","Feb.","März","April","Mai","Juni","Juli","Aug.","Sept."]; let done=0, res=false; const AX=i=>14+(i%3)*64, AY=i=>16+Math.floor(i/3)*52;
  const HINT=["Price murmelt, ohne aufzusehen:","„Berlin? Das war, als der Drucker streikte.“","Am Türrahmen: „Druckerstreik – zwei Monate vor der Sommerpause“.","Neben dem Telefon: „Sommerpause: August“."];
  return openPuz({msg:"Welche Schublade? (Klick auf eine Schublade)",
-  draw(now){ puzFrame(); g.fillStyle="#3c2a18"; g.fillRect(0,0,px(320),px(180)); g.fillStyle="#2a1c10"; g.fillRect(px(8),px(10),px(200),px(162));
-   M.forEach((m,i)=>{ const X=AX(i), Y=AY(i), hl=mouse.x>=X&&mouse.x<X+60&&mouse.y>=Y&&mouse.y<Y+44; g.fillStyle=hl?"#6a4c2c":"#4e3820"; g.fillRect(px(X),px(Y),px(60),px(44)); g.fillStyle="#d8b878"; g.fillRect(px(X+6),px(Y+8),px(48),px(11)); txt("1925 · "+m,X+30,Y+10,"#2a1808","center",7,false); g.fillStyle="#8a6a3a"; g.fillRect(px(X+24),px(Y+30),px(12),px(4)); });
+  draw(now){ puzFrame(); puzGrund(ROOMS.verlag.bg); px1(8,10,200,162,"rgba(14,8,4,.85)");
+   M.forEach((m,i)=>{ const X=AX(i), Y=AY(i), hl=mouse.x>=X&&mouse.x<X+60&&mouse.y>=Y&&mouse.y<Y+44; pimg("puz_schub_a",X,Y); if(hl) px1(X,Y,60,44,"rgba(255,220,140,.14)"); txt("1925 · "+m,X+30,Y+11,"#2a1808","center",6,false); });
    g.fillStyle="rgba(228,216,188,.95)"; g.fillRect(px(214),px(12),px(100),px(116)); let yy=16; HINT.forEach(l=>{ wrap(l,92,6).forEach(w=>{ txt(w,218,yy,"#2a1c10","left",6,false); yy+=8; }); yy+=3; });
    puzFoot(); if(done&&now-done>900) closePuz(res); },
   click(x,y){ if(done) return; if(puzBack(x,y)) return; const i=M.findIndex((m,i)=>{ const X=AX(i), Y=AY(i); return x>=X&&x<X+60&&y>=Y&&y<Y+44; }); if(i<0) return;
@@ -4517,7 +4518,7 @@ function kofferPuz(){ ST.koffer=ST.koffer||[0,0,0]; const WX=[130,160,190]; let 
  return openPuz({msg:"Rädchen oben klicken: vorwärts · unten: rückwärts.",
   draw(now){ puzFrame(); g.fillStyle="#2a1a10"; g.fillRect(px(40),px(40),px(240),px(100)); g.fillStyle="#3c2616"; g.fillRect(px(46),px(46),px(228),px(88)); g.fillStyle="#8a6a30"; g.fillRect(px(110),px(66),px(100),px(40));
    txt("N. V.",160,120,"#c8a860","center",8,true);
-   WX.forEach((x,i)=>{ const v=ST.koffer[i], hl=Math.abs(mouse.x-x)<12&&mouse.y>64&&mouse.y<110; g.fillStyle=hl?"#d8c080":"#c8b070"; g.fillRect(px(x-10),px(70),px(20),px(32));
+   WX.forEach((x,i)=>{ const v=ST.koffer[i], hl=Math.abs(mouse.x-x)<12&&mouse.y>64&&mouse.y<110; pimg("puz_rad",x-10,70); if(hl) px1(x-10,70,20,32,"rgba(255,255,220,.16)");
     txt(String((v+9)%10),x,71,"rgba(60,40,20,.45)","center",6,false); txt(String(v),x,80,"#2a1808","center",12,false); txt(String((v+1)%10),x,95,"rgba(60,40,20,.45)","center",6,false); });
    puzFoot(); if(done&&now-done>1300) closePuz(true); },
   click(x,y){ if(done) return; if(puzBack(x,y)) return; const i=WX.findIndex(wx=>Math.abs(x-wx)<12); if(i<0||y<62||y>112) return;
@@ -4588,12 +4589,12 @@ const KAT={ "A–F":[["Baudelaire, Ch.","Les Fleurs du mal · 1857 · 11475.c.4"
  "S–Z":[["Shakespeare, W.","Hamlet"],["Swinburne, A. Ch.","Poems and Ballads"],["Théâtre, interdit","→ s. Figaro, Le, Dez. 1895"],["Vautrin, S.","Mécène · Saint-Cloud · keine Werke verzeichnet"],["Wilde, O.","Salomé · 1893"]] };
 function katalogPuz(){ let lade=null, karte=null, done=0; const L=Object.keys(KAT);
  return openPuz({msg:"Eine Schublade wählen, dann eine Karte anklicken.",
-  draw(now){ puzFrame(); g.fillStyle="#2a1a10"; g.fillRect(0,0,px(320),px(180));
-   L.forEach((k,i)=>{ const x=22+i*72, hl=mouse.x>=x&&mouse.x<x+64&&mouse.y>=10&&mouse.y<38; g.fillStyle=lade===k?"#6a4a28":hl?"#5a3a20":"#4a2e18"; g.fillRect(px(x),px(10),px(64),px(28)); g.fillStyle="#c8a860"; g.fillRect(px(x+24),px(28),px(16),px(4)); txt(k,x+32,15,"#f0dca8","center",8,true); });
+  draw(now){ puzFrame(); puzGrund(ROOMS.museum.bg);
+   L.forEach((k,i)=>{ const x=22+i*72, hl=mouse.x>=x&&mouse.x<x+64&&mouse.y>=2&&mouse.y<44; pimg("puz_schub_k",x,lade===k?3:1); if(hl||lade===k) px1(x,lade===k?3:1,64,42,"rgba(255,220,140,.14)"); txt(k,x+32,(lade===k?3:1)+10,"#2a1808","center",7,false); });
    if(lade){ KAT[lade].forEach((c,i)=>{ const y=48+i*24, hl=mouse.x>=30&&mouse.x<290&&mouse.y>=y&&mouse.y<y+20; g.fillStyle=karte===i?"#fffbe8":hl?"#f4ecd4":"#e8dec4"; g.fillRect(px(30),px(y),px(260),px(20)); txt(c[0],38,y+3,"#2a1c10","left",7,true); if(karte===i) txt(c[1],38,y+12,"#5a3a20","left",6,false); else txt("…",38,y+11,"#8a7a60","left",6,false); }); }
    else txt("Le Roi en Jaune · 1895 · Paris – wo steht das Stück?",160,90,"#c8b898","center",7,false);
    puzFoot(); if(done&&now-done>2200) closePuz(true); },
-  click(x,y){ if(done) return; if(puzBack(x,y)) return; const i=L.findIndex((k,j)=>x>=22+j*72&&x<86+j*72&&y>=10&&y<38); if(i>=0){ lade=L[i]; karte=null; sfx("klack"); return; }
+  click(x,y){ if(done) return; if(puzBack(x,y)) return; const i=L.findIndex((k,j)=>x>=22+j*72&&x<86+j*72&&y>=2&&y<44); if(i>=0){ lade=L[i]; karte=null; sfx("klack"); return; }
    if(lade){ const j=Math.floor((y-48)/24); if(j>=0&&j<KAT[lade].length&&x>=30&&x<290){ karte=j; sfx("tick"); if(KAT[lade][j][2]){ done=performance.now(); PUZ.msg="Signatur 11795.k.31. Ich fülle einen Leihschein aus."; } } } } }); }
 ACT.museum["look:katalog"]=()=>say(ME(),"Der Zettelkatalog: Holzkästen voller Karteikarten, alphabetisch. Irgendwo hier muss das Stück verzeichnet sein.");
 ACT.museum["use:katalog"]=ACT.museum["open:katalog"]=async()=>{ await walkTo(176,110); setFace("me","back"); if(ST.inv.includes("leihschein")||ST.flags.katGeholt) return say(ME(),"Ich habe die Signatur schon: 11795.k.31.");
@@ -4612,7 +4613,7 @@ ROOMS.oxford.hot.splice(0,0,{id:"schreibtisch",n:"Pembrokes Schreibtisch",r:[236
 function zahlenPuz(n,loes,titel){ const st=Array(n).fill(0), WX=Array.from({length:n},(_,i)=>160-(n-1)*15+i*30); let done=0;
  return openPuz({msg:"Rädchen oben klicken: vorwärts · unten: rückwärts.",
   draw(now){ puzFrame(); g.fillStyle="#1a120c"; g.fillRect(0,0,px(320),px(180)); g.fillStyle="#3a2414"; g.fillRect(px(60),px(40),px(200),px(100)); g.fillStyle="#8a6a30"; g.fillRect(px(WX[0]-22),px(64),px(WX[n-1]-WX[0]+44),px(44)); txt(titel,160,122,"#c8a860","center",7,true);
-   WX.forEach((x,i)=>{ const v=st[i]; g.fillStyle="#c8b070"; g.fillRect(px(x-10),px(70),px(20),px(32)); txt(String((v+9)%10),x,71,"rgba(60,40,20,.45)","center",6,false); txt(String(v),x,80,"#2a1808","center",12,false); txt(String((v+1)%10),x,95,"rgba(60,40,20,.45)","center",6,false); });
+   WX.forEach((x,i)=>{ const v=st[i]; pimg("puz_rad",x-10,70); if(Math.abs(mouse.x-x)<12&&mouse.y>64&&mouse.y<110) px1(x-10,70,20,32,"rgba(255,255,220,.16)"); txt(String((v+9)%10),x,71,"rgba(60,40,20,.45)","center",6,false); txt(String(v),x,80,"#2a1808","center",12,false); txt(String((v+1)%10),x,95,"rgba(60,40,20,.45)","center",6,false); });
    puzFoot(); if(done&&now-done>1300) closePuz(true); },
   click(x,y){ if(done) return; if(puzBack(x,y)) return; const i=WX.findIndex(wx=>Math.abs(x-wx)<12); if(i<0||y<62||y>112) return; st[i]=(st[i]+(y<86?1:9))%10; sfx("tick");
    if(st.join("")===loes){ done=performance.now(); sfx("klick"); PUZ.msg="Klick. Die Schublade gibt nach."; } } }); }
@@ -5766,7 +5767,7 @@ function erkN(){ return ST&&ST.flags&&ST.flags.erk?Object.keys(ST.flags.erk).len
 /* F: Salonglocke – im Salon hängt ein Klingelzug; er läutet am Glockenbrett der Küche, der Koch muss hinauf */
 { const R=ROOMS.salon; R.hot.splice(R.hot.length-2,0,{id:"klingel",n:"Klingelzug",r:[296,6,306,66],walk:[300,134],face:"back"});
   const pu=R.under; R.under=function(now){ pu&&pu(now); const sw=ST.flags._klingelT&&now-ST.flags._klingelT<1600?Math.sin((now-ST.flags._klingelT)/60)*1.5*(1-(now-ST.flags._klingelT)/1600):0;
-   g.fillStyle="#6a1a14"; g.fillRect(300+sw*0.3,6,2,50); g.fillStyle="#b08a3a"; g.fillRect(299+sw*0.6,4,4,3); g.fillRect(299+sw,56,4,3); g.fillStyle="#c8a040"; g.fillRect(299.5+sw,59,3,6); g.fillStyle="#8a6a28"; g.fillRect(300+sw,64,2,2); };
+   const kz=img("pr_klingelzug"); if(kz.complete&&kz.width) for(let j=0;j<60;j+=4) g.drawImage(kz,0,j,9,4,Math.round(296+sw*j/60),5+j,9,4); };
   Object.assign(ACT.salon,{
    "look:klingel":()=>say(ME(),"Ein Klingelzug aus rotem Samt mit goldener Quaste. Damit ruft man in solchen Häusern das Personal – irgendwo unten schlägt dann eine Glocke an."),
    "pull:klingel":()=>salonKlingel(),"use:klingel":()=>salonKlingel()});
@@ -5779,9 +5780,9 @@ async function salonKlingel(){ const F=ST.flags; F._klingelT=performance.now(); 
  await tick(1); }
 { const _kd=kochDa; kochDa=function(){ return _kd()&&!((ST.flags.kochWegBis||0)>(ST.time||0)); };
   const R=ROOMS.kueche, pu=R.under; R.under=function(now){ pu&&pu(now); // Glockenbrett an der Wand rechts vom Fenster
-   g.fillStyle="rgba(40,26,12,.85)"; g.fillRect(303,24,14,17); g.fillStyle="rgba(20,12,6,.6)"; g.fillRect(304,25,12,15);
-   const swing=(ST.flags.kochWegBis||0)>(ST.time||0); for(let i=0;i<4;i++){ const x=305+(i%2)*6, y=27+Math.floor(i/2)*7, d=(swing&&i===1)?Math.sin(now/90)*1.2:0; g.fillStyle="rgba(150,112,48,.9)"; g.fillRect(x+d,y,2,2); g.fillStyle="rgba(120,100,70,.7)"; g.fillRect(x-0.5,y+3,3,1); } };
-  R.hot.splice(R.hot.length-2,0,{id:"glocken",n:"Glockenbrett",r:[300,20,320,44],walk:[300,104],face:"back"});
+   const gb=img("pr_glockenbrett"); if(gb.complete&&gb.width) g.drawImage(gb,296,24);
+   const swing=(ST.flags.kochWegBis||0)>(ST.time||0); if(swing&&gb.complete&&gb.width) g.drawImage(gb,2,2,5,8,298+Math.round(Math.sin(now/90)),26,5,8); };
+  R.hot.splice(R.hot.length-2,0,{id:"glocken",n:"Glockenbrett",r:[294,20,320,44],walk:[300,104],face:"back"});
   Object.assign(ACT.kueche,{"look:glocken":()=>say(ME(),"Ein Glockenbrett mit vier Messingglocken und Schildchen: SALON, SPEISESAAL, CHAMBRE 1, CHAMBRE 2. "+((ST.flags.kochWegBis||0)>(ST.time||0)?"Die Glocke „SALON“ zittert noch nach.":"Wenn oben jemand am Klingelzug zieht, muss hier unten einer hinauf.")),
    "use:glocken":()=>say(ME(),"Von hier unten kann ich niemanden rufen. Die Glocken antworten nur auf die Klingelzüge oben.")});
   const _e=R.enter; R.enter=async()=>{ if(_e) await _e(); const F=ST.flags; if((F.kochWegBis||0)>(ST.time||0)&&!F.k5&&!F.kochWegGesehen){ F.kochWegGesehen=1; await narr("Die Küche ist leer. Auf dem Herd blubbert die Bouillon allein vor sich hin. Am Glockenbrett schwingt noch die Glocke „SALON“."); } };
