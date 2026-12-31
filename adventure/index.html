@@ -956,13 +956,13 @@ const LOCK={hale:20,marchand:25,morrow:45,albers:30,ashby:20}, LIB={hale:75,marc
  OCC={hale:35,marchand:15,morrow:5,albers:10,ashby:40}, ART={hale:30,marchand:45,morrow:10,albers:15,ashby:70},
  BIO={hale:10,marchand:5,morrow:10,albers:55,ashby:20}, ACC={hale:30,marchand:15,morrow:10,albers:35,ashby:5};
 const hard=v=>Math.floor(v/2), extreme=v=>Math.floor(v/5);
-async function k4Raum(){ if(ST.flags.k4) await tick(5); }
+async function k4Raum(){ const F=ST.flags; if(!F.k4) return; F.k4Bes=F.k4Bes||{}; if(F.k4Bes[ST.room]) return; F.k4Bes[ST.room]=1; await tick(2); } // Max 1.1.: nur der erste Besuch kostet Zeit (2 statt 5 Minuten), Zurückgehen ist frei
 
 /* V1 Halle nach dem Diner */
 async function k4Start(){ ST.flags.k4=1; ST.time=105; ST.tmax=150;
  await chapterCard("Kapitel 9","Die Villa erkunden"); await gotoRoom("halle",[70,112],"front");
  await narr("Viertel vor zehn. Bis zu Vautrins Rede um halb elf gehört das Haus den Gästen. Und dir.");
- await say(ME(),line({hale:"Eine Dreiviertelstunde. Für eine Bibliothek ist das eine Beleidigung.",marchand:"Galerie, Salon, Wintergarten. Und irgendwo die Zimmer, in die keiner soll.",morrow:"Jeder Raum kostet Zeit. Also nur die, die zählen.",albers:"Ich will wissen, was in diesem Haus nicht stimmt. Systematisch.",ashby:"Das Haus atmet. Ich höre es durch die Wände."})); }
+ await say(ME(),line({hale:"Eine Dreiviertelstunde. Für eine Bibliothek ist das eine Beleidigung.",marchand:"Galerie, Salon, Wintergarten. Und irgendwo die Zimmer, in die keiner soll.",morrow:"Eine Dreiviertelstunde. Reicht, wenn man weiß, wo man sucht.",albers:"Ich will wissen, was in diesem Haus nicht stimmt. Systematisch.",ashby:"Das Haus atmet. Ich höre es durch die Wände."})); }
 const _halleEnter=ROOMS.halle.enter;
 ROOMS.halle.enter=async()=>{ if(!ST.flags.k4) return _halleEnter();
  Object.keys(actors).forEach(k=>{ if(!["me","diener","leib"].includes(k)) delete actors[k]; }); };
@@ -1637,7 +1637,7 @@ async function run(v,first,second){
   if(f){ await f(); }
   else if(second.item&&!first&&v==="look"){ const I=ITEMS[second.item]; await say(ME(),I.look); }
   else await fallback(v,second,first);
-  if(ST.time!=null&&!ST._ticked&&mode==="play"&&v!=="look") await tick(2);
+  if(ST.time!=null&&!ST._ticked&&mode==="play"&&v!=="look"&&!(ST.flags.k4&&!ST.flags.rede)) await tick(2); // beim Erkunden der Villa (Kapitel 9) kosten gewöhnliche Handlungen keine Zeit (Max 1.1.)
   save();
  } finally{ if(my===actGen){ busy=false; walkPhase=false; } }
 }
@@ -9287,6 +9287,15 @@ let LIEST_IN=false;
      if(F.liestN===1){ note("Seit ich im Stück gelesen habe, sagen Leute mitten im Satz Zeilen daraus und merken es nicht."); await s0("me","Das stand auf der Seite. Wort für Wort. Und es ist niemandem aufgefallen außer mir."); } } finally{ LIEST_IN=false; } }); }; }
 HINTS.push({id:"liest",t:"Das Stück liest mit",a:()=>liestL()>=1&&((ST.flags.gelbN||0)+(ST.flags.liestN||0))>0,h:["Je mehr du vom Stück gelesen hast, desto öfter liegt etwas Gelbes in den Räumen, und desto öfter sagt jemand eine Zeile daraus.","Beides kostet nichts. Das Gelbe verschwindet, wenn du es ansiehst.","Wer fünfmal hingesehen hat, bekommt einen Bonuswürfel."]});
 NEU.unshift(["Das Stück liest mit: Gelb im Raum, Zeilen im Gespräch","Start im Reform Club mit sechs gelesenen Seiten. Im Raum liegt etwas Gelbes: ansehen, es verschwindet. Mit Pembroke reden: nach einigen Sätzen rutscht ihm eine Zeile des Stücks heraus",async()=>{ await neuBase(0); const F=ST.flags; F.sbl={got:{0:1,1:1,2:1,3:1,4:1,5:1,6:1},read:[0,1,2,3,4,5,6]}; F.frag1=F.frag2=F.frag3=1; F.abGelesen=1; F.liestC=5; if(!ST.inv.includes("stueckseiten")) ST.inv.push("stueckseiten"); await neuGo("club",[160,130],"front"); }]);
+/* Erkunden ohne Eile (Max 1.1.): Auf dem Sofa im Salon kann man bis zur Rede warten, damit Kapitel 9 nie hängt */
+{ const u0=ACT.salon["use:sofa"]; const warten=async function(){ const F=ST.flags; if(!F.k4||F.rede||F.k5||F.k6) return u0.apply(this,arguments);
+   const k=await choose([{t:"(Sitzen bleiben, bis Vautrin seine Rede hält)",k:"rede",silent:1,keep:1},{t:"(Nur kurz ausruhen)",k:"kurz",silent:1,keep:1},{t:"(Wieder aufstehen)",k:"x",silent:1,keep:1}]);
+   if(k==="kurz") return u0.apply(this,arguments); if(k!=="rede") return;
+   await say(ME(),"Ich habe gesehen, was ich sehen wollte. Ich setze mich und warte."); await tick(Math.max(1,150-(ST.time||0))); };
+  ACT.salon["use:sofa"]=warten; ACT.salon["use:sofa2"]=warten;
+  const e0=ROOMS.salon.enter; ROOMS.salon.enter=async function(){ if(e0) await e0.apply(this,arguments); const F=ST.flags; if(F.k4&&!F.rede&&!F.sofaTipp&&ST.room==="salon"){ F.sofaTipp=1; await say(ME(),"Das Haus läuft mir nicht weg. Wenn ich fertig bin, setze ich mich hier aufs Sofa und warte auf die Rede."); } }; }
+HINTS.push({id:"k4zeit",t:"Zeit bis zur Rede",a:()=>!!ST.flags.k4&&!ST.flags.rede,h:["Beim Erkunden kostet nur der erste Besuch eines Raums etwas Zeit. Zurückgehen ist frei.","Du verpasst nichts, wenn du dir Zeit lässt.","Wenn du fertig bist: im Salon das Sofa benutzen und bis zur Rede sitzen bleiben."]});
+NEU.unshift(["Villa erkunden ohne Eile","Halle nach dem Diner: Räume wechseln. Nur der erste Besuch kostet 2 Minuten, Zurückgehen nichts. Im Salon das Sofa benutzen: bis zur Rede warten",async()=>{ await neuBase(4); ST.flags.dinerEnde=1; ST.time=105; ST.tmax=150; await neuGo("halle",[250,112],"back"); }]);
 /* ================= Der falsche Gast und das Warnen der Gäste (Max 31.12., „mach weiter“) =================
    Brun, Rivière und Orlow lassen sich nach dem Diner befragen (drei Fragen), mit einem Beweisstück warnen und zur Rede stellen.
    Einer der drei ist ausgelost nicht mehr er selbst (ST.flags.fg): Eine seiner Antworten widerspricht dem, was man selbst erlebt hat.
@@ -9339,19 +9348,19 @@ async function fgStellen(g){ const F=fgF(), G=FG_G[g], as=(F.fgA[g]||[]).slice()
   note("Der falsche Gast: Wer sich "+G.n+" nannte, war es nicht. Die Einladung hat der echte Gast vielleicht nie geöffnet. Vautrin hat jetzt ein Paar Augen weniger im Haus.");
   erkenntnis("falscherGast"); toastTxt=bwGib(2,"Den falschen Gast gestellt"); toastUntil=performance.now()+2600; await say(ME(),"Einer weniger, der mich im Dunkeln aufhält. Und einer mehr, an den ich heute Nacht nicht denken darf."); return; }
  await say(g,F.fg===g?"„Gewiss. Und es stimmt ja auch.“ Das Lächeln rührt sich nicht.":"„Ja. Und? Es stimmt.“"); await say(ME(),"Es stimmt. Das war nicht der Fehler, falls es einen gibt."); }
-async function fgMenu(g){ const F=fgF(), G=FG_G[g];
+async function fgMenu(g,alt){ const F=fgF(), G=FG_G[g];
  if(!F.fgIntro){ F.fgIntro=1; await say(ME(),"Seit dem Diner sehe ich die Gäste anders an. Einer hat vorhin über einen Witz gelacht, bevor er zu Ende war."); }
- for(;;){ const as=F.fgA[g]||[], o=[]; FG_Q.forEach((q,i)=>{ if(!as.includes(i)) o.push({t:q,k:"f"+i}); });
+ for(;;){ const as=F.fgA[g]||[], o=[]; if(alt) o.push({t:"Auf ein Wort.",k:"alt",silent:1,keep:1}); FG_Q.forEach((q,i)=>{ if(!as.includes(i)) o.push({t:q,k:"f"+i}); });
   o.push({t:"(Warnen) Gehen Sie, bevor der Vorhang aufgeht.",k:"w",silent:1,keep:1}); if(as.length||(F.fg===g&&F.fgKlar)) o.push({t:"(Zur Rede stellen) Etwas an dem, was Sie sagten, stimmt nicht.",k:"s",silent:1,keep:1}); o.push({t:"Verzeihung, nichts weiter.",k:"x",keep:1});
-  const k=await choose(o); if(k==="x") return;
+  const k=await choose(o); if(k==="x") return; if(k==="alt") return alt();
   if(k==="w"){ await fgWarnen(g); if(!actors[g]) return; continue; }
   if(k==="s"){ await fgStellen(g); if(!actors[g]) return; continue; }
   await fgFrage(g,+k.slice(1)); } }
 Object.assign(ERK,{falscherGast:"Den falschen Gast zur Rede gestellt"});
 Object.keys(ACT).forEach(r=>{ if(r==="rotonde"||r==="all"||r==="vtheater") return; Object.keys(FG_G).forEach(g=>{ const key="talk:"+g, t0=ACT[r][key], G=FG_G[g]; if(!t0) return;
   ACT[r][key]=async function(){ const F=ST.flags; if(!VILLA()||!F.dinerEnde||F.k6||!actors[g]||(g==="orlow"&&ST.inv.includes("ikone"))) return t0.apply(this,arguments);
-   if(!F[G.done]) return t0.apply(this,arguments); return fgMenu(g); };
-  G.ev.forEach(it=>{ [["give",g,it],["use",g,it],["use",it,g]].forEach(a=>{ const kk=a.join(":"); if(!ACT[r][kk]&&!ACT.all[kk]) ACT[r][kk]=async function(){ const F=ST.flags; if(!VILLA()||!F.dinerEnde||F.k6) return say(g,"„Später vielleicht.“"); return fgWarnen(g); }; }); }); }); });
+   const self=this, args=arguments; try{ return await fgMenu(g,()=>t0.apply(self,args)); } finally{ ST._ticked=1; } };
+  G.ev.forEach(it=>{ [["give",g,it],["use",g,it],["use",it,g]].forEach(a=>{ const kk=a.join(":"); if(!ACT[r][kk]&&!ACT.all[kk]) ACT[r][kk]=async function(){ const F=ST.flags; if(!VILLA()||!F.dinerEnde||F.k6) return say(g,"„Später vielleicht.“"); try{ return await fgWarnen(g); } finally{ ST._ticked=1; } }; }); }); }); });
 /* Rivière bleibt nach dem Diner in der Halle erreichbar (vorher war sie bis zur Aufführung nirgends) */
 { const R=ROOMS.halle, p0=R.prep; R.prep=function(){ if(p0) p0.apply(this,arguments); const F=ST.flags; if(F.k4&&F.dinerEnde&&!F.k6&&!actors.riviere&&!(F.gewarnt&&F.gewarnt.riviere)&&!(F.fgWeg&&F.fg==="riviere")) mkActor("riviere",{spr:"riviere",x:400,y:126,face:"left",name:"Marthe Rivière",col:"#a8e0a0"}); };
   ACT.halle["look:riviere"]=(l0=>function(){ const F=ST.flags; if(F.k4&&F.dinerEnde) return say(ME(),"Die Journalistin steht neben der Standuhr und schreibt im Stehen. Sie hat den Mantel schon über dem Arm, geht aber nicht."); return l0&&l0.apply(this,arguments); })(ACT.halle["look:riviere"]); }
@@ -9368,7 +9377,7 @@ Object.keys(ACT).forEach(r=>{ if(r==="rotonde"||r==="all"||r==="vtheater") retur
    if(F.fg&&FG_G[F.fg]){ const G=FG_G[F.fg]; if(F.fgWeg) z.push("Die Einladung an "+G.n+" fand man Wochen später ungeöffnet in "+G.sein+" Briefkasten. Wer an jenem Abend unter diesem Namen im Salon stand, hat niemand gefragt. Du weißt es.");
     else if(F.fgEnd||F.fgA) z.push("Von "+G.n+" hat seit jenem Abend niemand mehr gehört. Auf der Gästeliste steht der Name zweimal."); }
    a.splice(i,0,...z); return a; }; }
-HINTS.push({id:"fgast",t:"Die Gäste",a:()=>VILLA()&&ST.flags.dinerEnde&&!ST.flags.k6&&!ST.flags.fgWeg,h:["Wer mit Brun, Rivière oder Orlow schon gesprochen hat, kann sie nach dem Diner noch einmal ansprechen: drei Fragen, warnen, zur Rede stellen.","Einer der drei sagt etwas, das nicht stimmen kann, über Madame Vautrin oder über das Diner. Stell ihn mit genau diesem Satz zur Rede.","Warnen braucht ein Beweisstück: Brun den Ehering, das Tagebuch oder Hélènes Brief, Rivière Telegramm, Probenplan, Sicherungsplan oder Durchreibung, Orlow Totenschein, Brief oder Tagebuch."]});
+HINTS.push({id:"fgast",t:"Die Gäste",a:()=>VILLA()&&ST.flags.dinerEnde&&!ST.flags.k6&&!ST.flags.fgWeg,h:["Nach dem Diner haben Brun (Wintergarten), Orlow (Galerie) und Rivière (Halle) mehr zu sagen: drei Fragen, warnen, zur Rede stellen. Das kostet keine Zeit.","Einer der drei sagt etwas, das nicht stimmen kann, über Madame Vautrin oder über das Diner. Stell ihn mit genau diesem Satz zur Rede.","Warnen braucht ein Beweisstück: Brun den Ehering, das Tagebuch oder Hélènes Brief, Rivière Telegramm, Probenplan, Sicherungsplan oder Durchreibung, Orlow Totenschein, Brief oder Tagebuch."]});
 NEU.unshift(["Der falsche Gast und das Warnen","Wintergarten nach dem Diner, mit Ehering. Brun ansprechen: drei Fragen, warnen, zur Rede stellen. In diesem Testfeld ist Brun der falsche Gast; die Antwort über Madame Vautrin kann nicht stimmen",async()=>{ await neuBase(4); const F=ST.flags; F.brunDone=F.riviereDone=F.orlowDone=1; F.dinerEnde=1; F.fg="brun"; F.fgQ=0; ["ehering","telegramm","totenschein"].forEach(x=>{ if(!ST.inv.includes(x)) ST.inv.push(x); }); await neuGo("wintergarten",[200,128],"right"); }]);
 NEU.unshift(["Gäste warnen: ein echter Gast geht","Wie oben, aber Rivière ist die Falsche. Brun mit dem Ehering warnen: Er geht, sein Platz im Theater bleibt leer",async()=>{ await neuBase(4); const F=ST.flags; F.brunDone=F.riviereDone=F.orlowDone=1; F.dinerEnde=1; F.fg="riviere"; F.fgQ=1; ["ehering","telegramm","totenschein"].forEach(x=>{ if(!ST.inv.includes(x)) ST.inv.push(x); }); await neuGo("wintergarten",[200,128],"right"); }]);
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
