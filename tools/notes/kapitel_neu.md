@@ -1,5 +1,5 @@
 # Neue Kapitel (Auftrag Max 31.12., 08:27/08:32: mehr Spielzeit, freie Hand)
-Kanon: Mo 12.–Do 15.10.1925 London, Do-Nacht Überfahrt, Fr 16. früh Zug, Paris, Sa 17. Villa (Saint-Cloud). Hélène geb. Marchetti, ertrunken 4.8.1922.
+Kanon: Mo 12.–Do 15.10.1925 London, Do-Nacht Überfahrt, Fr 16. früh Zug, Paris, Sa 17. Villa (Saint-Cloud). Hélène geb. Marchetti, ertrunken 5.8.1922 (Max 31.12.).
 Kervys spielt daher Fr 2 bis 7 Uhr früh (Sturm, Dunkelheit, Morgendämmerung). Danach „abfahrt“ ab Haltepunkt Kervys statt Saint-Malo.
 Anspielungen: Schiff „S.S. Hyades“, Sage von Ys, Chambers' „Demoiselle d'Ys“.
 
