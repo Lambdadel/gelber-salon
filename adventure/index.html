@@ -1444,7 +1444,7 @@ function drawMenu(){ if(!MENU) return; const it=menuItems(), X=95, Y=30, Wd=130,
  g.fillStyle="rgba(0,0,0,.55)"; g.fillRect(0,0,px(320),px(150)); g.fillStyle="#120e16"; g.fillRect(px(X),px(Y),px(Wd),px(Hh)); g.fillStyle="#6a5a30"; g.fillRect(px(X),px(Y),px(Wd),px(1)); g.fillRect(px(X),px(Y+Hh-1),px(Wd),px(1));
  txt("Menü",160,Y+5,"#e8c44a","center",9,true);
  it.forEach((m,i)=>{ const y=Y+20+i*15, hl=mouse.x>=X&&mouse.x<X+Wd&&mouse.y>=y-2&&mouse.y<y+12; if(hl){ g.fillStyle="rgba(255,224,96,.12)"; g.fillRect(px(X+4),px(y-2),px(Wd-8),px(13)); }
-  txt(m[0],X+10,y,hl?"#ffe060":"#d8d0b8","left",8,false); if(m[1]) txt(m[1],X+Wd-8,y,"#8a8070","right",7,false); }); }
+  const mm=String(m[0]).match(/^(\S+)\s{2,}(.*)$/); if(mm){ txt(mm[1],X+15,y,hl?"#ffe060":"#d8d0b8","center",8,false); txt(mm[2],X+24,y,hl?"#ffe060":"#d8d0b8","left",8,false); } else txt(m[0],X+10,y,hl?"#ffe060":"#d8d0b8","left",8,false); if(m[1]) txt(m[1],X+Wd-8,y,"#8a8070","right",7,false); }); }
 function menuClick(){ const it=menuItems(), X=95, Y=30, Wd=130; const i=Math.floor((mouse.y-Y-18)/15); if(mouse.x>=X&&mouse.x<X+Wd&&i>=0&&i<it.length){ it[i][2](); return; } MENU=false; }
 function drawMenuHint(){ if(ST&&ST.flags&&!ST.flags.menuHint&&!sayResolve&&!busy){ ST.flags.menuHint=1; MENUHINT=performance.now()+10000; } if(!MENUHINT||performance.now()>MENUHINT||MENU) return; const a=Math.min(1,(MENUHINT-performance.now())/600);
  g.globalAlpha=a; g.fillStyle="rgba(10,8,14,.92)"; g.fillRect(px(40),px(14),px(240),px(40)); g.fillStyle="#6a5a30"; g.fillRect(px(40),px(14),px(240),px(1));
@@ -7005,7 +7005,7 @@ NEU.unshift(
 let HINT_GROSS=null;
 const uiBild=(n,x,y)=>{ const im=img(n); if(!im.complete||!im.width) return; const o=g.imageSmoothingEnabled; g.imageSmoothingEnabled=false; g.drawImage(im,px(Math.round(x)),px(Math.round(y)),px(im.width),px(im.height)); g.imageSmoothingEnabled=o; }; // ein Bildpunkt = ein Spielpunkt
 wuerfelBild=function(x,y,h){ uiBild("ui_wuerfel",x,y,h); };
-drawLaterne=function(){ if(mode!=="play"||dlg||dlgActive||!ST) return; const hl=LAT_IN(); g.save(); g.globalAlpha=hl||HINT_OPEN?1:0.8; uiBild("ui_laterne",LAT_X,LAT_Y); g.restore(); };
+drawLaterne=function(){ if(mode!=="play"||dlg||dlgActive||!ST||MENU) return; const hl=LAT_IN(); g.save(); g.globalAlpha=hl||HINT_OPEN?1:0.8; uiBild("ui_laterne",LAT_X,LAT_Y); g.restore(); };
 function briefZeilen(t,w,s){ t=String(t).replace(/f(?=[il])/g,"f\u200C"); g.font=`${s*S}px Px, monospace`; const L=[]; let c=""; for(const o of t.split(" ")){ const n=c?c+" "+o:o; if(c&&g.measureText(n).width/S>w){ L.push(c); c=o; } else c=n; } if(c) L.push(c); return L; }
 function briefText(L,x,y,s,zl,col){ g.font=`${s*S}px Px, monospace`; g.textAlign="left"; g.textBaseline="top"; g.fillStyle=col||"#3a2412"; L.forEach((l,i)=>g.fillText(l,px(x),px(y+i*zl))); }
 const BRIEF_X=[89.7,160,230];
@@ -7906,6 +7906,10 @@ NEU.unshift(["Wahnsinn: Schiff und Kervys","Jeder Klick: nächster Ort, Stabilit
 /* Pause hält auch laufende Tonaufnahmen an (Sprache, Summen, Schallplatte) */
 { const A0=window.Audio, ALLE=new Set(); window.Audio=function(...a){ const x=new A0(...a); ALLE.add(x); x.addEventListener("ended",()=>{ if(!x.loop) ALLE.delete(x); }); return x; }; window.Audio.prototype=A0.prototype;
   const p0=window._pause; window._pause=function(on){ const r=p0.apply(this,arguments); try{ if(on) ALLE.forEach(x=>{ if(!x.paused){ x._halt=1; x.pause(); } }); else ALLE.forEach(x=>{ if(x._halt){ x._halt=0; x.play().catch(()=>{}); } }); }catch(_){} return r; }; }
+/* Testfelder „Jeder Klick: nächster Ort“: ein Klick ins Bild springt weiter */
+{ let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
+  addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
+  const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
