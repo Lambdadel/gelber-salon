@@ -63,7 +63,7 @@ table([['Aktion','So geht es'],
 p('Viele Handlungen hängen von Fertigkeitswürfen ab (oben im Bild eingeblendet). Misslingt ein Wurf, gibt es fast immer einen zweiten Weg; die Lösung nennt beide. Die fünf Figuren haben unterschiedliche Stärken: <b>Hale</b> (Bibliotheksnutzung, Latein), <b>Marchand</b> (Gesang, Charme), <b>Morrow</b> (Mechanik, Faustkampf, Feuerzeug), <b>Albers</b> (Medizin, Psychologie) und <b>Ashby</b> (Malerei, Verborgenes erkennen).')
 
 p('<b>Hinweis-Menü:</b> Wer feststeckt, öffnet oben rechts die kleine <b>Laterne</b> (oder Taste <b>L</b>, oder im Menü „Hinweise“). Das Spiel erkennt, wo man gerade ist, und bietet drei versiegelte Briefe an: <b>Wink</b>, <b>Hinweis</b> und <b>Lösung</b> – jeder öffnet sich erst nach dem vorigen.')
-p('<b>Erkenntnisse:</b> Für clevere oder alternative Lösungen gibt es Erkenntnis-Punkte (Anzeige im Charakterbogen, Taste C). Mit fünf Figuren lohnt sich das Wiederspielen.')
+p('<b>Erkenntnisse und Bonuswürfel:</b> Für clevere oder alternative Lösungen gibt es Erkenntnisse. Je drei bringen einen Bonuswürfel. Alle Fundorte stehen im Anhang <b>Bonuswürfel</b>.')
 p('<b>Wahnsinn:</b> Sinkt die Stabilität, verändern sich die Räume (vor der Villa nur kurz flackernd, in der Villa dauerhaft). Jede Figur kommentiert das auf ihre eigene Art. Bei starkem Verlust zeigt sich manchmal <b>der Fremde</b> kurz in einem Fenster oder Spiegel – anklicken lässt ihn verschwinden (einmalig −1 Stabilität). Für die Lösung ist er nicht nötig.')
 p('<b>Lesen als Versuchung:</b> Die halb verbrannten Seiten aus Oxford lassen sich <b>benutzen</b> (weiterlesen). Jede der drei Stellen kostet mehr Stabilität (1, 2, 3) – aber nur wer sie kennt, kann Vautrin im Salon mit dem Stück antworten.')
 h1('Kapitel 1 · London')
@@ -255,6 +255,22 @@ n('Der Nachspann hängt davon ab, wie man flieht (Tunnel: Colette wartet am Pont
 
 import json as _j
 _H=_j.load(open(os.path.join(ROOT,'tools/hinweise.json'),encoding='utf-8'))
+h1('Anhang: Bonuswürfel')
+p('<b>Verdienen:</b> Je drei Erkenntnisse bringen einen Bonuswürfel. Dazu kommt je einer für drei Hinweisketten. Mehr als fünf Würfel kann man nicht gleichzeitig besitzen; wer volle Taschen hat, sollte vorher einen einsetzen.')
+p('<b>Einsetzen:</b> Vor einer Probe fragt das Spiel, ob ein Würfel eingesetzt werden soll. Dann wird die Zehnerstelle zweimal gewürfelt, und der bessere Wurf zählt: Aus 30 % werden etwa 51 %, aus 50 % etwa 75 %, aus 70 % etwa 91 %. Bei Abwehrwürfen (Stabilität, Mana, Willenskraft) geht es nicht. Im Finale gilt je Gegenlied höchstens ein Würfel. Das Ende ist auch ohne Würfel zu schaffen.')
+p('<b>Laterne:</b> Wer in den Hinweis-Briefen die <b>Lösung</b> (dritter Brief) öffnet, bekommt für dieses Rätsel keine Erkenntnis. Wink und Hinweis sind frei.')
+h2('Die drei Hinweisketten')
+bullets(['<b>Hélène Vautrin</b> (alle fünf): ihr Tagebuch, ihr Brief, die Platte ohne Etikett im Arbeitszimmer, der Ehering im Teich, der Totenschein im Wandtresor.',
+ '<b>Claire Aumont</b>, die Darstellerin der Cassilda (alle drei): in der Garderobe die Kostüme ansehen, im Arbeitszimmer das Bücherregal benutzen (Rechnungen), auf der Probebühne die zwei Stühle ansehen.',
+ '<b>Der neunte Schauspieler</b> (vier von sechs): die Rechnungen im Arbeitszimmer (Buchführung), Anatole Bruns Zählung, Adlers oder Oberles Film, der fehlende Schatten, das Regiebuch auf der Probebühne, die neunte Rolle im Programmheft oder auf dem Theaterzettel.'])
+h2('Alle 20 Erkenntnisse')
+bullets(['<b>Paris:</b> Madame Boissard mit nur 10 Francs überzeugen · Anselme in Charenton mit Musik beruhigen · Brun in der Rotonde im Wortgefecht besiegen · mit Brun einen Cadavre exquis schreiben.',
+ '<b>Kellerschlüssel</b> (je Durchgang meist nur eine davon): den Koch mit der Salonglocke weglocken · den Koch mit Champagner bestechen · den Schlüssel als Personal verkleidet bekommen.',
+ '<b>Verstecke:</b> Hélènes Frisiertisch · unter dem Galerie-Parkett · hinter der Kaminrosette im Salon · in der Kaminuhr der Bibliothek · der Ring im Teich.',
+ '<b>Hélène und Vautrin:</b> den verhängten Spiegel aufdecken · Hélènes Stimme auf der Platte hören · Vautrin mit dem Stück antworten (setzt die Seiten aus Oxford voraus).',
+ '<b>Duclos:</b> die gelben Fingernägel bemerken.',
+ '<b>Henri</b> (nur eine davon): auf die eigene Art der Figur überzeugen oder ihm Luciens Mitgliedsbuch zeigen.',
+ '<b>Finale:</b> den Auftritt des Fremden im Saal mit dem Seidentuch vor den Augen überstehen · das Stück mit dem Gegenlied beenden.'])
 h1('Anhang: Die Hinweis-Briefe')
 p('Dieselben Hinweise, die im Spiel hinter der Laterne liegen – pro Situation drei Stufen: Wink, Hinweis, Lösung.')
 for _h in _H:

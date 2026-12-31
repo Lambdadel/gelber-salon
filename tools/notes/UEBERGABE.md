@@ -38,8 +38,9 @@ Testfeld, 3 Speicherplätze, Wahnsinn-Bilder für alle Räume, Der Fremde in Fen
 1. **ERLEDIGT 31.12. (Finale umgebaut, wartet auf Max’ Test):** Bombe 0:15, Zeit im Saal in Takten (1 Takt = 5 Min.), Warnungen/Ticken ab 23:15, drei sichtbare Akte mit Aktwechsel-Szenen, Gegenlied mit Stufen und neuem Ende 8 „Das andere Lied“, Schlussakt bis 0:15.
 2. **ERLEDIGT 31.12. (wartet auf Max’ Test):** Theater mit 12 Publikumsansichten, Stammgäste sichtbar, Vautrin/Adler sitzen in der Loge, neues Wahnsinnsbild, Orlow klatscht und sitzt im neuen Stil. Sitzreihen nachgezählt: links und rechts gleich viele. Dazu Villa-Karte (K) als Canva-Grundriss mit den Räumen des Spiels.
 3. **ERLEDIGT 31.12. (wartet auf Max’ Test):** Ankunft und Wagenfahrt ohne Regen, richtige Villa hinter der Scheibe, Vautrin auf Treppe und in der Loge im violetten Anzug, Colette kniet vor der Kiste und hält den Revolver.
+3b. **ERLEDIGT 31.12. (wartet auf Max’ Test):** Bonuswürfel aus Erkenntnissen und Hinweisketten.
 4. Intro: echte Regentropfen (Canva) statt gemalter Striche, Regengeräusch nur außen/innen „Regen am Fenster“, Mann flackert beim Treppensteigen.
-5. Selbst gemalte Grafiken durch Canva ersetzen: Nische hinter dem Seilzug (Kulissenlager), Klingelzug im Salon, Hinweis-Symbol, Hinweisbriefe zurück zum ersten Entwurf (Canva MAHfJXeanQ8), Rest inventarisieren.
+5. Selbst gemalte Grafiken durch Canva ersetzen: Nische hinter dem Seilzug (Kulissenlager), Klingelzug im Salon, Hinweis-Symbol, Hinweisbriefe zurück zum ersten Entwurf (Canva MAHfJXeanQ8), Rest inventarisiert, Liste in PENDING.txt.
 6. Albers-Lauf nach rechts: Arm ohne Tasche. Restliche NPCs auf alten Stil prüfen.
 7. Livree für Morrow, Ashby (Butler), Marchand, Albers (Dienstmädchen), je ca. 25 Canva-Bilder; Umziehen nur ohne Zeugen + Icon „Eigene Kleidung“; misstrauisches Personal stellt Fragen.
 8. Halbmaske sichtbar an den Figuren (erst Overlay testen).
