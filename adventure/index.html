@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612312300"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612312330"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -3400,18 +3400,49 @@ function optClick(){ if(mouse.y>=180){ mode=OPT_RET||"play"; return; } optRows()
 const K6KEEP=new Set(["me","leib","leib2","diener","henri","louis","souffleur","souff","riedel","chauffeur","gaertner"]), K6SAAL=new Set(["oberle","cassilda","blasser","blasser2","fremder"]);
 function k6Filter(){ if(!ST||!ST.flags||!ST.flags.k6) return; Object.keys(actors).forEach(k=>{ if(K6KEEP.has(k)) return; if(ST.room==="vtheater"&&K6SAAL.has(k)) return; delete actors[k]; }); }
 /* ---------- Hinweismappe ---------- */
-let mappeSeite=0, mappeLines=[];
+let mappeSeite=0, mappeLines=[], mappeSel=-1, mappeMsg="", mappeMsgT=0;
+/* Schlüsse ziehen: zwei Hinweise anklicken. a/b = Muster der beiden Notizen, t = Folgerung, f = Folge */
+const SCHLUSS=[
+ {id:"neun",a:/Brun.*neun Schauspieler|Brun hat bei der Probe neun|Theaterzettel mit neun Rollen/,b:/Gagen für acht Schauspieler|acht Tabletts/,t:"Niemand hat den Neunten engagiert, niemand bezahlt ihn, und er isst nicht. Er gehört nicht zur Truppe. Er kommt von selbst, sobald gespielt wird."},
+ {id:"licht",a:/Polizeibericht 1896|Anselme Roche \(Charenton\)/,b:/K5 – Hauptsicherung|Bauzeichnungen: Sicherungsraum/,t:"1896 endete es, als das Licht ausging. Die Hauptsicherung in K5 macht den ganzen Saal dunkel. Das ist der Hebel, den Vautrin nicht bewacht."},
+ {id:"helene",a:/Totenschein|Hélènes Brief \(4\. August/,b:/Vautrin glaubt, dass Hélène noch lebt|redet mit ihm wie mit einer Frau|spricht nachts am Teich/,t:"Hélène ist 1922 ertrunken, und Vautrin weiß es. Die ganze Aufführung ist sein Versuch, sie zurückzuholen. Was nachts im Teich singt, ist nicht sie."},
+ {id:"maske100",a:/Finchs Auftragsbuch/,b:/Totenmaske als Form|hundertste Maske ist „für den/,t:"Die hundertste Maske ist nach Hélènes Totenmaske geformt und für den bestimmt, der keine trägt. Vautrin will dem Fremden ihr Gesicht geben."},
+ {id:"castel",a:/Zwei Arbeiter verschwanden beim Theaterbau|Gärtner: Das Theater wurde im Frühjahr 1924/,b:/Vermisstenakte wurde auf Anruf|Bauakte: Castel genehmigte/,t:"Castel hat den Bau ohne Prüfung genehmigt und die Suche nach den Arbeitern stoppen lassen. Er deckt Vautrin, und er hat etwas zu verlieren."},
+ {id:"colette",a:/Kellnerin beobachtet Minister Castel|„Halb zwölf\. Keller\.“/,b:/anarchistische Drohbriefe|Werkzeugtaschen der Bühnenarbeiter/,t:"Die Kellnerin gehört zu denen, die Castel drohen. Es geht um die verschwundenen Arbeiter, und um halb zwölf geschieht etwas im Keller."},
+ {id:"adler",a:/Verlag: Konrad Adler/,b:/Telegramm: Adler soll alles filmen|Adler telegrafiert nach Berlin/,t:"Adler braucht die Aufführung nur einmal: auf Film. Ein Film lässt sich in jeder Stadt zeigen. Wenn die Rollen Saint-Cloud verlassen, war alles umsonst."},
+ {id:"abend1896",a:/Diner wiederholt das Menü/,b:/Requisitentruhe im Kulissenlager|Figaro, März 1896|Katalog von 1896/,t:"Vautrin war 1896 Requisiteur der abgebrochenen Aufführung. Er stellt denselben Abend nach, Gang für Gang, mit derselben Maske. Diesmal soll niemand das Licht löschen."},
+ {id:"schlaflos",a:/Pembroke schläft seit zwei Wochen nicht/,b:/Sie schläft nicht mehr|barfuß und singend/,t:"Wer das Stück gelesen hat, schläft nicht mehr und summt. Pembroke ist auf demselben Weg wie die Schauspieler. Lesen ist kein Verstehen, lesen ist ein Eintreten."},
+ {id:"wiegenlied",a:/sang 1922 ein bretonisches Wiegenlied|Nanig gab mir das Wiegenlied/,b:/„Cassildas Lied“.*letzte Seite fehlt|ließ aber die letzte Zeile/,t:"Cassildas Lied ist Hélènes Wiegenlied ohne sein Ende. Was aus dem Wasser singt, kennt die letzte Zeile nicht. Wer sie kennt, kann das Lied brechen."},
+ {id:"platz9",a:/Koffer des summenden Mannes|Theaterkarte zurück: Reihe 9/,b:/neunte Rolle|Der neunte Schauspieler hat keinen Schatten|der Neunte\./,t:"Der summende Mann sammelt Zuschauer. Reihe 9, Platz 9: Der neunte Platz gehört zum neunten Schauspieler, und die Karte dafür hat er mir dagelassen."},
+ {id:"zeichen",a:/Henry hat sich das Gelbe Zeichen in die Handfläche/,b:/In jeder Halbmaske ist das Gelbe Zeichen|jeder Gast einen gelben Punkt/,t:"Das Zeichen ist keine Warnung, es ist eine Eintrittskarte. Henry trug es in der Hand, die Gäste tragen es in der Maske. Wer es trägt, wird erwartet."},
+ {id:"geholt",a:/Der Leihende trägt Gelb/,b:/in gelbes Tuch gewickelt|Ashcombe lachte, bevor/,t:"Henry hat sich nicht einfach erschossen. Er ist gegangen, lachend, wie einer, der abgeholt wird. Das Päckchen in gelbem Tuch war die Einladung."},
+ {id:"halbzwoelf",a:/Standuhr: innen Strichlisten/,b:/Adler: Nach 23:30 bleiben die Türen zu|Um halb zwölf werden die Theatertüren geschlossen|Leibwächter: Um halb zwölf/,t:"23:30 ist kein Einfall von Vautrin. Die Uhr in der Halle zählt diese Minute seit Jahrzehnten. Bis dahin muss ich wissen, wie ich wieder hinauskomme."}
+];
+function schlussPruef(i,j){ const N=ST.notes||[], x=N[i], y=N[j]; if(!x||!y||i===j) return null; const F=ST.flags.schluss=ST.flags.schluss||{};
+ for(const S of SCHLUSS){ if((S.a.test(x)&&S.b.test(y))||(S.a.test(y)&&S.b.test(x))) return F[S.id]?{alt:1}:S; } return null; }
+function schlussZiehen(S){ const F=ST.flags.schluss=ST.flags.schluss||{}; F[S.id]=1; note("Schluss: "+S.t); const m=bwGib(1,"Schluss gezogen"); if(S.f) try{ S.f(); }catch(_){ } sfx("ok"); return m; }
+function schlussAnzahl(){ return Object.keys((ST.flags&&ST.flags.schluss)||{}).length; }
+function mappeBau(){ const N=ST.notes||[]; const L=[]; N.forEach((n,k)=>{ const sch=/^Schluss: /.test(n); wrap((sch?"➤ ":"• ")+n,284,7).forEach((l,i)=>L.push({t:i?"   "+l:l,n:k,sch})); L.push({t:"",n:-1}); }); return L; }
 function drawMappe(now){ g.fillStyle="#0e0b08"; g.fillRect(0,0,px(W),px(H));
  g.fillStyle="#d8c8a0"; g.fillRect(px(10),px(8),px(300),px(170)); g.fillStyle="#c8b48a"; g.fillRect(px(10),px(8),px(300),px(14));
- txt("Hinweismappe · "+(CHARS[ST.char]||{}).n,160,10,"#3a2410","center",8,false);
- const N=ST.notes||[]; mappeLines=[]; N.forEach(n=>{ wrap("• "+n,284,7).forEach((l,i)=>mappeLines.push(i?"   "+l:l)); mappeLines.push(""); });
- if(!N.length) mappeLines=["Noch keine Hinweise. Sieh dich um, sprich mit den Leuten."];
+ const N=ST.notes||[]; const msgAn=mappeMsg&&now-mappeMsgT<5200;
+ txt(msgAn?mappeMsg:(N.length>1?(mappeSel>=0?"Zweiten Hinweis anklicken, der dazu passt":"Hinweismappe · zwei Hinweise anklicken = Schluss ziehen"):"Hinweismappe · "+(CHARS[ST.char]||{}).n),160,10,msgAn?"#7a1c10":"#3a2410","center",msgAn&&mappeMsg.length>52?7:8,false);
+ mappeLines=mappeBau(); if(!N.length) mappeLines=[{t:"Noch keine Hinweise. Sieh dich um, sprich mit den Leuten.",n:-1}];
  const P=17, pages=Math.max(1,Math.ceil(mappeLines.length/P)); mappeSeite=Math.min(mappeSeite,pages-1);
- mappeLines.slice(mappeSeite*P,mappeSeite*P+P).forEach((l,i)=>txt(l,18,26+i*9,"#2a1c10","left",7,false));
+ const vis=mappeLines.slice(mappeSeite*P,mappeSeite*P+P); const hi=(mouse.y>=25&&mouse.y<25+P*9&&mouse.x>12&&mouse.x<308)?vis[Math.floor((mouse.y-25)/9)]:null, hn=hi?hi.n:-1;
+ vis.forEach((l,i)=>{ if(l.n>=0&&(l.n===mappeSel||l.n===hn)){ g.fillStyle=l.n===mappeSel?"rgba(150,60,20,.28)":"rgba(90,60,20,.14)"; g.fillRect(px(13),px(25+i*9),px(294),px(9)); } txt(l.t,18,26+i*9,l.sch?"#7a1c10":"#2a1c10","left",7,false); });
  const hl=x=>mouse.y>=182&&Math.abs(mouse.x-x)<22;
+ txt("Schlüsse: "+schlussAnzahl()+" / "+SCHLUSS.length,20,184,"#a89a80","left",8,false);
  if(pages>1){ txt("◀",120,184,mappeSeite>0?(hl(120)?"#ffe060":"#9ad0ff"):"#444","center",9,false); txt((mappeSeite+1)+" / "+pages,160,184,"#a89a80","center",8,false); txt("▶",200,184,mappeSeite<pages-1?(hl(200)?"#ffe060":"#9ad0ff"):"#444","center",9,false); }
  txt("Schließen (N)",300,184,mouse.y>=182&&mouse.x>250?"#ffe060":"#9ad0ff","right",8,false); }
-function mappeClick(){ if(mouse.y>=182&&Math.abs(mouse.x-120)<22){ mappeSeite=Math.max(0,mappeSeite-1); return; } if(mouse.y>=182&&Math.abs(mouse.x-200)<22){ mappeSeite++; return; } mode="play"; }
+function mappeClick(){ const P=17; if(mouse.y>=182&&Math.abs(mouse.x-120)<22){ mappeSeite=Math.max(0,mappeSeite-1); return; } if(mouse.y>=182&&Math.abs(mouse.x-200)<22){ mappeSeite++; return; }
+ if(mouse.y>=182&&mouse.x>250){ mappeSel=-1; mode="play"; return; }
+ if(mouse.y>=25&&mouse.y<25+P*9&&mouse.x>12&&mouse.x<308){ const l=mappeLines[mappeSeite*P+Math.floor((mouse.y-25)/9)]; if(l&&l.n>=0){ const now=performance.now();
+   if(mappeSel<0){ mappeSel=l.n; sfx("tick"); return; } if(mappeSel===l.n){ mappeSel=-1; return; }
+   const S=schlussPruef(mappeSel,l.n); mappeSel=-1; mappeMsgT=now;
+   if(!S){ mappeMsg="Das ergibt zusammen nichts Neues."; sfx("nein"); } else if(S.alt){ mappeMsg="Diesen Schluss habe ich schon gezogen."; } else { mappeMsg=schlussZiehen(S)+" · steht am Ende der Mappe"; }
+   return; } mappeSel=-1; return; }
+ if(mouse.y<8||mouse.y>178&&mouse.y<182||mouse.x<10||mouse.x>310){ mappeSel=-1; mode="play"; } }
 /* ---------- Hervorheben (Taste H oder Tab gedrückt halten) ---------- */
 function drawHotHints(now){ HOTLBL=[]; const R=ROOMS[ST.room]; if(!R||!R.hot) return; const seen=new Set();
  R.hot.forEach(h=>{ if(h.when&&!h.when()) return; let x,y; if(h.actor){ const a=actors[h.actor]; if(!a) return; const sc=(a.sc||roomScale(a.y))*((window.SPR_K&&SPR_K[a.spr])||1); x=a.x; y=a.y-60*sc; } else if(h.r){ x=(h.r[0]+h.r[2])/2; y=(h.r[1]+h.r[3])/2; } else return;
@@ -8452,6 +8483,7 @@ NEU.unshift(["Traum: erste Nacht in London","Zimmer im Russell Hotel am Montagab
 NEU.unshift(["Traum: das Wesen aus Seiten","Mitten im Traum, das Wesen ist schon da und zwei Schritte entfernt",async()=>{ await neuBase(0); ST.lb=2; ST.lbCost=0; ST.flags.kammerAbend=1; ST.flags.naechte=0; ST.flags.tr1={n:3,dist:2,x:110,intro:1}; await neuGo("traum1",[230,118],"left"); }]);
 NEU.unshift(["Traum: gepackt werden","Traum 1: Das Blätternde steht dicht vor dir. Einfach stehen bleiben: Es greift, packt dich an den Armen und reißt dich hoch",async()=>{ await neuBase(0); ST.lb=2; ST.lbCost=0; ST.flags.kammerAbend=1; ST.flags.naechte=0; ST.flags.tr1={n:3,dist:2,x:150,intro:1}; await neuGo("traum1",[215,118],"left"); }]);
 NEU.unshift(["Traumwesen bewegen sich","Traum 1: Das Blätternde geht jetzt wirklich (zwei Schrittbilder) und streckt die Arme aus, sobald es nah ist. Stehen bleiben und zusehen, dann weglaufen",async()=>{ await neuBase(0); ST.lb=2; ST.lbCost=0; ST.flags.kammerAbend=1; ST.flags.naechte=0; ST.flags.tr1={n:3,dist:2,x:70,intro:1}; await neuGo("traum1",[250,118],"left"); }]);
+NEU.unshift(["Schlüsse ziehen in der Mappe","Mappe mit N öffnen. Zwei Hinweise anklicken, die zusammengehören (hier: Bruns neun Schauspieler und die Gagen für acht). Es gibt einen neuen Eintrag „Schluss“ und einen Bonuswürfel",async()=>{ await neuBase(0); await neuGo("kammer",[200,112],"left"); ["Rotonde: Anatole Brun zählte bei der Probe neun Schauspieler – Vautrin sagt, es seien acht.","Die Rechnungen zeigen Gagen für acht Schauspieler – keine für einen neunten.","Polizeibericht 1896: Das Stück endete, als das Licht ausging und das Soufflierbuch verbrannte – dann war der Fremde fort.","Bibliothek, Fach in der Kaminuhr: „K5 – Hauptsicherung. Wer sie zieht, macht den Saal blind.“"].forEach(note); mode="mappe"; mappeSeite=0; }]);
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }
