@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612311530"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612311545"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -2291,8 +2291,8 @@ ACT.laden={
  "look:oben":()=>say(ME(),"Das oberste Brett, gut vier Meter hoch. Ohne Leiter komme ich da nicht hin."),
  "take:oben":()=>obenGreifen(), "use:oben":()=>obenGreifen(),
  "look:leiter":()=>say(ME(),"Eine Bibliotheksleiter auf einer Messingschiene. Sie lässt sich an den Regalen entlang schieben."),
- "push:leiter":()=>leiterSchieben(), "pull:leiter":()=>leiterSchieben(),
- "use:leiter":()=>leiterSteigen(), "take:leiter":()=>say(ME(),"Die Leiter hängt in der Schiene. Ich kann sie schieben, nicht mitnehmen."),
+ "push:leiter":()=>ladenLeiterSchieben(), "pull:leiter":()=>ladenLeiterSchieben(),
+ "use:leiter":()=>ladenLeiterSteigen(), "take:leiter":()=>say(ME(),"Die Leiter hängt in der Schiene. Ich kann sie schieben, nicht mitnehmen."),
  "look:theke":()=>say(ME(),"Eine schwere Eichentheke. Darauf: die Kasse, die Lampe, das Kassenbuch."),
  "look:teppich":()=>say(ME(),"Ein abgetretener Perserteppich. In der Mitte wölbt er sich ein wenig – wie über einer Kante."),
  "pull:teppich":()=>teppichWeg(), "push:teppich":()=>teppichWeg(), "take:teppich":()=>teppichWeg(), "open:teppich":()=>teppichWeg(), "use:teppich":()=>teppichWeg(),
@@ -2321,11 +2321,11 @@ async function regalOeffnen(){ if(ST.flags.regalOk) return say(ME(),"Die sechs B
 async function schlossBenutzen(){ if(ST.flags.hzOffen) return gotoRoom("hinterzimmer",[292,130],"left");
  await walkTo(276,104); setFace("me","back"); const ok=await schlossPuz(); if(!ok) return;
  ST.flags.hzOffen=1; sfx("knarr"); await narr("Der Bügel springt auf. Hinter dem Vorhang knarrt eine Tür, als hätte sie lange darauf gewartet."); }
-async function leiterSchieben(){ const toR=!ST.flags.leiterR; ST.flags._leiterAnim=1; sfx("knarr");
+async function ladenLeiterSchieben(){ const toR=!ST.flags.leiterR; ST.flags._leiterAnim=1; sfx("knarr");
  window.LEITER_X=toR?71:123; await anim(1400,p=>{ const e=p<0.5?2*p*p:1-Math.pow(-2*p+2,2)/2; window.LEITER_X=Math.round(toR?71+52*e:123-52*e); });
  delete ST.flags._leiterAnim; ST.flags.leiterR=toR?1:0;
  await say(ME(),toR?"Die Leiter rollt quietschend nach rechts, bis unter das oberste Brett über der Lücke.":"Ich schiebe die Leiter wieder zurück."); }
-async function leiterSteigen(){ if(!ST.flags.leiterR) return say(ME(),"Hier oben gibt es nur Staub und Balzac. Ich schiebe die Leiter besser woandershin."); return obenGreifen(true); }
+async function ladenLeiterSteigen(){ if(!ST.flags.leiterR) return say(ME(),"Hier oben gibt es nur Staub und Balzac. Ich schiebe die Leiter besser woandershin."); return obenGreifen(true); }
 async function obenGreifen(viaLeiter){ if(!ST.flags.leiterR) return say(ME(),"Viel zu hoch. Dafür ist die Leiter da – aber sie steht am anderen Ende."); if(ST.flags.theaterz) return say(ME(),ST.flags.theaterzPortier?"Oben liegt nur noch eine leere Schnur. Den Zettel hat mir schon der Portier gegeben – Février hatte offenbar denselben Gedanken.":"Dort oben ist nichts mehr, was ich brauche.");
  await walkTo(124,104); setFace("me","back"); const m=actors.me; m.act={k:0}; await sleep(700); m.act=null;
  ST.flags.theaterz=1; addItem("theaterzettel");
@@ -2964,7 +2964,7 @@ ACT.vtheater={
  "talk:cassilda":()=>gegenlied(), "look:blasser":()=>blasse(), "look:blasser2":()=>blasse(), "talk:blasser":()=>blasse(), "talk:blasser2":()=>blasse(),
  "look:fremder":()=>fremderSehen(), "talk:fremder":()=>say(ME(),"Ich öffne den Mund. Es kommt nichts heraus. Er hat mich trotzdem gehört."),
  "look:oberle":()=>say(ME(),"Fritz Oberle hinter seiner Kamera. Er kurbelt gleichmäßig, wie ein Uhrwerk. Seine Lippen bewegen sich mit dem Text."),
- "talk:oberle":()=>talkOberle(),
+ "talk:oberle":()=>talkOberleTheater(),
  "use:fremder:ehering":()=>say(ME(),"Ich halte den Ring hoch. Der Fremde sieht nicht hin. Er hat keine Augen, mit denen er hinsehen müsste.")};
 
 async function k6Start(){ const F=ST.flags; F.k6=1; ST.tmax=300; ST.play=0; busy=true;
@@ -3037,7 +3037,7 @@ async function saalVerlassen(){ const F=ST.flags;
  if(ST.inv.includes("schluessel")&&F.henriSchl){ await narr("Ich schließe die Ledertür mit Henris Schlüssel auf, schlüpfe hinaus und ziehe sie hinter mir zu."); await fadeOut(); return gotoRoom("theatergang",[270,104],"front"); }
  if(ST.char==="morrow"&&await skillOnce("tuerST","Stärke (extrem)",13)){ await narr("Ich werfe mich gegen die Tür. Einmal, zweimal – das Holz am Riegel splittert."); await fadeOut(); return gotoRoom("theatergang",[270,104],"front"); }
  await say(ME(),"Verriegelt. Von außen. Ich rüttle, und niemand im Saal dreht sich auch nur um."); }
-async function talkOberle(){ const s=STUFE();
+async function talkOberleTheater(){ const s=STUFE();
  if(s<=1) return say("oberle","„Nicht jetzt! Ich muss alles kriegen. Er hat gesagt: jede Sekunde.“");
  return say("oberle","Er kurbelt, und Tränen laufen ihm übers Gesicht. „Ich kann nicht aufhören. Wenn ich aufhöre, hat es keiner gesehen.“"); }
 async function kameraFeuer(f){ const F=ST.flags; if(F.filmWeg) return say(ME(),"Von der Kamera ist nur noch ein schwarzes Gerippe übrig.");
@@ -7959,6 +7959,9 @@ NEU.unshift(["Küstenzug: neues Abteil","Der Zug ab Kervys ist jetzt ein einfach
 /* Aufgenommenes verschwindet aus dem Bild */
 [["kv_klippe","kvKanne","kv_klippe_ohnekanne",333,74],["sf_kabine","sfBuch","sf_kabine_ohnebuch",157,48]].forEach(([r,fl,n,x,y])=>{ const R=ROOMS[r]; if(!R) return; const u0=R.under; R.under=function(now){ if(ST.flags[fl]){ const i=img(n); if(i.complete&&i.width) g.drawImage(i,x,y); } if(u0) return u0.apply(this,arguments); }; });
 NEU.unshift(["Aufgenommenes verschwindet","Kanne an der Klippe und Auftragsbuch in der Kabine sind nach dem Nehmen nicht mehr im Bild",async()=>{ await neuBase(1); ST.flags.kvKanne=1; await neuGo("kv_klippe",[300,130],"right"); }]);
+/* Oxford: Regen nur auf den beiden Scheiben, nicht auf dem Pfeiler dazwischen */
+if(AMBX.oxford){ const i=AMBX.oxford.findIndex(e=>e.t==="rain"); if(i>=0) AMBX.oxford.splice(i,1,{t:"rain",x0:205,y0:12,x1:246,y1:82},{t:"rain",x0:269,y0:12,x1:312,y1:82}); }
+NEU.unshift(["Buchladen: Leiter","Leiter schieben und hinaufsteigen funktioniert wieder (war mit der Bibliotheksleiter verwechselt)",async()=>{ await neuBase(1); await neuGo("laden",[100,130],"back"); }]);
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
