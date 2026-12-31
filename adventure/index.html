@@ -7961,8 +7961,8 @@ NEU.unshift(["Aufgenommenes verschwindet","Kanne an der Klippe und Auftragsbuch 
 if(AMBX.oxford){ const i=AMBX.oxford.findIndex(e=>e.t==="rain"); if(i>=0) AMBX.oxford.splice(i,1,{t:"rain",x0:205,y0:12,x1:246,y1:82},{t:"rain",x0:269,y0:12,x1:312,y1:82}); }
 NEU.unshift(["Buchladen: Leiter","Leiter schieben und hinaufsteigen funktioniert wieder (war mit der Bibliotheksleiter verwechselt)",async()=>{ await neuBase(1); await neuGo("laden",[100,130],"back"); }]);
 /* ================= CARCOSA ================= */
-ENDINGS[8]={t:"Der dritte Akt",x:"Du erwachst am Teich im Wintergarten der Villa Vautrin, nass, im ersten Licht, die Hände leer. Vom Wasser führen nasse Fußspuren hinaus in den Garten. Es sind nicht deine. Das Manuskript ist fort. Im kleinen roten Theater findet man am Morgen einen leeren Souffleurkasten und vierzig Menschen, die sich an kein Stück erinnern.\n\nDein Schatten ist seither eine Spur zu schmal für dich. Wenn irgendwo jemand singt, neigt er den Kopf.\n\nIn einem Fischerdorf in der Bretagne brennt in jener Nacht eine Kerze herunter, ohne zu flackern. Die alte Frau, die sie angezündet hat, schläft zum ersten Mal seit drei Jahren durch."};
-{ const e0=ending; ending=async function(n,x){ if(n!==8) return e0.apply(this,arguments); if(!ST.endings.includes(8)){ ST.endings.push(8); localStorage.setItem("gs-adv-endings",JSON.stringify(ST.endings)); } await endScreen({title:"Ende 8 · Carcosa",sub:ENDINGS[8].t,text:x||ENDINGS[8].x}); }; }
+ENDINGS[9]={t:"Der dritte Akt",x:"Du erwachst am Teich im Wintergarten der Villa Vautrin, nass, im ersten Licht, die Hände leer. Vom Wasser führen nasse Fußspuren hinaus in den Garten. Es sind nicht deine. Das Manuskript ist fort. Im kleinen roten Theater findet man am Morgen einen leeren Souffleurkasten und vierzig Menschen, die sich an kein Stück erinnern.\n\nDein Schatten ist seither eine Spur zu schmal für dich. Wenn irgendwo jemand singt, neigt er den Kopf.\n\nIn einem Fischerdorf in der Bretagne brennt in jener Nacht eine Kerze herunter, ohne zu flackern. Die alte Frau, die sie angezündet hat, schläft zum ersten Mal seit drei Jahren durch."};
+{ const e0=ending; ending=async function(n,x){ if(n!==9) return e0.apply(this,arguments); if(!ST.endings.includes(9)){ ST.endings.push(9); localStorage.setItem("gs-adv-endings",JSON.stringify(ST.endings)); } await endScreen({title:"Carcosa",sub:ENDINGS[9].t,text:x||ENDINGS[9].x}); }; }
 CINE_BILDER.boot=["cine_boot"]; CINE_BILDER.morgen=["cine_morgen"]; CINE_L.boot=()=>({wasser:0.7,wind:0.3}); CINE_L.morgen=()=>({wasser:0.5});
 { const d0=drawCine; drawCine=function(now){ const C=cine; if(!C||(C.kind!=="boot"&&C.kind!=="morgen")) return d0(now); const im=img("cine_"+C.kind); if(!im.complete||!im.width){ C.start=now; g.fillStyle="#000"; g.fillRect(0,0,px(W),px(H)); return; }
   const t=(now-C.start)/1000, z=1+0.05*t/C.dur, w=320*z, h=200*z; g.imageSmoothingEnabled=false; g.drawImage(im,px((320-w)/2),px((200-h)/2),px(w),px(h));
@@ -8167,7 +8167,7 @@ async function caHeimfahrt(){ const F=caF(); if(!actors.helene) caHelPrep(250,12
  await say("faehrmann","„Die Überfahrt“, sagt der Fährmann."); if(ST.inv.includes("maske")){ removeItem("maske"); await narr("Ich lege ihm die Maske in die Hand. Er wiegt sie. „Ein Gesicht. Das ist gutes Geld.“"); } else await narr("Er sieht auf meine leeren Hände und dann auf meinen neuen Schatten. „Dafür fahre ich einmal umsonst.“");
  await playCine("boot",[{t0:0.8,t1:5.2,text:"Er stakt. Die Türme werden nicht kleiner. Sie werden nur weniger wahr.",y:168,size:8},{t0:5.8,t1:10.2,text:"Hinter uns blinkt es über dem Wasser. Kurz. Kurz. Lang.",y:170,size:8,col:"#ffe6a0"}],11,"kervys");
  await playCine("morgen",[{t0:0.8,t1:5.6,text:"Kies. Dann Stein. Dann Glas über mir, und Palmen.",y:170,size:8},{t0:6.2,t1:10.6,text:"Der Wintergarten. Sonntagmorgen. Jemand ist vor mir hinausgegangen, barfuß.",y:168,size:8,col:"#e8c44a"}],11.5,null);
- await ending(8); }
+ await ending(9); }
 /* Einstieg: Manuskript im Dunkeln gelesen */
 { const e1=ending; ending=async function(n,x){ if(n===4&&ST&&ST.flags&&ST.flags._caTor){ ST.flags._caTor=0; fade=0; fadeTarget=0; return carcosaStart(); } return e1.apply(this,arguments); }; }
 WAHN.ca_see="ca_see_w"; WAHN.ca_strasse="ca_strasse_w"; WAHN.ca_ball="ca_ball_w"; WAHN.ca_galerie="ca_galerie_w"; WAHN.ca_palast="ca_palast_w";
@@ -8194,6 +8194,11 @@ NEU.unshift(["Carcosa: Ankunft","Neues Kapitel: Wer das Manuskript im Dunkeln li
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }
+/* Titelmenü „Der zweite Akt“: Carcosa spielen statt nur lesen */
+{ const sg=startGame; startGame=async function(ch){ if(startAt!=="carcosa") return sg.apply(this,arguments); startAt=null;
+   ST=JSON.parse(JSON.stringify(G0)); ST.endings=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); if(!ST.endings.includes("carcosa")){ ST.endings.push("carcosa"); localStorage.setItem("gs-adv-endings",JSON.stringify(ST.endings)); }
+   ST.char=ch; ST.inv=CHARS[ch].start.filter(k=>k!=="einladung"); ST.sta=CHARS[ch].sta; ST.flags={kennt:{},clubIntro:1,intro:1,k4:1,k5:1}; Object.keys(KENN).forEach(k=>ST.flags.kennt[k]=1); addItem("kinderbild"); mode="play"; await carcosaStart(); };
+  carcosaEnde=async function(){ startAt="carcosa"; mode="select"; }; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
