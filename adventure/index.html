@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612311400"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612311445"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -7184,6 +7184,40 @@ NEU.unshift(
  ["Fähigkeits-Posen","Die Figur zeigt bei jeder Probe, was sie tut: suchen, lesen, reden, abwehren, kämpfen …",async()=>{ await neuBase(4); await neuGo("og_flur",[160,136],"right"); for(const n of ["Verborgenes erkennen","Bibliotheksnutzung","Mechanische Reparaturen","Medizin","Überreden","Faustkampf","Gesang","Stabilität"]){ setFace("me","right"); await sleep(300); await skill(n,60); } }],
  ["Livree: Umziehen und Fragen","Erst in einen leeren Raum gehen, dann umziehen. Danach stellt das Personal Fragen",async()=>{ await neuBase(4); ST.flags.k4=1; ST.flags.livreeGen=1; if(!ST.inv.includes("livree")) addItem("livree"); await neuGo("og_flur",null,"front"); }],
  ["Bühne aus der Nähe","Während der Aufführung „Schau an“ → Bühne: Blick durchs Opernglas, je Akt ein eigenes Bild",async()=>{ TEST=true; for(const a of [1,2,3,4]) await buehneNah(a); mode="neu"; }]);
+/* ================= Filme erst zeigen, wenn ihre Bilder da sind; keine Notzeichnungen mehr ================= */
+const CINE_BILDER={faehre:["cine_meer","cine_sturm","fx_schiff","fx_wellen"],explosion:["cine_explo_saal","cine_explo_villa"],abfahrt:["cine_bahn","fx_zug"],schrei:["cine_schrei"],fremder:["cine_fremder"],akt2:["cine_akt2"],akt3:["cine_akt3"],tor:["cine_tor"],lied:["cine_lied"],loge:["cine_loge"],treppe:["cine_treppe"],chartres2:["cine_chartres","cine_chartres_leer"],ankunft:["cine_ankunft"],vorhang:["cine_vorhang","cine_vorhang_koepfe","cine_vorhang_rahmen","cine_vorhang_stoff"],wagen:["cine_wagen1","cine_wagen2"],chartres:["cine_zug_leer"],london:["cine_london","cine_clubaussen","cine_lesezimmer","cine_brief","cine_ashcombe","cine_buch","cine_carcosa"],zug:["cine_faehre","cine_zug","cine_zug_leer"],buehnenah:["cine_vorhang","cine_akt2","cine_akt3","cine_tor"]};
+{ const schwarz=()=>{ g.fillStyle="#000"; g.fillRect(0,0,px(W),px(H)); }; drawTrain=schwarz; drawLondon=schwarz; drawLetter=schwarz;
+  const dc=drawCine; drawCine=function(now){ const C=cine;
+    if(C&&!C._da){ const L=CINE_BILDER[C.kind]||[]; if(C._off==null){ C._off=Math.max(0,now-C.start); C._t0=now; }
+      if(L.some(n=>!img(n).complete)&&now-C._t0<15000){ C.start=now-C._off; schwarz(); if(now-C._t0>700) txt("…",160,96,"#887","center",10,false); return; }
+      C._da=1; C.start=now-C._off; }
+    return dc(now); }; }
+/* ================= Testfeld: Filme ohne Menümusik, Tests führen sich selbst vor und sagen, worum es geht ================= */
+let NEU_LAUF=null;
+neuCine=async function(kind,t,dur,song){ TEST=true; musStop&&musStop(); await playCine(kind,t?[{t0:0.6,t1:dur-0.6,text:t,y:178,size:8,col:"#e8c44a"}]:[],dur,song||null); musStop&&musStop(); mode="neu"; };
+const NEU_INTRO=["ainsIntro","ashIntro","azIntro","barlowIntro","bibIntro","bnIntro","chIntro","clubIntro","dinerIntro","gaiteIntro","galIntro","gangIntro","garageIntro","gardIntro","halleIntro","hobbsIntro","k1Intro","k2Intro","k3Intro","k5Intro","kuecheIntro","lutIntro","o2Intro","o3Intro","o4Intro","o5Intro","o6Intro","ogIntro","pikeIntro","prefIntro","priceIntro","rotIntro","salonIntro","seIntro","stcIntro","ubIntro","wgIntro","wkIntro","zugIntro"];
+{ const tu=async(L,...K)=>{ for(const k of K){ if(NEU_LAUF!==L||mode!=="play") return; const id=k.split(":")[1], R=ROOMS[ST.room], h=(R.hot||[]).find(o=>o.id===id);
+     if(h&&h.walk){ await walkTo(h.walk[0],h.walk[1]); if(h.face) setFace("me",h.face); } if(NEU_LAUF!==L||mode!=="play") return;
+     const f=(ACT[ST.room]||{})[k]||(ACT.all||{})[k]; if(f) await f(); await sleep(350); } };
+  const da=L=>NEU_LAUF===L&&mode==="play", rundgang=async L=>{ await walkTo(230,136); if(!da(L)) return; for(const f of ["right","front","back"]){ setFace("me",f); actors.me.act={k:0}; await sleep(700); if(!actors.me) return; actors.me.act=null; if(!da(L)) return; await sleep(250); } await walkTo(110,136); if(da(L)) setFace("me","front"); };
+  window.NEU_DEMO={
+   "Dienerlivree":async L=>{ await tu(L,"take:garderobe"); if(!da(L)) return; await neuGo("og_flur",null,"front"); await tu(L,"use:livree"); if(!da(L)) return; await neuGo("kueche"); await tu(L,"talk:koch"); },
+   "Klingelzug":L=>tu(L,"pull:klingel"), "Kaminrosette":L=>tu(L,"look:portrait","look:portrait","push:kamin"), "Kaminuhr":L=>tu(L,"use:kaminuhr"),
+   "Lose Parkettdiele":async L=>{ if(!ST.inv.includes("brieffoeffner")) ST.inv.push("brieffoeffner"); await tu(L,"look:fenster","use:parkett:brieffoeffner"); },
+   "Hélènes Tagebuch":L=>tu(L,"use:tagebuch:frisier"), "Lesen als Versuchung":L=>tu(L,"use:seiten"), "Theater: Sitzen":L=>tu(L,"use:platz"), "Zug: Sitzen":L=>tu(L,"use:sitz"),
+   "Galerie: das Tuch":L=>tu(L,"pull:tuch"), "Licht aus: der Souffleur":L=>tu(L,"use:kasten"), "Kulissenlager: Seilzug und Nische":L=>tu(L,"pull:seil"), "Buchrätsel in der Mappe":L=>tu(L,"take:zettel"),
+   "Paris: Mephisto und Ladentür":L=>tu(L,"use:tuer:ladenschluessel"), "Spuren von Claire Aumont":L=>tu(L,"look:kostueme"), "Finale: Gegenlied":L=>tu(L,"talk:cassilda"), "Finale: Lied mit Würfel":L=>tu(L,"talk:cassilda"), "Finale: Akte 1–3":L=>tu(L,"use:platz"),
+   "Livree: Umziehen und Fragen":async L=>{ await tu(L,"use:livree"); if(!da(L)) return; await neuGo("halle",[160,138],"front"); }, "Livree für alle fünf":rundgang, "Livree: Butler & Dienstmädchen":rundgang };
+  const nb=neuBase; neuBase=async function(k){ const e=await nb(k); ST.flags.menuHint=1; MENUHINT=0; busy=false; if(NEU_LAUF&&NEU_LAUF.demo) for(const m of NEU_INTRO) ST.flags[m]=1; return e; };
+  neuClick=(alt=>async function(){ if(mouse.y>=26&&mouse.y<36||mouse.y>=182) return alt();
+    const b=neuBoxes.find(([i,y])=>mouse.y>=y&&mouse.y<y+11); if(!b) return; const [t,d,f]=NEU[b[0]]; const L=NEU_LAUF={t,d,t0:0,demo:!!NEU_DEMO[t]}; TEST=true;
+    try{ await f(); if(NEU_LAUF===L&&NEU_DEMO[t]&&mode==="play"&&!dlg){ await sleep(900); if(NEU_LAUF===L&&mode==="play"){ busy=true; try{ await NEU_DEMO[t](L); } finally{ if(NEU_LAUF===L) busy=false; } if(NEU_LAUF===L){ L.fertig=performance.now(); } } } }catch(e){ console.error(e); } })(neuClick);
+  const _c=click; click=async function(r){ if(TEST&&mode==="play"&&mouse.x>=214&&mouse.x<266&&mouse.y<9&&!dlg) NEU_LAUF=null; return _c(r); };
+  const dm=drawMenuHint; drawMenuHint=function(){ dm(); const L=NEU_LAUF; if(!TEST||!L||mode!=="play"||dlg) return; const now=performance.now(); if(!L.t0) L.t0=now;
+    const ende=L.fertig&&now-L.fertig<5000; if(!ende&&now-L.t0>9000) return;
+    const text=ende?"Vorführung fertig. Probier selbst weiter oder tippe auf „◀ Testfeld“.":(L.demo?"Vorführung: ":"Test: ")+L.t+". "+L.d; const Z=[""]; g.font=`${6*S}px Px, monospace`;
+    for(const w of text.split(" ")){ const q=(Z[Z.length-1]+" "+w).trim(); if(g.measureText(q).width/S>296&&Z[Z.length-1]) Z.push(w); else Z[Z.length-1]=q; }
+    const Y=141-Z.length*8; px1(4,Y-2,312,Z.length*8+4,"rgba(8,6,12,.82)"); Z.forEach((z,i)=>txt(z,160,Y+i*8,"#e8d8a0","center",6,false)); }; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
