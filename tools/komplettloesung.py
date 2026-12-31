@@ -103,10 +103,19 @@ steps(['Mrs. Hobbs ansprechen – sie summt die Melodie.','Den <b>Mann in Grau</
 
 h2('Die Nächte im Russell Hotel und der Traum')
 p('Wechselt in London der Tag, landet man abends im <b>Russell Hotel, Zimmer 9</b>. Am Waschtisch gibt es einmal etwas Stabilität, am Schreibtisch liest man die Notizen, hinaus kommt man erst am Morgen. <b>Bett benutzen</b> = schlafen.')
-steps(['In der ersten Nacht träumt man: dasselbe Zimmer, zu lang, mit einem schwarzen See unter zwei Monden. Umsehen kostet nichts; nach der zweiten Handlung steigt das <b>Blätternde</b> aus dem Wasser und kommt mit jeder weiteren Handlung einen Schritt näher. Erreicht es dich, wachst du mit Stabilitätsverlust auf.',
+steps(['In der ersten Nacht träumt man: dasselbe Zimmer, zu lang, mit einem schwarzen See unter zwei Monden. Umsehen kostet nichts; nach der zweiten Handlung steigt das <b>Blätternde</b> aus dem Wasser und verfolgt dich von da an von selbst, auch wenn du nichts tust. Jede Handlung lässt es einen Satz nach vorn machen. Packt es dich, wachst du mit hohem Stabilitätsverlust auf. Ausweichen: unten am Bildrand an ihm vorbeilaufen.',
  '<b>Bett ansehen</b>: Darin liegst du selbst. Den Schläfer muss man wecken.',
  '<b>Krug</b> vom Waschtisch nehmen, am <b>schwarzen Wasser</b> füllen, mit dem <b>Bett</b> benutzen: Du wachst auf und bekommst Stabilität zurück.',
- 'Freiwillig: das Wesen <b>ansprechen</b> und seine Seite lesen (−3 Stabilität, dafür ein Bonuswürfel). Den vollen Krug dem Wesen hinhalten treibt es einmal zwei Schritte zurück. Die Tür führt nur im Kreis.'])
+ 'Freiwillig: das Wesen <b>ansprechen</b> und seine Seite lesen (−3 Stabilität, dafür ein Bonuswürfel). Den vollen Krug dem Wesen hinhalten treibt es einmal zurück und hält es neun Sekunden auf. Die Tür führt nur im Kreis.'])
+p('<b>Zweite Nacht: der Lesesaal.</b> Ein runder Lesesaal, in dem es Karteikarten schneit. Nach der zweiten Handlung tritt die <b>Registratorin</b> aus den Regalen und verfolgt dich von selbst. Sie steht zuerst zwischen dir und dem Pult: nach rechts locken, dann unten am Bildrand zurücklaufen.')
+steps(['<b>Beleuchtetes Pult ansehen</b>: Im Leihbuch steht, dass man nur mit gestempelter Karte durch die Öffnung im Boden hinauskommt.',
+ 'Eine <b>fallende Karte</b> fangen oder im <b>Zettelkatalog</b> die Schublade mit dem eigenen Namen öffnen: „Siehe unter: Schläfer“.',
+ 'Im Zettelkatalog die Schublade <b>„Schläfer“</b> öffnen: die eigene Karteikarte. Am <b>Pult</b> stempeln, dann die <b>Öffnung im Boden</b> benutzen.',
+ 'Freiwillig: Die Karte „Ashcombe, Henry“ aus dem Katalog der Registratorin <b>geben</b>, dann trägt sie sie erst zurück und bleibt elf Sekunden dort stehen. Sie <b>ansprechen</b> und nach Henry fragen kostet 3 Stabilität und bringt einen Bonuswürfel.'])
+p('<b>Dritte Nacht: die Beisetzung.</b> Ein Friedhof mit Parkettreihen vor einem offenen Grab, darüber ein gelber Vorhang. Die <b>Trauernde</b> hat sechs Hände; ab der zweiten Handlung zieht mit jeder Handlung und zusätzlich alle elf Sekunden eine Hand am Vorhang. Bei der sechsten ist er offen und man wacht mit Stabilitätsverlust auf.')
+steps(['Von den <b>Parkettreihen</b> den Programmzettel nehmen: „Das Stück endet, wenn das Rampenlicht erlischt.“ (Hinweis, nicht zwingend.)',
+ 'Vom <b>offenen Grab</b> eine Handvoll Erde nehmen und mit dem <b>Rampenlicht aus Grablichtern</b> benutzen: Das Stück fällt aus, man wacht erholt auf.',
+ 'Freiwillig: Das <b>Klavier</b> spielen lässt die Trauernde einmal zwei Hände von der Schnur nehmen. Sie <b>ansprechen</b> und unter den Schleier sehen kostet 3 Stabilität und bringt einen Bonuswürfel.'])
 h1('Kapitel 2 · Die Überfahrt')
 p('Die Fähre S.S. Hyades gerät in einen Sturm. Schauplätze: Salon, Deck, Kabinengang, Laderaum.')
 steps(['Im Salon mit dem Steward <b>Collins</b> reden: „Wer zählt da unten?“. Erst wer nach dem Namen fragt, kann ihn überreden.',
