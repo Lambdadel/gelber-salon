@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612311200"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612311300"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -6188,7 +6188,7 @@ const NEU=[
  ["Wahnsinn: Galerie","Galerie bei niedriger Stabilität",async()=>{ await neuBase(4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo("galerie",[300,128],"left"); }],
  ["Wahnsinn: Villa-Räume","Jeder Klick: nächster Villa-Raum bei niedriger Stabilität (dauerhaft verändert)",async()=>{ const L=[["speise","back"],["auffahrt","back"],["vtheater","back"],["arbeitszimmer","back"],["kueche","back"],["garage","back"],["og_flur","back"],["og_vautrin","back"],["og_helene","back"],["og_gast","back"],["og_bad","back"],["og_dach","back"],["kellergang","back"],["probebuehne","back"],["kulissenlager","back"],["sicherungen","back"],["theatergang","back"],["garderobe","back"],["unterbuehne","back"],["weinkeller","back"]]; window._vilI=((window._vilI??-1)+1)%L.length; const [r,f]=L[window._vilI]; await neuBase(5); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo(r,null,f); }],
  ["Wahnsinn: Gedanken der Figur","Stabilität sinkt in Schritten – die gewählte Figur kommentiert Stufe 1, Stufe 2 und das Flackern (Figur oben wählen)",async()=>{ await neuBase(4); ST.sta=Math.round(CHARS[NEU_CH].sta*0.7); await neuGo("salon",null,"back"); busy=true; try{ await sleep(600); await sanity(Math.round(CHARS[NEU_CH].sta*0.1)); await sleep(1500); await sanity(Math.round(CHARS[NEU_CH].sta*0.3)); await sleep(1500); await sanity(1); } finally{ busy=false; } }],
- ["Livree: Butler & Dienstmädchen","In der Halle mit Livree im Gepäck – Livree benutzen (anziehen/ausziehen), herumlaufen, Dinge benutzen, hinsetzen. Bisher: Hale als Butler",async()=>{ await neuBase(4); ST.flags.k4=1; if(!ST.inv.includes("livree")) ST.inv.push("livree"); ST.flags.livree=1; await neuGo("halle",[160,120]); }],
+ ["Livree: Butler & Dienstmädchen","In der Halle mit Livree im Gepäck – Livree benutzen (anziehen/ausziehen), herumlaufen, Dinge benutzen, hinsetzen. Alle fünf Figuren: Hale, Morrow und Ashby als Diener, Vivienne und Albers als Dienstmädchen (Figur vorher wählen)",async()=>{ await neuBase(4); ST.flags.k4=1; if(!ST.inv.includes("livree")) ST.inv.push("livree"); ST.flags.livree=1; await neuGo("halle",[160,120]); }],
  ["Galerie: das Tuch","Galerie mit verhängter Staffelei – Tuch benutzen/ziehen: Tuch rutscht herunter, Bild darunter, Haufen davor",async()=>{ await neuBase(4); ST.flags.k4=1; await neuGo("galerie",[300,130]); }],
  ["Bombe: Louis","Unterbühne 23:20 – Louis sitzt neben der Kiste. Neue Posen, viele Gesprächswege, eigener Weg je Figur (Figur oben wählen); mit Mitgliedsbuch + Flachmann",async()=>{ await neuBase(6); ST.flags.k5=1; ST.flags.k6=1; ST.time=200; ST.bombAt=255; ST.flags.bombeBekannt=1; ST.flags.colTrust=1; ST.flags.louisDa=1; ["mitgliedsbuch","flachmann","schere"].forEach(i=>{ if(!ST.inv.includes(i)) ST.inv.push(i); }); await neuGo("unterbuehne",[230,124]); }],
  ["Licht aus: der Souffleur","Sicherungsraum während der Aufführung – Kasten öffnen, Bühnensicherung (2.) ziehen: Souffleur kommt mit Streichholz, sucht, wühlt / packt zu. Mit Livree eine Extra-Option",async()=>{ await neuBase(6); ST.flags.k5=1; ST.flags.k6=1; ST.time=205; ST.flags.livree=1; if(!ST.inv.includes("kerze_an")) ST.inv.push("kerze_an"); await neuGo("sicherungen",[166,118]); }],
@@ -6566,8 +6566,8 @@ ACT.all["use:abschrift"]=async()=>{ if(!ST.flags._abschriftNochmal){ ST.flags._a
  else await say(ME(),"Nein. Einmal noch, und ich höre nicht mehr auf."); };
 
 /* Livree: eigene Figurengrafik (Butler/Dienstmädchen), sobald angezogen */
-const LIVREE_SPR={hale:1,ashby:1};
-{ const _da=drawActor; drawActor=function(a,id,now){ if(id==="me"&&ST&&ST.flags&&ST.flags.livree&&LIVREE_SPR[ST.char]&&a.spr===ST.char){ const o=a.spr; a.spr=o+"_livree"; try{ return _da(a,id,now); } finally{ a.spr=o; } } return _da(a,id,now); }; }
+const LIVREE_SPR={hale:1,ashby:1,morrow:1,marchand:1,albers:1};
+{ let vor=null; const _da=drawActor; drawActor=function(a,id,now){ if(id==="me"&&ST&&ST.flags&&ST.flags.livree&&LIVREE_SPR[ST.char]&&a.spr===ST.char){ if(vor!==ST.char){ vor=ST.char; for(const u of ["","_act","_act2"]) for(const v of SPR_LV) img("spr_"+vor+"_livree"+u+"@"+v); } const o=a.spr; a.spr=o+"_livree"; try{ return _da(a,id,now); } finally{ a.spr=o; } } return _da(a,id,now); }; }
 Object.keys(MOUTHPOS).forEach(k=>{ if(!MOUTHPOS[k+"_livree"]) MOUTHPOS[k+"_livree"]=MOUTHPOS[k]; });
 
 /* Wegfindung: keine doppelten Wege (erst zum Hotspot, dann vom Skript woanders hin) */
@@ -7172,6 +7172,7 @@ Object.assign(SONGS,{
 Object.entries({oxford:"oxford",yard:"yard",verlag:"yard",leichenhalle:"leiche",museum:"oxford",highgate:"friedhof",charenton:"friedhof",stcloud:"friedhof",quai:"seine",seineufer:"seine",lutetia:"amt",prefecture:"amt",bn:"amt",kueche:"kueche",og_flur:"oben",og_gast:"oben",og_dach:"oben",og_bad:"tiefe",og_helene:"helene",weinkeller:"tiefe",kellergang:"tiefe",kulissenlager:"kulisse",probebuehne:"kulisse",garderobe:"kulisse",gaite_zimmer:"seine"}).forEach(([r,s])=>{ if(ROOMS[r]) ROOMS[r].music=s; });
 
 NEU.unshift(
+ ["Livree für alle fünf","Halle: Alle fünf Figuren nacheinander in Livree bzw. Dienstmädchenkleid (wechselt bei jedem Aufruf), herumlaufen, Dinge benutzen",async()=>{ const L=["marchand","albers","morrow","ashby","hale"]; window._livN=((window._livN??-1)+1)%5; await neuBase(4); ST.char=L[window._livN]; ST.flags.livree=1; if(!ST.inv.includes("livree")) addItem("livree"); await neuGo("halle",[160,138],"front"); }],
  ["Rätselbilder aus Canva","Archiv, Katalog, Klaviatur, Koffer, Löschpapier öffnen sich nacheinander mit „Zurück“",async()=>{ await neuBase(4); await neuGo("salon",[14,128],"right"); for(const f of [archivPuz,katalogPuz,klavierPuz,kofferPuz,loeschPuz])await f(); }],
  ["Kulissenlager: Seilzug und Nische","Seil benutzen: Kulisse fährt hoch, Sandsack sinkt, dahinter die Mauer",async()=>{ await neuBase(4); await neuGo("kulissenlager",[400,104],"back"); }],
  ["Geräusche: Zugfahrt","Pfiff und Abfahrt, dann das Rattern im Abteil – Ton einschalten",async()=>{ await neuCine("abfahrt","",9); await neuBase(1); await neuGo("zug",[118,134],"right"); }],

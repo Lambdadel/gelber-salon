@@ -20,7 +20,7 @@ def blatt(name,cols,rows,n):
         o=a.copy(); o[~m]=0
         dunkel=(o[...,3]>0)&(o[...,:3].max(2)<70); o[dunkel,:3]=(o[dunkel,:3]*.8+[20,19,22]).astype(int)   # Strümpfe/Schuhe nicht im Dunkeln verlieren
         ys=np.where(o[...,3]>0)[0]
-        if name=='maid_lauf':   # Strümpfe wie auf dem Standblatt braungrau, Schuhe schwarz
+        if False:   # Strümpfe wie auf dem Standblatt braungrau, Schuhe schwarz
             z=np.arange(o.shape[0])[:,None]; hh=ys.max()+1-ys.min(); st=dunkel&(z>ys.min()+hh*.72)&(z<ys.max()-hh*.075); l=o[...,:3].mean(2); o[st,0]=l[st]*1.1+36; o[st,1]=l[st]*.95+28; o[st,2]=l[st]*.95+28
         im=Image.fromarray(o.astype('uint8'),'RGBA'); out.append(im.crop(im.getbbox()))
     return out
