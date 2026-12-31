@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701011830"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701011845"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -5573,9 +5573,9 @@ function sheetFrame(spr,s,fr,x,y,flip){ const K=1.0, want=76*s*K; let L=SPR_LV[0
  const FW=Math.round(im.width/NFR), FH=im.height; g.save(); g.imageSmoothingEnabled=false; g.fillStyle="rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(Math.round(x),Math.round(y),Math.round(7*s),2,0,0,7); g.fill();
  if(flip){ g.translate(Math.round(x)*2,0); g.scale(-1,1); } g.drawImage(im,fr*FW,0,FW,FH,Math.round(x)-Math.floor(FW/2),Math.round(yy-FH+2),FW,FH); g.restore(); return true; }
 /* Vier klar verschiedene Schrittbilder je Passant; die Zwischenbilder der Blätter lagen zu dicht beieinander und ließen Figuren zittern */
-const PASS_TAKT={alle:[0,2,4,6],pass_gend:[0,6,3,2],pass_midi:[0,2,3,6],pass_alte:[0,2,5,6]};
+const PASS_TAKT={alle:[0,2,4,6],pass_gend:[0,2,4,2],pass_midi:[0,2,3,6],pass_alte:[0,2,5,6]};
 { const _wp=walkersProps; walkersProps=function(list,now){ const RWd=roomW(); const out=[]; const old=[];
-  list.forEach(p=>{ if(!p.s){ old.push(p); return; } const span=RWd+60, t=now/1000, d=t*p.v*3.4+p.o; let x=((d)%span+span)%span-30; if(p.dir<0) x=RWd-x; const s=roomScale(p.y); /* Alle acht Schrittbilder in ihrer Reihenfolge, an die Wegstrecke gebunden (ein Bild je 11 Bildpunkte bei voller Größe): so gleiten die Füße nicht mehr und nichts springt zwischen fremden Posen */ const fr=Math.floor(d/(11*s))%8;
+  list.forEach(p=>{ if(!p.s){ old.push(p); return; } const span=RWd+60, t=now/1000, d=t*p.v*3.4+p.o; let x=((d)%span+span)%span-30; if(p.dir<0) x=RWd-x; const s=roomScale(p.y); /* Alle acht Schrittbilder in ihrer Reihenfolge, an die Wegstrecke gebunden (ein Bild je 11 Bildpunkte bei voller Größe): so gleiten die Füße nicht mehr und nichts springt zwischen fremden Posen */ const fr=(PASS_TAKT[p.s]||PASS_TAKT.alle)[Math.floor(d/(17*s))%4];
    WALKP.push([x,p.y]); out.push({y:p.y,f:()=>{ sheetFrame(p.s,s,fr,x,p.y,p.dir<0); }}); });
   return out.concat(_wp(old,now)); }; }
 /* Tauben weichen Passanten aus: kurz auffliegen und ein Stück weiter landen */
@@ -8823,6 +8823,7 @@ NEU.unshift(["Küche: Schlüsselbrett und Glockenbrett neu","Beide Bretter sind 
 NEU.unshift(["Paris: Passanten gehen flüssig","Am Bahnhof: Die Passanten nutzen jetzt alle acht Schrittbilder in der richtigen Reihenfolge, im Takt ihrer Strecke. Vorher sprangen sie zwischen vier Posen, der Gendarm sogar in falscher Folge",async()=>{ await neuBase(2); ST.flags.gareIntro=1; ST.flags.geldInfo=1; if(ST.money==null) ST.money=60; await neuGo("gare",[160,130],"front"); }]);
 NEU.unshift(["Träume: Wesen greifen auf Armlänge","Erster Traum im Russell Hotel: Das Wesen streckt die Arme schon aus, wenn es näher kommt, und packt zu, sobald die Hände dich erreichen, nicht erst, wenn es in dir steht. Dafür geht es etwas langsamer. Gilt für alle fünf Verfolger",async()=>{ await neuBase(0); ST.lb=1; { const R=ROOMS.kammer, e=R.enter; R.enter=null; await neuGo("kammer",[78,110],"right"); R.enter=e; } await traumZu(600); await gotoRoom("traum1",[280,125],"left"); const T=TR1(); Object.assign(T,{dist:5,x:70,stopp:performance.now()+2500}); }]);
 NEU.unshift(["Träume: Wesen folgen in die Raumtiefe","Erster Traum: nach vorn oder hinten ausweichen hilft nicht mehr. Das Wesen folgt auch in die Tiefe, wird dabei größer oder kleiner und verdeckt richtig",async()=>{ await neuBase(0); ST.lb=1; { const R=ROOMS.kammer, e=R.enter; R.enter=null; await neuGo("kammer",[78,110],"right"); R.enter=e; } await traumZu(600); await gotoRoom("traum1",[260,140],"left"); const T=TR1(); Object.assign(T,{dist:5,x:80,stopp:performance.now()+2500}); }]);
+NEU.unshift(["Paris: Passanten ohne Zittern","Passanten gehen mit vier klar verschiedenen Schrittbildern. Kopf, Körperhöhe und Grundlinie sind in allen Bildern gleich, nichts springt mehr",async()=>{ await neuBase(2); ST.flags.gareIntro=1; ST.flags.geldInfo=1; if(ST.money==null) ST.money=60; await neuGo("gare",[160,130],"front"); }]);
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }
