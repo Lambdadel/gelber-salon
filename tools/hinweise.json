@@ -360,6 +360,15 @@
   ]
  },
  {
+  "id": "laden",
+  "t": "In den Laden",
+  "h": [
+   "Février ist nicht zu sehen. Vielleicht weiß die Nachbarschaft, wie man hineinkommt.",
+   "Madame Picard am Fischstand kennt einen Zweitschlüssel – aber die Katze sitzt darauf.",
+   "Frag Madame Picard nach einem Fisch für die Katze."
+  ]
+ },
+ {
   "id": "regal",
   "t": "Die Lücke im Regal",
   "h": [
@@ -558,6 +567,15 @@
   ]
  },
  {
+  "id": "palme",
+  "t": "Palme, Uhr und Flügel",
+  "h": [
+   "Im Salon ist mehr versteckt als Champagner.",
+   "Sieh in der Palme im Salon nach.",
+   "Palme benutzen → Messingschlüsselchen. Dann Standuhr in der Halle öffnen."
+  ]
+ },
+ {
   "id": "ring",
   "t": "Der Teich",
   "h": [
@@ -672,6 +690,95 @@
    "Der König hat den Weg genannt.",
    "Das schwarze Becken im Thronsaal führt zum See.",
    "Am See mit dem Fährmann sprechen."
+  ]
+ },
+ {
+  "id": "traum1",
+  "t": "Der Traum",
+  "h": [
+   "Sieh dir das Bett genau an. Wer liegt darin?",
+   "Mit den Händen weckst du den Schläfer nicht. Auf dem Waschtisch steht ein Krug.",
+   "Nimm den Krug, fülle ihn am schwarzen Wasser und benutze ihn mit dem Bett. Das Wesen kommt von selbst auf dich zu: Bleib in Bewegung, lauf unten am Bildrand an ihm vorbei. Der volle Krug treibt es einmal zurück."
+  ]
+ },
+ {
+  "id": "traum2",
+  "t": "Der Traum vom Lesesaal",
+  "h": [
+   "Sieh dir das beleuchtete Pult an. Im Leihbuch steht, wie man hier hinauskommt.",
+   "Deine Karte steckt nicht unter deinem Namen. Öffne den Zettelkatalog oder fang eine der fallenden Karten, dann weißt du, wo sie liegt.",
+   "Hol deine Karte aus der Schublade „Schläfer“, stemple sie am Pult und benutze die Öffnung im Boden. Die Registratorin verfolgt dich: Lock sie nach rechts und lauf unten am Bildrand zurück zum Pult. Henrys Karte kannst du ihr geben, dann trägt sie sie erst zurück."
+  ]
+ },
+ {
+  "id": "traum3",
+  "t": "Der Traum vom Friedhof",
+  "h": [
+   "Auf einem Platz in der ersten Reihe liegt ein Programmzettel. Darauf steht, wann das Stück endet.",
+   "Die Grablichter sind das Rampenlicht. Ausblasen kannst du sie nicht, aber am Grab liegt genug Erde.",
+   "Nimm Erde vom offenen Grab und benutze sie mit dem Rampenlicht. Trödle nicht: Auch wenn du nur dastehst, greift alle paar Sekunden eine weitere Hand zu. Das Klavier lässt die Trauernde einmal zwei Hände von der Schnur nehmen."
+  ]
+ },
+ {
+  "id": "sbl",
+  "t": "Seiten des Stücks",
+  "h": [
+   "Auf der Reise liegen sieben lose gelbe Blätter. Lesen kostet jedes Mal Stabilität, bringt aber Bonuswürfel.",
+   "Je mehr du liest, desto früher verändern sich die Räume.",
+   "Fundorte: Pembrokes Räume in Oxford, Laderaum der Hyades, Kapelle von Kervys, Févriers Hinterzimmer, Zimmer in der Rue de la Gaîté, Garderobe im Theatergang, Probebühne."
+  ]
+ },
+ {
+  "id": "eigen",
+  "t": "Eigene Wege der fünf Figuren",
+  "h": [
+   "Jede Figur hat eine Stelle, an der nur sie eine eigene Lösung bekommt. Die Antwort ist mit „Nur …“ markiert.",
+   "Hale: Bücherregal in Févriers Laden. Marchand: Steward Collins auf der Hyades. Morrow: Pembrokes Schreibtisch in Oxford. Albers: Finch im Laderaum. Ashby: Votivschiffe in der Kapelle von Kervys."
+  ]
+ },
+ {
+  "id": "handr",
+  "t": "Fotografie und Planchette",
+  "h": [
+   "Beides im Inventar benutzen.",
+   "Fotografie: zwei Fetzen anklicken, um sie zu tauschen, bis das Bild stimmt.",
+   "Planchette: Der Name steht auf ihrer Unterseite angedeutet. Buchstabiere HELENE."
+  ]
+ },
+ {
+  "id": "jgkl",
+  "t": "Der Blasse im Kulissenlager",
+  "h": [
+   "Er steht zwischen dir und der Tür, aber er ist langsamer als du.",
+   "Lock ihn nach rechts in den Raum, weich nach oben oder unten aus und lauf an ihm vorbei zur Tür links.",
+   "Wenn du die Namen der drei verschwundenen Schauspieler kennst (Rue de la Gaîté), sprich ihn an: Er ist Théo."
+  ]
+ },
+ {
+  "id": "traum4",
+  "t": "Der Traum vom Watt",
+  "h": [
+   "Im Schrankbett liegst du selbst. Das Netz um die Türen bekommst du mit den Händen nicht auf.",
+   "Im Tang vorn links liegt eine Glasscherbe.",
+   "Benutze die Scherbe mit dem Schrankbett. Dem Wesen kannst du die Scherbe hinhalten, dann steht es eine Weile still."
+  ]
+ },
+ {
+  "id": "traum5",
+  "t": "Der Traum vom Zug",
+  "h": [
+   "Lies das Schild unter der Notbremse.",
+   "Dein Fahrschein liegt im Koffer auf der Ablage links. Solange er gültig ist, hält der Zug nicht.",
+   "Gib den Fahrschein dem Schaffner. Danach schnell zur Notbremse rechts und ziehen."
+  ]
+ },
+ {
+  "id": "traum6",
+  "t": "Der Traum von den Laden",
+  "h": [
+   "Die Lade mit dem gelben Rand hat keinen Namen.",
+   "Nimm einen Zettel vom Pult links und benutze ihn mit der Lade.",
+   "In die Lade steigen kannst du nur, wenn das Wesen weit genug weg ist. Lock es zur einen Seite und lauf unten an ihm vorbei."
   ]
  }
 ]

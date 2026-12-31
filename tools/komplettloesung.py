@@ -281,6 +281,39 @@ steps(['<b>See:</b> Mit dem Fährmann reden und eine Erinnerung als Lohn wählen
  '<b>Ballsaal</b> (Treppe in der Straße, nur mit Maske): Genau eine Tänzerin wirft einen <b>Schatten</b>; welche, wechselt von Spiel zu Spiel (Parkett ansehen). Sie ansprechen, das <b>Kinderbild zeigen</b> und das <b>Wiegenlied summen</b>. Drei falsche Masken ansprechen wirft einen auf die Straße.',
  '<b>Zum König:</b> Mit Hélène öffnet sich in der Galerie die Tür mit der Krone. Im Wortduell genügen zwei von drei Runden: (1) ihr Name oder das Kinderbild, (2) „Ich weiß es nicht. Aber ich merke, dass es fehlt.“, (3) das Manuskript aufschlagen oder Hélène das Lied zu Ende singen lassen. Jede Runde hat außerdem einen Würfelweg.',
  '<b>Heimweg:</b> Durch das schwarze Becken zum See, dort mit dem Fährmann reden. Gewonnen: Ende „Der dritte Akt“. Verloren: Ende 4.'])
+h1('Zusätze: Schlüsse, Seiten, Träume, Verfolgung')
+h2('Schlüsse ziehen in der Mappe')
+p('In der Mappe (Taste N) lassen sich zwei Hinweise anklicken. Gehören sie zusammen, zieht die Figur daraus einen <b>Schluss</b>: Er steht danach als eigene Notiz in der Mappe und bringt einen Bonuswürfel. Oben rechts zählt die Mappe mit. Falsche Paare kosten nichts.')
+table([['Schluss','Hinweis 1','Hinweis 2'],
+ ['Der Neunte','Brun: neun Schauspieler (oder Theaterzettel)','Gagen für acht (oder acht Tabletts)'],
+ ['Das Licht','Polizeibericht 1896 (oder Anselme Roche)','Hauptsicherung K5 (oder Bauzeichnungen)'],
+ ['Hélène','Totenschein (oder Hélènes Brief)','Vautrin spricht nachts am Teich'],
+ ['Die hundertste Maske','Finchs Auftragsbuch','Totenmaske als Form'],
+ ['Castel','Zwei verschwundene Arbeiter','Bauakte (oder gestoppte Vermisstenakte)'],
+ ['Colette','Kellnerin beobachtet Castel (oder „Halb zwölf. Keller.“)','Drohbriefe (oder Werkzeugtaschen)'],
+ ['Adler','Verlag: Konrad Adler','Telegramm nach Berlin'],
+ ['Der Abend von 1896','Das Diner wiederholt das Menü','Requisitentruhe, Figaro oder Katalog 1896'],
+ ['Schlaflos','Pembroke schläft nicht','„Sie schläft nicht mehr“'],
+ ['Das Wiegenlied','Bretonisches Wiegenlied (Nanig)','Cassildas Lied ohne letzte Seite'],
+ ['Platz 9','Koffer des summenden Mannes (oder Theaterkarte)','Die neunte Rolle'],
+ ['Das Zeichen','Henrys Handfläche','Zeichen in den Halbmasken'],
+ ['Abgeholt','„Der Leihende trägt Gelb“','Päckchen in gelbem Tuch'],
+ ['Halb zwölf','Strichlisten in der Standuhr','Türen schließen um 23:30']],[34*mm,62*mm,62*mm])
+h2('Sieben versteckte Seiten des Stücks')
+p('An sieben Orten liegt ein gelbliches Blatt sichtbar im Bild. Nehmen legt es zu den <b>Seiten des Stücks</b> im Inventar; dort <b>benutzen</b> heißt lesen. Jede gelesene Seite kostet 2 Stabilität und lässt die verstörte Welt früher aufblitzen. Bei der 1., 3., 5. und 7. Seite gibt es einen Bonuswürfel.')
+bullets(['London: Blackwell’s in Oxford, am Boden links.','Überfahrt: Laderaum, rechts bei den Kisten.','Kervys: Kapelle, links am Boden.','Paris: Hinterzimmer des Buchladens, rechts.','Paris: Zimmer in der Rue de la Gaîté, rechts.','Villa: Garderobe, links.','Villa: Probebühne im Keller, links.'])
+h2('Eigene Wege der fünf Figuren')
+bullets(['<b>Morrow</b> hebelt in London Pembrokes Schreibtisch auf, statt den Schlüssel zu suchen.','<b>Albers</b> beruhigt Finch im Laderaum sicher, ohne Probe.','<b>Marchand</b> spielt bei Collins eine Ohnmacht und nimmt den Kabinenschlüssel vom Brett.','<b>Hale</b> ordnet das Regal im Buchladen aus dem Kopf, ohne Schieberätsel.','<b>Ashby</b> erkennt in der Kapelle von Kervys an Staub und Lack, welches Votivschiff angefasst wurde.'])
+h2('Zwei Handrätsel')
+steps(['<b>Zerrissene Fotografie</b> (Henrys Wohnung): Die Fetzen liegen am Boden rechts. Im Inventar benutzen, dann je zwei Stücke anklicken, um sie zu tauschen, bis das Bild von 1908 stimmt.','<b>Séance</b> (Hélènes Zimmer): Die Planchette liegt beim Frisiertisch am Boden. Im Inventar benutzen und auf der Tafel <b>H E L E N E</b> anklicken. Die Antwort schreibt die Planchette von selbst: „Nicht ich singe dort.“'])
+h2('Verfolgung im Kulissenlager')
+p('Wer den sitzenden toten Arbeiter ansieht, weckt einen der <b>Blassen</b>. Er kommt von links und verfolgt dich. Drei Auswege:')
+bullets(['Unten am Bildrand an ihm vorbeilaufen und die <b>Tür zum Kellergang</b> benutzen: ein Bonuswürfel.','Ihn <b>ansprechen</b> und <b>„Théo? Théo Marchal?“</b> wählen (geht nur, wer die Namen aus der Rotonde oder Théos Brief kennt): Er kommt kurz zu sich und verrät, dass „er“ zehn vor zwölf kommt und es dann nicht hell sein darf. Bonuswürfel und 2 Stabilität.','Packt er dich, kostet das 1W4+3 Stabilität, und du wachst im Kellergang auf.'])
+h2('Träume auf der Reise')
+p('Auch unterwegs kann man schlafen. Jeder Traum ist einmalig und freiwillig, bis auf den im Zug. Die Wesen verfolgen dich von selbst; unten am Bildrand kommt man an ihnen vorbei. Wer gepackt wird, verliert 2W4+2 Stabilität und sieht danach die verstörte Welt früher.')
+steps(['<b>Kervys, das Watt.</b> Im Gasthof das <b>Schrankbett</b> benutzen (sobald man im Dorf etwas herausgefunden hat). Im Traum aus dem <b>Tang</b> vorn links die <b>Scherbe</b> nehmen und mit dem <b>Schrankbett</b> benutzen. Freiwillig: den <b>Wattgänger</b> ansprechen und in seine Laterne sehen (−3 Stabilität, Bonuswürfel, und ein Hinweis auf das braune Votivschiff). Ihm die Scherbe hinhalten lässt ihn neun Sekunden stillstehen.',
+ '<b>Nachtzug, der Wagen ohne Ende.</b> Kommt von selbst, wenn die Figur vor Chartres einschläft. Den <b>Koffer</b> auf der Ablage links öffnen: ein Fahrschein nach Carcosa. Die Notbremse rechts geht nur „für Reisende ohne gültigen Fahrschein“. Also den Fahrschein dem <b>Schaffner geben</b> (er locht ihn und bleibt fünf Sekunden stehen), dann schnell die <b>Notbremse ziehen</b>. Folge im Wachen: Die Theaterkarte hat ein Loch, und Riedel an der Auffahrt bemerkt es (Bonuswürfel).',
+ '<b>Paris, der Saal der Namen.</b> In einem Zimmer der Rue de la Gaîté das <b>Bett benutzen</b> und „hinlegen“ wählen. Im Traum vom <b>Pult</b> links einen Zettel nehmen, mit der <b>Lade mit dem gelben Rand</b> benutzen, dann die Lade öffnen. Das geht nur, wenn der <b>Wäscher</b> weit genug weg ist: zur einen Seite locken, unten vorbeilaufen. Freiwillig: die <b>Laden mit Namen</b> öffnen (die drei Schauspieler sind nicht tot; wer das weiß, kann den Blassen im Kulissenlager mit Namen ansprechen) und das Laken des Wäschers ansehen (−3 Stabilität, Bonuswürfel).'])
 h1('Alle Enden')
 p('<b>Eigene Enden:</b> Jede der fünf Figuren hat ein eigenes gutes Ende. Erreicht man einen der guten Ausgänge (Vorhang fällt, Hélène, Flucht, Nach London, Das andere Lied), endet die Geschichte mit dem Epilog dieser Figur: Hale „Die letzte Seite“, Marchand „Die letzte Vorstellung“, Morrow „Motor läuft“, Albers „Befund“, Ashby „Das letzte Bild“. Die Niederlagen (Asche und Ruinen, Der zweite Akt, Dunkelheit) sind für alle möglich.')
 p('<b>Bonus-Ende – Carcosa:</b> Es gibt acht reguläre Enden (fünf eigene, drei Niederlagen). Wer alle fünf eigenen Enden gesehen hat, findet im Titelmenü den Punkt „✦ Der zweite Akt ✦“ und kann Carcosa von dort aus spielen.')
@@ -319,7 +352,7 @@ p('Dieselben Hinweise, die im Spiel hinter der Laterne liegen – pro Situation 
 for _h in _H:
     if _h['id']=='allg': continue
     table([['Wink','Hinweis','Lösung'],[_h['h'][0],_h['h'][1],_h['h'][2]]],[50*mm,55*mm,60*mm]) if False else None
-    p('<b>'+_h['t']+'</b> – <i>Wink:</i> '+_h['h'][0]+' · <i>Hinweis:</i> '+_h['h'][1]+' · <i>Lösung:</i> '+_h['h'][2])
+    _x=(_h['h']+[_h['h'][-1]]*3)[:3]; p('<b>'+_h['t']+'</b> – <i>Wink:</i> '+_x[0]+' · <i>Hinweis:</i> '+_x[1]+' · <i>Lösung:</i> '+_x[2])
 out=os.path.join(ROOT,'adventure/Komplettloesung.pdf')
 def deco(c,d):
     c.saveState(); c.setFont('Crimson',8.5); c.setFillColor(GOLD); c.drawString(18*mm,10*mm,'Der Gelbe Salon · Komplettlösung'); c.drawRightString(192*mm,10*mm,str(d.page)); c.restoreState()

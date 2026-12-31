@@ -131,3 +131,10 @@ OFFEN: nur noch Schluss-Punkte (Grafikumschalter, Entwicklung-Menü, Vertonung o
 - London: bei jedem Tageswechsel (lb 2/5/8) abends Russell Hotel, Zimmer 9 (Raum kammer). Bett = schlafen. TRAEUME[1..3] = traum1 (Zimmer mit See, Das Blätternde), traum2 (Lesesaal, Registratorin), traum3 (Friedhof als Theater, Trauernde mit sechs Händen). Alle drei mit Mausklicks gespielt.
 - Offen: Schlafplätze und Träume außerhalb Londons (Kervys Gasthof, Nachtzug), Wesen haben je nur eine Pose (gleiten statt laufen), Max' Rückmeldung zum Muster steht aus.
 - Fundstücke loeschpapier, seidentuch, kellerschl, brieffoeffner in der FUND-Tabelle besser platziert.
+
+## Stand 31.12., nachmittags (Bausteine „alles einbauen“)
+- Erledigt und live: Schlüsse in der Mappe (SCHLUSS), sieben Seiten des Stücks (SBL), eigene Wege je Figur (eig*), Handrätsel Foto und Séance (Tafel mit gravierten Buchstaben aus Canva), Verfolgung im Kulissenlager (jgKL), Träume auf der Reise: traum4 Watt (Schrankbett Kervys), traum5 Wagen ohne Ende (zugChartres-Wrapper), traum6 Saal der Namen (Bett gaite_zimmer). Wesen traumding4/5/6 mit _g1/_g2/_greif/_pack, Ausschneiden mit tools/traum_ausschneiden.py.
+- Folgen im Wachen: traumMal (verstörte Welt früher), trLoch (Theaterkarte gelocht, Riedel reagiert), trGwen (Hinweis auf das braune Votivschiff), Notiz mit den drei Namen (Blasser ansprechbar).
+- Korrekturen: Cognac (Tom, Finch) und Manschettenknopf verlassen das Inventar; Collins hat Pose „theke“.
+- Offen: Schlüsse sollen neue Fragen freischalten; eigene Wege von Hale, Marchand, Albers, Ashby und das Fotopuzzle bis zum Ende mit der Maus prüfen; neue Traumräume haben noch keine Wahnsinnsbilder und keine zweite Canva-Fassung für Effekte.
+- Falle: Räume, die nicht in RG.london/zug/paris stehen, gelten als Villa und werden nachts schwarz. Neue Räume dort eintragen.
