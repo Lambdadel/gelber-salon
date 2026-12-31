@@ -273,7 +273,7 @@ bullets(['Nach der Demaskierung ist noch nicht Schluss. Es bleiben höchstens dr
  'Ist die Bombe scharf, schließt sie um 0:15 das Tor – mit allen, die noch da sind (Ende 2). Ist sie entschärft und niemand hält das Stück auf, folgt Ende 4. Auch wer durch den Tunnel flieht, während das Tor offen steht, entkommt dem nicht.',
  'Wer vor 0:15 mit einem guten Ende entkommt, ohne die Bombe zu entschärfen: Sie zerreißt dann ein leeres Theater.'])
 h1('Zwischenspiel · Carcosa')
-p('Wer im Souffleurkasten das Manuskript <b>im Dunkeln liest</b> und die Willenskraft-Probe verliert, erwacht am See von Carcosa. Wer alle fünf eigenen Enden gesehen hat, erreicht das Kapitel auch über „✦ Der zweite Akt ✦“ im Titelmenü.')
+p('Wer im Souffleurkasten das Manuskript <b>im Dunkeln liest</b> und die Willenskraft-Probe verliert, erwacht am See von Carcosa. Wer die Probe besteht, kann jetzt trotzdem <b>„Weiterlesen“</b> wählen und kommt ebenso dorthin. Wer alle fünf eigenen Enden gesehen hat, erreicht das Kapitel auch über „✦ Der zweite Akt ✦“ im Titelmenü.')
 steps(['<b>See:</b> Mit dem Fährmann reden und eine Erinnerung als Lohn wählen. Welche, ändert später nur eine Antwort des Königs. Dann die Treppe in die Stadt.',
  '<b>Straße der Masken:</b> Die Auslage benutzen und etwas eintauschen (einen Gegenstand oder das eigene Spiegelbild) für eine <b>weiße Maske</b>. Wer schon eine aus der Villa hat, braucht keine.',
  '<b>Dunkle Tür:</b> Hineingehen führt wieder hinaus. Die Turmuhr läuft rückwärts: das Verb <b>Schließe</b> auf die Tür anwenden.',
@@ -282,6 +282,7 @@ steps(['<b>See:</b> Mit dem Fährmann reden und eine Erinnerung als Lohn wählen
  '<b>Zum König:</b> Mit Hélène öffnet sich in der Galerie die Tür mit der Krone. Im Wortduell genügen zwei von drei Runden: (1) ihr Name oder das Kinderbild, (2) „Ich weiß es nicht. Aber ich merke, dass es fehlt.“, (3) das Manuskript aufschlagen oder Hélène das Lied zu Ende singen lassen. Jede Runde hat außerdem einen Würfelweg.',
  '<b>Heimweg:</b> Durch das schwarze Becken zum See, dort mit dem Fährmann reden. Gewonnen: Ende „Der dritte Akt“. Verloren: Ende 4.'])
 h1('Zusätze: Schlüsse, Seiten, Träume, Verfolgung')
+p('<b>Die Reise zählt am Schluss.</b> Jedes Ende bekommt den Abschnitt „Was von der Reise bleibt“: Finchs Maske, das Leuchtfeuer von Kervys, der Knopf für den Mann im Zug, die Zahl der gezogenen Schlüsse, die Träume und die gelesenen Seiten verändern ihn. Wer mindestens einen Traum bestanden hat, sieht im zweiten Akt der Aufführung das Wesen aus seinem letzten bestandenen Traum im Mittelgang stehen und bekommt dafür <b>einen Bonuswürfel</b> (ab vier bestandenen Träumen zwei). Wer nur gefangen wurde, verliert dort 2 Stabilität.')
 h2('Schlüsse ziehen in der Mappe')
 p('In der Mappe (Taste N) lassen sich zwei Hinweise anklicken. Gehören sie zusammen, zieht die Figur daraus einen <b>Schluss</b>: Er steht danach als eigene Notiz in der Mappe und bringt einen Bonuswürfel. Oben rechts zählt die Mappe mit. Falsche Paare kosten nichts.')
 table([['Schluss','Hinweis 1','Hinweis 2'],
