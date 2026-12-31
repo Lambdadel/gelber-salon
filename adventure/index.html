@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612311320"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612311340"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -1508,7 +1508,9 @@ function drawChap(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); txt(
 function chapClick(){ if(mouse.y>=182&&mouse.y<194){ mode="title"; return; } const b=chapBoxes.find(([k,x,y])=>mouse.y>=y&&mouse.y<y+28&&mouse.x>x&&mouse.x<x+148); if(b){ startAt=b[0]; mode="select"; } }
 async function startGame(ch){
  ST=JSON.parse(JSON.stringify(G0)); ST.endings=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]");
- ST.char=ch; ST.inv=CHARS[ch].start.slice(); ST.sta=CHARS[ch].sta; ST.flags={kennt:{}}; if(startAt==="k5"||startAt==="k6") "adler oberle castel duclos brun riviere orlow ellery colette".split(" ").forEach(k=>ST.flags.kennt[k]=1);
+ ST.char=ch; ST.inv=CHARS[ch].start.slice(); ST.sta=CHARS[ch].sta; ST.flags={kennt:{},wissen:{ashcombe:1}}; if(ch==="ashby") ST.flags.kennt.brun=1; if(ch==="albers") ST.flags.kennt.castel=1;
+ if(startAt&&startAt!=="london"){ Object.assign(ST.flags.wissen,{fevrier:1,finch:1}); "pike price hobbs barlow ainsworth finch".split(" ").forEach(k=>ST.flags.kennt[k]=1); }
+ if(startAt==="k5"||startAt==="k6"){ delete ST.flags.wissen; "adler oberle castel duclos brun riviere orlow ellery colette".split(" ").forEach(k=>ST.flags.kennt[k]=1); }
  if(startAt==="paris"){ ST.inv=ST.inv.filter(k=>k!=="einladung"&&k!=="schluessel"); ST.flags.clubIntro=1; await parisStart(); return; }
  if(startAt==="zug"){ ST.inv=ST.inv.filter(k=>k!=="einladung"); ST.flags.clubIntro=1; await travel(); return; }
  if(startAt==="k1"){ await gotoRoom("auffahrt",[225,138],"back"); return; }
@@ -3268,7 +3270,7 @@ ROOMS.zug.under=function(now){ const t=now/1000; g.save(); g.beginPath(); const 
   if(Math.random()<0.004) g.fillStyle="rgba(255,240,200,.08)", g.fillRect(X,Y,Wd,Hd);
  } else { const im=img("fx_bahnsteig"); if(im.complete&&im.width) g.drawImage(im,X,Y-1); }
  // Regen nur draußen vor der Scheibe: bei der Fahrt fast waagerecht, beim Halt fast senkrecht
- regenBlatt(X,Y,Wd,Hd,t,!ZUG_STEHT);
+ { const b=img("zug"); if(b.complete&&b.width) regenBlatt(X,Y,Wd,Hd,t,!ZUG_STEHT); }
  g.restore(); };
 // Wer im Abteil sitzt, sitzt zwischen den Lehnen: die vordere Armlehne liegt vor der Figur
 { const p0=ROOMS.zug.props; ROOMS.zug.props=function(now){ const L=p0?p0.call(this,now):[], m=actors.me; if(m&&m.pose==="sit"){ const im=img("zug"); L.push({y:m.y+0.5,f:()=>{ if(!im.complete) return; const R=m.x>160, k=x=>R?302-x:x; g.save(); g.beginPath(); [[8,78],[40,78],[47,80],[51,84],[51,113],[47,124],[8,120]].forEach(([x,y],i)=>i?g.lineTo(k(x),y):g.moveTo(k(x),y)); g.closePath(); g.clip(); g.drawImage(im,0,0); g.restore(); }}); } return L; }; }
@@ -7083,7 +7085,7 @@ function regenBlatt(X,Y,w,h,t,sturm,k){ const im=img(sturm?"fx_sturmregen":"fx_r
  g.restore(); }
 { const d0=drawRain, p0=drawRainPanes, ok=n=>{ const i=img(n); return i.complete&&i.width?i:null; };
   const perle=(im,i,x,y,al)=>{ g.globalAlpha=al; g.drawImage(im,(i%4)*3,0,3,7,px(Math.round(x)-1),px(Math.round(y)-6),px(3),px(7)); };
-  drawRain=function(t,o){ const T=ok("fx_regen"), Z=ok("fx_spritzer"); if(!T||!Z) return d0(t,o); o=o||{}; const top=o.top||0, bot=o.bot||200; g.save(); g.imageSmoothingEnabled=false;
+  drawRain=function(t,o){ const T=ok("fx_regen"), Z=ok("fx_spritzer"); if(!T||!Z) return; if(mode==="play"&&ST&&ROOMS[ST.room]){ const b=img(ROOMS[ST.room].bg); if(!b.complete||!b.width) return; } o=o||{}; const top=o.top||0, bot=o.bot||200; g.save(); g.imageSmoothingEnabled=false;
    regenBlatt(0,top,320,bot-top,t,o.sturm);
    if(o.ground) for(let i=0;i<20;i++){ const q=t*2.1+i*0.137, k=q%1; if(k>0.42) continue; const n=Math.floor(q), x=(i*61.7+n*37)%320, y=o.ground+((i*13+n*7)%(bot-o.ground)), s=0.55+0.45*(y-o.ground)/(bot-o.ground); g.globalAlpha=0.75; g.drawImage(Z,Math.floor(k/0.105)*12,0,12,8,px(Math.round(x-6*s)),px(Math.round(y-7*s)),px(12*s),px(8*s)); }
    g.restore(); };
@@ -7287,7 +7289,7 @@ AMBX.sf_kabine=[{t:"glow",x:155,y:6,r:34,a:1.2},{t:"dust",x0:60,x1:260,y0:10,y1:
 AMBX.sf_lade=[{t:"glow",x:196,y:2,r:46,a:1.1},{t:"drip",x:300,y0:0,y1:118,per:3.1},{t:"ripple",x:300,y:119,w:16},{t:"mouse",x0:280,x1:120,y:108,per:23}];
 /* Seegang: das ganze Bild hebt und senkt sich ein wenig, Lampenlicht wandert */
 function seegang(now,k){ const a=Math.sin(now/1700)*0.5+Math.sin(now/2900)*0.5; g.fillStyle=`rgba(0,0,0,${0.05+0.05*k*Math.abs(a)})`; const w=roomW(); g.beginPath(); g.moveTo(0,0); g.lineTo(w*(0.5+a*0.25),0); g.lineTo(w*(0.5-a*0.15),144); g.lineTo(0,144); g.fill(); }
-function sfRegen(now,w){ regenBlatt(0,0,w,144,now/1000,1,0.85); }
+function sfRegen(now,w){ const b=img(ROOMS[ST.room].bg); if(!b.complete||!b.width) return; regenBlatt(0,0,w,144,now/1000,1,0.7*Math.max(0,1-(typeof fade==="number"?fade:0)*1.4)); } // Regen erst, wenn das Ortsbild steht
 const SF_BLITZ={n:0,d:0};
 function sfBlitz(now){ const p=now%11000, k=Math.floor(now/11000); if(p<110||(p>200&&p<270)){ g.fillStyle="rgba(215,222,255,.30)"; g.fillRect(0,0,roomW(),144); } if(p>700&&p<900&&SF_BLITZ.d!==k&&mode==="play"){ SF_BLITZ.d=k; donner(); } }
 Object.assign(RK_MAP,{sf_salon:"wasser",sf_deck:"regen wind wasser",sf_kabine:"wasser",sf_lade:"wasser tropfen"});
@@ -7548,7 +7550,7 @@ ROOMS.kv_hafen={bg:"kv_hafen",music:"kervys",musvol:0.6,name:"Kervys · Hafen",w
  enter:async()=>{ const F=ST.flags; if(F.kvEnde) return; if(!F.kvHafen){ F.kvHafen=1; await narr("Kervys: elf Häuser, eine Mole, eine Kapelle. Und dort, wo das Feuer sein sollte, ein schwarzer Finger vor schwarzem Himmel."); } }};
 ROOMS.kv_gasthof={bg:"kv_gasthof",music:"kervys",musvol:0.7,name:"Kervys · Gasthof „Zum Anker“",w:400,
  walk:[[4,143],[396,143],[396,126],[372,120],[334,107],[300,99],[200,97],[100,97],[32,104],[6,112]],scale:[97,0.84,144,1.14],
- prep(){ const F=ST.flags; mkActor("rozenn",{spr:"rozenn",x:342,y:98,clip:62,sc:0.84,face:"front",name:"Rozenn",col:"#f0d0a8"}); mkActor("alcott",{spr:"pass_pelz",x:262,y:106,face:"left",name:"Mrs. Alcott",col:"#e8c8f0"}); mkActor("finch",{spr:"finch",x:196,y:104,face:"left",name:"Arthur Finch",col:"#e8dcc0"}); if(F.sfEnde&&F.sfMaske==="behalten") holdPose("finch","maske"); },
+ prep(){ const F=ST.flags; mkActor("rozenn",{spr:"rozenn",x:345,y:101,clip:51,sc:0.92,face:"front",name:"Rozenn",col:"#f0d0a8"}); mkActor("alcott",{spr:"pass_pelz",x:262,y:106,face:"left",name:"Mrs. Alcott",col:"#e8c8f0"}); mkActor("finch",{spr:"finch",x:196,y:104,face:"left",name:"Arthur Finch",col:"#e8dcc0"}); if(F.sfEnde&&F.sfMaske==="behalten") holdPose("finch","maske"); },
  under(now){ ambDraw(AMBX.kv_gasthof,now); },
  hot:[{id:"tuer",n:"Tür zum Hafen",r:[0,0,28,106],walk:[18,112],face:"back",exit:true},{id:"alkoven",n:"Schrankbett",r:[40,8,108,92],walk:[76,104],face:"back"},{id:"kamin",n:"Kamin",r:[112,20,194,92],walk:[152,104],face:"back"},{id:"bilder",n:"Alte Stiche",r:[200,0,242,54],walk:[222,104],face:"back"},
   {id:"truhe",n:"Seemannstruhe",r:[200,66,240,90],walk:[222,102],face:"back"},{id:"fenster",n:"Fenster",r:[254,0,302,54],walk:[280,106],face:"back"},{id:"tisch",n:"Tisch",r:[240,60,318,96],walk:[286,106],face:"back"},{id:"theke",n:"Theke",r:[318,48,390,112],walk:[330,112],face:"right"},{id:"faesser",n:"Weinfässer",r:[336,14,380,48],walk:[332,112],face:"right"},
@@ -7845,7 +7847,19 @@ let KENN_FRAGE=null;
     try{ return await r0.call(this,v,first,second); } finally{ KENN_FRAGE=null; } };
   const c0=choose; choose=function(opts,...a){ if(Array.isArray(opts)) opts.forEach(o=>{ if(o&&typeof o.t==="string") o.t=kenntText(o.t); }); return c0.call(this,opts,...a); }; }
 { const h0=hintText; hintText=function(h,i){ const v=h0(h,i); return typeof v==="string"?kenntText(v):v; }; }
+/* ================= Vorwissen: Gesprächsoptionen nur zu Dingen, von denen man schon gehört oder gelesen hat ================= */
+const WISSEN={ashcombe:/Ashcombe/,fevrier:/Février/,finch:/Finch/,probe:/\bProben?\b|Generalprobe/,helene:/Hélène/,claire:/Claire|Aumont/,bombe:/Bombe|Dynamit|Sprengstoff/,gaite:/Gaîté/,motto:/Nos sumus/,lutetia:/Lutetia/,wiegenlied:/Wiegenlied/,neunte:/der Neunte|den Neunten|dem Neunten/,sanatorium:/Sanatorium|Charenton/,falltuer:/Falltür/,souffleur:/Souffleur/};
+function weissMerk(t){ const Wi=ST&&ST.flags&&ST.flags.wissen; if(!Wi||typeof t!=="string") return; for(const [k,re] of Object.entries(WISSEN)) if(!Wi[k]&&re.test(t)) Wi[k]=1; }
+function weissFehlt(t){ const Wi=ST&&ST.flags&&ST.flags.wissen; if(!Wi||typeof t!=="string") return null; for(const [k,re] of Object.entries(WISSEN)) if(!Wi[k]&&re.test(t)) return k; return null; }
+{ const s1=say; say=function(who,text,...a){ weissMerk(text); return s1.call(this,who,text,...a); }; narr=function(text){ return say("narr",text); };
+  const n1=note; note=function(t){ weissMerk(t); return n1(t); };
+  const a1=addItem; addItem=function(k,...a){ const I=ITEMS[k]; if(I){ try{ weissMerk(I.n); weissMerk(I.look); }catch(e){} } return a1.call(this,k,...a); };
+  const c1=choose; choose=function(opts,...a){ if(Array.isArray(opts)&&ST&&ST.flags&&ST.flags.wissen){ (ST.inv||[]).forEach(k=>{ const I=ITEMS[k]; if(I){ try{ weissMerk(I.n); weissMerk(I.look); }catch(e){} } });
+      const L=opts.filter(o=>!(o&&typeof o.t==="string"&&weissFehlt(o.t))); if(L.length&&L.length<opts.length){ if(TEST) console.log("Vorwissen fehlt:",opts.filter(o=>!L.includes(o)).map(o=>o.t).join(" | ")); opts=L; } }
+    return c1.call(this,opts,...a); }; }
 NEU.unshift(["Namen erst nach dem Kennenlernen","Kapitel Diner ohne Vorwissen: Adler heißt „Herr in Grau“, bis sein Name fällt",async()=>{ await neuBase(3); ST.flags.adlerDa=1; ST.flags.kennt={}; await neuGo("speise",[178,107],"back"); }]);
+/* Im Watt regnet es wie im übrigen Dorf, solange das Leuchtfeuer nicht brennt */
+{ const R=ROOMS.kv_watt, q=R.props; R.props=function(now){ const L=q?q.call(this,now)||[]:[]; if(!L.some(o=>o.y===900)) L.push({y:900,f:()=>kvRegen(now)}); return L; }; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
