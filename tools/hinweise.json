@@ -1,5 +1,23 @@
 [
  {
+  "id": "schluss",
+  "t": "Schlussakt",
+  "h": [
+   "Das Tor ist offen, aber noch hat nicht jeder den Saal verlassen.",
+   "Drei Dinge halten das Stück auch jetzt noch auf: Dunkelheit, Feuer am Manuskript – oder eine Stimme, die nicht dazugehört.",
+   "Hat dein Gegenlied schon einmal gewirkt: Cassilda noch einmal ansprechen (vom Platz aus +10 %). Sonst Bühnensicherung im Sicherungsraum ziehen und im Dunkeln durch die Falltür an den Souffleurkasten. Ist die Bombe scharf, zündet sie um 0:15."
+  ]
+ },
+ {
+  "id": "gegenlied",
+  "t": "Das andere Lied",
+  "h": [
+   "Cassilda hört zu. Sie weiß es nur nicht.",
+   "Sprich sie an und setz etwas Eigenes dagegen. Jede Figur kann das auf ihre Art, einmal in jedem Akt.",
+   "Erst hinsetzen (Sitzreihen benutzen), dann Cassilda ansprechen. Jeder Erfolg hält das Stück länger auf und gibt Stabilität zurück. Drei Erfolge – oder zwei, wenn der letzte im Schlussakt gelingt – beenden das Stück."
+  ]
+ },
+ {
   "id": "vzitat",
   "t": "Vautrin und das Stück",
   "h": [
@@ -117,10 +135,109 @@
   ]
  },
  {
+  "id": "sf1",
+  "t": "Die Stimme im Schiff",
+  "h": [
+   "Drei Menschen sind noch wach. Einer von ihnen weiß, wer da zählt.",
+   "Sprich mit dem Steward an der Theke, mit Mrs. Alcott oder draußen mit Tom.",
+   "Frag Collins: „Wer zählt da unten?“"
+  ]
+ },
+ {
+  "id": "sf2",
+  "t": "Kabine 9",
+  "h": [
+   "Der Schlüssel hängt hinter Collins. Er lässt sich überreden, oder er muss fort.",
+   "An Deck hängt eine Glocke, bei der jeder Steward rennt.",
+   "Überrede Collins. Klappt es nicht: An Deck die Schiffsglocke benutzen, dann im Salon das Schlüsselbrett nehmen, dann den Gang zu den Kabinen. (Kabine 9 ist nicht nötig, verrät aber viel über die Masken.)"
+  ]
+ },
+ {
+  "id": "sf3",
+  "t": "Licht für unten",
+  "h": [
+   "Im Laderaum ist es stockfinster. Einer an Deck hat eine Laterne.",
+   "Tom friert. Etwas Warmes wäre ihm mehr wert als seine Laterne.",
+   "Frag Collins nach etwas gegen den Seegang, gib Tom den Cognac und nimm seine Laterne. Dann am Deck rechts die Stiege hinunter."
+  ]
+ },
+ {
+  "id": "sf4",
+  "t": "Die Kistenwand",
+  "h": [
+   "Die Kisten lassen sich nur der Länge nach schieben.",
+   "Räum erst die senkrechten Kisten in der dritten Reihe nach oben oder unten aus dem Weg. Alle neun Züge rollt das Schiff.",
+   "Benutze die Kistenwand und schieb die helle Kiste rechts hinaus. Nach dreißig Zügen kannst du Tom rufen."
+  ]
+ },
+ {
+  "id": "sf5",
+  "t": "Der Maskenbildner",
+  "h": [
+   "Er ist halb erfroren und ganz verängstigt.",
+   "Sprich ruhig mit ihm. Misslingt das, hilft etwas zu trinken.",
+   "Gib Finch den Cognac."
+  ]
+ },
+ {
+  "id": "kv1",
+  "t": "Der Turmschlüssel",
+  "h": [
+   "Goulven ging mit dem Schlüssel zur Kapelle und kam ohne ihn zurück. Der Weg links am Hafen führt hin.",
+   "Sprich mit Rozenn oder dem Abbé und lies die drei Gedenktafeln. Vier Schiffe sind Gräber.",
+   "Rot und Blau hängen neben Schwarz, Weiß und Schwarz blieben auf See. Es ist das braune Schiff ganz rechts. (Votivschiffe benutzen)"
+  ]
+ },
+ {
+  "id": "kv2",
+  "t": "Petroleum",
+  "h": [
+   "Ein Leuchtturm braucht Petroleum. Am Hafen steht ein Fass davon.",
+   "Du brauchst ein Gefäß. Rozenn weiß, wo eines steht.",
+   "Nimm die Blechkanne am Schuppen beim Leuchtturm, füll sie am Petroleumfass im Hafen und leere sie oben in den Kessel."
+  ]
+ },
+ {
+  "id": "kv3",
+  "t": "Das Lied der Steine",
+  "h": [
+   "Im Watt unter dem Leuchtturm summt jemand hinter einer Reihe von Steinen. Eine alte Frau weiß mehr.",
+   "Frag Yann, Rozenn oder Mrs. Alcott nach Nanig und Hélène. Spiel bei Nanig die neun Töne der Spieldose nach.",
+   "Steine im Watt benutzen: größter, kleinster, schiefer Stein, dann beide Zwillinge. Den glatten auslassen. Danach mit Goulven reden."
+  ]
+ },
+ {
+  "id": "kv4",
+  "t": "Die Kennung",
+  "h": [
+   "Jedes Leuchtfeuer blinkt anders. Unten am Hafen steht, wie.",
+   "Die Tafel ist halb verwaschen. Frag Yann, wie es weitergeht.",
+   "Blendenwerk: offen, zu, offen, zu, offen, offen, dann vier zu. Danach „Probelauf“."
+  ]
+ },
+ {
+  "id": "kv5",
+  "t": "Feuer an",
+  "h": [
+   "Alles ist bereit.",
+   "Das Werk muss aufgezogen werden.",
+   "Benutze die Kurbel."
+  ]
+ },
+ {
+  "id": "kv6",
+  "t": "Das fehlende Glas",
+  "h": [
+   "Goulven hat dir etwas gegeben, das in die Linse gehört.",
+   "Oben im Turm fehlt ein Stück.",
+   "Benutze das Prisma mit dem Loch in der großen Linse."
+  ]
+ },
+ {
   "id": "summer",
   "t": "Der summende Mann",
   "h": [
-   "Der Mann am Fenster summt seit Saint-Malo. Er wartet darauf, dass du etwas sagst.",
+   "Der Mann am Fenster summt seit Kervys. Er wartet darauf, dass du etwas sagst.",
    "Sprich ihn an.",
    "Rede mit dem summenden Mann."
   ]
@@ -240,15 +357,6 @@
    "Der Gärtner kennt jedes Beet – und weiß, wo es zur Seine geht.",
    "Im Geräteschuppen liegt Werkzeug für Ranken und Gitter.",
    "Gärtner überzeugen, im Schuppen Gartenschere und Brecheisen nehmen. Am Seineufer Schere auf die Ranken, Brecheisen auf das Gitter."
-  ]
- },
- {
-  "id": "laden",
-  "t": "In den Laden",
-  "h": [
-   "Février ist nicht zu sehen. Vielleicht weiß die Nachbarschaft, wie man hineinkommt.",
-   "Madame Picard am Fischstand kennt einen Zweitschlüssel – aber die Katze sitzt darauf.",
-   "(je nach Fortschritt) Frag Madame Picard nach einem Fisch für die Katze."
   ]
  },
  {
@@ -401,7 +509,7 @@
   "h": [
    "Wer im Haus arbeitet, wird nicht beachtet.",
    "An der Garderobe in der Halle hängt zwischen den Pelzen etwas Grünes.",
-   "Garderobe in der Halle (nach dem Durchsuchen der Mäntel) nochmal nehmen → Dienerlivree. Anziehen: weniger Aufmerksamkeit, der Koch gibt dir den Kellerschlüssel."
+   "Garderobe in der Halle (nach dem Durchsuchen der Mäntel) nochmal nehmen → Dienerlivree. In einem leeren Raum anziehen (z. B. Flur im Obergeschoss): weniger Aufmerksamkeit, der Koch gibt dir den Kellerschlüssel."
   ]
  },
  {
@@ -447,15 +555,6 @@
    "Der Koch lässt niemanden an sein Schlüsselbrett.",
    "Lenk ihn ab – mit einem Geschenk vom Tisch des Herrn, oder ruf ihn nach oben.",
    "Gib dem Koch ein Glas Champagner – oder zieh im Salon am Klingelzug, dann ist die Küche kurz leer."
-  ]
- },
- {
-  "id": "palme",
-  "t": "Palme, Uhr und Flügel",
-  "h": [
-   "Im Salon ist mehr versteckt als Champagner.",
-   "(je nach Fortschritt) Sieh in der Palme im Salon nach.",
-   "(je nach Fortschritt) Palme benutzen → Messingschlüsselchen. Dann Standuhr in der Halle öffnen."
   ]
  },
  {
@@ -513,21 +612,66 @@
   ]
  },
  {
-  "id": "schluss",
-  "t": "Schlussakt",
+  "id": "ca1",
+  "t": "Der Fährmann",
   "h": [
-   "Das Tor ist offen, aber noch hat nicht jeder den Saal verlassen.",
-   "Drei Dinge halten das Stück auch jetzt noch auf: Dunkelheit, Feuer am Manuskript – oder eine Stimme, die nicht dazugehört.",
-   "Hat dein Gegenlied schon einmal gewirkt: Cassilda noch einmal ansprechen (vom Platz aus +10 %). Sonst Bühnensicherung im Sicherungsraum ziehen und im Dunkeln durch die Falltür an den Souffleurkasten. Ist die Bombe scharf, zündet sie um 0:15."
+   "Am Steg wartet jemand auf seinen Lohn.",
+   "Sprich mit dem Fährmann. Er will keine Münzen.",
+   "Wähle eine Erinnerung. Welche du gibst, ändert später eine Antwort des Königs, verbaut aber nichts."
   ]
  },
  {
-  "id": "gegenlied",
-  "t": "Das andere Lied",
+  "id": "ca2",
+  "t": "Eine Maske",
   "h": [
-   "Cassilda hört zu. Sie weiß es nur nicht.",
-   "Sprich sie an und setz etwas Eigenes dagegen. Jede Figur kann das auf ihre Art, einmal in jedem Akt.",
-   "Erst hinsetzen (Sitzreihen benutzen), dann Cassilda ansprechen. Jeder Erfolg hält das Stück länger auf und gibt Stabilität zurück. Drei Erfolge – oder zwei, wenn der letzte im Schlussakt gelingt – beenden das Stück."
+   "Auf den Ball kommt nur, wer ein Gesicht in der Hand hält.",
+   "In der Straße gibt es eine Auslage voller Masken.",
+   "Auslage benutzen und etwas aus dem Inventar eintauschen (oder das eigene Spiegelbild)."
+  ]
+ },
+ {
+  "id": "ca3",
+  "t": "Die dunkle Tür",
+  "h": [
+   "Sieh dir die Turmuhr an und denk an den Satz des Fährmanns.",
+   "Wer hineingeht, kommt wieder heraus. Wer fortgeht, kommt an.",
+   "Verb „Schließe“ auf die dunkle Tür anwenden."
+  ]
+ },
+ {
+  "id": "ca4",
+  "t": "Die fünf Spiegel",
+  "h": [
+   "Über der Tür mit der Krone steht, in welcher Richtung man gehen muss.",
+   "Ein Leben zurück: vom Ende zum Anfang.",
+   "Spiegel berühren (Benutze) in der Reihenfolge fünf, vier, drei, zwei, eins."
+  ]
+ },
+ {
+  "id": "ca5",
+  "t": "Wer wirft einen Schatten?",
+  "h": [
+   "Sieh dir das Parkett an.",
+   "Nur eine Tänzerin wirft einen Schatten. Sprich sie an, nicht die anderen.",
+   "Sie braucht zwei Dinge: das Kinderbild und das Wiegenlied. Beides gibt es notfalls in der Galerie der Spiegel."
+  ]
+ },
+ {
+  "id": "ca6",
+  "t": "Zum König",
+  "h": [
+   "Hélène kennt den Weg.",
+   "Die Tür mit der Krone in der Galerie öffnet sich nur, wenn alle fünf Spiegel brennen und Hélène dabei ist.",
+   "Im Wortduell brauchst du zwei von drei Runden: ihr Name oder das Kinderbild, dann „Ich weiß es nicht …“, dann das Manuskript oder das Lied."
+  ]
+ },
+ {
+  "id": "ca7",
+  "t": "Heimweg",
+  "h": [
+   "Der König hat den Weg genannt.",
+   "Das schwarze Becken im Thronsaal führt zum See.",
+   "Am See mit dem Fährmann sprechen."
   ]
  }
 ]
