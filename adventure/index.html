@@ -27,7 +27,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202612310230"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202612310231"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -6576,6 +6576,21 @@ let RUN_TGT=null, RUN_TALKED=false;
 tuchZiehen=async function(){ await walkTo(318,130); setFace("me","right"); const m=actors.me; m.act={k:0}; await sleep(380);
  sfx("knarr"); RT.tuchT=performance.now(); ST.flags._tuch=1; m.act=null; await sleep(950); ST.flags._tuch=0; ST.flags.f6=1; sfx("klack");
  await narr("Ich greife in den schweren Stoff und ziehe. Das schwarze Tuch rutscht von der Staffelei und sackt zu einem Haufen auf dem Parkett zusammen."); };
+
+/* Koch: wer in der Küche nichts verloren hat, fliegt raus – außer mit Livree, Ablenkung oder guten Worten */
+{ const R=ROOMS.kueche, e0=R.enter; R.enter=async function(...a){ const F=ST.flags; const first=!F.kuecheIntro; await e0.apply(this,a); if(ST.room!=="kueche") return;
+  if(!actors.koch||F.kochAbgelenkt||F.livree||(F.kochWegBis||0)>(ST.time||0)) return;
+  if(!first) await say("koch","„Sie schon wieder! Gäste haben in meiner Küche nichts verloren!“");
+  const o=[{t:"Pardon. Ich gehe schon.",k:"geh"}]; if(ST.inv.includes("champagner")) o.push({t:"(Champagner anbieten) Für den Mann, der hier die Arbeit macht.",k:"champ"});
+  o.push({t:line({hale:"Ich suche nur ein Glas Wasser – die Luft im Salon …",marchand:"Monsieur, ich sterbe für ein Stück Brot. Nur eines.",morrow:"Ich bin der Fahrer. Die Herrschaft lässt fragen, ob es Kaffee gibt.",albers:"Ich bin Ärztin. Einem Gast ist übel – ich brauche Salz und warmes Wasser.",ashby:"Ich wollte nur das Licht hier sehen. Die Kupfertöpfe – wie Rembrandt."}),k:"rede"});
+  o.push({t:"(Einfach bleiben)",k:"bleib"});
+  const k=await choose(o);
+  if(k==="champ") return ACT.kueche["give:koch:champagner"]();
+  if(k==="rede"&&await skill("Überreden",CHARM[ST.char]+(ST.char==="albers"||ST.char==="morrow"?15:5))){ F._kochOk=1; return say("koch","Er schnaubt, wedelt mit der Kelle. „Bon. Zwei Minuten. Und fassen Sie nichts an!“"); }
+  if(k==="geh") await say(ME(),"Ich ziehe mich zurück.");
+  else { attention(1,"Der Koch"); await say("koch","„Dehors! Raus aus meiner Küche!“ Er schiebt mich mit dem Bauch zur Tür hinaus."); }
+  await fadeOut(); return gotoRoom("halle",[72,110],"front"); }; }
+{ const gr=gotoRoom; gotoRoom=async function(r,...a){ if(r!=="kueche"&&ST&&ST.flags) delete ST.flags._kochOk; return gr.call(this,r,...a); }; }
 /*FIXES_END*/
 applySongFx(); applySong16();
 // Grafiken vorladen
