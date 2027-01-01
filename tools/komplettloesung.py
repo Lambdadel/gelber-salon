@@ -183,6 +183,13 @@ steps(['<b>Hale, Antiquariat 1911:</b> am Lesepult alle drei Bände ansehen, dan
  '<b>Morrow, Flandern 1917:</b> Motor ansehen, Messer benutzen und die Kontakte schaben, Ladefläche ansehen, Motor benutzen und fahren.',
  '<b>Albers, Charenton 1923:</b> mit dem Stethoskop alle drei Betten abhören, dann am Nachtpult eintragen.',
  '<b>Ashby, Atelier 1924:</b> alle drei Leinwände und den Farbentisch ansehen, die rechte Leinwand benutzen (zerschneiden oder wegdrehen), dann das Skizzenbuch benutzen und abzeichnen.'])
+h2('Optional: Der Morgen danach')
+p('Vor fast jedem Ende fragt das Spiel, ob man den Morgen danach erleben möchte. Wer Ja sagt, steht noch einmal als Figur an einem Ort, der zu diesem Ende gehört, kann sich umsehen und mit den Anwesenden reden. Es kostet nichts und ändert nichts mehr: Das Ende ist dasselbe, es folgt, sobald man den Ort verlässt, und vorher fragt das Spiel nach. Kein Nachspiel haben Ende 2 (die Figur ist tot) und Ende 1, wenn die Bombe noch scharf war.')
+steps(['<b>Enden 1, 3, 6 und 8, Auffahrt der Villa:</b> mit Inspecteur Lavergne reden (drei Fragen; er erwähnt die Gäste, die man gewarnt hat), bei Ende 3 und 8 steht auch Vautrin an der Treppe. Durch das Tor gehen.',
+ '<b>Ende 5, Gare Montparnasse:</b> beim Zeitungsjungen den Matin kaufen und im Inventar ansehen, dann in die Bahnhofshalle.',
+ '<b>Ende 7, Reform Club:</b> mit Pembroke reden und ihm das Manuskript geben, dann zur Tür rechts.',
+ '<b>Ende 4, Seineufer:</b> Wasser, Kahn und Gitter ansehen, dann den Weg hinauf.',
+ '<b>Ende 9, Wintergarten:</b> Rose, Fußspuren und Steinbank ansehen, dann durch die Tür zum Park.'])
 h2('Paris: Wann es zur Villa geht')
 p('Paris hat keine Uhr. Sobald man mit Février gesprochen und die Einladung aus dem Tresor hat, fragt die Figur, ob es schon nach Saint-Cloud gehen soll. Wer „Noch in Paris bleiben“ wählt, kann alle Orte in Ruhe besuchen und fährt später selbst ab: auf dem Stadtplan über „Zur Villa fahren“ oder mit einem Taxi am Gare Montparnasse. Danach gibt es kein Zurück nach Paris.')
 h2('Optional: Der Gepäckabschnitt Nr. 99 (London, Paris, Villa)')
