@@ -196,6 +196,13 @@ steps(['<b>Hinein.</b> Entweder über die niedrige Stelle der <b>Mauer</b>, wenn
  '<b>Am Teich vor der Mauer.</b> Den Bootshaken mit dem Teich benutzen: ein nasses gelbes Abendkleid mit dem Wäschezeichen H. V. (1 Stabilität Verlust, eine Erkenntnis).',
  '<b>Das Kleid.</b> Entweder Basile zeigen (er erzählt vom Zimmer im ersten Stock) oder dem Teich zurückgeben (1 Stabilität zurück).',
  'Wer <b>Hélènes Kinderbild</b> hat, kann es dem Teich zeigen: 2 Stabilität und eine Erkenntnis.'])
+h2('Optional: die anderen vier')
+p('Die vier Figuren, die man nicht spielt, gehen derselben Sache nach. Alle Begegnungen kosten keine Zeit, und man kann nichts falsch machen.')
+steps(['<b>London:</b> Hale im Lesesaal des Museums, Albers in der Leichenhalle, Ashby in Highgate, Morrow im Verlag, Marchand im Sphinx Theatre. Erst fragen, was sie suchen, dann erzählen, was man selbst sucht: Rat, Notiz und Bonuswürfel (bei Albers 2 Stabilität).',
+ '<b>Unterwegs:</b> Morrow steht an Deck der Hyades und später am Kai von Saint-Malo (wer Morrow spielt, trifft dort Marchand).',
+ '<b>Paris:</b> Hale in der Bibliothèque nationale, Albers in Charenton, Ashby im Louvre, Marchand in der Rotonde, Morrow bei den Taxis an der Gare. Wer in London nicht erzählt hat, kann es hier nachholen (ein Bonuswürfel).',
+ '<b>Villa:</b> Beim Empfang stehen alle vier rechts in der Eingangshalle. Wer mit allen spricht, bekommt eine Notiz.',
+ '<b>Schlussakt:</b> Jeder, dem man erzählt hat, steht im Saal für einen auf: ein Bonuswürfel, ab drei Helfern zwei.'])
 h2('Schlussakt: der eigene Ort')
 p('Wer im Saal ist und hinsieht, wenn der Fremde die Maske abnimmt, steht für einen Augenblick an seinem eigenen Ort: Hale im Antiquariat, Marchand in der Garderobe, Morrow auf der Straße nach Poperinge, Albers in Saal 4, Ashby im Atelier. Das kostet keine Zeit, und man kommt immer in den Saal zurück.')
 steps(['Das Angebot <b>ansehen</b> (Lesepult, Solange, Ambulanz, Bett drei, mittlere Leinwand) und dann <b>benutzen</b>.',

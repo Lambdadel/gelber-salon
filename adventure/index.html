@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022640"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022650"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -2049,6 +2049,9 @@ let PUZ=null;
 function openPuz(p){ return new Promise(r=>{ PUZ=Object.assign(p,{resolve:r,t0:performance.now(),msg:p.msg||""}); mode="puz"; }); }
 function closePuz(v){ if(!PUZ) return; const r=PUZ.resolve; PUZ=null; mode="play"; r&&r(v); }
 function pimg(n,x,y,w,h){ const im=img(n); if(!im.complete||!im.width) return; g.imageSmoothingEnabled=false; g.drawImage(im,px(x),px(y),px(w??im.width),px(h??im.height)); }
+function uiKnopf(x,y,w,h,hl){ const kn=img("ui_knopf"); if(!kn.complete||!kn.width) return; g.save(); g.imageSmoothingEnabled=false; if(hl) g.filter="brightness(1.45)"; g.drawImage(kn,px(x),px(y),px(w),px(h)); g.restore(); }
+function uiZettel(x,y,w,h){ const im=img("puz_papier"); if(!im.complete||!im.width) return; g.save(); g.imageSmoothingEnabled=false; g.drawImage(im,px(x),px(y),px(w),px(h)); g.restore(); }
+function bildTeil(n,sx,sy,sw,sh,x,y,w,h){ const im=img(n); if(!im.complete||!im.width) return; g.imageSmoothingEnabled=false; g.drawImage(im,sx,sy,sw,sh,px(x),px(y),px(w??sw),px(h??sh)); }
 function puzFrame(title){ g.fillStyle="#08070c"; g.fillRect(0,0,px(W),px(H)); }
 function puzGrund(n){ const im=img(n); if(im.complete&&im.width){ const w=im.height*320/180; g.imageSmoothingEnabled=false; g.drawImage(im,Math.max(0,(im.width-w)/2),0,Math.min(w,im.width),im.height,0,0,px(320),px(180)); } g.fillStyle="rgba(8,5,8,.72)"; g.fillRect(0,0,px(320),px(180)); }
 function puzFoot(){ g.fillStyle="#000"; g.fillRect(0,px(180),px(W),px(20)); if(PUZ.msg){ const L=wrap(PUZ.msg,250,7); if(L.length===1) txt(PUZ.msg,8,184,"#e8e0c8","left",7,false); else { const L2=wrap(PUZ.msg,250,6); L2.slice(0,2).forEach((l,i)=>txt(l,8,181+i*9,"#e8e0c8","left",6,false)); } }
@@ -3138,11 +3141,11 @@ const FUSE_X=[53,86,118,149,181,212];
 function sicherungPuz(){ ST.fuse=ST.fuse||[1,1,1,1,1,1]; let showPlan=false, done=0, res=null;
  return openPuz({msg:"Eine Sicherung anklicken, um sie herauszudrehen oder wieder einzusetzen.",
   draw(now){ puzFrame(); pimg("puz_sicherung",0,0,320,180);
-   FUSE_X.forEach((x,i)=>{ const hl=Math.abs(mouse.x-x)<12&&mouse.y>48&&mouse.y<98; if(!ST.fuse[i]){ g.fillStyle="#140f0a"; g.fillRect(px(x-12),px(48),px(24),px(48)); g.fillStyle="#3a2c1c"; g.beginPath(); g.arc(px(x),px(72),px(6),0,7); g.fill(); }
+   FUSE_X.forEach((x,i)=>{ const hl=Math.abs(mouse.x-x)<12&&mouse.y>48&&mouse.y<98; if(!ST.fuse[i]) bildTeil("puz_sicherung_leer",x-15,44,30,56,x-15,44);
     if(hl){ g.strokeStyle="#ffe060"; g.lineWidth=S; g.strokeRect(px(x-13),px(47),px(26),px(50)); } txt(String(i+1),x,103,"#3a2a18","center",7,false); });
    const hk=mouse.x>262&&mouse.x<294&&mouse.y>28&&mouse.y<122; if(hk) txt("Hauptschalter",278,124,"#ffe060","center",7,true);
-   if(ST.inv.includes("sicherungsplan")){ const hl=mouse.y<17&&mouse.x<80; g.fillStyle="rgba(0,0,0,.6)"; g.fillRect(px(4),px(4),px(72),px(12)); txt("Zettel lesen",40,6,hl?"#ffe060":"#9ad0ff","center",7,false); }
-   if(showPlan){ g.fillStyle="rgba(228,216,188,.97)"; g.fillRect(px(18),px(10),px(284),px(112)); const L=["Sicherungen, von links (L. G.):","1. Die Halle bekommt die erste, wie immer.","2. Bühne und Saal nebeneinander, die Bühne links.","3. Das Obergeschoss nicht neben Bühne oder Saal.","4. Garage und Küche sind Nachbarn, die Küche links.","5. Die Garage nicht ganz rechts.","6. Die Küche hat eine höhere Nummer als die Bühne."]; L.forEach((l,i)=>txt(l,26,16+i*14,"#2a1c10","left",7,false)); }
+   if(ST.inv.includes("sicherungsplan")){ const hl=mouse.y<17&&mouse.x<80; uiKnopf(2,2,76,15,hl); txt("Zettel lesen",40,6,hl?"#ffe060":"#9ad0ff","center",7,false); }
+   if(showPlan){ uiZettel(12,4,296,124); const L=["Sicherungen, von links (L. G.):","1. Die Halle bekommt die erste, wie immer.","2. Bühne und Saal nebeneinander, die Bühne links.","3. Das Obergeschoss nicht neben Bühne oder Saal.","4. Garage und Küche sind Nachbarn, die Küche links.","5. Die Garage nicht ganz rechts.","6. Die Küche hat eine höhere Nummer als die Bühne."]; L.forEach((l,i)=>txt(l,26,16+i*14,"#2a1c10","left",7,false)); }
    puzFoot(); if(done&&now-done>1100) closePuz(res); },
   click(x,y){ if(done) return; if(showPlan){ showPlan=false; return; } if(puzBack(x,y)) return;
    if(y<17&&x<80&&ST.inv.includes("sicherungsplan")){ showPlan=true; return; }
@@ -3160,12 +3163,12 @@ const WIRES=[{c:"grün",x:76,y:88,col:"#4a8a4a"},{c:"gelb",x:212,y:78,col:"#d8a0
 function bombePuz(){ ST.cut=ST.cut||[]; let showCard=false, done=0, res=null;
  return openPuz({msg:hatSchneide()?"Mit Schere oder Zange einen Draht anklicken, um ihn durchzuschneiden.":"Ohne Werkzeug komme ich an die Drähte nicht heran.",
   draw(now){ puzFrame(); pimg("puz_bombe",0,0,320,180);
-   const left=Math.max(0,(ST.bombAt||255)-ST.time); g.fillStyle="rgba(0,0,0,.6)"; g.fillRect(px(4),px(4),px(96),px(12)); txt("Zündung: "+clockOf(ST.bombAt||255)+"  ("+left+" Min.)",8,6,left<=10?"#ff8060":"#f0e0b0","left",7,false);
+   const left=Math.max(0,(ST.bombAt||255)-ST.time); uiKnopf(2,2,104,15,false); txt("Zündung: "+clockOf(ST.bombAt||255)+"  ("+left+" Min.)",8,6,left<=10?"#ff8060":"#f0e0b0","left",7,false);
    WIRES.forEach((w,i)=>{ const cut=ST.cut.includes(i), hl=Math.hypot(mouse.x-w.x,mouse.y-w.y)<10;
-    if(cut){ g.fillStyle="#120c06"; g.fillRect(px(w.x-4),px(w.y-4),px(8),px(8)); g.fillStyle="#d0a060"; g.fillRect(px(w.x-5),px(w.y-1),px(2),px(2)); g.fillRect(px(w.x+3),px(w.y-1),px(2),px(2)); }
+    if(cut){ const q=[[52,62],[200,56],[180,52],[262,150]][i]; bildTeil("puz_bombe",q[0]-4,q[1]-4,8,8,w.x-4,w.y-4); }
     if(hl&&!cut){ g.strokeStyle="#ffe060"; g.lineWidth=S; g.beginPath(); g.arc(px(w.x),px(w.y),px(9),0,7); g.stroke(); txt(w.c,w.x,w.y+11,"#ffe060","center",7,true); } });
-   if(ST.inv.includes("drahtkarte")){ const hl=mouse.y<17&&mouse.x>=244; g.fillStyle="rgba(0,0,0,.6)"; g.fillRect(px(244),px(4),px(72),px(12)); txt("Karte lesen",280,6,hl?"#ffe060":"#9ad0ff","center",7,false); }
-   if(showCard){ g.fillStyle="rgba(228,216,188,.97)"; g.fillRect(px(30),px(20),px(260),px(90)); ["Für Louis, falls es abgebrochen werden muss:","Nie zuerst den roten.","Der schwarze kommt immer zuletzt.","Grün vor Gelb.","Rot gleich nach Gelb.","Und dann lauf. – F."].forEach((l,i)=>txt(l,40,28+i*13,"#2a1c10","left",7,false)); }
+   if(ST.inv.includes("drahtkarte")){ const hl=mouse.y<17&&mouse.x>=244; uiKnopf(242,2,76,15,hl); txt("Karte lesen",280,6,hl?"#ffe060":"#9ad0ff","center",7,false); }
+   if(showCard){ uiZettel(24,12,272,106); ["Für Louis, falls es abgebrochen werden muss:","Nie zuerst den roten.","Der schwarze kommt immer zuletzt.","Grün vor Gelb.","Rot gleich nach Gelb.","Und dann lauf. – F."].forEach((l,i)=>txt(l,40,28+i*13,"#2a1c10","left",7,false)); }
    puzFoot(); if(done&&now-done>1400) closePuz(res); },
   click(x,y){ if(done) return; if(showCard){ showCard=false; return; } if(puzBack(x,y)) return;
    if(y<17&&x>=244&&ST.inv.includes("drahtkarte")){ showCard=true; return; }
@@ -3181,8 +3184,8 @@ function souffleurPuz(){ let res=null, done=0;
  const B=[{k:"brennen",t:"Verbrennen",x:70,need:()=>hasFire()},{k:"nehmen",t:"Mitnehmen",x:160},{k:"lesen",t:"Aufschlagen",x:250}];
  return openPuz({msg:"Das Manuskript. Im Dunkeln. Was tue ich?",
   draw(now){ puzFrame(); pimg("puz_souffleur",0,0,320,180); g.fillStyle="rgba(0,0,6,.62)"; g.fillRect(0,0,px(320),px(180));
-   const fl=0.5+0.5*Math.sin(now/90); g.fillStyle=`rgba(255,220,120,${0.05+0.04*fl})`; g.beginPath(); g.arc(px(160),px(70),px(70),0,7); g.fill();
-   B.forEach(b=>{ const ok=!b.need||b.need(), hl=Math.abs(mouse.x-b.x)<40&&mouse.y>150&&mouse.y<172; g.fillStyle=hl&&ok?"rgba(80,60,20,.9)":"rgba(20,14,8,.85)"; g.fillRect(px(b.x-40),px(152),px(80),px(18)); txt(b.t,b.x,157,ok?(hl?"#ffe060":"#e8d8a8"):"#666","center",8,false); });
+   const fl=0.5+0.5*Math.sin(now/90); lichtFx(160,70,80,0.10+0.08*fl,"255,220,120");
+   B.forEach(b=>{ const ok=!b.need||b.need(), hl=Math.abs(mouse.x-b.x)<40&&mouse.y>150&&mouse.y<172; uiKnopf(b.x-42,151,84,20,hl&&ok); txt(b.t,b.x,157,ok?(hl?"#ffe060":"#e8d8a8"):"#666","center",8,false); });
    puzFoot(); if(done&&now-done>300) closePuz(res); },
   click(x,y){ if(done) return; if(puzBack(x,y)) return; const b=B.find(b=>Math.abs(x-b.x)<40&&y>150&&y<172); if(!b) return;
    if(b.need&&!b.need()){ sfx("nein"); PUZ.msg="Ich habe nichts, womit ich Feuer machen könnte."; return; } res=b.k; done=performance.now(); } }); }
@@ -4611,8 +4614,8 @@ function loeschPuz(){ let flip=false, done=0;
   draw(now){ puzFrame(); const lit=flip; puzGrund(ROOMS[ST.room].bg);
    pimg("puz_papier",50,14); if(lit){ g.fillStyle="rgba(255,255,230,.35)"; g.fillRect(px(50),px(14),px(220),px(150)); }
    g.save(); if(!flip){ g.translate(px(320),0); g.scale(-1,1); } L.forEach((l,i)=>txt(l,160,24+i*15,lit?"rgba(30,30,70,.85)":"rgba(40,40,80,.45)","center",8,false)); g.restore();
-   g.save(); g.globalAlpha=lit?0.9:0.35; if(!flip){ g.translate(px(320),0); g.scale(-1,1); } g.strokeStyle="#9a7a10"; g.lineWidth=px(1.4); const cx=230,cy=140; g.beginPath(); g.arc(px(cx),px(cy),px(9),0.6,5.4); g.stroke(); g.beginPath(); g.moveTo(px(cx),px(cy-12)); g.quadraticCurveTo(px(cx+14),px(cy),px(cx),px(cy+12)); g.stroke(); g.restore();
-   puzFoot(); if(!done){ const hl=mouse.y>=166&&mouse.y<178&&mouse.x>=100&&mouse.x<220; g.fillStyle=hl?"#3a3446":"#2a2636"; g.fillRect(px(100),px(166),px(120),px(12)); txt("Gegen das Licht halten",160,168,hl?"#ffe060":"#9ad0ff","center",8,false); }
+   g.save(); g.globalAlpha=lit?0.9:0.35; if(!flip){ g.translate(px(320),0); g.scale(-1,1); } { const zi=img("puz_wz_zeichen"); if(zi.complete&&zi.width){ const zh=30, zw=zh*zi.width/zi.height; g.imageSmoothingEnabled=true; g.drawImage(zi,px(230-zw/2),px(124),px(zw),px(zh)); } } g.restore();
+   puzFoot(); if(!done){ const hl=mouse.y>=166&&mouse.y<178&&mouse.x>=100&&mouse.x<220; uiKnopf(96,164,128,15,hl); txt("Gegen das Licht halten",160,168,hl?"#ffe060":"#9ad0ff","center",8,false); }
    if(done&&now-done>2600) closePuz(true); },
   click(x,y){ if(done) return; if(puzBack(x,y)) return; if(y>=166&&y<178&&x>=100&&x<220){ flip=!flip; sfx("tick"); if(flip){ done=performance.now(); PUZ.msg="Gegen das Licht wird die Schrift lesbar – und das Zeichen darunter."; } } } }); }
 async function loeschLesen(){ if(ST.flags.loeschGelesen) return say(ME(),"„INTERDIT · 13.XII.1895“ und das Zeichen. Ich habe es gelesen.");
@@ -12047,8 +12050,8 @@ const ANDERE={
   vor:"„Ashby. Julian. Ich male, wenn es sein muss, und dichte, wenn keiner hinsieht.“ Er klappt das Skizzenbuch halb zu. „Sie trampeln mir durchs Bild, aber das Bild taugt ohnehin nichts.“",
   warum:"„Letzten Winter habe ich eine Nacht durchgearbeitet und am Morgen stand eine Farbe auf der Leinwand, die ich nicht besitze. Ein Gelb. Seitdem sehe ich es an Orten, an denen etwas passiert ist. Hier ist der ganze Rasen voll davon.“",
   teil:"Er sieht mich zum ersten Mal richtig an. „Sie sehen es nicht, oder? Aber Sie wissen, dass es da ist. Das ist fast schlimmer.“",
-  gabe:"Er reißt ein Blatt heraus und gibt es mir. Ein Zeichen aus drei Bögen, mit Kohle, schnell hingeworfen. „Das zeichnet meine Hand, wenn ich nicht aufpasse. Wenn Sie es irgendwo gemalt sehen, ist der Maler nicht mehr zu sprechen. Gehen Sie dann nicht allein hinein.“",
-  notiz:"Julian Ashby (Highgate): Er sieht ein Gelb an Orten, an denen etwas geschehen ist. Seine Hand zeichnet ein Zeichen aus drei Bögen.",
+  gabe:"Er reißt ein Blatt heraus und gibt es mir. Ein Zeichen, mit Kohle, schnell hingeworfen: ein Stab mit einem Punkt, zwei Haken, ein langer Bogen. „Das zeichnet meine Hand, wenn ich nicht aufpasse. Wenn Sie es irgendwo gemalt sehen, ist der Maler nicht mehr zu sprechen. Gehen Sie dann nicht allein hinein.“",
+  notiz:"Julian Ashby (Highgate): Er sieht ein Gelb an Orten, an denen etwas geschehen ist. Seine Hand zeichnet ein Zeichen: Stab mit Punkt, zwei Haken, ein langer Bogen.",
   zu:"„Auch gut. Dann stehen Sie mir wenigstens nicht im Licht.“",
   spaeter:["„Es wird dunkler im Bild, je länger ich hier sitze. Draußen nicht. Nur im Bild.“","„In Paris soll ein Bild hängen, das mit diesem Gelb gemalt ist. Im Louvre, in einem Saal, den sie ungern aufschließen. Ich fahre hin, sobald ich das Fahrgeld habe.“"]},
  morrow:{room:"verlag",x:338,y:120,face:"left",pose:null,wer:"Chauffeur",
@@ -12390,6 +12393,93 @@ function hoerDarf(who,text,opt){ if(HOER_AN||typeof who!=="string"||who==="me"||
     let frei=L.filter(t=>!F._hu.includes(t)); if(!frei.length){ F._hu.length=0; frei=L; } const t=frei[Math.floor(Math.random()*frei.length)]; F._hu.push(t);
     await sleep(250); if(typeof sfx==="function") try{ sfx("flatter"); }catch(e){} await s0(who,t); if(!F._hoer1){ F._hoer1=1; await s0("me",HOER.ich[ST.char]); } else await s0("narr",HOER.nach[Math.floor(Math.random()*HOER.nach.length)]); }catch(e){} finally{ HOER_AN=false; } return r; }); }; }
 NEU.unshift(["Wahn im Gespräch","Die Stabilität ist niedrig gesetzt. Sprich Basile an: Nach seinem ersten Satz fällt ein Satz, den er nicht gesagt hat, danach nur noch gelegentlich",async()=>{ await neuBase(3); ST.time=null; Object.assign(ST.flags,{stcIntro:1,gaertnerWeg:1}); ST.sta=Math.max(1,Math.floor(CHARS[ST.char].sta*0.3)); ST.flags._hoerTest=1; await neuGo("park_tag",[200,120],"left"); }]);
+/* ================= Die anderen vier, Fortsetzung (Max 1.1.2027, 14:36: „die Figuren nach dem Beispiel weiter einbauen“) =================
+   Wiedersehen auf dem Schiff, in Saint-Malo, in Paris und beim Empfang in der Villa; im Schlussakt stehen die auf, mit denen man in London geteilt hat. Kostet keine Zeit. */
+const WIEDER=[
+ {st:"schiff",n:"morrow",room:"sf_deck",x:300,y:120,face:"left",
+  seh:["Der Chauffeur aus dem Verlag, ohne Wagen. Er steht so, dass er die Ladeluke sehen kann.","Ein breiter Mann in dunkelblauer Chauffeursuniform. Er steht an Deck und lässt die Ladeluke nicht aus den Augen."],
+  intro:"„Morrow. Ich fahre sonst Leute.“ Er sieht nicht von der Luke weg.", wieder:"„Sie also auch.“ Er nickt zur Luke.",
+  L:["„Sie ist an Bord. Ich habe sie am Kran gesehen, dieselbe Kiste wie in Wapping. Zwei Mann haben getragen, einer hat danebengestanden und nicht gefroren.“","„Wenn Sie vor mir im Laderaum sind: nicht die Hand drauflegen. Ich hab’s gemacht. Sie ist warm.“"],
+  rep:"„Der Wind dreht. Im Feld hätte man gesagt: Köpfe runter.“"},
+ {st:"schiff",n:"marchand",nur:"morrow",room:"sf_deck",x:300,y:120,face:"left",
+  seh:["Die Sängerin aus dem Sphinx Theatre. Sie hält den roten Hut mit beiden Händen fest.","Eine junge Frau in rotem Mantel, die den Hut mit beiden Händen festhält und auf etwas horcht, das nicht der Wind ist."],
+  intro:"„Marchand. Ich singe in Paris.“ Sie horcht weiter.", wieder:"„Der Chauffeur.“ Sie lächelt kurz.",
+  L:["„Ich fahre heim. Seit wir abgelegt haben, summt unter Deck jemand mein Lied. Ich bin es nicht. Ich habe mir die Hand auf den Mund gelegt und es ging weiter.“","„Wenn Sie es hören, summen Sie nicht mit. Es will nur, dass man mitsummt.“"],
+  rep:"„Mir ist schlecht, und es ist nicht die See.“"},
+ {st:"malo",n:"morrow",room:"sm_quai",x:380,y:116,face:"left",
+  seh:["Morrow, in einer fremden Jacke, Salz im Haar.","Der Chauffeur vom Schiff, in einer fremden Jacke, Salz im Haar."],
+  intro:"„Morrow. Wir waren auf demselben Schiff.“", wieder:"„Sie leben.“ Er sagt es wie eine Meldung.",
+  L:["„Ein Fischer hat mich rausgezogen. Die Kiste ist nicht untergegangen. Ich hab sie treiben sehen, aufrecht, wie ein Boot. So schwimmt keine Kiste.“","„Ich nehm den Zug nach Paris. Am Bahnhof dort stehen die Taxis, da kenn ich einen. Falls Sie wen brauchen, der fährt und nicht fragt.“"],
+  rep:"„Ich trockne noch. Gehen Sie ruhig.“"},
+ {st:"malo",n:"marchand",nur:"morrow",room:"sm_quai",x:380,y:116,face:"left",
+  seh:["Vivienne Marchand, eine Fischerjacke über dem roten Mantel.","Die Frau in Rot vom Schiff, eine Fischerjacke über dem Mantel."],
+  intro:"„Marchand. Wir waren auf demselben Schiff.“", wieder:"„Mon Dieu. Sie.“",
+  L:["„Man hat mich in ein Boot gesetzt, ich weiß nicht mehr, wer. Ich habe die ganze Nacht die erste Strophe gesungen, damit ich die zweite nicht höre.“","„Ich fahre nach Paris. La Rotonde am Montparnasse, dort sitze ich, wenn ich nicht singe.“"],
+  rep:"„Meine Stimme ist weg. Vielleicht ist das gut so.“"},
+ {st:"paris",n:"hale",room:"bn",x:300,y:120,face:"left",pose:"lesen",
+  seh:["Dr. Hale, stehend hinter einem Stapel Bände. Er hat abgenommen seit London.","Ein Herr mit grauem Bart, der stehend liest, hinter einem Stapel Bände, den ihm niemand mehr abnimmt."],
+  intro:"„Hale. Literatur, das Theater des letzten Jahrhunderts.“ Er flüstert, wie es der Saal verlangt.", wieder:"„Sie sind also auch herübergekommen.“ Er flüstert, wie es der Saal verlangt.",
+  L:["„Ich habe nach dem Jahr gefragt, nicht nach dem Titel. Man hat mir 1895 gebracht: ein Stück, in der Probe abgesetzt. Die Truppe wurde nie befragt. Es war kaum jemand übrig, den man hätte fragen können.“","„Und heute früh lag ein Umschlag in meinem Hotel. Gelbes Papier, eine Villa in Saint-Cloud, heute Abend. Ich habe niemandem gesagt, wo ich wohne.“"],
+  rep:"„Wir sehen uns heute Abend, nehme ich an. Lesen Sie dort nichts laut.“"},
+ {st:"paris",n:"albers",room:"charenton",x:238,y:124,face:"right",
+  seh:["Dr. Albers, im grünen Mantel, die Arzttasche in der Hand.","Eine blonde Frau in einem dunkelgrünen Mantel, eine Arzttasche in der Hand. Sie gehört nicht hierher und kennt sich trotzdem aus."],
+  intro:"„Albers. Ärztin. Ich habe hier einmal Nachtwache gehalten.“", wieder:"„London, die Leichenhalle.“ Sie gibt mir diesmal die Hand.",
+  L:["„Das Nachtbuch von damals ist noch da. Nach meiner letzten Zeile hat jemand weitergeschrieben. In meiner Schrift. Ich habe diese Einträge nicht gemacht.“","„Am Empfang lag ein Umschlag für mich. Gelb. Saint-Cloud, heute Abend. Ich gehe hin. Eine Einladung, die weiß, wo man ist, lehnt man nicht ab. Man sieht sie sich an.“"],
+  rep:"„Heute Abend also. Ich bin pünktlich.“"},
+ {st:"paris",n:"ashby",room:"louvre",x:300,y:130,face:"right",pose:"zeichnen",
+  seh:["Julian Ashby, das Skizzenbuch auf dem Knie. Die Seite ist leer.","Ein junger Mann mit Farbe an den Manschetten und einem Skizzenbuch. Er sieht auf ein Bild und zeichnet nicht."],
+  intro:"„Ashby. Ich male, wenn es sein muss.“ Er sieht nicht vom Bild weg.", wieder:"„Der Mensch vom Friedhof.“ Er sieht nicht vom Bild weg.",
+  L:["„Es ist dasselbe Gelb. Es hängt seit Jahren hier und sieht aus, als wäre es noch nass. Ich traue mich nicht, es zu prüfen.“","„Der Pförtner hat mir einen Umschlag gegeben. Gelb, natürlich. Saint-Cloud, heute Abend. Ich habe kein Abendzeug. Ich gehe trotzdem.“"],
+  rep:"„Stellen Sie sich nicht davor. Oder doch. Dann muss ich nicht hinsehen.“"},
+ {st:"paris",n:"marchand",room:"rotonde",x:300,y:134,face:"left",
+  seh:["Vivienne Marchand, vor einem Kaffee, den sie nicht trinkt.","Eine junge Frau in Rot vor einem Kaffee, den sie nicht trinkt. Sie bewegt die Lippen, ohne einen Ton."],
+  intro:"„Marchand. Ich singe im ‚Grelot‘, wenn man mich lässt.“", wieder:"„Sie sind angekommen. Das ist mehr, als ich erwartet habe.“",
+  L:["„Ich habe überall nach der zweiten Strophe gefragt. Wer sie kennt, sagt sie mir nicht. Man sagt nur: Wer sie kennt, singt sie irgendwann, ob er will oder nicht.“","„Dafür habe ich ein Engagement. Gelbes Papier. Eine Villa in Saint-Cloud, heute Abend, ‚Gesang nach Wunsch des Hauses‘. Ich habe zugesagt. Ich will sehen, wer da wünscht.“"],
+  rep:"„Bis heute Abend. Ziehen Sie etwas an, in dem man laufen kann.“"},
+ {st:"paris",n:"morrow",room:"gare",x:262,y:124,face:"left",
+  seh:["Morrow, bei den Taxis, als hätte er immer hier gestanden.","Ein breiter Mann in Chauffeursuniform bei den Taxis. Er steht mit dem Rücken zur Wand und hat den ganzen Platz im Blick."],
+  intro:"„Morrow. Ich fahre.“", wieder:"„Da sind Sie ja.“ Er tippt an die Mütze.",
+  L:["„Ein Kollege hier fährt für eine Villa in Saint-Cloud. Heute Abend brauchen sie einen zweiten Wagen für die Gäste. Ich hab gesagt, ich mach’s.“","„Da geht die Kiste hin. Also geh ich hin.“"],
+  rep:"„Heute Abend. Ich steh beim Wagen, falls Sie einen brauchen.“"},
+ {st:"villa",n:"hale",room:"halle",x:336,y:118,face:"right",
+  seh:["Dr. Hale, die Hände auf dem Rücken. Er sieht zum Bogengang, hinter dem die Bibliothek liegen muss."],
+  L:["„Die Bibliothek hier soll bemerkenswert sein. Ich habe mir vorgenommen, kein Buch aufzuschlagen. Ich weiß schon, dass ich es tun werde.“"],rep:"„Nichts laut lesen. Ich sage es mir selbst.“"},
+ {st:"villa",n:"albers",room:"halle",x:360,y:134,face:"left",
+  seh:["Dr. Albers, die Arzttasche in der Hand, als hätte man sie gerufen. Sie sieht den Gästen auf die Augen, nicht ins Gesicht."],
+  L:["„Sehen Sie sich die Gäste an. Die Hälfte hat die Pupillen von Leuten, die seit Tagen nicht schlafen. Die andere Hälfte lächelt zu gleichmäßig.“"],rep:"„Ich zähle schon. Vorsorglich.“"},
+ {st:"villa",n:"ashby",room:"halle",x:412,y:118,face:"right",
+  seh:["Julian Ashby, den Schal noch um den Hals. Er hält die Hände still, damit sie nichts zeichnen."],
+  L:["„Das Haus ist voll davon. In den Vorhängen, im Lack, im Wein. Ich habe Angst, dass ich hier endlich gut male.“"],rep:"„Ich sehe nicht hin. Ich sehe nicht hin.“"},
+ {st:"villa",n:"morrow",room:"halle",x:432,y:132,face:"left",
+  seh:["Morrow in Uniform, die Mütze auf dem Kopf. Er steht an der Wand und zählt die Türen."],
+  L:["„Ich hab mir die Wege angesehen. Tor, Garage, Wintergarten. Welcher der beste ist, weiß ich nicht. Aber ich weiß, wo sie sind.“"],rep:"„Rücken zur Wand. Alte Gewohnheit.“"},
+ {st:"villa",n:"marchand",room:"halle",x:432,y:132,face:"left",nur2:"morrow",
+  seh:["Vivienne Marchand in Rot. Sie steht still wie vor einem Auftritt."],
+  L:["„Man hat mir kein Programm gegeben. Nur gesagt, ich werde wissen, wann ich dran bin. Das hat noch kein Direktor zu mir gesagt.“"],rep:"„Ich singe mich nicht ein. Nicht in diesem Haus.“"},
+ {st:"villa",n:"marchand",room:"halle",x:394,y:140,face:"left",ohne:"morrow",
+  seh:["Vivienne Marchand in Rot. Sie steht still wie vor einem Auftritt."],
+  L:["„Man hat mir kein Programm gegeben. Nur gesagt, ich werde wissen, wann ich dran bin. Das hat noch kein Direktor zu mir gesagt.“"],rep:"„Ich singe mich nicht ein. Nicht in diesem Haus.“"}];
+const WD_FIN={hale:"Aus dem Parkett ruft Hale eine Zeile dazwischen, falsch betont, mit Absicht. Das Stück stolpert.",albers:"Irgendwo zählt eine Frauenstimme rückwärts, laut und ruhig. Siebenundneunzig. Sechsundneunzig.",ashby:"Ashby steht auf seinem Sitz und hält das Skizzenbuch hoch, ein leeres weißes Blatt gegen das Gelb.",morrow:"Morrow hat sich an die Saaltür gestellt und hält sie mit der Schulter auf. Ein Streifen gewöhnliches Licht fällt herein.",marchand:"Vivienne Marchand singt die erste Strophe, laut, gegen den Takt der Bühne."};
+function wdDa(W){ if(!ST||!ST.char||ST.char===W.n||ST.flags.k6) return false; const c=ST.char; if(W.nur&&c!==W.nur) return false; if(W.nur2&&c!==W.nur2) return false; if(W.ohne&&c===W.ohne) return false;
+ if(W.st==="villa"){ const F=ST.flags; if(F.k4||F.k5||F.spielEnde||!(typeof VILLA==="function"&&VILLA())) return false; if(W.n==="marchand"&&!W.nur2&&!W.ohne) return false; }
+ if((W.st==="schiff"||W.st==="malo")&&W.n==="marchand"&&c!=="morrow") return false; return true; }
+function wdKennt(n){ return !!ST.flags["andN_"+n]; }
+function wdName(W,id){ const nm=wdKennt(W.n)?CHARS[W.n].n:ANDERE[W.n].wer; if(actors[id]) actors[id].name=nm; const h=ROOMS[W.room].hot.find(h=>h.id===id&&h._wd===W); if(h) h.n=nm; }
+async function wdRede(W){ const n=W.n, id="o_"+n, F=ST.flags, S=andF(), k="wd_"+W.st+"_"+n; ST._ticked=1; const a=actors[id]; if(a){ await walkTo(a.x+(W.face==="left"?-30:30),Math.min(140,a.y+6)); setFace("me",W.face==="left"?"right":"left"); }
+ if(F[k]){ await say(id,W.rep); }
+ else { F[k]=1; const kennt=wdKennt(n); if(W.intro){ await say(id,kennt?W.wieder:W.intro); if(!kennt){ F["andN_"+n]=1; wdName(W,id); } } else if(!kennt){ F["andN_"+n]=1; wdName(W,id); }
+  for(const t of W.L) await say(id,t);
+  if(W.st==="villa"){ const alle=WIEDER.filter(w=>w.st==="villa"&&wdDa(w)); if(alle.every(w=>F["wd_villa_"+w.n])&&!F.wdAlle){ F.wdAlle=1; note("Alle vier sind in der Villa. Jeder hat eine Einladung auf gelbem Papier bekommen."); await say(ME(),"Alle hier. Jemand hat uns gesammelt, und heute Abend zählt er durch."); } } }
+ if(!S[n]&&W.st!=="villa"){ const o=await choose([{t:"(erzählen, was ich selbst suche)",k:"teil"},{t:"Ich muss weiter.",k:"bye"}]); if(o==="teil"){ await say(ME(),"Ich erzähle, was ich weiß: die Einladung auf gelbem Papier, der Name Vautrin, das Stück, das niemand gedruckt haben will."); await say(id,ANDERE[n].teil); S[n]=1; toastTxt=bwGib(1,"Geteiltes Wissen"); toastUntil=performance.now()+2600; } } }
+WIEDER.forEach(W=>{ const id="o_"+W.n, R=ROOMS[W.room]; if(!R) return;
+ R.hot.push({id,_wd:W,n:ANDERE[W.n].wer,r:[W.x-9,W.y-44,W.x+9,W.y],walk:[W.x+(W.face==="left"?-30:30),Math.min(140,W.y+6)],face:W.face==="left"?"right":"left",when:()=>wdDa(W)&&!!actors[id]&&actors[id]._wd===W});
+ const p0=R.prep; R.prep=function(){ const r=p0&&p0.apply(this,arguments); if(wdDa(W)){ mkActor(id,{spr:W.n,x:W.x,y:W.y,face:W.face,name:ANDERE[W.n].wer,col:CHARS[W.n].col,noTurn:1,pose:W.pose||undefined}); actors[id]._wd=W; wdName(W,id); } return r; };
+ const T=ACT[W.room]=ACT[W.room]||{}; const t0=T["talk:"+id], l0=T["look:"+id];
+ T["talk:"+id]=function(){ const a=actors[id]; if(a&&a._wd===W) return wdRede(W); return t0&&t0.apply(this,arguments); };
+ T["look:"+id]=function(){ const a=actors[id]; if(a&&a._wd===W){ ST._ticked=1; return say(ME(),W.seh[wdKennt(W.n)||W.seh.length<2?0:1]); } return l0&&l0.apply(this,arguments); }; });
+{ const d1=schlussakt; demaskierung=schlussakt=async function(){ const F=ST.flags, S=(F.and||{}); try{ const da=Object.keys(WD_FIN).filter(n=>S[n]&&n!==ST.char); if(da.length&&!F.wdFin&&!(typeof blind==="function"&&blind())){ F.wdFin=1; await narr("Im Saal rührt sich etwas, das nicht zum Stück gehört."); for(const n of da) await narr(WD_FIN[n]); await say(ME(),da.length>1?"Sie sind da. Ich stehe hier nicht allein.":"Ich stehe hier nicht allein."); toastTxt=bwGib(da.length>=3?2:1,"Die anderen"); toastUntil=performance.now()+2600; } }catch(e){} return d1.apply(this,arguments); }; }
+HINTS.push({id:"andere2",t:"Die anderen vier, später",a:()=>Object.keys(ST.flags).some(k=>/^wd_/.test(k)),h:["Die vier aus London reisen weiter: einer steht an Deck des Schiffs und später am Kai von Saint-Malo, die anderen findest du in Paris (Bibliothèque nationale, Charenton, Louvre, La Rotonde, bei den Taxis an der Gare).","Am Abend stehen alle vier rechts in der Eingangshalle der Villa. Sprich mit jedem.","Wem du erzählt hast, was du suchst, der steht im Schlussakt für dich auf. Das bringt Bonuswürfel. Erzählen kannst du auch noch unterwegs."]});
+NEU.unshift(["Die anderen vier: Wiedersehen","Startet in der Eingangshalle beim Empfang: Die vier stehen rechts (nach rechts gehen). Ansehen, ansprechen. Danach über das Menü „Neuerungen testen“ einzeln prüfbar: Schiff (Deck), Saint-Malo (Kai), Paris (Bibliothek, Charenton, Louvre, Rotonde, Gare)",async()=>{ await neuBase(3); ST.flags.adlerDa=1; ST.time=10; await neuGo("halle",[300,134],"right"); }]);
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }
