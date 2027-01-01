@@ -47,7 +47,7 @@ S.append(Paragraph('Komplettlösung zum Point-&amp;-Click-Adventure',ParagraphSt
 S.append(Spacer(1,14))
 if os.path.exists(tb): S.append(Image(tb,width=160*mm,height=100*mm))
 S.append(Spacer(1,14))
-S.append(Paragraph(f'Stand: {datetime.date.today().strftime("%d.%m.%Y")} · enthält alle 17 Kapitel, Carcosa und alle Enden',ParagraphStyle('t3',parent=P,alignment=1)))
+S.append(Paragraph(f'Stand: {datetime.date.today().strftime("%d.%m.%Y")} · enthält alle 17 Kapitel und alle Enden',ParagraphStyle('t3',parent=P,alignment=1)))
 S.append(PageBreak())
 
 h1('Bedienung')
