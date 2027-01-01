@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022434"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022435"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -11946,6 +11946,9 @@ NEU.unshift(["London: Mrs. Tilney nennt zwei neue Orte","Mrs. Tilney nach den f�
  ["London: Lagerhaus in Wapping","Verwalter ansprechen, Lagerschein nennen, im Lagerbuch die vier Zeilen anklicken, danach Bucht 5 ansehen (Plombe)",async()=>{ await neuBase(0); Object.assign(ST.flags,{spOk:1,dkAuf:1}); addItem("lagerschein"); await neuGo("lo_docks",[50,120],"right"); }],
  ["London: Somerset House, Testamente","Schreiber nach Ada Quill fragen, Lesepult benutzen, den dritten Eintrag wählen (falsche Einträge werden begründet abgelehnt)",async()=>{ await neuBase(0); Object.assign(ST.flags,{spOk:1,spQuill:1,soAuf:1}); await neuGo("lo_somerset",[290,128],"left"); }],
  ["London: Bethlem Hospital, der Beleuchter","Alten Mann ansprechen (stumm), gelbes Glas mit ihm benutzen, Lichtstand nennen: Weiß aus, Gelb ganz, Blau halb, Rot aus",async()=>{ await neuBase(0); Object.assign(ST.flags,{spOk:1,spQuill:1,spBuch:1,soAuf:1,beAuf:1}); addItem("gelbglas"); addItem("testament"); await neuGo("lo_bethlem",[272,120],"left"); }]);
+
+/* Wahnfassungen für 13 Räume, die noch keine hatten (Max 1.1.2027: Prüfung auf fehlende Canva-Bilder) */
+["sc_platz","sc_wirt","lo_soho","lo_themse","consigne","rf_hale","rf_marchand","rf_morrow","rf_albers","rf_ashby","ns_villa","wg_morgen","saal23"].forEach(b=>{ WAHN[b]=b+"_w"; });
 
 /* ================= Tiere (Max 1.1.2027): Luna und Mira, Möwen, Krähen, Ratten, Hund, Motten; Mäuse als Canva-Bild =================
    Alle Bilder aus Canva-Blättern (tools/tier_blatt.py): tier_<art>_<pose>.png. Katzen 0 schläft, 1 liegt wach, 2 sitzt, 3 Buckel, 4-7 Gang.

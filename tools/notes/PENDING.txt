@@ -303,3 +303,10 @@ Nicht geprüft: Ton; Laufbilder der neuen Figuren (stehen nur); echte Abläufe �
 - Wahn: kammer_w (Canva MAHfYo0BfDc, Vorlage tools/ref/wahn/kammer2.jpg); kartWirr tauscht Ortsnamen auf beiden Karten (Stufe 1 selten, Stufe 2 oft; Ort unter dem Zeiger und eigener Standort bleiben lesbar).
 - Prüfliste: tools/notes/PRUEFLISTE.md (Max will, dass sie nach jedem neuen Teil abgearbeitet wird).
 - Zugesagt: drei Londoner Orte ohne Zeitkosten, jeder durch einen Fund freigeschaltet: Docks in Wapping (Hinweis Auftragsbuch im Verlag), Somerset House (Hinweis Sphinx/Mrs. Tilney), Bethlem (nach Somerset House).
+
+[1.1.2027, 12:45] Tiere, Portraits, Wahnfassungen (Commits 36e6e189 bis hierher)
+- Tiere: Block „Tiere“ vor dem TOUR-Block. KATZE/KZ (Luna im sphinx, Mira in sc_wirt; look/talk/use, sfxSchnurr, sfxMiau, Portraits hd_luna/hd_mira), VOGEL/VG (Möwen, Krähen, fliegen bei Nähe auf), RATTE, HUND (Treiz in kv_gasthof), Motten über ambDraw-Wrapper (MOTTE_R), Mäuse in ambDraw als tier_maus_*. Bilder über tools/tier_blatt.py. Sechs Testfelder „Tiere: …“.
+- Sprechportraits wackelten (Max): tools/kopf_ruhig2.py baut hd_<n>_1 aus hd_<n>_0 plus weich eingeblendetem Mundbereich. Nach neuen Portraits aus kopf_paar.py immer laufen lassen.
+- Gelbe Dinge (gelbFrei) halten 72 px Abstand zu Figuren; gelb_handschuh neu aus Canva (MAHfY3IQOyU).
+- 13 Wahnfassungen nachgeliefert (sc_platz, sc_wirt, lo_soho, lo_themse, consigne, rf_*, ns_villa, wg_morgen, saal23): Vorlagen tools/ref/wahn/<name>.jpg, Umsetzung tools/wahn_balken.py.
+- OFFEN: im Code gemalt statt Canva: sfSpiegelMal (Kabinenspiegel), Spiegelfläche og_helene (props), Seil/Mauer im kulissenlager, Brief auf Ashcombes Tisch (ashcombe.under), ferne Vögel (AMB-Typ birds), Zangenkiste (Zeile um 4624). Komplettlösung/hinweise.json für die drei Londoner Orte und die Tiere noch nicht nachgezogen. Ungeprüft: Ton, Speichern/Laden in lo_docks/lo_somerset/lo_bethlem.
