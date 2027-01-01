@@ -10506,6 +10506,19 @@ HINTS.push({id:"consigne",t:"Der Abschnitt auf der Fahrkarte",a:()=>hasI("fahrka
 HD_LIST.push("brisset"); ["consigne","puz_consigne","it_platzbuch"].forEach(n=>img(n));
 NEU.unshift(["Nebenaufgabe: Gepäckabschnitt Nr. 99","Paris, Gepäckaufbewahrung, mit der Fahrkarte aus London. Gepäckwart den Abschnitt zeigen, dann die Regale: nasse Hutschachtel unten rechts zweimal anklicken",async()=>{ await neuBase(3); addItem("fahrkarte"); await neuGo("consigne",[44,106],"right"); }]);
 
+/* ===== Paris: Die Abfahrt zur Villa fragt nach, statt Paris still zu beenden (Max 1.1., 06:14: Hinweis „du könntest etwas verpassen“) ===== */
+{ const pe=parisEnde; parisEnde=async function(){ const F=ST.flags; if(F.parisEnde) return;
+   if(!F.parisFrei) await say(ME(),"Die Einladung gilt für heute Abend. Wenn ich jetzt nach Saint-Cloud fahre, lasse ich Paris hinter mir. Was ich hier noch nicht gesehen habe, sehe ich dann nicht mehr.");
+   else await say(ME(),"Von hier geht es nach Saint-Cloud, zur Villa. Zurück nach Paris komme ich heute nicht mehr.");
+   const k=await choose([{t:"(Noch in Paris bleiben)",k:"b",silent:1},{t:"(Jetzt zur Villa fahren. Das beendet Paris)",k:"f",silent:1}]);
+   if(k!=="f"){ if(!F.parisFrei){ F.parisFrei=1; note("Ich habe die Einladung für heute Abend. Zur Villa fahre ich, wenn ich in Paris fertig bin: mit einem Taxi am Gare Montparnasse oder über den Stadtplan."); await say(ME(),"Der Abend ist noch nicht da. Ein Taxi am Bahnhof bringt mich hin, wenn es so weit ist."); } return; }
+   return pe(); };
+  PARISORTE_ALL.push({k:"_villa",n:"Zur Villa fahren · beendet Paris",x:40,y:56,lx:36,pos:[0,0],when:()=>!!ST.flags.parisFrei&&!ST.flags.parisEnde});
+  const sp=stadtplan; stadtplan=async function(){ const o=await stadtplanPuz(); if(!o) return; if(o.k==="_villa") return parisEnde(); await fadeOut(); await gotoRoom(o.k,o.pos,o.face); };
+  const t=ACT.gare["use:taxi"]; ACT.gare["use:taxi"]=async function(){ const F=ST.flags; if(F.parisFrei&&!F.parisEnde){ const k=await choose([{t:"(Zur Villa nach Saint-Cloud)",k:"v",silent:1},{t:"(Woandershin in Paris)",k:"p",silent:1}]); if(k==="v") return parisEnde(); } return t.apply(this,arguments); }; }
+HINTS.push({id:"parisfrei",t:"Wann geht es zur Villa?",a:()=>inR(RG.paris)&&ST.flags.parisFrei&&!ST.flags.parisEnde,h:["Du hast die Einladung und bestimmst selbst, wann Paris endet. Vorher kostet in Paris nichts Zeit.","Zur Villa kommst du über den Stadtplan (links oben, „Zur Villa fahren“) oder mit einem Taxi am Gare Montparnasse.","Danach gibt es kein Zurück nach Paris. Orte, die du auslässt, fehlen dir später nur als Hinweise, weiter kommst du immer."]});
+NEU.unshift(["Paris: Abfahrt zur Villa mit Rückfrage","Im Keller bei Février, Tresor schon offen. Mit Février reden und das Gespräch beenden: Die Figur fragt, ob es schon zur Villa gehen soll. Bleiben, dann Stadtplan oder Taxi",async()=>{ await neuBase(3); ST.flags.tresorOffen=1; ST.flags.febGesprochen=1; ST.flags.kellerIntro=1; await neuGo("keller",[150,128],"right"); }]);
+
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }

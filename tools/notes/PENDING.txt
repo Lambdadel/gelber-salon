@@ -250,3 +250,7 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 - fahrkarte (Embankment) trägt einen Abschnitt der Consigne. Gare: „Bahnhofshalle“ führt in den neuen Raum consigne (Gepäckwart Brisset, Pose buch, hd_brisset). Abschnitt zeigen (csSchein), Regale: Nahbild puz_consigne, nasse Hutschachtel zweimal (csBuch, Item platzbuch, Erkenntnis csBuch, Bonuswürfel). platzbuch ist Beweisstück bei allen drei Gästen (FG_G.*.ev), Brun reagiert in der Rotonde.
 - Canva: Raum MAHfXScYkSg, Blatt MAHfXcdrgT4 (weißer Grund; Figuren von Hand in vier gleiche Spalten gesetzt, Seitenansicht gespiegelt), Nahbild MAHfXZ-M3uY, Buch MAHfXaSFAPk, Kopf MAHfXWnWKTo.
 - Mit der Maus durchgespielt: ganze Kette in Paris. Ungeprüft: Warnen mit dem Platzbuch in der Villa, Brun in der Rotonde, Wahnfassung fehlt.
+
+1.1.2027, 07:10 – Paris: Abfahrt mit Rückfrage (Max 06:14: Hinweis „du könntest etwas verpassen“)
+- Vorher beendete parisEnde() Paris ohne Rückfrage, sobald Tresor offen und Février gesprochen war. Jetzt Wrapper: Rückfrage (bleiben oder fahren), ST.flags.parisFrei, Abfahrt später über Stadtplan-Ort „_villa“ oder Taxi am Gare. Hinweis „parisfrei“, Testfeld „Paris: Abfahrt zur Villa mit Rückfrage“.
+- Mit der Maus geprüft: Rückfrage im Keller, Bleiben, Stadtplan-Ort, Taxi, Abfahrt bis zur Auffahrt. Ungeprüft: der Weg über das Öffnen des Tresors nach dem Gespräch.
