@@ -187,3 +187,9 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 - Alle 61 Räume mit gelben Dingen angesehen (Kontaktbögen), Größen angepasst.
 
 [1.1., 01:40] Kapitel 9 ohne Eile (Max: „wenn das passt gerne“): k4Raum zählt nur den ersten Besuch (F.k4Bes), 2 statt 5 Minuten. Die allgemeine Regel in run() (jede Handlung ohne eigenen tick kostet 2 Minuten) gilt zwischen k4 und rede nicht mehr. Ausdrückliche tick()-Aufrufe einzelner Gespräche bleiben. Sofa im Salon: „bis zur Rede sitzen bleiben“ löst die Rede aus, damit das Kapitel nie hängt. Gäste-Menü erscheint jetzt immer nach dem Diner, „Auf ein Wort.“ führt ins alte Gespräch (vorher verdeckte das Menü Bruns Wortgefecht, wenn brunDone gesetzt war).
+
+[1.1., 02:10] Hélènes Abend geöffnet (Max: frei durch die Villa gehen wie 1925; danach: ganze Villa von 1922 nachbauen, ohne Theater, weitere Rätsel, an Design und Animationen denken).
+- Schritt 1 live: freies Gehen nach dem Hochzeitsfoto (Flur t2 zurück ins Zimmer, Halle Treppe hinauf, Wintergarten zurück ins Haus). Neue Räume h22speise (speise22/_w) und h22gal (galerie22/_w), Vorlagen tools/ref/h22/. Rundgang Halle (gang = Anrichtetür) -> Speisesaal -> Galerie -> Bibliothek -> Halle. Kleine Handlungen: S.glas, S.bildNass.
+- Raumwechsel über h22Raus (Haus kippt kurz in die Wahnfassung, dann Blende). Ende am Teich als Bildfolge (h22_teich, SPG.teich/tz) zurück durch den Spiegel. Teich prüft h22Rest().
+- Laterne: Hinweise h22a bis h22e.
+- Der Tester spielt nach "opt" die ganze Folge durch; Zwischenbilder über js SPG=... ansehen.
