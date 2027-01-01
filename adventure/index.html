@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701021500"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701021600"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -10518,6 +10518,164 @@ NEU.unshift(["Nebenaufgabe: Gepäckabschnitt Nr. 99","Paris, Gepäckaufbewahrung
   const t=ACT.gare["use:taxi"]; ACT.gare["use:taxi"]=async function(){ const F=ST.flags; if(F.parisFrei&&!F.parisEnde){ const k=await choose([{t:"(Zur Villa nach Saint-Cloud)",k:"v",silent:1},{t:"(Woandershin in Paris)",k:"p",silent:1}]); if(k==="v") return parisEnde(); } return t.apply(this,arguments); }; }
 HINTS.push({id:"parisfrei",t:"Wann geht es zur Villa?",a:()=>inR(RG.paris)&&ST.flags.parisFrei&&!ST.flags.parisEnde,h:["Du hast die Einladung und bestimmst selbst, wann Paris endet. Vorher kostet in Paris nichts Zeit.","Zur Villa kommst du über den Stadtplan (links oben, „Zur Villa fahren“) oder mit einem Taxi am Gare Montparnasse.","Danach gibt es kein Zurück nach Paris. Orte, die du auslässt, fehlen dir später nur als Hinweise, weiter kommst du immer."]});
 NEU.unshift(["Paris: Abfahrt zur Villa mit Rückfrage","Im Keller bei Février, Tresor schon offen. Mit Février reden und das Gespräch beenden: Die Figur fragt, ob es schon zur Villa gehen soll. Bleiben, dann Stadtplan oder Taxi",async()=>{ await neuBase(3); ST.flags.tresorOffen=1; ST.flags.febGesprochen=1; ST.flags.kellerIntro=1; await neuGo("keller",[150,128],"right"); }]);
+
+/* ================= Rückblenden je Spielfigur: woher der eigene Gegenstand stammt (Max 1.1.2027, Teil B) ================= */
+RG.paris.push("rf_hale","rf_marchand","rf_morrow","rf_albers","rf_ashby");
+ERK.rueckblende="Sich erinnert, woher der eigene Gegenstand stammt";
+const RF={hale:{room:"rf_hale",t:["Thomas Hale","London, November 1911"],pos:[30,114],face:"right"},marchand:{room:"rf_marchand",t:["Vivienne Marchand","Paris, März 1921"],pos:[70,116],face:"right"},
+ morrow:{room:"rf_morrow",t:["Jack Morrow","Flandern, Oktober 1917"],pos:[190,116],face:"right"},albers:{room:"rf_albers",t:["Margarethe Albers","Charenton, Februar 1923"],pos:[288,112],face:"left"},ashby:{room:"rf_ashby",t:["Julian Ashby","London, Juni 1924"],pos:[250,120],face:"left"}};
+const INRF=()=>!!ST&&/^rf_/.test(ST.room||"");
+{ const t0=tick; tick=async function(m){ if(INRF()) return; return t0(m); }; }
+function rfKann(){ const F=ST.flags; return !!RF[ST.char]&&!F.rf&&!F.k6&&!F.rb&&!PUZ&&!/^(helene22|h22|rb_|rf_|traum|ca_|kat_)/.test(ST.room||"")&&F.rb!==1; }
+async function rfStart(){ const c=ST.char, R=RF[c], F=ST.flags; if(!R||F.rf) return; F.rf=1; F.rfRoom=ST.room; F.rfPos=[Math.round(actors.me.x),Math.round(actors.me.y)]; F.rfT=ST.time==null?-1:ST.time; F.rfInv=ST.inv.slice(); ST.inv=c==="marchand"?[]:[SIG[c].it]; F.rfS={};
+ await say(ME(),"Ich drehe es in der Hand. Ich weiß noch genau, seit wann ich es habe."); await fadeOut(); await chapterCard(R.t[0],R.t[1]); await gotoRoom(R.room,R.pos,R.face); }
+async function rfEnde(txt,nt){ const F=ST.flags; await fadeOut(); ST.inv=(F.rfInv||[]).slice(); delete F.rfInv; if(F.rfT!=null&&F.rfT>=0) ST.time=F.rfT; delete F.rfT; F.rf=2; const r=F.rfRoom||"club", p=F.rfPos||null; delete F.rfRoom; delete F.rfPos; delete F.rfS;
+ await gotoRoom(r,p,"front"); await say(ME(),txt); erkenntnis("rueckblende"); note(nt); staHeal(3); const m=bwGib(1,"Sich erinnert"); toastTxt=m; toastUntil=performance.now()+2600; }
+const rfS=()=>ST.flags.rfS||(ST.flags.rfS={});
+{ const _c=clockTxt; clockTxt=function(){ return INRF()&&RF[ST.char]?RF[ST.char].t[1]:_c(); }; }
+
+/* ---- Hale: das Antiquariat ---- */
+ROOMS.rf_hale={bg:"rf_hale",music:"london",musvol:0.25,name:"Charing Cross Road · Quillers Antiquariat, 1911",w:320,
+ walk:[[4,143],[316,143],[316,104],[4,104]], scale:[104,0.86,144,1.1],
+ hot:[{id:"tuer",n:"Ladentür",r:[4,18,44,98],walk:[28,108],face:"back"},{id:"tisch",n:"Büchertisch",r:[98,66,192,96],walk:[146,106],face:"back"},{id:"regal",n:"Regale",r:[108,6,240,62],walk:[176,106],face:"back"},
+  {id:"leiter",n:"Leiter",r:[196,10,212,96],walk:[204,106],face:"back"},{id:"pult",n:"Lesepult",r:[254,50,316,98],walk:[258,110],face:"right"}],
+ enter:async()=>{ const S=rfS(); if(S.da) return; S.da=1; await narr("Charing Cross Road, kurz vor Ladenschluss. Ich bin zweiunddreißig und schreibe an einem Buch über das französische Theater, das niemand bestellt hat."); await narr("Der alte Quiller hat mir drei Bände aufs Pult gelegt und ist nach hinten gegangen, Tee machen. „Sehen Sie selbst, Mr. Hale. Sie haben ja Ihr Glas dabei.“"); }};
+async function rfHalePult(){ const S=rfS(); S.b=S.b||{};
+ if(S.zu) return say(ME(),"Der gelbe Band liegt zu. Ich rühre ihn nicht mehr an. Quiller kommt gleich mit dem Tee.");
+ for(;;){ const o=[{t:"(Der linke Band: braunes Kalbsleder)",k:1,silent:1,keep:1},{t:"(Der mittlere Band: roter Maroquin)",k:2,silent:1,keep:1},{t:"(Der rechte Band: gelbes Leinen)",k:3,silent:1,keep:1}];
+  if(S.b[1]&&S.b[2]&&S.b[3]) o.push({t:"(Den gelben Band aufschlagen)",k:"auf",silent:1}); o.push({t:"(Vom Pult zurücktreten)",k:"x",silent:1,keep:1});
+  const k=await choose(o);
+  if(k===1){ S.b[1]=1; await say(ME(),"Racine, Paris 1702. Unter der Lupe: Druckort, Offizin, das Privileg des Königs. Alles steht, wo es hingehört."); }
+  else if(k===2){ S.b[2]=1; await say(ME(),"Hugo, Brüssel 1862. Ein Raubdruck, aber ein ehrlicher. Er nennt seinen Drucker, ganz klein, auf der letzten Seite."); }
+  else if(k===3){ S.b[3]=1; await say(ME(),"Ein dünner Band in gelbem Leinen. Kein Ort, kein Jahr, kein Drucker. Unter der Lupe ist das Papier glatt, wo ein Impressum stehen müsste."); await say(ME(),"Es wurde nicht ausgekratzt. Es war nie da. Dieses Buch hat niemand gedruckt, und trotzdem liegt es hier."); }
+  else if(k==="auf"){ await narr("Ich lese den ersten Akt im Stehen. Er ist harmlos, beinahe albern: ein Hof, zwei Schwestern, ein Fremder, der seine Maske nicht ablegen will. Ich kenne jedes Wort, und meine Hand ist trotzdem kalt.");
+   const j=await choose([{t:"(Umblättern zum zweiten Akt)",k:"w",silent:1},{t:"(Zuklappen)",k:"z",silent:1}]);
+   if(j==="w") await narr("Ich lege den Finger an die Seite. Hinter mir im Regal verschiebt sich ein Buch, leise, als mache dort jemand Platz. Ich klappe zu.");
+   else await narr("Ich klappe zu. Es kostet mich mehr, als ein Buch kosten sollte.");
+   S.zu=1; await narr("„Den nicht, Sir“, ruft Quiller von hinten. „Der ist bestellt. Ein Herr aus Frankreich holt ihn im Frühjahr.“");
+   await say(ME(),"Ich kaufe stattdessen nichts und gehe. Die Lupe behalte ich in der Faust, bis ich zu Hause bin.");
+   return rfEnde("Vierzehn Jahre. Ich habe seither jedes Buch über dieses Stück gelesen und das Stück selbst nie. Ich habe das für Vorsicht gehalten. Vielleicht war es das Vernünftigste, was ich je getan habe.","Erinnerung, London 1911: Ich hielt das gelbe Buch schon einmal in der Hand, bei Quiller in der Charing Cross Road, und habe es nach dem ersten Akt zugeklappt. Es war für „einen Herrn aus Frankreich“ bestellt."); }
+  else return; } }
+ACT.rf_hale={ "look:pult":()=>rfHalePult(), "use:pult":()=>rfHalePult(), "open:pult":()=>rfHalePult(), "use:pult:lupe":()=>rfHalePult(),
+ "look:tisch":()=>say(ME(),"Stapel, die Quiller „noch nicht sortiert“ nennt. Manche liegen dort länger, als ich lebe."), "look:regal":()=>say(ME(),"Theologie, Reisen, Theater, alles durcheinander. Quiller findet trotzdem jedes Buch, und zwar mit geschlossenen Augen."),
+ "look:leiter":()=>say(ME(),"Die Leiter. Ganz oben stehen die Bücher, die er nicht verkaufen will."), "use:leiter":()=>say(ME(),"Heute nicht. Das, weswegen ich hier bin, liegt auf dem Pult."),
+ "look:tuer":()=>say(ME(),"Regen auf der Scheibe, die Gaslaterne dahinter. Es ist die Sorte Abend, an der man in Buchläden bleibt."), "use:tuer":()=>say(ME(),"Noch nicht. Drei Bände liegen für mich auf dem Pult."), "open:tuer":()=>say(ME(),"Noch nicht. Drei Bände liegen für mich auf dem Pult.")};
+
+/* ---- Marchand: die Garderobe ---- */
+ROOMS.rf_marchand={bg:"rf_marchand",music:"paris",musvol:0.25,name:"Montmartre · Garderobe im „Grelot“, 1921",w:320,
+ walk:[[4,143],[316,143],[316,106],[52,104],[4,108]], scale:[104,0.86,144,1.1],
+ prep(){ mkActor("solange",{spr:"solange",x:206,y:108,face:"left",name:"Solange",col:"#9fd0a8"}); },
+ hot:[{id:"paravent",n:"Paravent",r:[6,20,50,100],walk:[58,110],face:"left"},{id:"spiegel",n:"Spiegel",r:[102,10,150,56],walk:[124,108],face:"back"},{id:"tisch",n:"Schminktisch",r:[92,58,160,96],walk:[130,108],face:"back"},
+  {id:"kostueme",n:"Kostüme",r:[170,28,238,96],walk:[180,110],face:"back"},{id:"buehne",n:"Zur Bühne",r:[272,8,320,104],walk:[284,110],face:"right"},{id:"solange",n:"Solange",actor:"solange"}],
+ enter:async()=>{ const S=rfS(); if(S.da) return; S.da=1; await narr("Das Grelot am Montmartre. In zehn Minuten singe ich zum ersten Mal vor Leuten, die dafür bezahlt haben, und meine Hände wissen es schon."); await narr("Solange Vernet hat hier gesungen, als die Lampen noch mit Gas brannten. Heute Abend ist sie nur gekommen, um mir zuzusehen."); }};
+async function rfSolange(){ const S=rfS();
+ if(!S.sol){ S.sol=1; await say("solange","„Du zitterst, Kleine. Gut. Wer nicht zittert, langweilt.“"); }
+ for(;;){ const o=[]; if(!S.lied) o.push({t:"Ich weiß das Lied nicht mehr.",k:"lied"}); if(S.spiegel&&!S.summ) o.push({t:"Da draußen summt einer. Vor dem Klavier.",k:"summ"}); if(S.lied&&S.spiegel&&!S.flakon) o.push({t:"Und wenn sie mich nicht mögen?",k:"fl"}); o.push({t:"Ich bin gleich so weit.",k:"x",keep:1});
+  const k=await choose(o);
+  if(k==="lied"){ S.lied=1; await say("solange","„Natürlich nicht. Das Lied weiß dich. Sieh in den Spiegel, bis dort jemand sitzt, der es singen kann, und dann geh hinaus, bevor sie wieder verschwindet.“"); }
+  else if(k==="summ"){ S.summ=1; await say("solange","Sie hört hin, und zum ersten Mal an diesem Abend lächelt sie nicht. „Der saß bei meinem ersten Abend auch da. Neunte Reihe. Er klatscht nie. Sing nicht für ihn.“"); }
+  else if(k==="fl"){ S.flakon=1; holdPose&&holdPose("solange","flakon"); if(!ST.inv.includes("riechsalz")) addItem("riechsalz"); await say("solange","„Dann fällst du um.“ Sie drückt mir ein Kristallfläschchen in die Hand. „Riechsalz. Nicht für dich. Für den Herrn, der dir aufhilft. Danach gehört dir der Saal.“"); await say("solange","„Ich trage es seit dreißig Jahren und habe es nie gebraucht. Darum geht es. Man muss wissen, dass man umfallen dürfte.“"); holdPose&&holdPose("solange",null); }
+  else return; } }
+async function rfBuehne(){ const S=rfS(); if(!S.flakon) return say(ME(),S.spiegel?"Noch nicht. Solange sieht mich an, als hätte sie mir noch etwas zu sagen.":"So nicht. Ich habe mich noch nicht einmal angesehen.");
+ await narr("Ich gehe durch die Tür. Das Licht ist rot, dann weiß, dann sehe ich nichts mehr außer dem Rand der Bühne. Ich singe. In der neunten Reihe sitzt jemand, der nicht klatscht.");
+ return rfEnde("Solange ist im Winter darauf gestorben. Ich habe seither in jedem Club von Paris gesungen und das Fläschchen nie geöffnet. Den Mann in der neunten Reihe habe ich für Lampenfieber gehalten. Bis jetzt.","Erinnerung, Paris 1921: Bei meinem ersten Auftritt im Grelot summte im Saal jemand das Lied, bevor das Klavier es spielte. Solange kannte ihn von ihrem eigenen ersten Abend: neunte Reihe, er klatscht nie."); }
+ACT.rf_marchand={ "talk:solange":()=>rfSolange(), "look:solange":()=>say(ME(),"Solange Vernet. Sechzig Jahre, dreißig davon auf dieser Bühne, und immer noch die geradeste Haltung im Haus."),
+ "look:spiegel":async()=>{ const S=rfS(); S.spiegel=1; await say(ME(),"Im Spiegel sitzt ein Mädchen aus Lyon mit zu viel Puder. Ich sehe hin, bis sie aufhört zu blinzeln. Dann ist es eine Sängerin."); await narr("Hinter mir im Glas steht die Tür zur Bühne offen. Im Saal summt jemand. Vier Töne, ehe der Pianist sie angeschlagen hat."); },
+ "use:spiegel":()=>ACT.rf_marchand["look:spiegel"](),
+ "look:tisch":()=>say(ME(),"Puder, Rouge, ein Kamm mit drei Zähnen. Und mein Notenblatt, das ich nicht brauche und trotzdem festhalte."), "use:tisch":()=>say(ME(),"Ich rücke alles gerade. Es hilft nicht, aber es sind zehn Sekunden."), "take:tisch":()=>say(ME(),"Das Notenblatt bleibt hier. Wenn ich es mitnehme, sehe ich hinein."),
+ "look:kostueme":()=>say(ME(),"Federn, Pailletten, ein Kleid, das dreimal umgenäht wurde. Nichts davon gehört mir. Noch nicht."), "look:paravent":()=>say(ME(),"Der Paravent. Dahinter habe ich mich vor einer Stunde umgezogen und dabei das Vaterunser rückwärts versucht."),
+ "look:buehne":()=>say(ME(),"Rotes Licht, der schwere Vorhang. Dahinter Stimmen, Gläser, ein Klavier, das sich einspielt."), "use:buehne":()=>rfBuehne(), "open:buehne":()=>rfBuehne()};
+
+/* ---- Morrow: die Straße nach Poperinge ---- */
+ROOMS.rf_morrow={bg:"rf_morrow",music:"keller",musvol:0.2,name:"Flandern · Straße nach Poperinge, 1917",w:320,
+ walk:[[4,143],[316,143],[316,108],[4,108]], scale:[108,0.8,144,1.05],
+ hot:[{id:"ruine",n:"Gehöft",r:[0,10,52,92],walk:[40,112],face:"left"},{id:"brunnen",n:"Brunnen",r:[54,68,78,92],walk:[66,110],face:"back"},{id:"horizont",n:"Horizont",r:[120,58,200,80],walk:[160,110],face:"back"},
+  {id:"motor",n:"Motor",r:[214,50,248,82],walk:[212,112],face:"right"},{id:"laterne",n:"Sturmlaterne",r:[248,54,260,72],walk:[240,112],face:"right"},{id:"plane",n:"Ladefläche",r:[266,42,320,98],walk:[292,110],face:"back"}],
+ enter:async()=>{ const S=rfS(); if(S.da) return; S.da=1; await narr("Irgendwo zwischen der Linie und Poperinge. Der Wagen ist mitten im Regen stehen geblieben, und hinten liegen vier Mann, die nicht warten können."); await say(ME(),"Dreiundzwanzig Jahre alt und ein Motor, der nicht will. Na komm. Na komm schon."); }};
+async function rfMotor(mit){ const S=rfS();
+ if(S.laeuft) return rfFahren();
+ if(!S.gesehen){ S.gesehen=1; await say(ME(),"Haube auf. Der Verteiler ist nass, und auf den Kontakten sitzt Grünspan, dick wie Moos. Kein Funke kommt da durch. Ich brauche etwas Scharfes."); if(!mit) return; }
+ if(!mit) return say(ME(),"Mit den Fingern geht das nicht ab. Ich hab doch ein Messer in der Tasche.");
+ S.laeuft=1; await narr("Ich schabe die Kontakte blank, einen nach dem anderen, im Licht der Laterne. Beim letzten rutsche ich ab, und die Spitze der Klinge bricht. Der Dorn hält."); sfx("ok");
+ await say(ME(),"So. Trocken, blank, fest. Jetzt noch einmal die Kurbel, und dann nichts wie weg hier."); }
+async function rfFahren(){ const S=rfS(); if(!S.hinten){ return say(ME(),"Erst seh ich nach den Jungs hinten. Wenn ich losfahre, halte ich nicht mehr an."); }
+ const k=await choose([{t:"(Ankurbeln und fahren)",k:"ja",silent:1},{t:"(Noch einen Augenblick)",k:"nein",silent:1}]); if(k!=="ja") return;
+ await narr("Der Motor hustet und kommt. Ich fahre ohne Licht, dreißig Kilometer, und die ganze Strecke über summt hinter mir der Junge. Irgendwann merke ich, dass ich mitsumme.");
+ return rfEnde("Drei von den vieren haben es geschafft. Der Junge nicht. Ich dachte immer, ich hätte das Lied aus dem Krieg mitgebracht. Hab ich auch. Nur war es schon vor mir dort.","Erinnerung, Flandern 1917: Ein Verwundeter mit verbundenen Augen summte auf der Fahrt nach Poperinge vier Töne. Er hatte sie im Lazarett von einem Franzosen gehört, der nicht mehr aufwachte. Seitdem ist die Spitze meines Messers ab."); }
+ACT.rf_morrow={ "look:motor":()=>rfMotor(false), "open:motor":()=>rfMotor(false), "use:motor":()=>rfMotor(false), "use:motor:messer":()=>rfMotor(true), "push:motor":()=>rfMotor(false),
+ "look:plane":async()=>{ const S=rfS(); S.hinten=1; await narr("Ich schlage die Plane zurück. Drei sind still und atmen. Der vierte, ein Junge aus Leeds mit verbundenen Augen, summt. Vier Töne, immer wieder."); await say(ME(),"„Was singst du da, Kamerad?“ Er sagt, er habe es im Lazarett gehört, von einem Franzosen im Nachbarbett. Der sei nicht mehr aufgewacht. Das Lied schon."); },
+ "open:plane":()=>ACT.rf_morrow["look:plane"](), "use:plane":()=>ACT.rf_morrow["look:plane"](),
+ "look:laterne":()=>say(ME(),"Die Sturmlaterne. Das einzige warme Licht bis zum Horizont, und ich bin nicht sicher, ob das gut ist."), "take:laterne":()=>say(ME(),"Die bleibt am Spiegel. Ich brauch beide Hände."),
+ "look:horizont":()=>say(ME(),"Da hinten flackert es. Kein Gewitter. Ich zähle nicht mehr mit, wie lange es bis zum Donner dauert."),
+ "look:brunnen":()=>say(ME(),"Ein Brunnen. Der Eimer fehlt, das Seil hängt noch. Ich schau nicht hinein."), "use:brunnen":()=>say(ME(),"Wasser brauch ich keins. Davon fällt genug vom Himmel."),
+ "look:ruine":()=>say(ME(),"Ein Gehöft. Jemand hat hier Kühe gemolken und Kinder ins Bett gebracht. Jetzt steht noch der Schornstein.")};
+
+/* ---- Albers: die Nachtwache ---- */
+ROOMS.rf_albers={bg:"rf_albers",music:"winter",musvol:0.08,name:"Charenton · Saal 4, Nachtwache 1923",w:320,
+ walk:[[4,143],[316,143],[316,102],[4,102]], scale:[102,0.82,144,1.08],
+ hot:[{id:"tuer",n:"Tür zum Gang",r:[4,24,36,98],walk:[24,106],face:"left"},{id:"fenster",n:"Fenster",r:[88,4,122,56],walk:[104,104],face:"back"},{id:"bett1",n:"Bett eins",r:[54,62,106,96],walk:[80,104],face:"back"},
+  {id:"bett2",n:"Bett zwei",r:[134,62,186,96],walk:[160,104],face:"back"},{id:"bett3",n:"Bett drei",r:[210,62,264,96],walk:[236,104],face:"back"},{id:"pult",n:"Nachtpult",r:[268,56,316,98],walk:[272,108],face:"right"}],
+ enter:async()=>{ const S=rfS(); if(S.da) return; S.da=1; await narr("Charenton, Saal vier. Ich bin für ein halbes Jahr hier, als Gast, um zu lernen, wie die Franzosen es machen. Heute Nacht habe ich zum ersten Mal die Wache allein."); await say(ME(),"Drei Betten. Puls, Atmung, Eintrag ins Nachtbuch. Das ist alles, Margarethe. Das hast du hundertmal gemacht."); }};
+async function rfBett(n,mit){ const S=rfS(); S.b=S.b||{};
+ if(!mit&&!S.b[n]) await say(ME(),["","Madame Thibault, einundsechzig. Sie schläft mit offenem Mund.","Ein junger Mann, in der Akte ohne Namen. Er schläft wie jemand, der es gelernt hat.","Bett drei. In der Akte steht kein Name mehr, nur eine Zeile: „seit 1896“."][n]+" Ich sollte sie abhören, wie es im Nachtbuch verlangt wird.".replace("sie",n===1?"sie":"ihn"));
+ if(!mit) return;
+ S.b[n]=1;
+ if(n===1) return say(ME(),"Herz regelmäßig, etwas schnell. Sie träumt. Die Lunge rasselt ein wenig, das tut sie seit Jahren.");
+ if(n===2) return say(ME(),"Herz ruhig, Lunge frei. Ein gesunder Körper. Was ihm fehlt, hört man mit diesem Gerät nicht.");
+ await say(ME(),"Ich setze das Stethoskop auf. Ich höre kein Herz."); await narr("Ich höre einen Saal. Stühlerücken, Husten, ein Orchester, das stimmt. Dann die Stille, in der ein Dirigent den Stab hebt. Sie dauert an, solange ich zuhöre.");
+ await say(ME(),"Ich nehme das Stethoskop ab. Er atmet. Ich taste nach dem Puls, und der Puls ist da, siebzig, ganz gewöhnlich."); S.saal=1; }
+async function rfNachtbuch(){ const S=rfS(), b=S.b||{}; if(!(b[1]&&b[2]&&b[3])) return say(ME(),"Das Nachtbuch. Erst die Runde, dann der Eintrag. Es fehlt noch mindestens ein Bett.");
+ await say(ME(),"Bett eins: unauffällig. Bett zwei: unauffällig. Bett drei. Die Feder wartet.");
+ const k=await choose([{t:"(Eintragen, was ich gehört habe)",k:"wahr",silent:1},{t:"(Eintragen: ohne Befund)",k:"ob",silent:1}]);
+ if(k==="wahr") await narr("Ich schreibe es hin, so nüchtern ich kann: „Auskultation ergibt Geräusche, die keinem Organ zuzuordnen sind.“ Am Morgen fehlt die Seite. Jemand hat sie mit dem Lineal herausgetrennt.");
+ else await narr("Ich schreibe: „ohne Befund“. Es ist die erste Lüge, die ich je in eine Krankenakte geschrieben habe, und sie sieht aus wie jede andere Zeile.");
+ return rfEnde(k==="wahr"?"Die Seite hat gefehlt, und niemand hat mich je danach gefragt. Ich habe mir gesagt, es sei ein Defekt am Schlauch gewesen. Das Stethoskop habe ich trotzdem behalten. Es ist dasselbe.":"Ohne Befund. Ich habe mir gesagt, es sei ein Defekt am Schlauch gewesen. Das Stethoskop habe ich trotzdem behalten. Es ist dasselbe, und es hat seither nur Herzen gehört.","Erinnerung, Charenton 1923: Bei einem Patienten, der „seit 1896“ dort liegt, hörte ich mit dem Stethoskop kein Herz, sondern einen Theatersaal vor dem Einsatz."); }
+ACT.rf_albers={ "look:pult":()=>rfNachtbuch(), "use:pult":()=>rfNachtbuch(), "open:pult":()=>rfNachtbuch(),
+ "look:fenster":()=>say(ME(),"Gitter, dahinter der Mond über dem Park. Von hier aus sieht es aus wie ein Sanatorium. Von innen ist es keines."),
+ "look:tuer":()=>say(ME(),"Die Tür zum Gang, mit der kleinen Klappe. Der Pfleger kommt um vier. Bis dahin bin ich die Einzige hier, die wach ist."), "use:tuer":()=>say(ME(),"Ich habe Wache. Ich gehe nicht, bevor die Runde gemacht und eingetragen ist."), "open:tuer":()=>say(ME(),"Ich habe Wache. Ich gehe nicht, bevor die Runde gemacht und eingetragen ist.")};
+[1,2,3].forEach(n=>{ const A=ACT.rf_albers; A["look:bett"+n]=()=>rfBett(n,false); A["use:bett"+n]=()=>rfBett(n,true); A["use:bett"+n+":stethoskop"]=()=>rfBett(n,true); A["talk:bett"+n]=()=>say(ME(),"Ich flüstere den Namen aus der Akte. Niemand wacht auf. Das ist um diese Zeit auch besser so."); });
+
+/* ---- Ashby: das Atelier ---- */
+ROOMS.rf_ashby={bg:"rf_ashby",music:"london",musvol:0.15,name:"Chelsea · Atelier unter dem Dach, 1924",w:320,
+ walk:[[60,143],[316,143],[316,106],[62,106]], scale:[106,0.84,144,1.08],
+ hot:[{id:"bett",n:"Bett",r:[0,60,58,104],walk:[66,112],face:"left"},{id:"bild1",n:"Linke Leinwand",r:[100,40,130,98],walk:[116,108],face:"back"},{id:"bild2",n:"Mittlere Leinwand",r:[140,40,170,98],walk:[156,108],face:"back"},
+  {id:"bild3",n:"Rechte Leinwand",r:[178,40,208,98],walk:[194,108],face:"back"},{id:"fenster",n:"Dachfenster",r:[186,2,300,38],walk:[240,108],face:"back"},{id:"tisch",n:"Farbentisch",r:[228,68,292,100],walk:[258,110],face:"back"},{id:"ofen",n:"Ofen",r:[294,50,318,102],walk:[300,112],face:"right"}],
+ enter:async()=>{ const S=rfS(); if(S.da) return; S.da=1; await narr("Chelsea, unter dem Dach. Es wird hell, und ich habe nicht geschlafen. Auf den Staffeleien stehen drei Bilder. An zwei davon erinnere ich mich."); }};
+async function rfBild(n,mit){ const S=rfS(); S.b=S.b||{};
+ if(n<3){ S.b[n]=1; return say(ME(),n===1?"Die Themse bei Battersea. Ich habe sie grau gemalt, und ich weiß nicht mehr, warum mir das einmal gereicht hat.":"Ein Porträt, Auftragsarbeit. Die Augen stimmen nicht. Ich habe sie gemalt, als sähe die Dame an mir vorbei auf etwas, das hinter mir steht."); }
+ if(S.fertig) return say(ME(),"Ich sehe nicht mehr hin. Ich habe es ja jetzt im Buch, in Grau.");
+ if(!S.b[3]){ S.b[3]=1; await say(ME(),"Das dritte habe ich heute Nacht gemalt, und ich erinnere mich nicht daran. Türme. Ein See. Und am Himmel eine Farbe, die ich nicht gemischt habe."); if(!mit) return say(ME(),"Ich sollte auf dem Tisch nachsehen, woraus ich das gemacht habe."); }
+ if(!S.tuben) return say(ME(),"Ich sollte auf dem Tisch nachsehen, woraus ich das gemacht habe.");
+ if(!mit){ const k=await choose([{t:"(Die Leinwand zerschneiden)",k:"z",silent:1},{t:"(Sie zur Wand drehen)",k:"w",silent:1},{t:"(Noch nicht)",k:"x",silent:1}]); if(k==="x") return; S.tat=k;
+  if(k==="z") await narr("Ich nehme das Palettmesser und setze an. Die Leinwand gibt nicht nach. Ich drücke fester, und meine Hand gleitet ab, als wäre da Glas."); else await narr("Ich drehe die Staffelei zur Wand. Es ist, als drehte ich jemandem den Rücken zu, der gerade etwas sagen wollte.");
+  return say(ME(),"So werde ich es nicht los. Aber vielleicht kann ich es kleiner machen. Kohle, Papier. Mein Skizzenbuch."); }
+ if(!S.tat) return say(ME(),"Erst muss ich etwas mit dem Ding selbst tun. Ansehen allein halte ich nicht aus.");
+ S.fertig=1; await narr("Ich zeichne es ab, Strich für Strich, in Kohle. Die Türme, den See, das Ufer. In Grau ist es nur ein Bild. Für die Farbe am Himmel lasse ich das Papier weiß.");
+ return rfEnde("Seit jenem Morgen zeichne ich erst und sehe dann hin. Das Buch ist beinahe voll, und die weißen Stellen werden nicht weniger.","Erinnerung, Chelsea 1924: Ich habe in einer Nacht Türme an einem See gemalt und erinnere mich nicht daran. Die Farbe am Himmel gab es in keiner meiner Tuben. Seitdem zeichne ich ab, was ich nicht ansehen kann."); }
+ACT.rf_ashby={ "look:tisch":async()=>{ const S=rfS(); if(!(S.b&&S.b[3])) return say(ME(),"Tuben, Gläser, Lappen. Ich habe die ganze Nacht gearbeitet, so viel sehe ich."); S.tuben=1; await say(ME(),"Kadmium, Neapelgelb, Ocker, Indischgelb. Ich halte jede Tube neben die Leinwand. Keine ist es."); await say(ME(),"Die Farbe auf dem Bild gibt es auf meinem Tisch nicht. Und an meinen Händen ist sie auch nicht."); },
+ "use:tisch":()=>ACT.rf_ashby["look:tisch"](),
+ "look:fenster":()=>say(ME(),"Die Dächer von Chelsea, und dahinter wird es hell. Ein ganz gewöhnliches Grau. Ich bin dankbar dafür."),
+ "look:ofen":()=>say(ME(),"Der Ofen ist kalt. Ich habe vergessen nachzulegen. Ich habe offenbar eine Menge vergessen."), "use:ofen":()=>say(ME(),"Leinwand brennt schlecht, und ich habe das Gefühl, diese brennt gar nicht."),
+ "look:bett":()=>say(ME(),"Unberührt. Ich weiß, wo ich die Nacht verbracht habe. Ich weiß nur nicht, wer dabei gemalt hat."), "use:bett":()=>say(ME(),"Wenn ich mich jetzt hinlege, träume ich davon. Erst muss es aus meinem Kopf aufs Papier.")};
+[1,2,3].forEach(n=>{ const A=ACT.rf_ashby; A["look:bild"+n]=()=>rfBild(n,false); A["use:bild"+n]=()=>rfBild(n,false); A["use:bild"+n+":skizzenbuch"]=()=>rfBild(n,true); A["take:bild"+n]=()=>say(ME(),"Die bleiben auf den Staffeleien. Nass sind sie auch noch."); });
+
+/* ---- In der Erinnerung: der eigene Gegenstand bietet an, was hier damit zu tun ist ---- */
+async function rfMenu(){ const S=rfS(), c=ST.char, o=[]; ST._ticked=1;
+ if(c==="hale") o.push({t:"(Die Bände auf dem Lesepult prüfen)",k:"pult",silent:1});
+ if(c==="morrow"&&!S.laeuft) o.push({t:S.gesehen?"(Die Kontakte am Motor blank schaben)":"(Am Motor ansetzen)",k:"motor",silent:1});
+ if(c==="albers") [1,2,3].forEach(n=>{ if(!(S.b&&S.b[n])) o.push({t:"(Bett "+["","eins","zwei","drei"][n]+" abhören)",k:"b"+n,silent:1}); });
+ if(c==="ashby"&&!S.fertig) o.push({t:"(Die rechte Leinwand abzeichnen)",k:"bild",silent:1});
+ o.push({t:"(Wegstecken)",k:"x",silent:1}); const k=await choose(o); if(k==="x") return;
+ const geh=async id=>{ const h=ROOMS[ST.room].hot.find(h=>h.id===id); if(h&&h.walk){ await walkTo(h.walk[0],h.walk[1]); setFace("me",h.face||"back"); } };
+ if(k==="pult"){ await geh("pult"); return rfHalePult(); } if(k==="motor"){ await geh("motor"); return rfMotor(true); }
+ if(k==="bild"){ await geh("bild3"); return rfBild(3,true); } const n=+k.slice(1); await geh("bett"+n); return rfBett(n,true); }
+/* ---- Einstieg: über das Menü des eigenen Gegenstands ---- */
+Object.entries(SIG).forEach(([c,S])=>{ const alt=ACT.all["use:"+S.it];
+ ACT.all["use:"+S.it]=ACT.all["open:"+S.it]=async function(){ if(INRF()) return rfMenu(); if(ST.char===c&&rfKann()){ ST._ticked=1; const k=await choose([{t:"(Mich erinnern, seit wann ich es habe)",k:"r",silent:1},{t:"(Etwas damit tun)",k:"m",silent:1},{t:"(Wegstecken)",k:"x",silent:1}]); if(k==="r") return rfStart(); if(k==="x") return; } return alt.apply(this,arguments); }; });
+HD_LIST.push("solange"); ["rf_hale","rf_marchand","rf_morrow","rf_albers","rf_ashby"].forEach(n=>img(n));
+HINTS.push({id:"rueckblende",t:"Eine Erinnerung",a:()=>!!(ST&&SIG[ST.char]&&ST.inv.includes(SIG[ST.char].it)&&!ST.flags.rf),h:["Dein eigener Gegenstand hat eine Geschichte. Sie kostet keine Zeit und lässt sich fast überall ansehen.","Benutze den Gegenstand im Inventar und wähle „Mich erinnern, seit wann ich es habe“.","Die Erinnerung ist eine kurze eigene Szene. Am Ende gibt es Stabilität zurück und einen Bonuswürfel."]},
+ {id:"rfdrin",t:"In der Erinnerung",a:()=>INRF(),h:["Sieh dich um. Die Szene endet von selbst, wenn das Wichtige getan ist.","Dein eigener Gegenstand wird gebraucht: im Inventar benutzen, dann bietet er an, was hier damit zu tun ist.","Hale: am Lesepult alle drei Bände ansehen, den gelben aufschlagen. Marchand: Solange ansprechen, in den Spiegel sehen, wieder Solange, dann zur Bühne. Morrow: Motor ansehen, Messer benutzen (Kontakte schaben), Ladefläche ansehen, Motor benutzen. Albers: mit dem Stethoskop alle drei Betten abhören, dann das Nachtpult. Ashby: alle drei Leinwände und den Farbentisch ansehen, die rechte Leinwand benutzen, dann das Skizzenbuch benutzen (abzeichnen)."]});
+["hale","marchand","morrow","albers","ashby"].forEach(c=>NEU.unshift(["Rückblende: "+CHARS[c].n,"Startet gleich in der Erinnerung von "+CHARS[c].n+". Im Spiel: eigenen Gegenstand benutzen, „Mich erinnern“. Lösung steht in der Laterne",async()=>{ const alt=NEU_CH; NEU_CH=c; await neuBase(0); NEU_CH=alt; ST.lb=1; const R=ROOMS.club, e=R.enter; R.enter=null; await neuGo("club",[200,120],"front"); R.enter=e; await rfStart(); }]));
 
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);

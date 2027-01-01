@@ -254,3 +254,9 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 1.1.2027, 07:10 – Paris: Abfahrt mit Rückfrage (Max 06:14: Hinweis „du könntest etwas verpassen“)
 - Vorher beendete parisEnde() Paris ohne Rückfrage, sobald Tresor offen und Février gesprochen war. Jetzt Wrapper: Rückfrage (bleiben oder fahren), ST.flags.parisFrei, Abfahrt später über Stadtplan-Ort „_villa“ oder Taxi am Gare. Hinweis „parisfrei“, Testfeld „Paris: Abfahrt zur Villa mit Rückfrage“.
 - Mit der Maus geprüft: Rückfrage im Keller, Bleiben, Stadtplan-Ort, Taxi, Abfahrt bis zur Auffahrt. Ungeprüft: der Weg über das Öffnen des Tresors nach dem Gespräch.
+
+1.1.2027, 07:55 – Rückblenden je Spielfigur (live)
+- Einstieg: eigenen Gegenstand benutzen, „Mich erinnern, seit wann ich es habe“ (rfKann: nicht in der Aufführung, nicht in Träumen, 1922, Carcosa, Katakomben). rfStart merkt Raum, Ort, Zeit, Inventar; rfEnde stellt alles wieder her, +3 Stabilität, Erkenntnis rueckblende, Bonuswürfel. tick ruht in rf_-Räumen, die Uhr zeigt Ort und Jahr.
+- Räume rf_hale (Antiquariat 1911), rf_marchand (Garderobe 1921, Figur solange mit Pose flakon, hd_solange), rf_morrow (Flandern 1917), rf_albers (Charenton 1923), rf_ashby (Atelier 1924). In der Szene öffnet der Gegenstand rfMenu mit dem, was dort zu tun ist.
+- Canva: Räume MAHfXSHql7c, MAHfXbL7Pr8, MAHfXbUxReM, MAHfXbzyXKM, MAHfXergNL0; Solange MAHfXbQrJ-w, Kopf MAHfXbpZchE.
+- Mit der Maus durchgespielt: alle fünf über das Testfeld, Einstieg aus Soho mit Hale. Ungeprüft: Rückkehr in Räume mit eigener Uhr (Villa), Speichern mitten in der Erinnerung, Ton. Die Figuren sehen in der Erinnerung aus wie 1925 (keine jüngeren Figurenblätter).

@@ -176,6 +176,13 @@ p('Zwei Orte auf dem Londoner Stadtplan, die keine Zeit kosten. Soho ist nur tag
 steps(['<b>Soho, Maskenwerkstatt Finch.</b> Die Gehilfin fragen: „Was sind das für weiße Masken?“, dann „Nach welchem Gesicht sind sie gemacht?“. Danach die <b>Gipsabgüsse</b> auf dem Bord ansehen und am mittleren drei Dinge anklicken: das <b>Gesicht</b>, den <b>Anhänger</b>, das <b>Stroh</b> der Kiste. Ertrag: Erkenntnis, Eintrag in der Mappe, ein Bonuswürfel.',
  'Die Gehilfin noch einmal ansprechen: „Neunundneunzig. Stimmt die Zahl?“ Sie gibt den <b>Durchschlag des Frachtbriefs</b>. Wer ihn später auf dem Schiff Finch im Laderaum gibt, bekommt einen weiteren Bonuswürfel.',
  '<b>Embankment bei Nacht.</b> Den Kaffeemann fragen: „Eine ruhige Nacht?“ und „Wo genau steht er?“. Dann die <b>Brüstung</b> ansehen und im Spiegelbild die <b>zwei Monde</b>, die <b>Türme</b> und die <b>Gestalt links</b> anklicken. Im <b>Hut</b> rechts steckt eine Fahrkarte. Ertrag: Erkenntnis, Eintrag, ein Bonuswürfel, und ein Nachsatz bei der Abfahrt in Waterloo.'])
+h2('Optional: Die Erinnerung jeder Figur')
+p('Jede Figur kann sich einmal daran erinnern, woher ihr eigener Gegenstand stammt: den Gegenstand im Inventar benutzen und „Mich erinnern, seit wann ich es habe“ wählen. Das geht fast überall, kostet keine Zeit und führt in eine kurze eigene Szene. Am Ende gibt es drei Punkte Stabilität zurück, eine Erkenntnis und einen Bonuswürfel. In der Szene bietet der Gegenstand beim Benutzen an, was dort mit ihm zu tun ist.')
+steps(['<b>Hale, Antiquariat 1911:</b> am Lesepult alle drei Bände ansehen, dann den gelben aufschlagen.',
+ '<b>Marchand, Garderobe 1921:</b> Solange ansprechen (das Lied), in den Spiegel sehen, Solange noch einmal ansprechen (sie gibt das Fläschchen), dann zur Bühne.',
+ '<b>Morrow, Flandern 1917:</b> Motor ansehen, Messer benutzen und die Kontakte schaben, Ladefläche ansehen, Motor benutzen und fahren.',
+ '<b>Albers, Charenton 1923:</b> mit dem Stethoskop alle drei Betten abhören, dann am Nachtpult eintragen.',
+ '<b>Ashby, Atelier 1924:</b> alle drei Leinwände und den Farbentisch ansehen, die rechte Leinwand benutzen (zerschneiden oder wegdrehen), dann das Skizzenbuch benutzen und abzeichnen.'])
 h2('Paris: Wann es zur Villa geht')
 p('Paris hat keine Uhr. Sobald man mit Février gesprochen und die Einladung aus dem Tresor hat, fragt die Figur, ob es schon nach Saint-Cloud gehen soll. Wer „Noch in Paris bleiben“ wählt, kann alle Orte in Ruhe besuchen und fährt später selbst ab: auf dem Stadtplan über „Zur Villa fahren“ oder mit einem Taxi am Gare Montparnasse. Danach gibt es kein Zurück nach Paris.')
 h2('Optional: Der Gepäckabschnitt Nr. 99 (London, Paris, Villa)')
