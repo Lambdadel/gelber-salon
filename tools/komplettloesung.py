@@ -395,6 +395,30 @@ table([['Nr.','Titel','So erreicht man es'],
  ['✦','Der dritte Akt','Carcosa: Hélène erkennen, den König im Wortduell schlagen und mit dem Fährmann heimfahren.']],[12*mm,38*mm,115*mm])
 n('Der Nachspann hängt davon ab, wie man flieht (Tunnel: Colette wartet am Pont de Sèvres, wenn sie dir vertraut und du die Bombe nicht entschärft hast; Wagen: Adler), ob Oberles Film verbrannt ist und was mit der Bombe geschah.')
 
+h1('Neue Orte seit dem 1. Januar')
+p('Alles in diesem Abschnitt ist freiwillig und führt in keine Sackgasse. Vor jedem Punkt ohne Rückkehr fragt das Spiel nach. Für jeden Ort liegen außerdem drei Hinweis-Briefe hinter der Laterne (siehe Anhang).')
+h2('Überfahrt: das übrige Schiff')
+bullets(['Im Rauchsalon führt der <b>Gang zu den Kabinen</b> weiter: hinauf zum Funkraum, hinunter zur Maschine.',
+ '<b>Funkraum:</b> Mit dem Funker reden, nach dem Störer fragen und es selbst versuchen. Kladde und Kalender ansehen. Grob auf <b>1900</b>, fein auf <b>25</b> stellen: Der Funker schreibt den Funkspruch mit.',
+ '<b>Maschinenraum:</b> Mit dem Maschinisten reden und Hilfe anbieten. Am Fahrstand die drei Zeiger ins Grüne bringen: <b>links, links, Mitte</b>. Danach ist das Schott nach achtern frei.',
+ '<b>Achterer Frachtraum:</b> Die fünfte Kiste zweimal ansehen. Das Zahlenschloss öffnet mit der Zahl, bei der Finch immer abbricht: <b>100</b>. Darin liegt ein Frachtzettel.',
+ '<b>Traum vom Kessel:</b> Im Rauchsalon die <b>Polsterbank benutzen</b> und die Augen schließen. Im Kesselraum die <b>Putzwolle</b> vom Kohlenhaufen nehmen und mit dem <b>Maschinentelegrafen</b> benutzen (STOP). Dann den <b>Ventilschlüssel</b> vom Haken links nehmen und mit dem <b>Schott</b> rechts benutzen. Dem Heizer ausweichen; die Putzwolle hält ihn einmal auf. Wer mit ihm redet und in die Glut sieht, verliert Stabilität, bekommt aber einen Bonuswürfel und einen Wink für das Schloss im Frachtraum.',
+ 'Sobald Finch beruhigt ist, endet die Überfahrt. Das Spiel fragt vorher nach und nennt, was noch offen ist.'])
+h2('Saint-Malo (zwischen Kervys und Nachtzug)')
+bullets(['<b>Quai:</b> Mit dem Zöllner Caradec reden. Links liegt das Hafenamt, rechts die Reederei, ganz rechts das Tor zum Zug.',
+ '<b>Hafenamt, Seekarte:</b> Feuer wählen und die Peilung setzen: <b>Moines 120°, Arche 235°, Kervys 355°</b>. Ergebnis ist das Blatt mit der Peilung.',
+ '<b>Reederei, Kartei:</b> Der Kette folgen: Lade <b>1925</b>, dann <b>1922</b>, dann <b>1895</b>. Danach nach dem Dampfer <b>Aldebaran</b> fragen: Es gibt den Ladeschein.',
+ 'Den <b>Ladeschein</b> dem Zöllner geben: Er öffnet das Strandgut und gibt die Zollplombe heraus.',
+ 'Das <b>Tor</b> fragt nach, bevor der Zug fährt.'])
+h2('Paris: Opéra und Père Lachaise')
+bullets(['Beide Orte stehen auf dem Stadtplan und kosten keine Zeit.',
+ '<b>Opéra:</b> Den Feuerwehrmann Mercier ansprechen und hinuntersteigen. Am Pfeiler die fünf Ringe in der Folge des Wiegenlieds anschlagen; rechts unten lässt es sich vorspielen. Von links gezählt: <b>4, 3, 2, 4, 5, 4, 3, 2, 1</b>. Fund: die Stimmgabel mit „H. V.“.',
+ '<b>Père Lachaise:</b> Den Wärter Lantier nach dem Grab der Truppe fragen und um eine Abreibung bitten. Jede der neun Platten zweimal anklicken; wichtig ist die neunte unten rechts. Fund: die Abreibung.'])
+h2('London: Sphinx Theatre in Lambeth')
+bullets(['Nur bei Tag, kostet keine Zeit. Mrs. Hobbs nach den Franzosen und der Probe fragen, dann um das Licht bitten.',
+ 'Der Lichtstand steht im Regiebuch auf dem Tisch: <b>Weiß aus, Gelb ganz, Blau halb, Rot aus</b>. Fund: Probenfoto und gelbes Glas.'])
+h2('Villa: die Rede nach dem Diner')
+p('Beim Erkunden nach dem Diner bleibt die Uhr kurz vor halb elf stehen. Vautrins Rede beginnt erst, wenn man sich im Salon <b>aufs Sofa setzt</b> und sitzen bleibt. Vorher lässt sich jedes Zimmer in Ruhe ansehen.')
 import json as _j
 _H=_j.load(open(os.path.join(ROOT,'tools/hinweise.json'),encoding='utf-8'))
 h1('Anhang: Bonuswürfel')
@@ -418,7 +442,7 @@ p('Dieselben Hinweise, die im Spiel hinter der Laterne liegen – pro Situation 
 for _h in _H:
     if _h['id']=='allg': continue
     table([['Wink','Hinweis','Lösung'],[_h['h'][0],_h['h'][1],_h['h'][2]]],[50*mm,55*mm,60*mm]) if False else None
-    _x=(_h['h']+[_h['h'][-1]]*3)[:3]; p('<b>'+_h['t']+'</b> – <i>Wink:</i> '+_x[0]+' · <i>Hinweis:</i> '+_x[1]+' · <i>Lösung:</i> '+_x[2])
+    _x=[str(q or '') for q in (_h['h']+[_h['h'][-1]]*3)[:3]]; p('<b>'+str(_h.get('t') or _h['id'])+'</b> – <i>Wink:</i> '+_x[0]+' · <i>Hinweis:</i> '+_x[1]+' · <i>Lösung:</i> '+_x[2])
 out=os.path.join(ROOT,'adventure/Komplettloesung.pdf')
 def deco(c,d):
     c.saveState(); c.setFont('Crimson',8.5); c.setFillColor(GOLD); c.drawString(18*mm,10*mm,'Der Gelbe Salon · Komplettlösung'); c.drawRightString(192*mm,10*mm,str(d.page)); c.restoreState()
