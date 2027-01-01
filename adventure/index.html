@@ -6805,7 +6805,7 @@ stufe2=async function(){ const inS=ST.room==="vtheater", uhr=clockTxt();
 stufe3=async function(){ const inS=ST.room==="vtheater", uhr=clockTxt(); grusel();
  if(inS){ if(!blind()){ await playCine("akt3",[{t0:0.6,t1:3.4,text:"Zweiter Akt, letzte Szene.",y:178,size:8,col:"#e8c44a"},{t0:3.8,t1:7.2,text:"Der Ball der Masken.",y:178,size:8,col:"#e8c44a"}],7.6,"fremd"); }
   ROOMS.vtheater.prep(); musPlay("fremd");
-  await say(ME(),"„Drame en deux actes“, stand auf dem Zettel. Zwei Akte. Das hier dürfte es gar nicht geben.");
+  await say(ME(),"„Drame en deux actes“, stand auf dem Zettel. Der zweite ist nie zu Ende gespielt worden. Was jetzt kommt, hat seit 1896 niemand gesehen.");
   await narr("Der See ist fort. An seiner Stelle ein Saal, höher als dieses Haus. Paare in Elfenbein und Gelb stehen mitten im Tanz still und wenden die Köpfe. Sie sehen nicht Cassilda an. Sie sehen uns an.");
   if(!blind()) await playCine("fremder",[{t0:0.8,t1:5.6,text:ST.time<=232?"Zehn vor zwölf.":"Der Fremde.",y:178,size:8,col:"#f0e0a0"}],6,null);
   await narr("Zwischen ihnen tritt eine Gestalt hervor, die nicht zur Truppe gehört. Eine glatte, blasse Maske ohne Augenlöcher, ein Umhang in Fetzen, gelb wie alte Zähne.");
@@ -12424,7 +12424,7 @@ const WIEDER=[
  {st:"paris",n:"hale",room:"bn",x:300,y:120,face:"left",pose:"lesen",
   seh:["Dr. Hale, stehend hinter einem Stapel Bände. Er hat abgenommen seit London.","Ein Herr mit grauem Bart, der stehend liest, hinter einem Stapel Bände, den ihm niemand mehr abnimmt."],
   intro:"„Hale. Literatur, das Theater des letzten Jahrhunderts.“ Er flüstert, wie es der Saal verlangt.", wieder:"„Sie sind also auch herübergekommen.“ Er flüstert, wie es der Saal verlangt.",
-  L:["„Ich habe nach dem Jahr gefragt, nicht nach dem Titel. Man hat mir 1895 gebracht: ein Stück, in der Probe abgesetzt. Die Truppe wurde nie befragt. Es war kaum jemand übrig, den man hätte fragen können.“","„Und heute früh lag ein Umschlag in meinem Hotel. Gelbes Papier, eine Villa in Saint-Cloud, heute Abend. Ich habe niemandem gesagt, wo ich wohne.“"],
+  L:["„Ich habe nach dem Jahr gefragt, nicht nach dem Titel. Man hat mir 1896 gebracht: ein Stück, bei der ersten Aufführung abgebrochen. Die Truppe wurde nie befragt. Es war kaum jemand übrig, der noch geantwortet hätte.“","„Und heute früh lag ein Umschlag in meinem Hotel. Gelbes Papier, eine Villa in Saint-Cloud, heute Abend. Ich habe niemandem gesagt, wo ich wohne.“"],
   rep:"„Wir sehen uns heute Abend, nehme ich an. Lesen Sie dort nichts laut.“"},
  {st:"paris",n:"albers",room:"charenton",x:238,y:124,face:"right",
   seh:["Dr. Albers, im grünen Mantel, die Arzttasche in der Hand.","Eine blonde Frau in einem dunkelgrünen Mantel, eine Arzttasche in der Hand. Sie gehört nicht hierher und kennt sich trotzdem aus."],
