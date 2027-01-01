@@ -30,6 +30,9 @@ function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.sty
 addEventListener("resize",fit); fit();
 const GFXV="202701022672"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
+/* Sprachaufnahmen der Figuren ruhen, bis alles vertont ist (1.1.2027). true schaltet Stimmen und Optionszeile wieder ein; Dateien bleiben in audio/. */
+const STIMMEN=false;
+function liedPegel(){ return MUS.on?Math.min(1,MUS.user/0.7):0; } // Hélènes Lied und das Summen folgen dem Musikregler
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
 
@@ -134,8 +137,10 @@ const SONGS={
   {drum:1,pat:P(`k . . . h . . . s . . . h . . h  k . . . h . . . s . . . h . h .  k . . . h . . . s . . . h . . h  k . . k h . . . s . . . h . s s`)}]}};
 function musFadeOld(sec){ const C=MUS.ctx; if(!MUS.bus) return; const t=C.currentTime, b=MUS.bus; b.gain.cancelScheduledValues(t); b.gain.setValueAtTime(b.gain.value,t); b.gain.linearRampToValueAtTime(0.0001,t+sec);
  if(MUS.song) MUS.prev={song:MUS.song,step:MUS.step,next:MUS.next,bus:b,until:t+sec}; setTimeout(()=>{ try{ b.disconnect(); }catch(_){} },sec*1000+400); MUS.bus=null; }
+/* Ausgleich leiser Stücke, gemessen am 1.1.2027 (LUFS): die leisesten lagen rund 15 dB unter den lautesten */
+const MUS_LAUT={carcosa:2.0,keller:1.89,kulisse:1.73,tiefe:1.72,kervys:1.65,oben:1.5,unter:1.43,kammer:1.38,hyades:1.37,seine:1.35,helene:1.28,fremd:1.27,leiche:1.23};
 function musPlay(name){ if(!name){ musStop(); return; } if(!MUS.on){ MUS.song=null; return; } musInit(); MUS.ctx.resume(); if(MUS.song===name&&MUS.bus) return; const C=MUS.ctx, t=C.currentTime;
- musFadeOld(1.6); MUS.song=name; MUS.step=0; MUS.next=t+0.35; const b=C.createGain(); b.gain.setValueAtTime(0.0001,t); b.gain.linearRampToValueAtTime(1,t+2.2); b.connect(MUS.master); MUS.bus=b;
+ musFadeOld(1.6); MUS.song=name; MUS.step=0; MUS.next=t+0.35; const b=C.createGain(); b.gain.setValueAtTime(0.0001,t); b.gain.linearRampToValueAtTime(MUS_LAUT[name]||1,t+2.2); b.connect(MUS.master); MUS.bus=b;
  MUS.master.gain.cancelScheduledValues(t); MUS.master.gain.setValueAtTime(MUS.master.gain.value,t); MUS.master.gain.linearRampToValueAtTime(musLevel(),t+1.0);
  if(!MUS.timer) MUS.timer=setInterval(musTick,40); }
 function musStop(){ if(MUS.ctx&&MUS.bus) musFadeOld(1.4); MUS.song=null; }
@@ -236,7 +241,7 @@ ROOMS.club={bg:"club",music:"london",musvol:1,name:"Reform Club · Lesezimmer",
    await narr("London, Montag, der 12. Oktober 1925. Der Reform Club, Pall Mall. Draußen regnet es seit drei Tagen.");
    await say("pembroke","„Sie sind gekommen. Danke. Setzen Sie sich – nein, bleiben Sie stehen, ich kann auch nicht sitzen.“");
    { const p1="„Henry Ashcombe war mein ältester Freund. Er hat eine einzige Seite eines französischen Theaterstücks übersetzt. Drei Stunden später hat er sich in seinem Arbeitszimmer erschossen.“", p2="„Sie wissen, warum Sie hier sind. Ich möchte, dass Sie nach Paris fahren.“";
-     if(audioOn) await say("pembroke",p1,{voice:"pembroke_club",parts:[[0,p1],[12.4,p2]]}); else { await say("pembroke",p1); await say("pembroke",p2); } }
+     if(audioOn&&STIMMEN) await say("pembroke",p1,{voice:"pembroke_club",parts:[[0,p1],[12.4,p2]]}); else { await say("pembroke",p1); await say("pembroke",p2); } }
    await say(ME(),line({hale:"Ashcombe? Der Ashcombe, der über das Pariser Theater der Jahrhundertwende geschrieben hat?",marchand:"Ich kannte ihn flüchtig. Er kam in den Club, wenn ich in London sang. Er hat nie applaudiert, nur zugehört.",morrow:"Mein Beileid, Professor. Sie wollen, dass ich jemanden finde – oder dass ich jemanden fahre?",albers:"Sie glauben nicht an Selbstmord. Das sehe ich Ihnen an.",ashby:"Er hat mir einmal ein Gedicht zurückgeschickt. Mit nur einem Wort am Rand: Nein."}));
   } }};
 ROOMS.ashcombe={bg:"ashcombe",music:"london",musvol:0.6,name:"Henry Ashcombes Arbeitszimmer",
@@ -1182,7 +1187,7 @@ async function buchfuehrung(){ if(tried("acc")) return say(ME(),"Rechnungen. Ich
  else await say(ME(),"Zahlen. Viele Zahlen. Ich verstehe nur, dass hier jemand sein ganzes Vermögen ausgibt."); await tick(2); }
 async function platteSpielen(){ if(ST.flags.platteGespielt) return say(ME(),"Einmal hat gereicht.");
  ST.flags.platteGespielt=1; await say(ME(),"Ich setze die Nadel ein und lege die Platte auf den drehenden Teller.");
- const au=audioOn?new Audio("../audio/platte_lang.mp3"):null; if(au){ au.volume=0.8; au.play().catch(()=>{}); }
+ const au=audioOn?new Audio("../audio/platte_lang.mp3"):null; if(au){ au.volume=0.8*liedPegel(); au.play().catch(()=>{}); }
  await narr("Knistern. Dann eine Frauenstimme, sehr nah, als stünde sie hinter mir. Sie singt ein Lied, das ich nie gehört habe und trotzdem kenne. Cassildas Lied.");
  await say(ME(),line({hale:"Das ist Hélène. Es kann nur Hélène sein.",marchand:"Eine geschulte Stimme. Und sie singt nicht für ein Publikum. Sie singt für einen.",morrow:"Eine Frau. Sie klingt, als ob sie lacht und weint und es nicht merkt.",albers:"Eine Aufnahme. Nur eine Aufnahme. Warum kann ich dann den Atem zwischen den Zeilen spüren?",ashby:"Ich kenne die Melodie. Ich habe sie im Zug gehört. Der Mann hat sie gesummt."}));
  if(au){ await sleep(2500); au.pause(); }
@@ -1255,7 +1260,7 @@ async function rede(){ busy=true; await narr("Halb elf. Irgendwo im Haus klingt 
  musPlay(null); lookAt="vautrin";
  const p1="„Meine Freunde. Diese Stadt feiert seit Monaten das Neue. Glas, Chrom, Licht. Aber wir alle tragen noch Masken: das Lächeln, den Titel, den Namen.“",
        p2="„Heute Nacht legen wir sie ab. Heute Nacht sehen Sie die Wahrheit hinter der Maske. Und danach wird niemand von uns mehr Angst haben müssen.“";
- if(audioOn) await say("vautrin",p1,{voice:"vautrin_rede",parts:[[0,p1],[14.2,p2]]}); else { await say("vautrin",p1); await say("vautrin",p2); }
+ if(audioOn&&STIMMEN) await say("vautrin",p1,{voice:"vautrin_rede",parts:[[0,p1],[14.2,p2]]}); else { await say("vautrin",p1); await say("vautrin",p2); }
  { const pa=applaus(3000); await narr("Applaus. Adler klatscht als Letzter."); await pa; } lookAt=null;
  if(await skillOnce("redePsy","Psychologie",PSY[ST.char])){ await say(ME(),"Er meint jedes Wort wörtlich. Jedes einzelne."); note("Vautrins Rede: Er meint jedes Wort wörtlich."); }
  if(actors.duclos) await say(ME(),"Madame Duclos’ Lippen bewegen sich. Sie spricht jeden Satz lautlos mit – bevor er ihn ausspricht.");
@@ -1290,7 +1295,7 @@ async function kerzeAn(w){ removeItem("kerze"); addItem("kerze_an"); if(w==="str
 /* ---------------- Prolog: Im Zug durch die Bretagne ---------------- */
 Object.assign(ITEMS,{zugkarte:{n:"Theaterkarte",icon:"zugkarte",look:"Eine gelbe Theaterkarte. THÉÂTRE VAUTRIN, Samstag, 23 Uhr, Reihe 9, Platz 9. Statt eines Namens: das Zeichen. Er hat sie für mich liegen lassen."}});
 let zugAudio=null;
-function zugSumm(on){ MUS.hush=!on; if(on&&audioOn){ if(!zugAudio){ zugAudio=new Audio("../audio/zug_summen.mp3"); zugAudio.loop=true; } zugAudio.volume=0.28; zugAudio.play().catch(()=>{}); } else if(zugAudio){ zugAudio.pause(); } }
+function zugSumm(on){ MUS.hush=!on; if(on&&audioOn){ if(!zugAudio){ zugAudio=new Audio("../audio/zug_summen.mp3"); zugAudio.loop=true; } zugAudio.volume=0.28*liedPegel(); zugAudio.play().catch(()=>{}); } else if(zugAudio){ zugAudio.pause(); } }
 ROOMS.zug={bg:"zug",music:"zug",musvol:0.45,name:"Abteil erster Klasse",
  walk:[[40,144],[300,144],[300,122],[250,118],[90,118],[40,124]], scale:[116,1.1,144,1.3],
  actors:{summer:{spr:"summer",x:152,y:119,face:"back",name:"Der summende Mann",col:"#c8c8c8"}},
@@ -1482,7 +1487,7 @@ function walkActor(id,x,y,face){ const a=actors[id]; if(!a) return Promise.resol
 let sayResolve=null, curAudio=null;
 const FEM={marchand:1,albers:1};
 function anrede(t){ if(!ST||!FEM[ST.char]) return t; return t.replace(/Monsieur(?!\s+[A-ZÄÖÜ])/g,"Madame").replace(/\bSir\b/g,"Madam"); }
-function say(who,text,opt={}){ if(text==null) text="…"; text=String(text); if(who!=="me"&&who!=="narr"&&!opt.voice) text=anrede(text); if(who==="me"&&lastAuto&&text===lastAuto){ lastAuto=null; return Promise.resolve(); } if(who!=="me"||!dlg) lastAuto=who==="me"?null:lastAuto; if(sayResolve) sayResolve(); return new Promise(async res=>{
+function say(who,text,opt={}){ if(!STIMMEN&&opt.voice) opt=Object.assign({},opt,{voice:null,parts:null}); if(text==null) text="…"; text=String(text); if(who!=="me"&&who!=="narr"&&!opt.voice) text=anrede(text); if(who==="me"&&lastAuto&&text===lastAuto){ lastAuto=null; return Promise.resolve(); } if(who!=="me"||!dlg) lastAuto=who==="me"?null:lastAuto; if(sayResolve) sayResolve(); return new Promise(async res=>{
  const a=actors[who]; if(a){ a.talk=true; if(who!=="me"){ const m=actors.me; if(m) m.face=a.x<m.x?"left":"right"; } }
  talkText={who,text,start:performance.now(),until:performance.now()+Math.max(1800,text.length*55)*(OPT.txt||1)};
  let audioDone=Promise.resolve();
@@ -1501,7 +1506,7 @@ function choose(opts){ dlgActive=true; ST.asked=ST.asked||{}; const all=opts; co
 /* ---------------- Blenden & Endbildschirm ---------------- */
 function fadeOut(){ fadeTarget=1; return sleep(700); }
 function fadeIn(){ fadeTarget=0; return sleep(700); }
-function endScreen(o){ return new Promise(r=>{ ambStop(); musPlay("titel"); endingShow=Object.assign({start:performance.now(),resolve:r},o); mode="ending"; fade=0; fadeTarget=0; localStorage.removeItem("gs-adv-save"); if(o.voice&&audioOn){ try{ if(curAudio) curAudio.pause(); curAudio=new Audio("../audio/"+o.voice+".mp3"); curAudio.play().catch(()=>{}); }catch(_){} } }); }
+function endScreen(o){ return new Promise(r=>{ ambStop(); musPlay("titel"); endingShow=Object.assign({start:performance.now(),resolve:r},o); mode="ending"; fade=0; fadeTarget=0; localStorage.removeItem("gs-adv-save"); if(o.voice&&audioOn&&STIMMEN){ try{ if(curAudio) curAudio.pause(); curAudio=new Audio("../audio/"+o.voice+".mp3"); curAudio.play().catch(()=>{}); }catch(_){} } }); }
 
 /* ---------------- Spiel starten ---------------- */
 let startAt="prolog";
@@ -2367,7 +2372,7 @@ ACT.hinterzimmer={
  "look:tresor":()=>say(ME(),ST.flags.tresorOffen?"Der Tresor steht offen und ist leer.":"Ein schwarzer Wandtresor mit drei Zahlenscheiben von 00 bis 99 und einem Messinggriff."),
  "open:tresor":()=>tresorBenutzen(), "use:tresor":()=>tresorBenutzen(), "pull:tresor":()=>tresorBenutzen(),
  "look:hzlampe":()=>say(ME(),"Eine grüne Schreibtischlampe, das Messing abgegriffen."), "use:hzlampe":async()=>{ sfx("klick"); ST.flags.hzLampeAus=ST.flags.hzLampeAus?0:1; await say(ME(),ST.flags.hzLampeAus?"Klick. Im Dunkeln leuchten die Augen der gelben Porzellankatze. Nur die der gelben.":"Klick. Licht. Die Katzen sind wieder nur Porzellan."); },
- "look:tisch":()=>say(ME(),"Manuskriptstapel, Korrekturfahnen, ein vertrockneter Croissant. Alles auf Französisch, alles in derselben Typografie. Février druckt etwas. Viel."),
+ "look:tisch":()=>say(ME(),"Manuskriptstapel, Korrekturfahnen, ein vertrocknetes Croissant. Alles auf Französisch, alles in derselben Typografie. Février druckt etwas. Viel."),
  "open:tisch":()=>say(ME(),"Die Schublade: Bleistifte, Rechnungen, eine Fotografie – Février und ein Mädchen mit kurzem Haar und gesprungener Brille. Auf der Rückseite: „Colette, 1923“."),
  "look:fenster":()=>say(ME(),ST.flags.mannGesehen?"Der Hof ist leer. Natürlich ist er leer.":"Der Hinterhof. Wäsche, Pfützen, die Pumpe. Unten am Boden, halb in der Mauer: das vergitterte Kellerfenster."),
  "look:kalender":()=>say(ME(),"Oktober 1925. Der 17. ist eingekreist: „Saint-Cloud, 23 h“. Darunter, so oft nachgezogen, dass das Papier gerissen ist: „N'Y VA PAS“ – Geh nicht hin."),
@@ -3377,7 +3382,7 @@ function optRows(){ return [
  ["Musik",MUS.on?"an":"aus",()=>{ MUS.on=!MUS.on; if(!MUS.on) musStop(); else if(ST&&ROOMS[ST.room]&&ROOMS[ST.room].music) musPlay(ROOMS[ST.room].music); }],
  ["Lautstärke Musik","◀ "+Math.round(MUS.user*100)+" % ▶",x=>{ if(x>=246) setUserVol(MUS.user+0.1); else if(x>=208) setUserVol(MUS.user-0.1); }],
  ["Lautstärke Geräusche","◀ "+Math.round((OPT.fx??0.6)*100)+" % ▶",x=>{ if(x>=246) setFxVol((OPT.fx??0.6)+0.1); else if(x>=208) setFxVol((OPT.fx??0.6)-0.1); }],
- ["Sprachausgabe",audioOn?"an":"aus",()=>{ audioOn=!audioOn; if(!audioOn&&curAudio){ curAudio.pause(); } }],
+ ...(STIMMEN?[["Sprachausgabe",audioOn?"an":"aus",()=>{ audioOn=!audioOn; if(!audioOn&&curAudio){ curAudio.pause(); } }]]:[]),
  ["Raumklang",OPT.raumklang===0?"aus":"an",()=>{ OPT.raumklang=OPT.raumklang===0?1:0; optSave(); }],
  ["Textgeschwindigkeit",OPT.klick?"nur per Klick":OPT.txt>1.2?"langsam":OPT.txt<0.8?"schnell":"normal",()=>{ if(OPT.klick){ OPT.klick=0; OPT.txt=1; } else if(OPT.txt>1.2) OPT.txt=0.65; else if(OPT.txt<0.8){ OPT.klick=1; OPT.txt=1; } else OPT.txt=1.5; optSave(); }],
  ["Schrift",OPT.klar?"klar":"pixelig",()=>{ OPT.klar=OPT.klar?0:1; optSave(); }],
@@ -3821,7 +3826,7 @@ async function kellerSchluessel(){ const F=ST.flags; if(F.kellerschlGen) return 
 async function talkKoch(){ const o=[{t:"Für wen sind die acht Tabletts?",k:"tab"},{t:"Wohin führt die Wendeltreppe?",k:"wendel"},{t:"Wann haben Sie Feierabend?",k:"fei"},{t:"Pardon. Ich gehe schon.",k:"bye",last:1}];
  const k=await choose(o);
  if(k==="tab") await ACT.kueche["look:tisch"]();
- else if(k==="wendel") await say("koch","„Runter in den Keller, rauf zu den Zimmern. Für das Personal! Und runter geht nach acht keiner mehr von uns. Die Mädchen sagen, unten singt jemand.“");
+ else if(k==="wendel") await say("koch","„Runter in den Keller, rauf zu den Zimmern. Für das Personal! Und nach acht geht keiner mehr von uns runter. Die Mädchen sagen, unten singt jemand.“");
  else if(k==="fei"){ await say("koch","„Um zehn, wenn das Diner abgetragen ist. Dann bin ich hier weg. Ich schlafe nicht in diesem Haus. Niemand vom Personal schläft in diesem Haus.“"); note("Der Koch verlässt die Küche um 22 Uhr."); } }
 async function wendelKueche(){ const F=ST.flags;
  const k=await choose([{t:"(Hinunter in den Keller)",k:"ab",silent:1},{t:"(Hinauf ins Obergeschoss)",k:"auf",silent:1},{t:"(Hierbleiben)",k:"bye",silent:1}]);
@@ -4918,7 +4923,7 @@ async function talkAdlerLut(){ const F=ST.flags;
   await walkActor("adler",14,110,"left"); delete actors.adler; F.lutAdlerWeg=1; await say(ME(),"Er hat die Tür offen gelassen. Und mich im Zimmer."); } }
 ACT.all["give:adler:filmdose"]=async()=>{ const F=ST.flags; removeItem("filmdose"); F.filmZurueck=1;
  await say("adler","Er reißt mir die Dose fast aus der Hand. Dann hält er inne. „Sie haben es gesehen. Den neunten.“");
- if(!F.adlerDeal){ F.adlerDeal=1; await say("adler","„Dann wissen Sie, warum ich weg will. Ein Handel: Wenn es heute Abend schiefgeht, nehme ich Sie in meinem Wagen mit. Freies Geleit.“"); note("Adler bietet freies Geleit – als Dank für die zurückgegebene Filmdose."); }
+ if(!F.adlerDeal){ F.adlerDeal=1; await say("adler","„Dann wissen Sie, warum ich wegwill. Ein Handel: Wenn es heute Abend schiefgeht, nehme ich Sie in meinem Wagen mit. Freies Geleit.“"); note("Adler bietet freies Geleit – als Dank für die zurückgegebene Filmdose."); }
  else await say("adler","„Unser Handel steht. Danke.“"); };
 ACT.all["use:filmdose:feuerzeug"]=ACT.all["use:feuerzeug:filmdose"]=async()=>{ const F=ST.flags;
  const k=await choose([{t:"(Den Film verbrennen)",k:"ja",silent:1},{t:"Lieber nicht.",k:"nein",silent:1}]); if(k!=="ja") return;
@@ -5483,7 +5488,7 @@ Object.assign(ACT.all,{
  "use:riechsalz":async()=>{ if(staHeal(4)){ removeItem("riechsalz"); await say(ME(),"Ammoniak. Meine Augen tränen – und der Nebel in meinem Kopf reißt auf."); } else await say(ME(),"Ich brauche es jetzt nicht."); }});
 addDetail("garage",[],{"take:werkzeug":async()=>{ if(ST.flags.flachGen) return say(ME(),"Den Rest lasse ich hängen."); ST.flags.flachGen=1; addItem("flachmann"); await say(ME(),"Hinter den Zangen, versteckt: ein silberner Flachmann. Der Chauffeur hat seine Geheimnisse."); },"open:werkzeug":()=>ACT.garage["take:werkzeug"]()});
 addDetail("og_bad",[],{"open:spiegel":async()=>{ if(ST.flags.riechGen) return say(ME(),"Rasierzeug, Pomade, nichts mehr für mich."); ST.flags.riechGen=1; addItem("riechsalz"); await say(ME(),"Hinter dem Spiegel ein Schränkchen. Rasierzeug – und ein Fläschchen Riechsalz."); },"use:spiegel":()=>ACT.og_bad["open:spiegel"]()});
-{ const tb=ACT.rotonde["talk:bar"]; ACT.rotonde["talk:bar"]=async()=>{ await tb(); if(!ST.flags.rotCafe&&(ST.money==null||await bezahle(2,"Café"))){ ST.flags.rotCafe=1; staHeal(2); await say(ME(),"Der Café ist heiß und bitter. Für einen Moment fühle ich mich wie ein Mensch."); } }; }
+{ const tb=ACT.rotonde["talk:bar"]; ACT.rotonde["talk:bar"]=async()=>{ await tb(); if(!ST.flags.rotCafe&&(ST.money==null||await bezahle(2,"Café"))){ ST.flags.rotCafe=1; staHeal(2); await say(ME(),"Der Kaffee ist heiß und bitter. Für einen Moment fühle ich mich wie ein Mensch."); } }; }
 for(const k of ["give:colette:mitgliedsbuch","give:colette:bauakte"]){ const f=ACT.all[k]; if(f) ACT.all[k]=async()=>{ const had=ST.flags.colLucien; await f(); if(!had&&ST.flags.colLucien&&staHeal(2)) await narr("Wenigstens einer Familie habe ich heute die Wahrheit gebracht. Das gibt mir Halt."); }; }
 
 /* ================= Laufflächen-/Verdeckungs-Korrekturen ================= */
@@ -8855,7 +8860,7 @@ let H22_LZ=0;
 function h22Lied(an){ try{ H22_LZ=an==="leise"?0.09:an?0.24:0; if(an&&!H22AU&&audioOn){ H22AU=new Audio("../audio/platte_lang.mp3"); H22AU.loop=true; H22AU.volume=0; H22AU.play().catch(()=>{}); } }catch(_){} }
 /* Das Lied blendet weich ein und aus, auch an der Nahtstelle der Schleife (kein Sprung mehr), und gehört nur in die Villa von 1922. */
 setInterval(()=>{ try{ const A=H22AU; if(!A) return; if(!audioOn||(ST&&mode==="play"&&!IN22()&&!SPG&&!busy)) H22_LZ=0;
-  const d=A.duration||0, t=A.currentTime||0, e=d>6?Math.max(0,Math.min(1,t/2.2,(d-t-0.25)/2.6)):1, z=H22_LZ*e, v=A.volume;
+  const d=A.duration||0, t=A.currentTime||0, e=d>6?Math.max(0,Math.min(1,t/2.2,(d-t-0.25)/2.6)):1, z=H22_LZ*e*liedPegel(), v=A.volume;
   A.volume=Math.max(0,Math.min(1,v+Math.max(-0.02,Math.min(0.012,z-v)))); if(H22_LZ===0&&A.volume<=0.004){ A.pause(); H22AU=null; } }catch(_){} },80);
 function H22(){ return ST.flags.h22s=ST.flags.h22s||{}; }
 { const t0=tick; tick=async function(m){ if(IN22()) return; return t0(m); }; }
@@ -11222,7 +11227,7 @@ async function smKartei(){ const F=ST.flags; ST._ticked=1; if(F.smKarteiOk) retu
    const k=await choose(o95);
    if(k==="hy") await say(ME(),"Keine Karte. Natürlich nicht. Die Hyades lief erst 1899 vom Stapel.");
    else if(k==="ac") await say(ME(),"Die Alcyone fuhr 1895 Kohle nach Cardiff. Keine Passagiere, keine Kisten.");
-   else if(k==="ca") await say(ME(),"Es gibt kein Schiff dieses Namens. Ich weiß nicht, warum ich danach gesucht habe. Ich weiß auch nicht, warum die Lücke zwischen den Reitern genau so breit ist wie ein Name.");
+   else if(k==="ca") await say(ME(),"Es gibt kein Schiff dieses Namens. Ich weiß nicht, warum ich danach gesucht habe. Ich weiß auch nicht, warum die Lücke zwischen den Reitern genauso breit ist wie ein Name.");
    else if(k==="al"){ F.smKarteiOk=1; erkenntnis("smKartei"); await narr("„ALDEBARAN, November 1895, London nach Saint-Malo. Truppe ‚Le Roi en Jaune‘, neun Personen. Fünf Kisten Requisiten, Aufgeber: S. Vautrin, Requisiteur. Vier gelöscht.“");
     await narr("„Die fünfte verbleibt auf Wunsch des Aufgebers im Lager. Lagergeld im Voraus entrichtet bis einschließlich 17. Oktober 1925.“ Die Tinte ist braun geworden. Das Datum nicht. Das Datum ist morgen.");
     await say(ME(),line({hale:"Dreißig Jahre Lagergeld, auf den Tag. Er hat 1895 gewusst, wann er sie brauchen würde.",morrow:"Kein Mensch zahlt dreißig Jahre im Voraus. Es sei denn, jemand hat ihm den Termin genannt.",default:"Er war ein junger Requisiteur, und er hat auf den Tag genau dreißig Jahre im Voraus bezahlt."}));
@@ -11916,7 +11921,7 @@ ACT.lo_bethlem={
  "use:schalter":()=>say(ME(),"Ich rühre sie nicht an. Sie schalten nichts, und trotzdem möchte ich nicht derjenige sein, der den zweiten drückt."),"push:schalter":()=>say(ME(),"Ich rühre sie nicht an. Sie schalten nichts, und trotzdem möchte ich nicht derjenige sein, der den zweiten drückt."),
  "look:tisch":()=>say(ME(),"Ein Schachbrett, mitten in einer Partie. Auf der einen Seite stehen acht Figuren und ein Bauer abseits. Auf der anderen steht eine einzige, und es ist keine Schachfigur, sondern ein Knopf."),
  "look:klavier":()=>say(ME(),"Ein Klavier mit geschlossenem Deckel. Auf dem Deckel liegt kein Staub. Auf den Kerzenhaltern fehlen die Kerzen."),"open:klavier":()=>say(ME(),"Abgeschlossen. Die Schwester sagt später, er habe einmal darauf gespielt, fünf Töne, immer dieselben, und danach habe man den Schlüssel weggenommen."),"use:klavier":()=>say(ME(),"Abgeschlossen."),
- "look:pflanze":()=>say(ME(),"Eine Zimmerpalme, gut gegossen. Das einzige im Raum, das wächst."),
+ "look:pflanze":()=>say(ME(),"Eine Zimmerpalme, gut gegossen. Das Einzige im Raum, das wächst."),
  "use:gelbglas:quill":()=>beQuill(1),"give:gelbglas:quill":()=>beQuill(1),"use:gelbglas:schalter":()=>beQuill(1),
  "use:testament:quill":()=>say(ME(),"Ich halte ihm Adas Testament hin. Er sieht nicht hin. Seine Hand zieht weiter an einem Hebel, den es nicht gibt. Papier erreicht ihn nicht."),"give:testament:quill":()=>say(ME(),"Ich halte ihm Adas Testament hin. Er sieht nicht hin. Seine Hand zieht weiter an einem Hebel, den es nicht gibt. Papier erreicht ihn nicht."),
  "use:probenfoto:quill":()=>say(ME(),ST.flags.beOk?"Er sieht lange auf das Foto und legt den Finger auf die Lücke zwischen dem dritten und vierten Schauspieler. Dann gibt er es zurück.":"Ich halte ihm das Probenfoto hin. Er hält die Hand fester über die Augen. Ein Bild von dieser Bühne ist das Letzte, was er sehen will."),
@@ -11981,7 +11986,7 @@ async function katzeStreichel(id){ const K=KATZE[id], F=ST.flags, S=katzeS(id); 
  if(S.m!=="ruht"&&S.m!=="sitzt"){ S.m="ruht"; S.x=Math.round(S.x); } S.schnurr=now+5600; S.t=now+26000; sfxSchnurr(5.2);
  await narr(id==="luna"?"Ich kraule Luna hinter den Ohren. Sie schließt die Augen, rollt sich ein und schnurrt, laut für ein so stilles Haus.":"Ich streiche Mira über den Rücken. Sie ist warm vom Ofen, drückt den Kopf in meine Hand und schnurrt wie ein kleiner Kessel.");
  if(!F["gestr_"+id]){ F["gestr_"+id]=1; const mx=CHARS[ST.char].sta; if(ST.sta<mx){ ST.sta=Math.min(mx,ST.sta+1); toastTxt="Stabilität +1 (jetzt "+ST.sta+")"; toastUntil=performance.now()+2400; }
-  await say(ME(),line({marchand:"Seit London hat mich nichts so beruhigt wie das hier.",default:"Für einen Augenblick ist die Welt genau so groß wie eine Katze. Das tut gut."})); } }
+  await say(ME(),line({marchand:"Seit London hat mich nichts so beruhigt wie das hier.",default:"Für einen Augenblick ist die Welt genauso groß wie eine Katze. Das tut gut."})); } }
 Object.keys(KATZE).forEach(id=>{ const K=KATZE[id], R=ROOMS[K.room]; R.hot.push({id,n:"Katze",r:[K.x-13,K.y-24,K.x+13,K.y],walk:[K.x+26,K.y+6],face:"left"}); addProps(K.room,now=>[katzeProp(id,now)]);
  const p0=R.prep; R.prep=function(){ const r=p0&&p0.apply(this,arguments); delete KZ[id]; katzeName(id); return r; };
  const A=ACT[K.room]; A["look:"+id]=()=>katzeSieh(id); A["talk:"+id]=()=>katzeMiau(id); ["use","take","push","pull","open"].forEach(v=>A[v+":"+id]=()=>katzeStreichel(id)); A["give:"+id]=()=>katzeMiau(id); });
@@ -12307,7 +12312,7 @@ const FE={
   ein:["Kein Saal mehr. Regen an einer Ladenscheibe, Gaslicht, der Geruch von Leim und altem Papier. Charing Cross Road. Ich bin zweiunddreißig.","Auf dem Pult liegt der gelbe Band. Er ist aufgeschlagen, dort, wo ich damals zugeklappt habe. Hinten klappert jemand mit Teetassen und kommt nicht."],
   look:"Der zweite Akt. Die Seite liegt ganz ruhig da. Vierzehn Jahre lang habe ich jedes Buch über dieses Stück gelesen, nur um diese eine Seite nicht lesen zu müssen.",
   ja:"(Den zweiten Akt lesen)",nein:"(Das Buch zuklappen, wie damals)",mit:"(Die Lupe über die Seite halten)",
-  tJa:["Ich lese. Es ist genau so schön, wie ich befürchtet habe. Jede Zeile kenne ich schon, und bei jeder weiß ich, von wem ich sie kenne.","Als ich aufsehe, steht kein Laden mehr um das Pult. Ich stehe im Mittelgang, und meine Lippen bewegen sich noch."],
+  tJa:["Ich lese. Es ist genauso schön, wie ich befürchtet habe. Jede Zeile kenne ich schon, und bei jeder weiß ich, von wem ich sie kenne.","Als ich aufsehe, steht kein Laden mehr um das Pult. Ich stehe im Mittelgang, und meine Lippen bewegen sich noch."],
   tNein:["Ich lege die Hand auf den Deckel. Sie zittert. Damals hat sie nicht gezittert.","Der Deckel fällt zu. Es klingt wie eine Tür im Saal."],
   tMit:["Ich halte das Glas über die Zeile. Vergrößert ist es keine Schrift. Es ist Leimfarbe, mit einem breiten Pinsel aufgetragen, und darunter sieht man die Fäden der Leinwand.","Kulisse. Ein gemaltes Buch auf einem gemalten Pult. Ich habe mein Leben lang Fälschungen erkannt. Diese hier ist nicht einmal gut.","Ich stecke die Lupe ein. Der Laden hängt schief, wie ein Prospekt an einem gerissenen Zug."],
   end:"Thomas Hale hat den zweiten Akt bis heute nicht gelesen. Er sagt, er habe ihn unter dem Glas gesehen, und es sei nur Farbe gewesen."},
@@ -12326,7 +12331,7 @@ const FE={
   look:"Mein Wagen. Hinten liegen vier, und alle vier atmen. So war es nie. Der Junge hat es nicht geschafft.",
   ja:"(Einsteigen und losfahren)",nein:"(Den Motor abstellen)",mit:"(Das Messer in die Plane stoßen)",
   tJa:["Ich steige ein. Der Gang geht rein wie Butter. Ich fahre, und die Straße nimmt kein Ende, und hinten summen sie jetzt zu viert.","Irgendwann merke ich, dass ich selbst summe. Da stehe ich im Saal, die Hände vor mir, als hielte ich ein Lenkrad."],
-  tNein:["Ich greife durchs Fenster und drehe den Schlüssel. Es wird still. Dann summt es hinten weiter, ohne Motor.","Ich gehe zu Fuß zurück. Es ist weit. Es ist genau so weit wie ein Mittelgang."],
+  tNein:["Ich greife durchs Fenster und drehe den Schlüssel. Es wird still. Dann summt es hinten weiter, ohne Motor.","Ich gehe zu Fuß zurück. Es ist weit. Es ist genauso weit wie ein Mittelgang."],
   tMit:["Die Spitze ist seit dem Tag ab. Der Dorn reicht. Ich stoße ihn in die Plane mit dem roten Kreuz und reiße nach unten.","Kein Wagen dahinter. Latten, Leinwand, ein Seilzug. Es riecht nach Farbe und nicht nach Karbol.","Der Junge ist tot, seit acht Jahren. Das hier darf ihn nicht haben. Ich klappe das Messer zu."],
   end:"Jack Morrow fährt wieder, einen Lieferwagen in Kent. Pfeifen hört man ihn nur noch Tipperary."},
  albers:{bg:"rf_albers_w",n:"Charenton · Saal 4, Nachtwache",walk:[[4,143],[316,143],[316,102],[4,102]],scale:[102,0.82,144,1.08],pos:[60,114],face:"right",

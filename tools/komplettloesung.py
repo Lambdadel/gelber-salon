@@ -64,7 +64,7 @@ table([['Aktion','So geht es'],
  ['Hervorheben','H oder Tab gedrückt halten: alle benutzbaren Objekte und Ausgänge werden beschriftet.'],
  ['Hinweismappe','Taste N oder „Mappe“ oben in der Leiste: alle gefundenen Hinweise.'],
  ['Charakterbogen','Taste C oder Menü: alle Fertigkeitswerte der Figur (auch bei der Figurenwahl über „Werte“).'],
- ['Optionen','„Optionen“ oben in der Leiste: Musik, Lautstärke, Sprachausgabe, <b>Raumklang</b> (leise Geräusche je Raum: Kaminfeuer, Uhren, Regen, Wind, Tropfen, Straße), Textgeschwindigkeit (langsam, normal, schnell oder <b>nur per Klick</b> – dann bleibt jeder Text stehen, bis man klickt oder die Leertaste drückt), Speichern, Spielstände löschen (zweiter Klick bestätigt).'],
+ ['Optionen','„Optionen“ oben in der Leiste: Musik, Lautstärke, <b>Raumklang</b> (leise Geräusche je Raum: Kaminfeuer, Uhren, Regen, Wind, Tropfen, Straße), Textgeschwindigkeit (langsam, normal, schnell oder <b>nur per Klick</b> – dann bleibt jeder Text stehen, bis man klickt oder die Leertaste drückt), Speichern, Spielstände löschen (zweiter Klick bestätigt).'],
  ['Text weiter','Klick oder Leertaste.']],[45*mm,120*mm])
 p('Viele Handlungen hängen von Fertigkeitswürfen ab (oben im Bild eingeblendet). Misslingt ein Wurf, gibt es fast immer einen zweiten Weg; die Lösung nennt beide. Die fünf Figuren haben unterschiedliche Stärken: <b>Hale</b> (Bibliotheksnutzung, Latein), <b>Marchand</b> (Gesang, Charme), <b>Morrow</b> (Mechanik, Faustkampf, Feuerzeug), <b>Albers</b> (Medizin, Psychologie) und <b>Ashby</b> (Malerei, Verborgenes erkennen).')
 
