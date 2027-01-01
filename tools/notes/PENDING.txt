@@ -265,3 +265,10 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 - Äußerster Wrapper um ending(n,x): fragt vor dem Ende, ob man den Morgen danach erleben will (MD-Tabelle, ST.flags.mdPend=[n,x], mdDone). Ausgang des Ortes ruft mdSchluss (Rückfrage), danach läuft das normale Ende. tick, k6Filter und Rückblenden sind in ns_-Räumen stillgelegt, die Uhr zeigt Ort und Datum.
 - Räume: ns_villa (Enden 1, 3, 6, 8; neues Canva-Bild ns_villa als Morgenfassung der Auffahrt, Lavergne, bei 3 und 8 Vautrin), ns_gare (5, Zeitungsjunge, Gegenstand matin), ns_club (7, Pembroke nimmt das Manuskript), ns_ufer (4), ns_teich (9, Bild wg_morgen). Kein Nachspiel: Ende 2, Ende 1 mit scharfer Bombe, Ende 4 auf dem Weg nach Carcosa.
 - Mit der Maus geprüft: alle fünf Orte vom Testfeld bis zum Endbildschirm, Ende 3 mit Vautrin. Ungeprüft: Ende 6 und 8 einzeln, Einstieg aus einem echten Finale, Speichern im Nachspiel, Ton. Das Bild am Gare ist die Abendfassung.
+
+== 1.1.2027, 07:25: Pariser Karte neu, Reiselinie, Wahnfassung, Anleitung ==
+- Max 06:59 bis 07:05: Pariser Karte prüfen (zu gequetscht), Reiselinie mit roter Linie, Karte bei hohem Wahnsinn verändern, Londoner Karte prüfen, Anleitung zu Träumen kürzen (spoilert), Zeitungstext im Nachspiel zu lang.
+- Neu: puz_stadtplan2 (Canva, ohne kleine Beschriftungen), puz_stadtplan2_w (Wahnfassung), puz_reisekarte (Kanal). Orte neu gesetzt (Tabelle P im Block „Neuer Pariser Stadtplan“), stadtplanPuz neu mit Linie vom letzten Ort zum Ziel (ST.flags.planVon), ab wahnStufe 1 blendet die zweite Fassung über, ab Stufe 2 kippen einzelne Namen kurz (PLAN_W). reiseKarte(pts,text) vor travel (London bis Bretagne) und vor zugAnkunft (Küstenzug nach Paris).
+- Londoner Karte: geprüft, keine Überlagerung; Soho sitzt geografisch zu weit südlich (zwischen Club und Themse), nicht geändert.
+- Anleitung „Träume“ auf vier kurze Zeilen gekürzt. Gegenstand matin20 (Nachspiel) kurz; vorher überschrieb das Nachspiel ITEMS.matin aus Paris (behoben).
+- Ungeprüft: Reisekarte im echten Ablauf (nur Testfeld), Linie beim Überspringen im Kapitelmenü.

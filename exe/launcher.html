@@ -1,0 +1,38 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Der Gelbe Salon</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<style>
+@font-face{font-family:Pix;src:url(img/pixelify.woff2) format("woff2"),url(img/pixelify-ext.woff2) format("woff2")}
+*{box-sizing:border-box;user-select:none}
+html,body{margin:0;width:960px;height:540px;overflow:hidden;background:#0b0a08;color:#e8dcc0;font-family:Pix,monospace}
+body{background:url(img/start.png) center/cover no-repeat;image-rendering:pixelated;-webkit-app-region:drag}
+#titel{position:absolute;left:50%;top:70px;width:520px;transform:translateX(-50%);image-rendering:pixelated;filter:drop-shadow(0 4px 0 rgba(0,0,0,.6))}
+#unter{position:absolute;left:0;right:0;top:206px;text-align:center;font-size:18px;color:#c9b98f;text-shadow:0 2px 0 #000}
+.knopf{-webkit-app-region:no-drag;position:absolute;left:50%;transform:translateX(-50%);width:300px;height:47px;border:0;padding:0 0 3px;background:url(img/knopf.png) center/100% 100% no-repeat;image-rendering:pixelated;font:22px Pix,monospace;color:#f1d36a;text-shadow:0 2px 0 #000;cursor:pointer}
+.knopf:hover:not(:disabled){filter:brightness(1.25)} .knopf:active:not(:disabled){transform:translateX(-50%) translateY(2px)}
+.knopf:disabled{filter:grayscale(.8) brightness(.6);cursor:default}
+#spielen{top:262px} #fenster{top:318px;font-size:17px;height:40px;width:260px}
+#leiste{position:absolute;left:230px;right:230px;top:392px;height:14px;border:2px solid #6b5522;background:rgba(0,0,0,.65)}
+#balken{height:100%;width:0;background:#e8c44a;transition:width .2s}
+#leiste.sucht #balken{width:30%;animation:lauf 1.2s linear infinite}
+@keyframes lauf{from{margin-left:-30%}to{margin-left:100%}}
+#leiste{overflow:hidden}
+#text{position:absolute;left:0;right:0;top:414px;text-align:center;font-size:16px;text-shadow:0 2px 0 #000}
+#fuss{position:absolute;left:16px;bottom:10px;font-size:13px;color:#8f8468;text-shadow:0 1px 0 #000}
+#zu{-webkit-app-region:no-drag;position:absolute;right:10px;top:6px;width:30px;height:30px;border:0;background:none;color:#c9b98f;font:24px Pix,monospace;cursor:pointer;text-shadow:0 2px 0 #000}
+#zu:hover{color:#f1d36a}
+</style></head><body>
+<button id="zu" title="Schließen">×</button>
+<img id="titel" src="img/titel.png" alt="Der Gelbe Salon">
+<div id="unter">Saint-Cloud, 17. Oktober 1925</div>
+<button class="knopf" id="spielen" disabled>Spielen</button>
+<button class="knopf" id="fenster" disabled>Im Fenster spielen</button>
+<div id="leiste" class="sucht"><div id="balken"></div></div>
+<div id="text">Suche nach Neuerungen …</div>
+<div id="fuss"></div>
+<script>
+const $=id=>document.getElementById(id);
+salon.info().then(i=>{ $('fuss').textContent='Version '+i.version+' · Stand '+(i.stand||'?'); });
+salon.beiStand(o=>{ $('text').textContent=o.text; const L=$('leiste'); if(o.anteil==null){ L.classList.add('sucht'); } else { L.classList.remove('sucht'); $('balken').style.width=Math.round(o.anteil*100)+'%'; }
+  if(o.fertig){ $('spielen').disabled=false; $('fenster').disabled=false; salon.info().then(i=>{ $('fuss').textContent='Version '+i.version+' · Stand '+(i.stand||'?'); }); } });
+$('spielen').onclick=()=>salon.spielen(true); $('fenster').onclick=()=>salon.spielen(false); $('zu').onclick=()=>salon.schliessen();
+</script></body></html>

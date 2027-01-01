@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701021700"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701021800"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -10225,7 +10225,7 @@ NEU.unshift(["Paris: Dorf Saint-Cloud","Stadtplan, ganz links unten. Dorfplatz a
 /* Anleitung auf dem Stand vom 1.1.2027 (Max): Kombinieren, Mappe und Schlüsse, eigene Wege, Träume */
 HELP_PAGES.splice(1,0,["Gegenstände benutzen und kombinieren",["Gegenstände liegen sichtbar im Bild. „Nimm“ und ein Klick darauf steckt sie ein.","","Benutzen: erst „Benutze“, dann den Gegenstand im Inventar, dann das Ziel im Bild.","In der Zeile über den Verben steht dabei „Benutze … mit …“.","","Kombinieren: „Benutze“, ersten Gegenstand, dann den zweiten im Inventar.","Beispiel: Bleistift mit Notizblock macht durchgedrückte Schrift sichtbar.","","Geben: „Gib“, Gegenstand, dann die Person. Was du weggibst, ist fort.","Rechtsklick auf eine Stelle führt die naheliegende Handlung aus.","„Schau an“ auf einen Gegenstand im Inventar verrät oft, wozu er taugt."]]);
 HELP_PAGES.push(["Mappe, Schlüsse und eigene Wege",["Die Mappe (Taste N) sammelt Notizen, Erkenntnisse und Hinweise in drei Stufen.","Schlüsse ziehen: Passen zwei Notizen zusammen, kannst du sie in der Mappe","verbinden. Ein richtiger Schluss schaltet neue Fragen in Gesprächen frei.","","Jede Figur trägt einen eigenen Gegenstand: Hale die Lupe, Vivienne das Riechfläschchen,","Morrow das Taschenmesser, Albers das Stethoskop, Ashby das Skizzenbuch.","„Benutze“ im Inventar öffnet ein Menü. „Wofür taugt das?“ verrät, wo er hilft,","und an der richtigen Stelle erscheint „Hier anwenden“.","","Fast alles Zusätzliche ist freiwillig und ohne Sackgasse. Es bringt Erkenntnisse","und damit Bonuswürfel für die Proben, auf die es am Ende ankommt."]],
- ["Träume",["Wer außerhalb der Villa schläft, träumt. Ein Traum ist ein eigener Raum","mit einer Aufgabe, und etwas darin sucht dich.","","Das Wesen erscheint nie direkt neben dir und braucht einige Sekunden,","bis es sich bewegt. Dann kommt es langsam näher und streckt die Arme aus.","Bleib in Bewegung, weiche auch in die Tiefe des Raums aus.","","Jeder Traum hat einen Ausweg. Sieh dich um, was in das Zimmer nicht gehört.","Manches, was du im Traum findest, liegt am Morgen wirklich in deiner Tasche.","Wirst du gepackt, kostet das Stabilität, aber das Spiel geht weiter."]]);
+ ["Träume",["Manche Nächte auf der Reise sind unruhig.","","Was dir im Traum begegnet, kann dir Stabilität nehmen,","aber das Spiel geht danach immer weiter.","","Bleib in Bewegung und sieh dich um."]]);
 /* Diner-Tafel: Aufsätze aus Canva zwischen den Leuchtern */
 { const R=ROOMS.speise, q0=R.props; R.props=function(now){ const L=q0?q0.call(this,now)||[]:[]; L.push({y:93.5,f:()=>prop("speise_deko",0,57)}); return L; };
   NEU.unshift(["Diner: gefüllte Tafel","Speisesaal beim Diner: zwischen den Leuchtern stehen Blumen, Terrine, Braten, Etagere, Obst und Sektkühler. Die Gäste dahinter bleiben sichtbar",async()=>{ await neuBase(3); ST.flags.adlerDa=1; delete ST.flags.dSitz; await neuGo("speise",[183,99],"back"); }]);
@@ -10765,11 +10765,11 @@ ROOMS.ns_gare={bg:"gare",music:"paris",musvol:0.5,name:"Gare Montparnasse · dre
 async function mdJunge(){ const S=mdS(); ST._ticked=1;
  if(S.zeitung){ await say("junge","Die von gestern will keiner mehr, M’sieur. Die von heute schon gar nicht. Alle wollen wissen, was morgen drinsteht."); return; }
  await say(ME(),"Eine Zeitung."); await say("junge","Zwanzig Centimes. Seite vier, M’sieur, da steht es. Mein Onkel wohnt in Saint-Cloud. Er sagt, es hat gar nicht gebrannt. Es war bloß die ganze Nacht gelb hinter den Bäumen.");
- S.zeitung=1; addItem("matin"); await say(ME(),"Seite vier."); }
-ITEMS.matin={n:"Le Matin vom 20. Oktober",icon:"zeitung",get look(){ return "Le Matin, Dienstag, 20. Oktober 1925, Seite 4: „BRAND IN SAINT-CLOUD. Gesellschaft eines Kunstsammlers spurlos verschwunden. Unter den Vermissten zwei Minister.“ Darunter die Liste der Geladenen. Mein Name steht darin, zwischen einem Bankier und einer Sängerin. "+line({hale:"Vermisst. Es ist die erste Veröffentlichung, in der ich vorkomme und die ich nicht berichtigen werde.",marchand:"Vermisst. Die beste Kritik, die ich seit Jahren bekommen habe.",morrow:"Vermisst. Das war ich schon einmal, 1917. Damals hat es drei Wochen gedauert.",albers:"Vermisst. Die Diagnose stimmt, nur der Ort nicht.",ashby:"Vermisst. Meine Gläubiger werden es mit Fassung tragen."}); }};
+ S.zeitung=1; addItem("matin20"); await say(ME(),"Seite vier."); }
+ITEMS.matin20={n:"Le Matin vom 20. Oktober",icon:"zeitung",look:"Seite 4: „BRAND IN SAINT-CLOUD. Gesellschaft eines Kunstsammlers spurlos verschwunden.“ Auf der Liste der Vermissten steht mein Name."};
 ACT.ns_gare={"talk:junge":mdJunge,"look:junge":async()=>{ await say(ME(),"Er ruft die Schlagzeile, als wäre sie gute Nachricht. Für ihn ist sie es."); },
  "look:bahnhof":async()=>{ await say(ME(),"Die Halle. Mein Zug steht schon unter Dampf."); },
- "use:bahnhof":async()=>{ if(!hasI("matin")){ const k=await choose([{t:"(Erst die Zeitung kaufen)",k:"z"},{t:"(Trotzdem gehen)",k:"g"}]); if(k==="z") return; } return mdSchluss("(Zum Zug gehen. Damit endet die Geschichte.)"); },
+ "use:bahnhof":async()=>{ if(!hasI("matin20")){ const k=await choose([{t:"(Erst die Zeitung kaufen)",k:"z"},{t:"(Trotzdem gehen)",k:"g"}]); if(k==="z") return; } return mdSchluss("(Zum Zug gehen. Damit endet die Geschichte.)"); },
  "look:strasse":async()=>{ await say(ME(),"Der Boulevard führt nach Westen. Irgendwo dahinter liegt Saint-Cloud. Ich sehe nicht hin."); }};
 
 /* ---- Ende 7: Reform Club ---- */
@@ -10826,6 +10826,40 @@ ACT.ns_teich={"look:teich":async()=>{ await say(ME(),"Das Wasser ist schwarz und
  NEU.unshift(["Nachspiel: Gare Montparnasse (Ende 5)","Die Rückfrage mit Ja beantworten, beim Jungen die Zeitung kaufen, sie im Inventar ansehen, in die Bahnhofshalle gehen",mk(5,null,5)]);
  NEU.unshift(["Nachspiel: Auffahrt am Morgen (Ende 3 und 8)","Die Rückfrage mit Ja beantworten, mit dem Inspecteur und mit Vautrin reden, am Tor nachfragen lassen. Zweimal starten: einmal kommt Ende 3, einmal Ende 8",async()=>{ const n=(window._mdT=(window._mdT||0)+1)%2?3:8; await neuBase(5); ST.flags.k6=1; ST.flags.bombeAus=1; ST.flags.gewarnt={brun:1}; await neuGo("auffahrt",[200,124],"front"); await ending(n); }]);
  NEU.unshift(["Nachspiel: Auffahrt am Morgen (Ende 1)","Die Rückfrage mit Ja beantworten, alles ansehen, mit dem Inspecteur reden, durch das Tor gehen: das Ende erscheint",mk(1,null,5)]); }
+
+/* ================= Neuer Pariser Stadtplan, Reiselinie, Wahnfassung (Max 1.1.2027, 07:00) ================= */
+{ const P={_villa:[72,24],sc_platz:[34,46,"left",6,-9],stcloud:[24,70,"left",5,-9],louvre:[126,58],theater:[166,27],bn:[212,44],notredame:[168,84,"left",6,-10],prefecture:[146,88,"right",-6,-10],quai:[150,110,"left",6,-10],
+   eiffel:[86,110,"right",-6,-10],lutetia:[112,128,"right",-6,-10],rotonde:[146,138,"left",6,-10],gare:[40,140],gaite:[84,162],kat_gang:[124,152,"left",6,-10],mouffetard:[230,140],charenton:[290,108,"right",4,2]};
+  const N={_villa:"Zur Villa · beendet Paris",quai:"Quai des Grands-Augustins",mouffetard:"Rue Mouffetard · Le Chat Noir",stcloud:"Saint-Cloud bei Tag",gaite:"Rue de la Gaîté 14"};
+  PARISORTE_ALL.forEach(o=>{ const p=P[o.k]; if(!p) return; o.x=p[0]; o.y=p[1]; o.la=p[2]||"center"; o.lx=p[3]||0; o.ly=p[4]||0; if(N[o.k]) o.n=N[o.k]; }); }
+function reiseLinie(pts,f,gelb){ if(f<=0||pts.length<2) return; const seg=[]; let ges=0; for(let i=1;i<pts.length;i++){ const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); seg.push(d); ges+=d; }
+ let rest=ges*Math.min(1,f), kx=pts[0][0], ky=pts[0][1]; g.save(); g.lineCap="round"; g.lineJoin="round";
+ const zug=(col,w,dash)=>{ let r=rest; g.strokeStyle=col; g.lineWidth=px(w); g.setLineDash(dash.map(px)); g.beginPath(); g.moveTo(px(pts[0][0]),px(pts[0][1]));
+  for(let i=1;i<pts.length&&r>0;i++){ const t=Math.min(1,r/seg[i-1]); kx=pts[i-1][0]+(pts[i][0]-pts[i-1][0])*t; ky=pts[i-1][1]+(pts[i][1]-pts[i-1][1])*t; g.lineTo(px(kx),px(ky)); r-=seg[i-1]; } g.stroke(); };
+ zug("rgba(20,8,4,.75)",3.2,[]); zug(gelb?"#e8c44a":"#c8281c",1.8,[4,2.5]); g.setLineDash([]);
+ g.fillStyle="#1a0a06"; g.beginPath(); g.arc(px(kx),px(ky),px(3),0,7); g.fill(); g.fillStyle=gelb?"#ffe060":"#ff4030"; g.beginPath(); g.arc(px(kx),px(ky),px(2),0,7); g.fill(); g.restore(); }
+const PLAN_W=["Komm.","Es ist nicht mehr weit.","Hier auch.","Sie singt schon.","Du warst schon hier."];
+stadtplanPuz=function(){ let R=null; const von=()=>PARISORTE.find(o=>o.k===ST.room)||PARISORTE.find(o=>o.k===ST.flags.planVon)||null;
+ return openPuz({msg:"Wohin? Klick auf einen Ort.",
+ draw(now){ const st=wahnStufe(); puzFrame(); pimg("puz_stadtplan2",0,0,320,180);
+  if(st>=1){ const a=st>=2?0.68+0.27*Math.sin(now/1700):Math.max(0,Math.sin(now/2600))**6*0.6; if(a>0.01){ g.save(); g.globalAlpha=a; pimg("puz_stadtplan2_w",0,0,320,180); g.restore(); } }
+  const kipp=st>=2?Math.floor(now/2300):-1;
+  PARISORTE.forEach((o,i)=>{ const hl=!R&&Math.hypot(mouse.x-o.x,mouse.y-o.y)<10, here=ST.room===o.k, p=(Math.sin(now/300)+1)/2, ziel=R&&R.o===o;
+   g.fillStyle="rgba(20,8,4,.8)"; g.beginPath(); g.arc(px(o.x),px(o.y-6),px(here?5+p:4.5),0,7); g.fill(); g.fillRect(px(o.x-1),px(o.y-4),px(2),px(5));
+   g.fillStyle=here?"#e8c44a":(hl||ziel)?"#ffe060":"#c8281c"; g.beginPath(); g.arc(px(o.x),px(o.y-6),px(here?4+p:3.5),0,7); g.fill(); g.fillRect(px(o.x-0.5),px(o.y-4),px(1),px(5));
+   let n=(o.arrow||"")+o.n; if(kipp>=0&&!hl&&(kipp*7+3)%PARISORTE.length===i&&(now%2300)<900) n=PLAN_W[kipp%PLAN_W.length];
+   txt(n,o.x+(o.lx||0),o.y+2+(o.ly||0),(hl||ziel)?"#ffe060":here?"#e8c44a":"#fff3d0",o.la||"center",6,true); });
+  if(R){ const f=(now-R.t0)/R.d; reiseLinie([[R.a.x,R.a.y-6],[R.o.x,R.o.y-6]],f,st>=2); if(f>=1.25){ const o=R.o; R=null; closePuz(o); return; } }
+  puzFoot(); },
+ click(x,y){ if(R){ R.t0=-1e9; return; } if(puzBack(x,y)) return; const o=PARISORTE.find(o=>Math.hypot(x-o.x,y-o.y)<11); if(!o) return; if(o.k===ST.room){ PUZ.msg="Hier bin ich schon."; return; }
+  const a=von(); if(o.k!=="_villa") ST.flags.planVon=o.k; if(!a||a===o){ closePuz(o); return; } R={a,o,t0:performance.now(),d:Math.max(500,Math.min(1500,Math.hypot(o.x-a.x,o.y-a.y)*9))}; PUZ.msg="Unterwegs: "+o.n.replace(/ · .*/,""); } }); };
+/* Große Reise: rote Linie über der Canva-Reisekarte */
+function reiseKarte(pts,text,dauer){ const t0=performance.now(), D=dauer||4200; return openPuz({msg:text, draw(now){ puzFrame(); pimg("puz_reisekarte",0,0,320,180); reiseLinie(pts,(now-t0)/D); g.fillStyle="#000"; g.fillRect(0,px(180),px(W),px(20)); txt(PUZ.msg,160,185,"#e8e0c8","center",7,false); if(now-t0>D+1300) closePuz(1); }, click(){ closePuz(1); } }); }
+{ const t0=travel; travel=async function(){ try{ await fadeOut(); fade=0; fadeTarget=0; await reiseKarte([[228,26],[200,40],[152,54],[140,68],[112,78],[88,92],[62,110],[40,124]],"London, Southampton und hinaus auf den Kanal, Richtung Bretagne.",4600); }catch(_){ } return t0.apply(this,arguments); }; }
+{ const z0=zugAnkunft; zugAnkunft=async function(){ try{ fade=0; fadeTarget=0; await reiseKarte([[40,128],[62,136],[110,141],[160,142],[215,138],[255,130],[282,122]],"Mit dem Küstenzug durch die Nacht nach Paris.",3800); }catch(_){ } return z0.apply(this,arguments); }; }
+NEU.unshift(["Reiselinie: London bis Bretagne","Die Karte erscheint, die rote Linie läuft von London über Southampton in den Kanal. Ein Klick überspringt. Danach beginnt Kapitel 2",async()=>{ await neuBase(0); await neuGo("club",[60,124],"right"); await reiseKarte([[228,26],[200,40],[152,54],[140,68],[112,78],[88,92],[62,110],[40,124]],"London, Southampton und hinaus auf den Kanal, Richtung Bretagne.",4600); await reiseKarte([[40,128],[62,136],[110,141],[160,142],[215,138],[255,130],[282,122]],"Mit dem Küstenzug nach Paris.",3600); }]);
+NEU.unshift(["Paris: neuer Stadtplan bei hohem Wahnsinn","Stabilität ist fast aufgebraucht: Die Karte kippt in die zweite Fassung, einzelne Namen wechseln kurz. Alle Orte bleiben anklickbar",async()=>{ await neuBase(3); ST.flags.parisFrei=1; PARISORTE_ALL.forEach(o=>{ o.when=()=>true; }); ST.sta=Math.round(CHARS[ST.char].sta*0.2); await neuGo("gare",[280,130],"right"); stadtplan(); }]);
+NEU.unshift(["Paris: neuer Stadtplan mit Reiselinie","Alle Orte sind freigeschaltet. Einen Ort anklicken: Die rote Linie läuft vom Bahnhof zum Ziel, dann wechselt der Raum",async()=>{ await neuBase(3); ST.flags.parisFrei=1; PARISORTE_ALL.forEach(o=>{ o.when=()=>true; }); await neuGo("gare",[280,130],"right"); stadtplan(); }]);
 
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
