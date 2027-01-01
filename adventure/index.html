@@ -11994,7 +11994,7 @@ async function katzeStreichel(id){ const K=KATZE[id], F=ST.flags, S=katzeS(id); 
 Object.keys(KATZE).forEach(id=>{ const K=KATZE[id], R=ROOMS[K.room]; R.hot.push({id,n:"Katze",r:[K.x-13,K.y-24,K.x+13,K.y],walk:[K.x+26,K.y+6],face:"left"}); addProps(K.room,now=>[katzeProp(id,now)]);
  const p0=R.prep; R.prep=function(){ const r=p0&&p0.apply(this,arguments); delete KZ[id]; katzeName(id); return r; };
  const A=ACT[K.room]; A["look:"+id]=()=>katzeSieh(id); A["talk:"+id]=()=>katzeMiau(id); ["use","take","push","pull","open"].forEach(v=>A[v+":"+id]=()=>katzeStreichel(id)); A["give:"+id]=()=>katzeMiau(id); });
-AMBX.sphinx=AMBX.sphinx.filter(e=>e.t!=="mouse").concat([{t:"mouse",x0:250,x1:300,y:105,per:27}]);
+AMBX.sphinx=AMBX.sphinx.filter(e=>e.t!=="mouse").concat([{t:"mouse",x0:240,x1:272,y:105,per:27}]);
 
 /* ---------- Vögel: sitzen, picken, fliegen auf, wenn man nah kommt, und kommen wieder ---------- */
 const VOGEL={sf_deck:[["moewe",252,72,1],["moewe",316,72,1],["moewe",150,112]],sm_quai:[["moewe",112,58,1],["moewe",196,106],["moewe",336,108]],kv_hafen:[["moewe",168,55,1],["moewe",352,72,1],["moewe",250,108]],
