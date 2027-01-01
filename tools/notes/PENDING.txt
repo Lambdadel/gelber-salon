@@ -216,3 +216,6 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 
 [1.1., 05:05] Dorf Saint-Cloud (Idee 3 aus Teil B): Räume sc_platz, sc_wirt; Figuren wirtin (Berthe Aubry), menard (Polier), etienne (sitzt); Still puz_etienne; Items kreide, kammerplan. Flags scEt, scKreideOk, scKreide, scFertig, scPlan, scLager. Mit der Maus gespielt. Offen: Wahnfassungen sc_platz_w/sc_wirt_w, Ton.
 [1.1., 04:47] Max' Mängelliste (17 Punkte) steht in der Projekt-Memory adventure-feedback-0101.md. Geht vor den restlichen Ideen aus Teil B.
+
+[1.1., 05:40] Aus Max' Mängelliste erledigt: Hélène neues Laufblatt und Standblatt aus Canva (tools: stand_blatt/lauf_blatt direkt auf helene22, Posen greift und sitb), sitzt nach dem Spiegel am Frisiertisch und blendet ein; Sprechkopf hd_helene22/hd_helene neu (tools/kopf_paar.py: Canva-Bild mit zwei Büsten nebeneinander); Lied blendet weich, läuft leise durch die ganze Zeit von 1922 (laut ab dem Brief, still nach dem gespielten Schluss), endet außerhalb von 1922.
+- Träume: traumFern (Wesen erscheint nie näher als 120 px), Erscheinen als Flackern aus dem Boden (T.auf), Vorlauf 6,5 s nach dem Erscheinen und 5 s nach jedem Raumwechsel, zählt nur in freier Zeit. Nicht geprüft: Träume 2 bis 6 mit der Maus.
