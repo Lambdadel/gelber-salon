@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022670"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022671"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -5720,15 +5720,15 @@ let BOGEN_CH="hale", BOGEN_RET="play";
 const BOGEN_SP={hale:[["Latein",50]],marchand:[["Gesang",80]],morrow:[["Mechanik",65]],albers:[],ashby:[]};
 function bogenWerte(c){ return [["Verborgenes erkennen",SPOT[c]],["Psychologie",PSY[c]],["Charme",CHARM[c]],["Überzeugen",UEBERZ[c]],["Verborgen bleiben",SNEAK[c]],["Schließtechnik",LOCK[c]],["Bibliotheksnutzung",LIB[c]],["Okkultismus",OCC[c]],["Kunst",ART[c]],["Medizin",MED[c]],["Naturwissenschaft",BIO[c]],["Buchführung",ACC[c]],["Faustkampf",FIST[c]]].concat(BOGEN_SP[c]||[]); }
 function drawBogen(now){ const c=BOGEN_CH, C=CHARS[c]; g.fillStyle="#0e0b08"; g.fillRect(0,0,px(W),px(H));
- g.fillStyle="#d8c8a0"; g.fillRect(px(8),px(6),px(304),px(188)); g.strokeStyle="#6a4a20"; g.lineWidth=S; g.strokeRect(px(10)+S/2,px(8)+S/2,px(300)-S,px(184)-S);
+ uiBild("ui_bogen",0,0,320,200);
  const sp=img("spr_"+c+"@76"); if(sp.complete&&sp.width){ const fw=Math.round(sp.width/NFR); g.drawImage(sp,10*fw,0,fw,sp.height,px(44-fw/2),px(30),px(fw),px(sp.height)); }
  txt(C.n,53,13,"#3a2410","center",7,false); { const dl=(c==="hale"?["Literatur-","wissenschaftler, 46"]:wrap(C.d,72,6)).slice(0,2); dl.forEach((l,i)=>txt(l,44,109+i*7,"#5a4020","center",6,false)); }
  const stNow=(ST&&ST.char===c&&ST.sta!=null)?ST.sta:C.sta; txt("Stabilität "+stNow+" / "+C.sta,44,127,"#7a2a18","center",7,false);
  wrap(C.txt,68,6).slice(0,6).forEach((l,i)=>txt(l,49,140+i*8,"#4a3418","center",6,false));
  txt("Fertigkeiten (Erfolgschance in %)",196,12,"#3a2410","center",7,false);
- const L=bogenWerte(c); L.forEach(([n,v],i)=>{ const y=26+i*11; txt(n,92,y,"#3a2410","left",6,false); g.fillStyle="#bca878"; g.fillRect(px(194),px(y+1),px(90),px(6)); g.fillStyle=v>=60?"#4a7a3a":v>=40?"#8a7a2a":"#8a3a22"; g.fillRect(px(194),px(y+1),px(Math.round(90*v/100)),px(6)); txt(String(v),298,y,"#3a2410","center",6,false); });
+ const L=bogenWerte(c); L.forEach(([n,v],i)=>{ const y=26+i*11; txt(n,92,y,"#3a2410","left",6,false); bildTeil("ui_balken",0,0,90,6,194,y+1,90,6); { const bw=Math.round(90*v/100); if(bw>0) bildTeil("ui_balken",0,v>=60?18:v>=40?12:6,bw,6,194,y+1,bw,6); } txt(String(v),298,y,"#3a2410","center",6,false); });
  txt("Klick: zurück",196,184,"#6a5030","center",6,false); }
-{ const ds=drawSelect; drawSelect=function(now){ ds(now); selBoxes.forEach(([k,x,y])=>{ const hl=mouse.x>=x&&mouse.x<x+58&&mouse.y>=y+88&&mouse.y<y+100; g.fillStyle=hl?"#e8c44a":"#2a2440"; g.fillRect(px(x+12),px(y+89),px(34),px(9)); txt("Werte",x+29,y+90,hl?"#17141f":"#c8c0a8","center",6,false); }); };
+{ const ds=drawSelect; drawSelect=function(now){ ds(now); selBoxes.forEach(([k,x,y])=>{ const hl=mouse.x>=x&&mouse.x<x+58&&mouse.y>=y+88&&mouse.y<y+100; uiKnopf(x+12,y+89,34,9,hl); txt("Werte",x+29,y+90,"#f0e0b0","center",6,false); }); };
   const sc=selectClick; selectClick=function(){ const hk=selBoxes.find(([k,x,y])=>mouse.x>=x&&mouse.x<x+58&&mouse.y>=y+88&&mouse.y<y+100); if(hk){ BOGEN_CH=hk[0]; BOGEN_RET="select"; mode="bogen"; return; } sc(); }; }
 addEventListener("keydown",e=>{ if((e.key==="c"||e.key==="C")&&mode==="play"&&!MENU&&!sayResolve&&!dlg&&ST){ BOGEN_CH=ST.char; BOGEN_RET="play"; mode="bogen"; } else if(mode==="bogen"&&(e.key==="Escape"||e.key==="c"||e.key==="C")){ mode=BOGEN_RET; } });
 /* ---------- NPCs tauchen nicht mehr „aus dem Nichts“ auf: sichtbares Erscheinen wird eingeblendet ---------- */
@@ -12481,8 +12481,10 @@ WIEDER.forEach(W=>{ const id="o_"+W.n, R=ROOMS[W.room]; if(!R) return;
 /* Ein Ort gilt auf dem Stadtplan erst als erledigt, wenn auch die Figur dort gesprochen wurde (und in Saint-Cloud der Park besucht ist) */
 ["bn","charenton","louvre","rotonde"].forEach(k=>{ const f0=PLAN_FERTIG[k]; PLAN_FERTIG[k]=F=>!!(f0&&f0(F))&&!WIEDER.some(w=>w.st==="paris"&&w.room===k&&wdDa(w)&&!F["wd_paris_"+w.n]); });
 { const f0=PLAN_FERTIG.stcloud; PLAN_FERTIG.stcloud=F=>!!(f0&&f0(F))&&!!F.pkBas; }
+PLAN_FERTIG.gaite=F=>planHat("notenblatt")&&planHat("rollenheft")&&planHat("logenschl");
 HINTS.push({id:"andere2",t:"Die anderen vier, später",a:()=>Object.keys(ST.flags).some(k=>/^wd_/.test(k)),h:["Die vier aus London reisen weiter: einer steht an Deck des Schiffs und später am Kai von Saint-Malo, die anderen findest du in Paris (Bibliothèque nationale, Charenton, Louvre, La Rotonde, bei den Taxis an der Gare).","Am Abend stehen alle vier rechts in der Eingangshalle der Villa. Sprich mit jedem.","Wem du erzählt hast, was du suchst, der steht im Schlussakt für dich auf. Das bringt Bonuswürfel. Erzählen kannst du auch noch unterwegs."]});
 NEU.unshift(["Die anderen vier: Wiedersehen","Startet in der Eingangshalle beim Empfang: Die vier stehen rechts (nach rechts gehen). Ansehen, ansprechen. Danach über das Menü „Neuerungen testen“ einzeln prüfbar: Schiff (Deck), Saint-Malo (Kai), Paris (Bibliothek, Charenton, Louvre, Rotonde, Gare)",async()=>{ await neuBase(3); ST.flags.adlerDa=1; ST.time=10; await neuGo("halle",[300,134],"right"); }]);
+NEU.unshift(["Charakterbogen aus Canva","Startet in der Eingangshalle und öffnet den Charakterbogen (Taste C): Papier und Balken sind jetzt Canva-Bilder. Klick schließt ihn. Die Knöpfe „Werte“ in der Figurenwahl sind ebenfalls neu.",async()=>{ await neuBase(3); await neuGo("halle",[200,134],"front"); BOGEN_CH=ST.char; BOGEN_RET="play"; mode="bogen"; }]);
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }
