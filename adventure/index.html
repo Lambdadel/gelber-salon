@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022650"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022660"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -2094,12 +2094,12 @@ function schlossPuz(){ ST.lock=ST.lock||[0,0,0,0,0,0]; const AB="ABCDEFGHIJKLMNO
 function tresorPuz(){ ST.safe=ST.safe||[0,0,0]; const DX=[75,134,195]; let done=0, shake=0;
  return openPuz({msg:"Scheibe links/rechts anklicken: −1/+1 · Rechtsklick: ±10 · dann den Griff.",
   draw(now){ puzFrame(); pimg("puz_tresor",0,0,320,180);
-   DX.forEach((x,i)=>{ const v=ST.safe[i]; g.save(); g.translate(px(x),px(75)); g.rotate(v/100*Math.PI*2); g.fillStyle="#3a2a10"; g.fillRect(px(-1),px(-21),px(2),px(6)); g.restore();
-    g.fillStyle="#120e08"; g.fillRect(px(x-11),px(101),px(22),px(11)); txt(String(v).padStart(2,"0"),x,102,"#f0d890","center",9,false);
+   DX.forEach((x,i)=>{ const v=ST.safe[i]; g.save(); g.translate(px(x),px(75)); g.rotate(v/100*Math.PI*2); { const tz=img("puz_tresor"); if(tz.complete&&tz.width) g.drawImage(tz,tz.width*0.12,tz.height*0.5,tz.width/160,tz.height/30,px(-1),px(-21),px(2),px(6)); } g.restore();
+    uiKnopf(x-14,99,28,14,false); txt(String(v).padStart(2,"0"),x,102,"#f0d890","center",9,false);
     const hl=Math.hypot(mouse.x-x,mouse.y-75)<24; if(hl) txt(mouse.x<x?"−":"+",mouse.x<x?x-30:x+30,70,"#ffe060","center",10,true); });
    const hh=mouse.x>244&&mouse.x<270&&mouse.y>70&&mouse.y<100; txt("Griff",257,112,hh?"#ffe060":"#9ad0ff","center",7,true);
    if(ST.flags.febCode){ const hr=mouse.y>=182&&mouse.x>=120&&mouse.x<200; txt("Févriers Rätsel",120,184,hr?"#ffe060":"#9ad0ff","left",8,false); }
-   if(PUZ.hint){ g.fillStyle="rgba(228,216,188,.97)"; g.fillRect(px(20),px(14),px(280),px(96)); ["Février, geflüstert:","1. Das Jahr, in dem man das Stück verbot – nur die letzten zwei Ziffern.","2. Die Hausnummer der Tür, hinter der Henry starb.","3. Wie viele Akte das Stück hat. Mehr als einer ist schon zu viel.","","Tipp: Theaterzettel ansehen · Hinweismappe (N) öffnen."].forEach((l,i)=>txt(l,28,20+i*13,"#2a1c10","left",7,false)); }
+   if(PUZ.hint){ uiZettel(14,8,292,108); ["Février, geflüstert:","1. Das Jahr, in dem man das Stück verbot – nur die letzten zwei Ziffern.","2. Die Hausnummer der Tür, hinter der Henry starb.","3. Wie viele Akte das Stück hat. Mehr als einer ist schon zu viel.","","Tipp: Theaterzettel ansehen · Hinweismappe (N) öffnen."].forEach((l,i)=>txt(l,28,20+i*13,"#2a1c10","left",7,false)); }
    puzFoot(); if(done&&now-done>1300) closePuz(true); },
   click(x,y,right){ if(done) return; if(PUZ.hint){ PUZ.hint=false; return; } if(y>=182&&x>=120&&x<200&&ST.flags.febCode){ PUZ.hint=true; return; } if(puzBack(x,y)) return;
    const i=DX.findIndex(dx=>Math.hypot(x-dx,y-75)<24); if(i>=0){ const d=(right?10:1)*(x<DX[i]?-1:1); ST.safe[i]=(ST.safe[i]+d+100)%100; sfx("tick"); return; }
@@ -3952,8 +3952,8 @@ async function wandTresor(){ const F=ST.flags; await walkTo(150,130); setFace("m
 function wandtresorPuz(){ ST.wsafe=ST.wsafe||[0,0,0]; const DX=[75,134,195]; let done=0;
  return openPuz({msg:"Drei Scheiben. Links/rechts klicken: −1/+1 · Rechtsklick: ±10 · dann den Griff.",
   draw(now){ puzFrame(); pimg("puz_tresor",0,0,320,180);
-   DX.forEach((x,i)=>{ const v=ST.wsafe[i]; g.save(); g.translate(px(x),px(75)); g.rotate(v/100*Math.PI*2); g.fillStyle="#3a2a10"; g.fillRect(px(-1),px(-21),px(2),px(6)); g.restore();
-    g.fillStyle="#120e08"; g.fillRect(px(x-11),px(101),px(22),px(11)); txt(String(v).padStart(2,"0"),x,102,"#f0d890","center",9,false);
+   DX.forEach((x,i)=>{ const v=ST.wsafe[i]; g.save(); g.translate(px(x),px(75)); g.rotate(v/100*Math.PI*2); { const tz=img("puz_tresor"); if(tz.complete&&tz.width) g.drawImage(tz,tz.width*0.12,tz.height*0.5,tz.width/160,tz.height/30,px(-1),px(-21),px(2),px(6)); } g.restore();
+    uiKnopf(x-14,99,28,14,false); txt(String(v).padStart(2,"0"),x,102,"#f0d890","center",9,false);
     if(Math.hypot(mouse.x-x,mouse.y-75)<24) txt(mouse.x<x?"−":"+",mouse.x<x?x-30:x+30,70,"#ffe060","center",10,true); });
    const hh=mouse.x>244&&mouse.x<270&&mouse.y>70&&mouse.y<100; txt("Griff",257,112,hh?"#ffe060":"#9ad0ff","center",7,true);
    txt("Eingeritzt am Rand: „Le jour où elle a dit oui.“",160,128,"#c8b888","center",7,false);
@@ -4502,10 +4502,10 @@ async function uhrAuf(){ await walkTo(380,110); setFace("me","back"); const F=ST
 async function uhrNoten(){ ST.flags.notenGen=1; addItem("notenblatt"); await narr("Hinter dem Pendel klemmt ein gefaltetes Notenblatt. Die letzte Seite von „Cassildas Lied“."); await say(ME(),"Die fehlende Seite vom Flügel im Salon."); }
 ACT.halle["open:uhr"]=ACT.halle["use:uhr"]=ACT.halle["use:uhr:uhrschl"]=uhrAuf;
 addProps("halle",now=>{ if(!ST.flags.uhrGes) return []; return [{y:105,f:()=>{ const t=RT.uhr?Math.min(1,(now-RT.uhr)/800):1;
-  g.fillStyle="#0c0806"; g.fillRect(px(373),px(52),px(15),px(44));
-  const a=Math.sin(now/520)*0.32; const ox=380.5, oy=54; g.strokeStyle="#c8a050"; g.lineWidth=px(1); g.beginPath(); g.moveTo(px(ox),px(oy)); const ex=ox+Math.sin(a)*32, ey=oy+Math.cos(a)*32; g.lineTo(px(ex),px(ey)); g.stroke();
-  g.fillStyle="#e0b860"; g.beginPath(); g.arc(px(ex),px(ey),px(3.2),0,7); g.fill(); g.fillStyle="#7a5a20"; g.beginPath(); g.arc(px(ex),px(ey),px(1.6),0,7); g.fill();
-  const dw=15*(1-t)+3*t; g.fillStyle="#4a2c18"; g.fillRect(px(373-(15-dw)*0+(t>0.5?-dw+1:0)),px(52),px(dw),px(44)); g.fillStyle="#6a4026"; g.fillRect(px(373+(t>0.5?-dw+1:0)),px(52),px(1),px(44)); }}]; });
+  const bgN=ROOMS.halle.bg, bi=img(bgN), sc=img("ui_scheibe"), kn=img("ui_knopf"); if(!bi.complete||!bi.width) return; g.save(); g.imageSmoothingEnabled=false;
+  g.filter="brightness(.22)"; g.drawImage(bi,373,52,15,44,px(373),px(52),px(15),px(44)); g.filter="none";
+  const a=Math.sin(now/520)*0.32, ox=380.5, oy=54; g.save(); g.translate(px(ox),px(oy)); g.rotate(-a); if(kn.complete&&kn.width) g.drawImage(kn,60,2,40,3,px(-0.5),0,px(1),px(30)); if(sc.complete&&sc.width) g.drawImage(sc,px(-3.2),px(28.8),px(6.4),px(6.4)); g.restore();
+  const dw=15*(1-t)+3*t; g.filter="brightness(.8)"; g.drawImage(bi,373,52,15,44,px(373+(t>0.5?-dw+1:0)),px(52),px(dw),px(44)); g.restore(); }}]; });
 
 /* --- Salon: Flügel mit Klavier-Rätsel (animierter Deckel) --- */
 const KLAV=[{n:"C",f:261.6,w:1},{n:"Cis",f:277.2},{n:"D",f:293.7,w:1},{n:"Es",f:311.1},{n:"E",f:329.6,w:1},{n:"F",f:349.2,w:1},{n:"Fis",f:370},{n:"G",f:392,w:1},{n:"Gis",f:415.3},{n:"A",f:440,w:1},{n:"B",f:466.2},{n:"H",f:493.9,w:1},{n:"C'",f:523.3,w:1}];
@@ -12441,10 +12441,10 @@ const WIEDER=[
   intro:"„Morrow. Ich fahre.“", wieder:"„Da sind Sie ja.“ Er tippt an die Mütze.",
   L:["„Ein Kollege hier fährt für eine Villa in Saint-Cloud. Heute Abend brauchen sie einen zweiten Wagen für die Gäste. Ich hab gesagt, ich mach’s.“","„Da geht die Kiste hin. Also geh ich hin.“"],
   rep:"„Heute Abend. Ich steh beim Wagen, falls Sie einen brauchen.“"},
- {st:"villa",n:"hale",room:"halle",x:336,y:118,face:"right",
+ {st:"villa",n:"hale",room:"halle",x:322,y:120,face:"right",
   seh:["Dr. Hale, die Hände auf dem Rücken. Er sieht zum Bogengang, hinter dem die Bibliothek liegen muss."],
   L:["„Die Bibliothek hier soll bemerkenswert sein. Ich habe mir vorgenommen, kein Buch aufzuschlagen. Ich weiß schon, dass ich es tun werde.“"],rep:"„Nichts laut lesen. Ich sage es mir selbst.“"},
- {st:"villa",n:"albers",room:"halle",x:360,y:134,face:"left",
+ {st:"villa",n:"albers",room:"halle",x:348,y:136,face:"left",
   seh:["Dr. Albers, die Arzttasche in der Hand, als hätte man sie gerufen. Sie sieht den Gästen auf die Augen, nicht ins Gesicht."],
   L:["„Sehen Sie sich die Gäste an. Die Hälfte hat die Pupillen von Leuten, die seit Tagen nicht schlafen. Die andere Hälfte lächelt zu gleichmäßig.“"],rep:"„Ich zähle schon. Vorsorglich.“"},
  {st:"villa",n:"ashby",room:"halle",x:412,y:118,face:"right",
@@ -12456,7 +12456,7 @@ const WIEDER=[
  {st:"villa",n:"marchand",room:"halle",x:432,y:132,face:"left",nur2:"morrow",
   seh:["Vivienne Marchand in Rot. Sie steht still wie vor einem Auftritt."],
   L:["„Man hat mir kein Programm gegeben. Nur gesagt, ich werde wissen, wann ich dran bin. Das hat noch kein Direktor zu mir gesagt.“"],rep:"„Ich singe mich nicht ein. Nicht in diesem Haus.“"},
- {st:"villa",n:"marchand",room:"halle",x:394,y:140,face:"left",ohne:"morrow",
+ {st:"villa",n:"marchand",room:"halle",x:404,y:142,face:"left",ohne:"morrow",
   seh:["Vivienne Marchand in Rot. Sie steht still wie vor einem Auftritt."],
   L:["„Man hat mir kein Programm gegeben. Nur gesagt, ich werde wissen, wann ich dran bin. Das hat noch kein Direktor zu mir gesagt.“"],rep:"„Ich singe mich nicht ein. Nicht in diesem Haus.“"}];
 const WD_FIN={hale:"Aus dem Parkett ruft Hale eine Zeile dazwischen, falsch betont, mit Absicht. Das Stück stolpert.",albers:"Irgendwo zählt eine Frauenstimme rückwärts, laut und ruhig. Siebenundneunzig. Sechsundneunzig.",ashby:"Ashby steht auf seinem Sitz und hält das Skizzenbuch hoch, ein leeres weißes Blatt gegen das Gelb.",morrow:"Morrow hat sich an die Saaltür gestellt und hält sie mit der Schulter auf. Ein Streifen gewöhnliches Licht fällt herein.",marchand:"Vivienne Marchand singt die erste Strophe, laut, gegen den Takt der Bühne."};
