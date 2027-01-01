@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701021800"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701021810"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -10860,6 +10860,9 @@ function reiseKarte(pts,text,dauer){ const t0=performance.now(), D=dauer||4200; 
 NEU.unshift(["Reiselinie: London bis Bretagne","Die Karte erscheint, die rote Linie läuft von London über Southampton in den Kanal. Ein Klick überspringt. Danach beginnt Kapitel 2",async()=>{ await neuBase(0); await neuGo("club",[60,124],"right"); await reiseKarte([[228,26],[200,40],[152,54],[140,68],[112,78],[88,92],[62,110],[40,124]],"London, Southampton und hinaus auf den Kanal, Richtung Bretagne.",4600); await reiseKarte([[40,128],[62,136],[110,141],[160,142],[215,138],[255,130],[282,122]],"Mit dem Küstenzug nach Paris.",3600); }]);
 NEU.unshift(["Paris: neuer Stadtplan bei hohem Wahnsinn","Stabilität ist fast aufgebraucht: Die Karte kippt in die zweite Fassung, einzelne Namen wechseln kurz. Alle Orte bleiben anklickbar",async()=>{ await neuBase(3); ST.flags.parisFrei=1; PARISORTE_ALL.forEach(o=>{ o.when=()=>true; }); ST.sta=Math.round(CHARS[ST.char].sta*0.2); await neuGo("gare",[280,130],"right"); stadtplan(); }]);
 NEU.unshift(["Paris: neuer Stadtplan mit Reiselinie","Alle Orte sind freigeschaltet. Einen Ort anklicken: Die rote Linie läuft vom Bahnhof zum Ziel, dann wechselt der Raum",async()=>{ await neuBase(3); ST.flags.parisFrei=1; PARISORTE_ALL.forEach(o=>{ o.when=()=>true; }); await neuGo("gare",[280,130],"right"); stadtplan(); }]);
+
+/* Größen angleichen (Max 1.1.2027, 07:08: Février wirkte neben der Spielfigur zu klein) */
+Object.assign(window.SPR_K=window.SPR_K||{},{fevrier:1.08,lavergne:1.05,gaspard:1.05,anselme:1.04,boissard:1.04,picard:1.04});
 
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
