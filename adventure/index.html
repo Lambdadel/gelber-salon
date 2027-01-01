@@ -686,7 +686,7 @@ ACT.halle={
  "look:glocke":()=>say(ME(),"Ein Kerzenleuchter. Die Flamme steht vollkommen still."),
  "use:glocke":()=>say(ME(),"Ich könnte damit das Gästebuch anzünden. Ich könnte. Ich tue es nicht."),
  "look:leuchter":()=>say(ME(),"Ein Kronleuchter mit echten Kerzen. Sie flackern alle gleichzeitig in dieselbe Richtung, obwohl kein Luftzug geht."),
- "look:fenster":async()=>{ await say(ME(),"Bleiglas in Gelb und Ocker. In der Mitte ein Muster, das wie eine Spirale aussieht, wenn man nicht hinsieht."); if(ST.char==="ashby"&&!ST.flags.fensterA){ ST.flags.fensterA=1; await sanity(1,"Es ist keine Spirale. Es ist ein Weg. Und er führt nach unten."); } },
+ "look:fenster":async()=>{ await say(ME(),"Bleiglas in Gelb und Ocker. In der Mitte ein Muster aus Haken und einem langen Bogen, das sich zu drehen scheint, wenn man nicht hinsieht."); if(ST.char==="ashby"&&!ST.flags.fensterA){ ST.flags.fensterA=1; await sanity(1,"Es ist kein Muster. Es ist ein Weg. Und er führt nach unten."); } },
  "look:treppe":()=>say(ME(),"Eine breite Treppe ins Obergeschoss, mit rotem Läufer. Am Fuß steht einer von Vautrins Männern."),
  "use:treppe":()=>stairs(), "open:treppe":()=>stairs(),
  "look:speise":()=>say(ME(),"Die Tür zum Speisesaal. Dahinter klappert Silber."),
@@ -3149,7 +3149,7 @@ function sicherungPuz(){ ST.fuse=ST.fuse||[1,1,1,1,1,1]; let showPlan=false, don
    puzFoot(); if(done&&now-done>1100) closePuz(res); },
   click(x,y){ if(done) return; if(showPlan){ showPlan=false; return; } if(puzBack(x,y)) return;
    if(y<17&&x<80&&ST.inv.includes("sicherungsplan")){ showPlan=true; return; }
-   if(x>262&&x<294&&y>28&&y<122){ sfx("nein"); PUZ.msg="Der Hauptschalter ist mit Draht festgebunden und verplombt. Mit einem Siegel: einer gelben Spirale."; return; }
+   if(x>262&&x<294&&y>28&&y<122){ sfx("nein"); PUZ.msg="Der Hauptschalter ist mit Draht festgebunden und verplombt. Mit einem Siegel: dem Gelben Zeichen."; return; }
    const i=FUSE_X.findIndex(fx=>Math.abs(x-fx)<12); if(i<0||y<46||y>100) return;
    if(ST.fuse[i]){ if(!ST.flags.k6){ sfx("nein"); PUZ.msg="Noch läuft nichts. Wenn ich jetzt eine herausdrehe, setzt sie einfach jemand wieder ein."; return; }
     if(ST.flags.dunkel||ST.flags.spielEnde){ PUZ.msg="Ich lasse den Kasten, wie er ist."; return; }
@@ -3739,7 +3739,7 @@ async function grauerMann(){ const F=ST.flags; if(F.grauWeg) return; F.grauWeg=1
  await walkTo(240,116); await narr("Ich gehe zwischen den Gräbern auf ihn zu. Er hört auf zu summen, hebt den Hut ein wenig – und ist hinter einem Grabstein, bevor ich ihn erreiche.");
  if(actors.summer){ actors.summer.pose="hut"; actors.summer.poseFlip=actors.me.x>actors.summer.x; } await sleep(900); await actorFade("summer",0,900); delete actors.summer; zugSumm&&zugSumm(false); note("Bei Henrys Beerdigung stand ein Mann in Grau abseits und summte."); }
 async function knopfFinden(){ if(ST.inv.includes("knopf")) return; if(!await skillOnce("knopfSpot","Verborgenes erkennen",SPOT[ST.char]+10)) return say(ME(),"Nasses Gras, ein abgebrochener Zweig. Sonst nichts.");
- addItem("knopf"); await say(ME(),"Im Gras, wo er stand: ein Manschettenknopf. Mattes Silber, eingraviert ein Stab mit zwei Haken und einem langen Bogen."); await sanity(1); note("Highgate: Der Mann in Grau verlor einen Manschettenknopf mit einer Spirale."); }
+ addItem("knopf"); await say(ME(),"Im Gras, wo er stand: ein Manschettenknopf. Mattes Silber, eingraviert ein Stab mit zwei Haken und einem langen Bogen."); await sanity(1); note("Highgate: Der Mann in Grau verlor einen Manschettenknopf mit dem Gelben Zeichen."); }
 // Im Zug: den Manschettenknopf wiedererkennen
 ACT.zug&&(ACT.zug["give:summer:knopf"]=ACT.zug["use:summer:knopf"]=async()=>{ await say(ME(),"Ich lege den Manschettenknopf auf das Tischchen zwischen uns."); await say("summer","Er sieht ihn lange an. Dann schiebt er den Ärmel zurück. An seiner Manschette fehlt genau dieser Knopf. „Sie haben ihn gefunden. Dann sind Sie eingeladen.“"); ST.flags.knopfGeg=1; if(ST.inv.includes("knopf")) removeItem("knopf"); await narr("Er nimmt den Knopf vom Tischchen und drückt ihn in die Manschette, ohne hinzusehen."); await sanity(1); note("Im Zug: Der summende Mann ist derselbe wie auf dem Friedhof in Highgate."); });
 
@@ -4388,7 +4388,7 @@ async function talkBrunRot(){ const F=ST.flags;
  if(!F.brunNeun) opts.push({t:"(Charme) Ihre Bilder hier sind die besten im ganzen Café.",k:"charme"});
  opts.push({t:"Sie waren bei einer Probe in Saint-Cloud?",k:"probe"});
  opts.push({t:"Kennen Sie die Schauspieler?",k:"spieler"});
- opts.push({t:"Gehen Sie am Samstag hin?",k:"samstag"});
+ opts.push({t:"Gehen Sie heute Abend hin?",k:"samstag"});
  opts.push({t:"Ich lasse Sie in Ruhe.",k:"bye"});
  const k=await choose(opts);
  if(k==="charme"||k==="probe"){ const ok=k==="probe"&&(F.brunNeun||F.brunPernod)?true:await skillOnce("brunCharme","Charme",({marchand:70,ashby:55}[ST.char]||45)+(F.brunPernod?20:0));
@@ -4900,7 +4900,7 @@ async function lutProj(){ const F=ST.flags; if(F.filmGen) return say(ME(),"Ohne 
  await narr("Der neunte steht am Rand, da, wo das Licht nicht hinkommt. Er bewegt sich nicht mit den anderen. Und als die Spule ausläuft, dreht er den Kopf – zur Kamera. Zu mir.");
  grusel(); await sanity(roll(1,4)); note("Lutetia: Auf Adlers Probefilm sind neun Gestalten – der neunte sieht in die Kamera."); }
 async function talkAdlerLut(){ const F=ST.flags;
- if(F.adlerDeal) return say("adler","„Wir haben eine Abmachung. Sehen wir uns am Samstag.“");
+ if(F.adlerDeal) return say("adler","„Wir haben eine Abmachung. Sehen wir uns heute Abend.“");
  await say(ME(),"Herr Adler?"); await say("adler","„Wenn Sie von der Presse sind: Ich bin wegen der Kunst in Paris. Wegen nichts sonst.“");
  const o=[{t:"Sie waren bei den Proben in Saint-Cloud.",k:"probe"},{t:"Was ist unter dem Tuch?",k:"tuch"}];
  if(!tried("adlerPsyL")) o.push({t:"(Psychologie) Sie haben seit Tagen nicht geschlafen.",k:"psy",silent:1});
@@ -4915,7 +4915,7 @@ async function talkAdlerLut(){ const F=ST.flags;
   await walkActor("adler",14,110,"left"); delete actors.adler; F.lutAdlerWeg=1; await say(ME(),"Er hat die Tür offen gelassen. Und mich im Zimmer."); } }
 ACT.all["give:adler:filmdose"]=async()=>{ const F=ST.flags; removeItem("filmdose"); F.filmZurueck=1;
  await say("adler","Er reißt mir die Dose fast aus der Hand. Dann hält er inne. „Sie haben es gesehen. Den neunten.“");
- if(!F.adlerDeal){ F.adlerDeal=1; await say("adler","„Dann wissen Sie, warum ich weg will. Ein Handel: Wenn es Samstag schiefgeht, nehme ich Sie in meinem Wagen mit. Freies Geleit.“"); note("Adler bietet freies Geleit – als Dank für die zurückgegebene Filmdose."); }
+ if(!F.adlerDeal){ F.adlerDeal=1; await say("adler","„Dann wissen Sie, warum ich weg will. Ein Handel: Wenn es heute Abend schiefgeht, nehme ich Sie in meinem Wagen mit. Freies Geleit.“"); note("Adler bietet freies Geleit – als Dank für die zurückgegebene Filmdose."); }
  else await say("adler","„Unser Handel steht. Danke.“"); };
 ACT.all["use:filmdose:feuerzeug"]=ACT.all["use:feuerzeug:filmdose"]=async()=>{ const F=ST.flags;
  const k=await choose([{t:"(Den Film verbrennen)",k:"ja",silent:1},{t:"Lieber nicht.",k:"nein",silent:1}]); if(k!=="ja") return;
@@ -4972,20 +4972,20 @@ async function prefSchrank(){ const F=ST.flags;
  note("Bauakte: Castel genehmigte den Theaterbau ohne Prüfung. Ein Altgang führt vom Weinkeller zu einem Gitter am Seineufer. L. Roux und M. Garnier: „Unfall – nicht melden“."); }
 async function talkLavergne(){ const F=ST.flags;
  if(!F.lavOk){ await say("lavergne","„Die Sûreté ist kein Auskunftsbüro. Wer sind Sie, und warum sollte ich Ihnen zuhören?“");
-  const o=[{t:"Es geht um Vautrin und die Uraufführung am Samstag.",k:"v"}];
-  if(!tried("lavUeb")) o.push({t:"(Überzeugen) Drei Menschen sind verschwunden, und am Samstag werden es mehr.",k:"ueb",silent:1});
+  const o=[{t:"Es geht um Vautrin und die Uraufführung heute Abend.",k:"v"}];
+  if(!tried("lavUeb")) o.push({t:"(Überzeugen) Drei Menschen sind verschwunden, und heute Abend werden es mehr.",k:"ueb",silent:1});
   o.push({t:"Verzeihung.",k:"bye"}); const k=await choose(o);
   if(k==="v"){ await say("lavergne","„Vautrin hat Freunde im Ministerium. Wer gegen Vautrin ermittelt, ermittelt bald gegen Falschparker.“"); await say("lavergne","„Bringen Sie mir etwas, das ich vorzeigen kann. Einen Namen. Ein Gesicht. Einen Kollegen, der für Sie bürgt.“"); }
   else if(k==="ueb"){ if(await skillOnce("lavUeb","Überzeugen",UEBERZ[ST.char])){ await say("lavergne","Er dreht sich vom Fenster weg. „Sie meinen das ernst.“"); await lavOk(); } else await say("lavergne","„Das sagen Hellseher auch. Die kommen jede Woche.“"); }
   return; }
  const o=[{t:"Die drei Schauspieler aus der Rue de la Gaîté?",k:"drei"},{t:"Was wissen Sie über 1896?",k:"1896"}];
- if(!F.polizei&&!F.polizeiNein) o.push({t:"Können Sie am Samstag in Saint-Cloud sein?",k:"sa"});
+ if(!F.polizei&&!F.polizeiNein) o.push({t:"Können Sie heute Abend in Saint-Cloud sein?",k:"sa"});
  o.push({t:"Danke, Inspecteur.",k:"bye"}); const k=await choose(o);
  if(k==="drei"){ await say("lavergne","„Vermisst gemeldet am 22. Juni. Am 24. kam ein Anruf aus dem Ministerium für öffentliche Arbeiten. Die Akte wurde geschlossen.“"); await say("lavergne","„Castels Ministerium. Ich habe das nicht gesagt.“"); note("Lavergne: Die Vermisstenakte wurde auf Anruf aus Castels Ministerium geschlossen."); }
  else if(k==="1896"){ await say("lavergne","„Vor meiner Zeit. Das Œuvre, eine Premiere, die nie zu Ende gespielt wurde. Die Akte liegt im Archiv der Nationalbibliothek – im Gitterkäfig, da kommt keiner rein.“"); await say("lavergne","„Außer mit meinem Stempel.“"); }
  else if(k==="sa"){ await say("lavergne","„Offiziell nicht. Inoffiziell …“ Er zwirbelt den Schnurrbart.");
   const j=await choose([{t:"Schicken Sie zwei Männer ans Tor. Um Mitternacht.",k:"ja",silent:1},{t:"Nein. Wenn Vautrin Polizei sieht, verschiebt er alles.",k:"nein",silent:1}]);
-  if(j==="ja"){ F.polizei=1; await say("lavergne","„Zwei Mann, in Zivil, am Ende der Auffahrt. Wenn Sie rauskommen, sind sie da. Wenn nicht – kommen sie rein.“"); note("Lavergne schickt am Samstag zwei Gendarmen ans Tor der Villa."); }
+  if(j==="ja"){ F.polizei=1; await say("lavergne","„Zwei Mann, in Zivil, am Ende der Auffahrt. Wenn Sie rauskommen, sind sie da. Wenn nicht – kommen sie rein.“"); note("Lavergne schickt heute Abend zwei Gendarmen ans Tor der Villa."); }
   else { F.polizeiNein=1; await say("lavergne","„Wie Sie meinen. Viel Glück.“"); } } }
 
 /* ---------- Bibliothèque nationale ---------- */
@@ -5113,7 +5113,7 @@ ACT.stcloud={
  "look:teich":()=>say(ME(),"Ein rechteckiger Teich, das Wasser schwarz und vollkommen still. Keine Fische. Keine Spiegelung der Wolken."),
  "look:villa":()=>say(ME(),"Die Villa Vautrin, weiß, hell, mit Fensterläden. Und dahinter ein flacher, fensterloser Bau."),
  "look:tor":()=>say(ME(),"Das Parktor. Abgeschlossen. Hinter dem Gitter ein Kiesweg zum Haus."),
- "open:tor":()=>say(ME(),"Abgeschlossen. Am Samstag werde ich durch den Vordereingang kommen – eingeladen."),
+ "open:tor":()=>say(ME(),"Abgeschlossen. Heute Abend werde ich durch den Vordereingang kommen – eingeladen."),
  "look:mauer":()=>say(ME(),"Die Mauer ist alt, der Efeu frisch geschnitten. An einer Stelle ist sie niedriger. Aber bei Tag, unter den Augen des Gärtners, klettere ich da nicht hinüber."),
  "look:gaertner":()=>say(ME(),"Ein alter Gärtner mit grüner Schürze. Er harkt Kies, der schon geharkt ist."),
  "talk:gaertner":()=>talkGaertner()};
@@ -5123,7 +5123,7 @@ async function stcSchuppen(){ const F=ST.flags; await walkTo(40,82); setFace("me
  F.schuppenLeer=1; sfx("knarr"); addItem("gartenschere"); addItem("brecheisen");
  await say(ME(),"Im Schuppen: eine schwere Rosenschere und ein rostiges Brecheisen. Ich nehme beides."); note("Saint-Cloud: Gartenschere und Brecheisen aus dem Geräteschuppen."); }
 async function talkGaertner(){ const F=ST.flags; F.gaertnerN=(F.gaertnerN||0)+1;
- await say("gaertner","„Monsieur Vautrin empfängt nicht. Samstag, hat er gesagt. Nicht vorher.“");
+ await say("gaertner","„Monsieur Vautrin empfängt nicht. Heute Abend, hat er gesagt. Nicht vorher.“");
  const o=[{t:"Was ist das für ein Bau ohne Fenster?",k:"bau"},{t:"Der Teich ist sehr still.",k:"teich"},{t:"Geht es hier hinunter zur Seine?",k:"ufer"}];
  if(!tried("gaeCharme")) o.push({t:"(Charme) Sie halten den schönsten Park in Saint-Cloud.",k:"ch",silent:1});
  o.push({t:"Schönen Tag noch.",k:"bye"}); const k=await choose(o);
@@ -5172,7 +5172,7 @@ async function seGitter(){ const F=ST.flags; if(F.tunnelAussen) return say(ME(),
  await walkTo(402,82); setFace("me","back"); await say(ME(),"Ich setze das Brecheisen am Schloss an."); sfx("klack"); shake=performance.now();
  GITTER_ANIM=performance.now(); F.tunnelAussen=1; await sleep(900); GITTER_ANIM=null;
  await say(ME(),"Das Schloss gibt nach. Das Gitter schwingt quietschend auf. Kalte Luft kommt aus dem Gang, und sie riecht nach Wein und Staub.");
- await say(ME(),"Das ist der Altgang aus der Bauakte. Er führt hinauf in den Weinkeller der Villa. Wenn ich am Samstag fliehen muss – hier wartet niemand ein Schloss auf."); note("Seineufer: Das Gitter am Ende des Schmugglertunnels ist aufgebrochen – Fluchtweg frei."); }
+ await say(ME(),"Das ist der Altgang aus der Bauakte. Er führt hinauf in den Weinkeller der Villa. Wenn ich heute Nacht fliehen muss – hier wartet niemand ein Schloss auf."); note("Seineufer: Das Gitter am Ende des Schmugglertunnels ist aufgebrochen – Fluchtweg frei."); }
 
 /* ---------- Querverbindungen ---------- */
 ACT.all["give:colette:bauakte"]=async()=>{ const F=ST.flags;
@@ -5297,7 +5297,7 @@ addAmb("keller",[{t:"flame",x:103,y:52,r:14},{t:"dust",x0:330,y0:0,x1:366,y1:96,
 addDetail("keller",[
  {id:"fass",n:"Fass",r:[408,82,442,104],walk:[420,108],face:"back"},
  {id:"platten",n:"Druckplatten",r:[142,64,172,98],walk:[160,104],face:"back"}],{
- "look:fass":DL("Ein Fass mit Druckerschwärze. Jemand hat mit dem Finger eine Spirale in den Deckel gemalt."),
+ "look:fass":DL("Ein Fass mit Druckerschwärze. Jemand hat mit dem Finger ein Zeichen in den Deckel gemalt: ein Stab, zwei Haken, ein langer Bogen."),
  "look:platten":DL("Bleiplatten, schon gesetzt. Spiegelverkehrt lese ich: „AVEZ-VOUS VU LE SIGNE JAUNE?“ – in hundertfacher Auflage."),
  "take:platten":DL("Zu schwer. Und ich will diese Worte nicht in der Tasche tragen.")});
 
@@ -5342,7 +5342,7 @@ addDetail("og_bad",[
  "look:handtuch":DL("Ein Handtuch mit Monogramm „S. V.“. Es ist feucht – und gelb verfärbt, wo man sich das Gesicht abwischt."),
  "look:hahn":DL("Der Hahn tropft. Im Takt. Eins, zwei, drei – eins, zwei, drei. Ein Walzer."),
  "use:hahn":async()=>{ await say(ME(),"Ich drehe ihn fest zu. Er tropft weiter. Im selben Takt."); },
- "look:kacheln":DL("Weiße Kacheln. In den Fugen, wenn man genau hinsieht, kleine gelbe Spiralen, wie mit einer Nadel geritzt.")});
+ "look:kacheln":DL("Weiße Kacheln. In den Fugen, wenn man genau hinsieht, kleine gelbe Zeichen, wie mit einer Nadel geritzt.")});
 addAmb("og_dach",[{t:"dust",x0:196,y0:20,x1:296,y1:84,n:20,c:"200,215,255"},{t:"drip",x:112,y0:22,y1:62,per:3.8},{t:"mouse",x0:160,x1:320,y:86,per:21}]);
 addDetail("og_dach",[
  {id:"eimer",n:"Eimer",r:[100,56,124,72],walk:[112,90],face:"back"},
@@ -5712,7 +5712,7 @@ layerRoom("yard",{"bg":"yard3","w":432,"scale":[100,0.946,144,1.135],"walk":[[2,
 
 /*ROOMS_LAYER_END*/
 /* ---------- Reisekasse (Francs) ---------- */
-Object.assign(ITEMS,{ geld:{icon:"geld",get n(){ return "Reisekasse ("+(ST.money||0)+" F)"; },get look(){ return (ST.money||0)>0?"Pembrokes Umschlag mit französischem Geld. Noch "+ST.money+" Francs. Das muss bis Samstagnacht reichen.":"Der Umschlag ist leer. Ab jetzt muss ich mit Worten bezahlen."; }} });
+Object.assign(ITEMS,{ geld:{icon:"geld",get n(){ return "Reisekasse ("+(ST.money||0)+" F)"; },get look(){ return (ST.money||0)>0?"Pembrokes Umschlag mit französischem Geld. Noch "+ST.money+" Francs. Das muss bis heute Nacht reichen.":"Der Umschlag ist leer. Ab jetzt muss ich mit Worten bezahlen."; }} });
 async function bezahle(n,was){ if(ST.money==null) return true; if(ST.money<n){ await say(ME(),"Dafür reicht mein Geld nicht mehr."); return false; } ST.money-=n; toastTxt="−"+n+" Francs für "+was+" (noch "+ST.money+")"; toastUntil=performance.now()+2200; if(ST.money<=0) removeItem("geld"); return true; }
 { const ge=ROOMS.gare.enter; ROOMS.gare.enter=async function(){ if(ST.money==null){ ST.money=60; addItem("geld"); } if(ge) await ge.apply(this,arguments); if(!ST.flags.geldInfo){ ST.flags.geldInfo=1; await narr("In meiner Manteltasche: Pembrokes Umschlag mit 60 Francs. Für eine Woche Paris ist das nicht viel."); } }; }
 /* ---------- Charakterbogen ---------- */
@@ -7531,7 +7531,7 @@ async function sfSchluss(){ const F=ST.flags; F.sfEnde=1; F.sfCollinsWeg=1; mkAc
  const k=await choose([{t:"Über Bord damit. Jetzt!",k:"bord"},{t:"Geben Sie sie mir. Ich sehe sie mir an.",k:"auf"},{t:"Behalten Sie sie. Vautrin soll sie selbst auspacken.",k:"nein"}]);
  if(k==="bord"){ await narr("Ich lege meine Hände über seine. Zusammen öffnen wir die Finger. Der Wind nimmt die Maske, trägt sie ein Stück weit aufrecht über die Wellen, als ginge dort jemand, und dann ist da nur noch Wasser."); holdPose("finch",null); actors.finch.pose=null; F.sfMaske="bord"; erkenntnis("maske100"); addItem("finchmaske"); await say("finch","„Neunundneunzig“, sagt er und lacht und weint. Dann gibt er mir etwas aus seinem Kittel. „Mein Probestück. Nach meinem eigenen Gesicht, nicht nach ihrem. Wenn Sie dort eine tragen müssen, tragen Sie die.“"); note("Finchs Probestück ist eine Halbmaske ohne das Zeichen. In Vautrins Theater kann ich sie statt der anderen tragen."); staHeal(2); }
  else if(k==="auf"){ F.sfMaske="auf"; await narr("Ich halte sie nur ans Licht. Nur ans Licht. Dann ist der Sturm weg. Ein glatter See, zwei Sonnen dicht über dem Wasser, und am Ufer stehen Türme, hinter denen der Mond untergeht."); await sanity(roll(1,6)); await narr("Jemand schlägt mir die Maske aus der Hand. Es ist Finch. Sie fällt über die Reling und versinkt nicht gleich."); holdPose("finch",null); actors.finch.pose=null; await say("finch","„Sie haben es auch gesehen“, sagt er. „Die Türme stehen falsch herum. Merken Sie sich das. Der Mond geht davor vorbei, nicht dahinter.“"); note("Durch die hundertste Maske gesehen: ein See, zwei Sonnen, Türme, hinter denen der Mond steht. Finch: „Die Türme stehen falsch herum.“"); F.carcosaGesehen=1; }
- else { F.sfMaske="behalten"; await say("finch","Er nickt langsam. „Ja. Das will sie auch.“ Er wickelt sie in seinen Kittel. Ich habe das Gefühl, einen Fehler gemacht zu haben, der erst am Samstag bemerkt wird."); await sanity(1); }
+ else { F.sfMaske="behalten"; await say("finch","Er nickt langsam. „Ja. Das will sie auch.“ Er wickelt sie in seinen Kittel. Ich habe das Gefühl, einen Fehler gemacht zu haben, der erst heute Abend bemerkt wird."); await sanity(1); }
  await narr("Dann sehe ich die Felsen."); sfx("knarr"); shake=performance.now(); await say("collins","„Festhalten!“"); shake=performance.now(); await fadeOut();
  ["sturmlampe","cognac","kabschl"].forEach(i=>ST.inv.includes(i)&&removeItem(i)); return schiffEnde(); }
 async function schiffEnde(){ await playCine("schiffbruch",[{t0:0.8,t1:6.2,text:"Freitag, 16. Oktober, zwei Uhr früh. Vor Kervys läuft die Hyades auf.",y:170,size:8},{t0:6.8,t1:12.4,text:"Niemand ertrinkt. Es ist, als hätte uns jemand nur herbeigewinkt.",y:170,size:8,col:"#e8c44a"}],13,"unter");
@@ -10462,10 +10462,10 @@ async function csBrisset(){ const F=ST.flags; ST._ticked=1; const a=actors.briss
   const k=await choose(o);
   if(k==="was"){ await say("brisset","„Alles. Koffer, Hunde, einmal ein Cello mit einem schlafenden Kind darin. Was nach sechs Monaten keiner holt, wird versteigert. Was dann keiner kauft, bleibt bei mir.“"); await say("brisset","„Ich kenne jedes Stück. Das ist kein Stolz. Das ist einundzwanzig Jahre lang derselbe Raum.“"); }
   else if(k==="schein"){ F.csSchein=1; await narr("Ich lege die Fahrkarte mit der Rückseite nach oben auf sein Buch.");
-   await say("brisset","„Neunundneunzig.“ Er blättert, lange. „Abgegeben am Samstag früh, sechs Uhr zehn. Ein Herr in Grau, steht hier. Das ist meine Schrift.“ Er dreht das Buch zu mir. „Und das ist die Unterschrift des Herrn.“");
-   await say(ME(),"Es ist meine Unterschrift. Um sechs Uhr zehn saß ich am Samstag noch im Zug."); await sanity(1);
+   await say("brisset","„Neunundneunzig.“ Er blättert, lange. „Abgegeben heute früh, sechs Uhr zehn. Ein Herr in Grau, steht hier. Das ist meine Schrift.“ Er dreht das Buch zu mir. „Und das ist die Unterschrift des Herrn.“");
+   await say(ME(),"Es ist meine Unterschrift. Um sechs Uhr zehn saß ich heute noch im Zug."); await sanity(1);
    await say("brisset","„Meine Regale gehen bis achtundneunzig. Ich habe in einundzwanzig Jahren keine Neunundneunzig ausgegeben, und ich erinnere mich an keinen Herrn in Grau.“ Er klappt das Buch zu. „Suchen Sie selbst. Ich rühre nichts an, was ich nicht eingetragen habe. Auch wenn es in meiner Schrift dasteht.“");
-   note("Gare Montparnasse: Der Abschnitt Nr. 99 aus der Melone gehört zu einem Gepäckstück, das am Samstag früh abgegeben wurde. Quittiert mit meiner Unterschrift."); }
+   note("Gare Montparnasse: Der Abschnitt Nr. 99 aus der Melone gehört zu einem Gepäckstück, das heute früh abgegeben wurde. Quittiert mit meiner Unterschrift."); }
   else if(k==="wo"){ await say("brisset","„Bei mir ist alles trocken. Seit neunzehnhundertvier. Mehr sage ich dazu nicht.“"); }
   else if(k==="dank"){ F.csDank=1; await say("brisset","„Nichts. Für Nummern, die es nicht gibt, habe ich keinen Tarif.“ Er holt einen Lappen und wischt die Pfütze auf. Darunter ist das Holz so trocken wie überall."); await say("brisset","„Die Schachtel lasse ich stehen. Vielleicht kommt ja noch jemand mit der Hundert.“"); }
   else return; } }
