@@ -1100,5 +1100,23 @@
    "Frag jeden, was er sucht. Danach kannst du erzählen, was du selbst suchst.",
    "Wer dein Wissen bekommt, gibt dir etwas mit: einen Rat, eine Notiz, einen Bonuswürfel oder etwas Ruhe. Es kostet keine Zeit und man kann nichts falsch machen."
   ]
+ },
+ {
+  "id": "kvs1",
+  "t": "Kervys: Was unter dem Boot klopft",
+  "h": [
+   "Am Strand liegt ein Rettungsboot kieloben. Versuch, es anzuheben, und sprich mit der Frau mit der Laterne.",
+   "Bei den Stufen liegt ein Riemen im Sand. Benutze ihn mit dem Boot und heb auf, was darunter liegt.",
+   "Bring die Glocke in die Kapelle und gib sie Abbé Kerdrel. Das ist freiwillig und bringt Stabilität und einen Bonuswürfel."
+  ]
+ },
+ {
+  "id": "kvs2",
+  "t": "Kervys: Die dunkle Grablaterne",
+  "h": [
+   "Auf dem Friedhof hinter der Kapelle steht ein heller Stein mit einer Laterne, die nicht brennt.",
+   "Sieh dir die Laterne an. Danach kannst du in der Kapelle eine der Opferkerzen mitnehmen.",
+   "Benutze die Opferkerze mit der Grablaterne. Das ist freiwillig und bringt Stabilität und einen Bonuswürfel."
+  ]
  }
 ]
