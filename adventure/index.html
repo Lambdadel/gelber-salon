@@ -439,7 +439,7 @@ async function talkPembroke(){
   else await say("pembroke","„Ich verschweige nichts. Ich bin nur müde.“ Er lügt schlecht."); return talkPembroke(); }
  if(k==="plan"){ ST.flags.pPlan=1; await say("pembroke","„In Paris soll das Stück aufgeführt werden. Diesen Samstag, in einer Villa in Saint-Cloud. Ein Sammler, Vautrin.“");
   await say("pembroke","„Fahren Sie hin. Finden Sie heraus, was Henry getötet hat – und verhindern Sie, dass es noch einmal geschieht. Ich bezahle alles. Die Fahrkarten liegen am Bahnhof.“");
-  await say("pembroke","Er drückt mir einen Schlüssel in die Hand. „Henrys Wohnung. Gordon Square. Vielleicht finden Sie dort, was ich nicht sehen wollte.“"); addItem("schluessel"); note("Pembroke schickt mich nach Paris – zur Aufführung in Saint-Cloud."); return talkPembroke(); }
+  await say("pembroke","Er drückt mir einen Schlüssel in die Hand. „Henrys Wohnung. Gordon Square. Vielleicht finden Sie dort, was ich nicht sehen wollte.“ Er sieht zur Seite. „Ich bleibe im Club. In meine Räume im Magdalen College fahre ich nicht zurück. Mein Scout, Pike, hält dort alles, wie es war.“"); addItem("schluessel"); note("Pembroke schickt mich nach Paris – zur Aufführung in Saint-Cloud."); return talkPembroke(); }
  await say(ME(),"Ich sehe mich ein wenig um.");
 }
 async function leaveClub(){
@@ -455,11 +455,11 @@ ACT.ashcombe={
  "look:loesch":async()=>{ if(ST.rolls&&("loesch" in ST.rolls)) return say(ME(),ST.rolls.loesch?"Das Zeichen. Ich sehe es noch, wenn ich die Augen schließe.":"Nur Tintenflecken."); if(await skillOnce("loesch","Verborgenes erkennen",SPOT[ST.char]-10)){ await say(ME(),"Spiegelverkehrt im Löschpapier: eine Zeichnung. Eine Art Schnörkel, verschlungen, immer wieder nachgezogen, bis die Feder durchs Papier gestoßen ist."); await sanity(1); note("Im Löschpapier: das Gelbe Zeichen, immer wieder nachgezogen."); } else await say(ME(),"Nur Tintenflecken und ein paar verwischte Wörter."); },
  "look:korb":()=>korb(), "take:korb":()=>korb(), "open:korb":()=>korb(),
  "look:fenster":()=>say(ME(),"Auf dem Fensterbrett: Asche. Er hat hier etwas verbrannt, das Fenster offen, im Regen."),
- "look:regal":()=>say(ME(),line({hale:"Seine Bibliothek. Mallarmé, Villiers, Chambers in drei Ausgaben. In der ältesten ist eine Seite eingeknickt: „Der König in Gelb“.",default:"Theater, Theater, Theater. Und ein schmales Buch mit gelbem Rücken, mit einer Randnotiz: „Wer hat den zweiten Akt?“"})),
+ "look:regal":()=>say(ME(),line({hale:"Seine Bibliothek. Mallarmé, Villiers, Chambers in drei Ausgaben. In der ältesten ist eine Seite eingeknickt: „Der König in Gelb“. Als Lesezeichen steckt ein leerer Leihschein darin: British Museum, Lesesaal. Die Signatur hat er nicht mehr eingetragen.",default:"Theater, Theater, Theater. Und ein schmales Buch mit gelbem Rücken, mit einer Randnotiz: „Wer hat den zweiten Akt?“"})),
  "look:gramm":()=>say(ME(),"Ein Grammophon. Auf dem Teller liegt eine Platte ohne Etikett."),
  "use:gramm":()=>grammophon(), "push:gramm":()=>grammophon(),
  "take:gramm":async()=>{ if(ST.inv.includes("platte")) return say(ME(),"Die Platte habe ich schon."); addItem("platte"); await say(ME(),"Ich nehme die Platte. Mit Bleistift auf dem Rand: „Paris, 1896“."); },
- "look:kalender":()=>say(ME(),"Ein Abreißkalender. Er steht auf dem 24. September. Darunter, in Henrys Hand: „Antwort an F. – nicht schicken“."),
+ "look:kalender":()=>say(ME(),"Ein Abreißkalender. Er steht auf dem 24. September. Darunter, in Henrys Hand: „Antwort an F. – nicht schicken“. Und kleiner, am Rand: „Price, Halloran & Price, Fleet Street – letztes Kapitel schuldig“."),
  "look:fleck":()=>say(ME(),"Ein Loch im Putz, notdürftig ausgekratzt. Hier ist die Kugel eingeschlagen. Die Polizei hat sie mitgenommen."),
  "look:sessel":()=>say(ME(),"Sein Ohrensessel, abgewetzt. Auf dem Sitz liegt eine Lupe."), "take:sessel":async()=>{ await say(ME(),"Die Lupe. Henry hat damit die Seite gelesen, Zeile für Zeile. Ich lasse sie liegen."); },
  "look:bild":()=>say(ME(),"Ein Stich: eine Stadt mit Türmen. Nicht Oxford. Die Türme sind zu hoch, und der Himmel hat zwei helle Flecken."),
@@ -1953,7 +1953,7 @@ function titleClick(){ for(const [t,k,x,y] of titleBtns){ if(Math.abs(mouse.x-x)
 let selBoxes=[];
 function drawSelect(now){
  g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H));
- txt("Wer bist du heute Abend?",160,6,"#e8c44a","center",11,true);
+ txt("Wer nimmt die Spur auf?",160,6,"#e8c44a","center",11,true);
  const keys=Object.keys(CHARS); selBoxes=[];
  keys.forEach((k,i)=>{ const x=8+i*62, y=26; const hl=mouse.x>=x&&mouse.x<x+58&&mouse.y>=y&&mouse.y<y+100; selBoxes.push([k,x,y]);
   g.fillStyle=hl?"#2a2440":"#17141f"; g.fillRect(px(x),px(y),px(58),px(100)); g.strokeStyle=hl?"#e8c44a":"#3a3450"; g.lineWidth=S; g.strokeRect(px(x)+S/2,px(y)+S/2,px(58)-S,px(100)-S);
@@ -1961,7 +1961,7 @@ function drawSelect(now){
  });
  const hk=selBoxes.find(([k,x,y])=>mouse.x>=x&&mouse.x<x+58&&mouse.y>=y&&mouse.y<y+100);
  if(hk){ const C=CHARS[hk[0]]; txt(C.n,160,132,C.col,"center",10,true); txt(C.d+" · "+C.skill,160,146,"#c8c0a8","center",7,true); wrap(C.txt,290,7).forEach((l,i)=>txt(l,160,158+i*9,"#e8e0c8","center",7,true)); txt("Stabilität "+C.sta,160,186,"#a89a80","center",7,true); }
- else txt("Jede Figur hat einen eigenen Weg durch die Nacht.",160,140,"#a89a80","center",8,true);
+ else txt("Jede Figur geht ihren eigenen Weg durch diese Woche.",160,140,"#a89a80","center",8,true);
  const zh=mouse.x<52&&mouse.y<16; txt("◀ Zurück",6,6,zh?"#ffe060":"#9ad0ff","left",8,false);
 }
 function selectClick(){ if(mouse.x<52&&mouse.y<16){ mode=startAt==="prolog"?"title":"chap"; return; } const hk=selBoxes.find(([k,x,y])=>mouse.x>=x&&mouse.x<x+58&&mouse.y>=y&&mouse.y<y+100); if(hk) startGame(hk[0]); }
@@ -2485,7 +2485,7 @@ function stadtplanPuz(){ return openPuz({msg:"Wohin? Klick auf einen Ort.",
  click(x,y){ if(puzBack(x,y)) return; const o=PARISORTE.find(o=>Math.hypot(x-o.x,y-o.y)<11); if(!o) return; if(o.k===ST.room){ PUZ.msg="Hier bin ich schon."; return; } closePuz(o); } }); }
 async function stadtplan(){ const o=await stadtplanPuz(); if(!o) return; await fadeOut(); await gotoRoom(o.k,o.pos,o.face); }
 
-Object.assign(ITEMS,{ matin:{n:"Le Matin",icon:"zeitung",look:"Le Matin, Samstag, 17. Oktober. Seite vier, unten links: „LONDON. – Der Gelehrte Henry Ashcombe wurde am Montag tot in seiner Wohnung, Gordon Square Nr. 14, aufgefunden. Scotland Yard geht von Freitod aus.“ Daneben, in der Gesellschaftsspalte: „Der Berliner Filmproduzent Konrad Adler ist im Hotel Lutetia abgestiegen.“"} });
+Object.assign(ITEMS,{ matin:{n:"Le Matin",icon:"zeitung",look:"Le Matin, Samstag, 17. Oktober. Seite vier, unten links: „LONDON. – Der Gelehrte Henry Ashcombe, am 24. September tot in seiner Wohnung am Gordon Square aufgefunden, wurde am Mittwoch in Highgate beigesetzt. Scotland Yard geht von Freitod aus.“ Daneben, in der Gesellschaftsspalte: „Der Berliner Filmproduzent Konrad Adler ist im Hotel Lutetia abgestiegen.“"} });
 
 ROOMS.gare={bg:"gare",music:"paris",musvol:0.8,name:"Gare Montparnasse · Vorplatz",
  obj:[{p:[[297,12],[309,12],[309,113],[297,113]],y:113}], walk:[[4,143],[316,143],[316,104],[4,104]], scale:[104,0.6,144,0.84],
