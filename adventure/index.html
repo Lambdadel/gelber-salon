@@ -6064,18 +6064,20 @@ HINTS.splice(HINTS.length-1,0,{id:"parkett",t:"Das Parkett",a:()=>inR("galerie")
 /* ===== Kulissenlager neu: neuer Hintergrund, die Toten als eigene Figuren ===== */
 { const R=ROOMS.kulissenlager; R.bg="kulissenlager2"; R.walk=[[54,97],[470,97],[478,104],[478,143],[2,143],[2,112],[20,104]]; R.scale=[96,0.64,144,1.02];
   const H={gang:{r:[8,14,52,98],walk:[30,110]},kisten:{r:[62,12,112,96],walk:[88,104]},truhe:{r:[170,58,234,95],walk:[202,104]},leinwand:{r:[236,12,304,95],walk:[262,104]},
-   leinwand2:{r:[312,2,426,86],walk:[370,102]},leiter:{r:[428,8,472,96],walk:[448,104]},lucien:{r:[132,82,170,104],walk:[172,110]},jacques:{r:[232,104,308,122],walk:[268,128]},
+   leinwand2:{r:[312,2,426,86],walk:[370,102]},leiter:{r:[428,8,472,96],walk:[448,104]},lucien:{r:[132,82,170,104],walk:[172,110]},jacques:{r:[236,86,310,101],walk:[272,108]},
    nische:{r:[350,46,386,88],walk:[372,102]}};
   R.hot.forEach(h=>{ if(H[h.id]) Object.assign(h,H[h.id]); });
   if(!R.hot.find(h=>h.id==="seil")) R.hot.splice(R.hot.length-1,0,{id:"seil",n:"Seilzug",r:[426,2,432,70],walk:[430,102],face:"back"}); else Object.assign(R.hot.find(h=>h.id==="seil"),{r:[426,2,432,70],walk:[430,102]});
-  R.blocks=[{r:[133,96,169,104]},{r:[234,110,306,121]}];
+  R.blocks=[{r:[133,96,169,104]},{r:[238,97,308,101]}];
   R.props=function(now){ const out=[];
    out.push({y:101,f:()=>{ const im=img("kl_lucien"); if(im.complete&&im.width) g.drawImage(im,px(150-im.width/2),px(102-im.height),px(im.width),px(im.height)); }});
-   out.push({y:120,f:()=>{ const im=img("kl_jacques"); if(im.complete&&im.width) g.drawImage(im,px(270-im.width/2),px(121-im.height),px(im.width),px(im.height)); }});
+   out.push({y:100,f:()=>{ const im=img("kl_jacques"); if(im.complete&&im.width) g.drawImage(im,px(273-im.width/2),px(102-im.height),px(im.width),px(im.height)); }});
    // Seil vom Rollenzug an der Decke zur Klampe
    out.push({y:80,f:()=>{ const sl=pimgL("pr_seil"),sk=pimgL("pr_sack"); if(sl) for(let y=0;y<62;y+=6) g.drawImage(sl,px(427),px(y),px(3),px(6)); if(sk){ const t=!ST.flags.seilZug?0:RT.seil?Math.min(1,(now-RT.seil)/1500):1; g.drawImage(sk,px(422),px(12+30*t),px(13),px(30)); } }});
    if(ST.flags.seilZug) out.push({y:79,f:()=>{ const t=RT.seil?Math.min(1,(now-RT.seil)/1500):1, h=Math.round(82*t); const bg=img(R.bg);
-    const mw=pimgL("pr_mauer"); if(mw) g.drawImage(mw,px(307),px(0),px(125),px(94));
+    const mw=pimgL("pr_mauer"); if(mw){ /* die Mauer wird nur dort sichtbar, wo die Leinwand schon weg ist; der Rand blendet danach weich ein */
+     g.save(); g.beginPath(); g.rect(px(313),px(Math.max(0,86-h)),px(113),px(h)); g.clip(); g.drawImage(mw,px(307),px(0),px(125),px(94)); g.restore();
+     const e=RT.seil?Math.max(0,Math.min(1,(now-RT.seil-1500)/700)):1; if(e>0){ g.save(); g.globalAlpha=e; g.drawImage(mw,px(307),px(0),px(125),px(94)); g.restore(); } }
     if(!ST.flags.zangeGen){ const zi=pimgL("it_zange"),sk=pimgL("pr_sack"); if(zi) g.drawImage(zi,px(362),px(64),px(10),px(10)); if(sk) g.drawImage(sk,0,40,37,47,px(359),px(71),px(17),px(13)); }
     if(bg.complete&&bg.width&&h<86) g.drawImage(bg,313,h,113,86-h,px(313),px(0),px(113),px(86-h));
     if(h<82) g.fillStyle="#3a2a20", g.fillRect(px(311),px(Math.max(0,86-h-3)),px(117),px(4)); }});
