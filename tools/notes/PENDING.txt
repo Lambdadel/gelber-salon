@@ -229,3 +229,9 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 - Anleitung: drei neue Seiten.
 - Karte 1922: K22 (eg22/og22) nutzt die Rechtecke der Karte von 1925 (window._KR); Bild karte_eg22 aus Canva (MAHfXEzpCIo, Vorlage tools/ref/karte/eg.png), Obergeschoss ist karte_og aufgehellt. rb_wg und rb_saal zeigen dieselbe Karte. Alle Räume offen (Hélène kennt ihr Haus).
 - Mit der Maus geprüft: Titel, Karte 1922 (beide Etagen, schließen), Morrows Messer (Menü, Wofür, Hier anwenden), Hélènes Start am Frisiertisch und Nadeln nehmen. Nur angesehen: Diner-Tafel, Küche, Ashcombe. Ungeprüft: die vier anderen eigenen Gegenstände am Ort, Ton.
+
+1.1.2027, 05:50 – Nachbesserungen (live)
+- Max 05:31: vordere Reihe beim Diner bleibt, sechs Stühle leer (Entscheidungskarte „So lassen wie bisher“). Tafelaufsätze speise_deko stehen noch, Max' Urteil offen.
+- Küchenbretter: von Canva ins Raumbild gemalt (MAHfXOd714U, Vorlage tools/ref/raum/kueche3_bretter.png), als Ausschnitt [305,24,333,67] in kueche3.png übernommen; pr_schluesselbrett/pr_glockenbrett entfernt; Glocke zittert als verschobener Ausschnitt des Raumbilds.
+- Träume mit der Maus: 2, 4, 5, 6 erscheinen 170 px entfernt, rund 5 s Vorlauf in freier Zeit. Traum 3 hat keine Verfolgung (Zeitgeber, alle 11 s eine Hand, nur am Code gelesen). Tür im Zugtraum: Vorlauf lief während der Texte ab, jetzt T.vorlauf (beginnt erst, wenn man handeln kann).
+- Eigene Gegenstände am Ort mit der Maus: Hale, Marchand, Albers, Ashby, Morrow. Ashbys „Hier anwenden“ erst nach kvSchlTipp; danach öffnet wie zuvor das Schiffsrätsel.
