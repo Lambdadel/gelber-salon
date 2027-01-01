@@ -3486,31 +3486,33 @@ const lAbend=()=>LBL[ST.lb||0].endsWith("Abend");
 const LONDONORTE=[
  {k:"club",n:"Reform Club",x:110,y:94,pos:[294,110],face:"left",auf:()=>true},
  {k:"ashcombe",n:"Gordon Square 14",x:206,y:30,pos:[290,118],face:"left",auf:()=>true},
- {k:"yard",n:"Scotland Yard",x:46,y:136,pos:[290,130],face:"left",auf:()=>!lAbend(),zu:"Abends ist Inspector Barlow nicht mehr im Haus."},
+ {k:"yard",n:"Scotland Yard",x:46,y:136,pos:[290,130],face:"left",auf:()=>true},
  {k:"leichenhalle",n:"St Pancras Mortuary",x:252,y:18,pos:[14,132],face:"right",auf:()=>!lAbend()&&(ST.lb||0)<5,zu:()=>(ST.lb||0)>=5?"Henry ist beerdigt. In der Leichenhalle ist er nicht mehr.":"Die Leichenhalle hat abends geschlossen."},
  {k:"verlag",n:"Halloran & Price · Fleet Street",x:228,y:96,pos:[300,132],face:"left",auf:()=>!lAbend(),zu:"Der Verlag hat geschlossen."},
  {k:"museum",n:"British Museum",x:142,y:70,pos:[300,137],face:"left",auf:()=>!lAbend(),zu:"Der Lesesaal ist abends geschlossen."},
  {k:"highgate",n:"Highgate · Beerdigung",x:104,y:22,pos:[14,132],face:"right",auf:()=>(ST.lb||0)===5,zu:()=>(ST.lb||0)<5?"Die Beerdigung ist erst am Mittwochvormittag.":"Die Beerdigung ist vorbei."},
- {k:"oxford",n:"Paddington → Oxford",x:32,y:58,pos:[14,132],face:"right",auf:()=>(ST.lb||0)<=8,kosten:2,zu:"Für Oxford ist es zu spät."},
+ {k:"oxford",n:"Paddington → Oxford",x:32,y:58,pos:[14,132],face:"right",auf:()=>(ST.lb||0)<=8&&!lAbend(),kosten:2,zu:()=>lAbend()?"Der letzte Zug nach Oxford ist fort. Morgen früh wieder.":"Für Oxford ist es zu spät."},
  {k:"abfahrt",n:"Waterloo · Zug zur Fähre nach Frankreich",x:74,y:160,auf:()=>true}];
-function londonPuz(){ return openPuz({msg:"Wohin? Jeder Ort kostet einen Tagesabschnitt (Oxford zwei, Soho und das Embankment keinen).",
+function londonPuz(){ return openPuz({msg:"Wohin? Nur der erste Besuch kostet einen Tagesabschnitt (Oxford zwei). Gelb steht, was befristet ist.",
  draw(now){ puzFrame(); pimg("puz_london",0,0,320,180); g.fillStyle="rgba(20,12,4,.22)"; g.fillRect(0,0,px(320),px(180));
   g.fillStyle="rgba(0,0,0,.6)"; g.fillRect(px(96),px(2),px(128),px(12)); txt(LBL[ST.lb||0],160,4,"#ffe68a","center",7,false);
   LONDONORTE.forEach(o=>{ const hl=Math.hypot(mouse.x-o.x,mouse.y-o.y)<10, here=ST.room===o.k, auf=o.auf(), p=(Math.sin(now/300)+1)/2;
    g.fillStyle=here?"#e8c44a":!auf?"#6a6058":hl?"#ffe060":"#b02818"; g.beginPath(); g.arc(px(o.x),px(o.y-6),px(here?4+p:3.5),0,7); g.fill(); g.fillRect(px(o.x-0.5),px(o.y-4),px(1),px(5));
-   if(hl||here) txt(o.n,Math.max(40,Math.min(280,o.x)),o.y+2,hl?"#ffe060":"#e8c44a","center",7,true); else txt(o.n,Math.max(40,Math.min(280,o.x)),o.y+2,auf?"#fff3d0":"#9a9088","center",6,true); });
+   if(hl||here) txt(o.n,Math.max(40,Math.min(280,o.x)),o.y+2,hl?"#ffe060":"#e8c44a","center",7,true); else txt(o.n,Math.max(40,Math.min(280,o.x)),o.y+2,auf?"#fff3d0":"#9a9088","center",6,true);
+   const fr=window.LFRIST&&LFRIST(o); if(fr) txt(fr,Math.max(62,Math.min(262,o.x)),o.y+10,auf?"#e8c44a":"#8a7a58","center",5,true); });
   puzFoot(); },
  click(x,y){ if(puzBack(x,y)) return; const o=LONDONORTE.find(o=>Math.hypot(x-o.x,y-o.y)<11); if(!o) return; if(o.k===ST.room){ PUZ.msg="Hier bin ich schon."; return; }
   if(!o.auf()){ sfx("nein"); PUZ.msg=typeof o.zu==="function"?o.zu():(o.zu||"Jetzt nicht."); return; } closePuz(o); } }); }
 async function londonPlan(){ if(ST.lb==null) ST.lb=0; if(ST.lbCost){ ST.lb=Math.min(10,ST.lb+ST.lbCost); ST.lbCost=0; toastTxt=LBL[ST.lb]; toastUntil=performance.now()+2200; }
  if(ST.lb>=10){ await fadeOut(); await narr("Donnerstagabend. Die Koffer sind gepackt, der Zug zur Fähre fährt um halb zehn von Waterloo nach Southampton."); return londonAbfahrt(); }
- const o=await londonPuz(); if(!o) return; await fadeOut();
+ let o=await londonPuz(); if(!o) return; if(window.LWARN) o=await LWARN(o); if(!o) return londonPlan(); await fadeOut();
  if(o.k==="abfahrt") return londonAbfahrt();
- ST.lbCost=o.kosten??1; await gotoRoom(o.k,o.pos,o.face); }
+ if(o.k==="hotel"){ ST.lbCost=1; return londonPlan(); }
+ const B=ST.flags.lBes=ST.flags.lBes||{}; ST.lbCost=(B[o.k]||o.k==="club"||o.k==="ashcombe")?0:(o.kosten??1); B[o.k]=1; await gotoRoom(o.k,o.pos,o.face); }
 async function londonAbfahrt(){ if(ST.flags.pikeSumm||ST.flags.hobbsSumm) await narr("Beim Abschied summt jemand leise vor sich hin, ohne es zu merken. Die Melodie aus Henrys Grammophon.");
  delete ST.lb; return travel(); }
 // Reform Club und Gordon Square führen jetzt auf den Stadtplan
-leaveClub=async function(){ if(!ST.flags.pPlan) return say("pembroke","„Bitte – gehen Sie noch nicht. Hören Sie mich an.“"); await walkTo(296,116); if(ST.lb==null){ ST.lb=0; note("London: drei Tage bis zum Nachtzug am Donnerstagabend. Jeder Ort kostet einen Tagesabschnitt."); } return londonPlan(); };
+leaveClub=async function(){ if(!ST.flags.pPlan) return say("pembroke","„Bitte – gehen Sie noch nicht. Hören Sie mich an.“"); await walkTo(296,116); if(ST.lb==null){ ST.lb=0; note("London: drei Tage bis zum Nachtzug am Donnerstagabend. Jeder Ort kostet beim ersten Besuch einen Tagesabschnitt, Oxford zwei. Auf dem Stadtplan steht bei jedem Ort, wie lange er offen ist."); } return londonPlan(); };
 leaveAsh=async function(){ if(!ST.inv.includes("brief")){ await say(ME(),"Ich sollte mir den Schreibtisch noch ansehen, bevor ich gehe."); return; } await walkTo(292,118); if(ST.lb==null) ST.lb=0; return londonPlan(); };
 ACT.club["use:tuer"]=ACT.club["open:tuer"]=()=>leaveClub(); ACT.ashcombe["use:tuer"]=ACT.ashcombe["open:tuer"]=()=>leaveAsh();
 { const _ct=clockTxt; clockTxt=function(){ return ST&&ST.lb!=null&&ST.time==null?LBL[ST.lb]:_ct(); }; }
@@ -10410,6 +10412,30 @@ HINTS.push({id:"lothemse",t:"London: das Ufer bei Nacht",a:()=>inR(RG.london)&&f
 ["lo_soho","lo_themse","puz_soho","puz_themse","it_frachtbrief","it_fahrkarte"].forEach(n=>img(n));
 NEU.unshift(["London: Maskenwerkstatt in Soho","Gehilfin ansprechen (weiße Masken, dann das Gesicht), Gipsabgüsse ansehen: Gesicht, Anhänger und Stroh des mittleren anklicken. Danach „Neunundneunzig. Stimmt die Zahl?“",async()=>{ await neuBase(0); ST.lb=2; ST.flags.pPlan=1; await neuGo("lo_soho",[30,112],"right"); }]);
 NEU.unshift(["London: Themseufer bei Nacht","Kaffeemann ansprechen (ruhige Nacht, wo steht er), dann die Brüstung: zwei Monde, Türme, Gestalt links, Hut rechts",async()=>{ await neuBase(0); ST.lb=1; ST.flags.pPlan=1; await neuGo("lo_themse",[20,124],"right"); }]);
+
+/* ===== London: Fristen stehen auf dem Stadtplan, nur der erste Besuch kostet, vor dem Verpassen wird gefragt (Max 1.1., 06:03) ===== */
+LONDONORTE.splice(LONDONORTE.findIndex(o=>o.k==="abfahrt"),0,{k:"hotel",n:"Russell Hotel · schlafen gehen",x:262,y:62,auf:()=>lAbend(),zu:"Es ist noch hell. Schlafen kann ich heute Abend."});
+window.LFRIST=function(o){ const lb=ST.lb||0, B=(ST.flags.lBes)||{}; 
+ if(o.k==="leichenhalle") return lb<5?(B[o.k]?"":"nur bis Dienstagnachmittag"):"";
+ if(o.k==="highgate") return lb<=5&&!B[o.k]?"nur Mittwochvormittag":"";
+ if(o.k==="oxford") return B[o.k]?"":(lb<=8?"zwei Abschnitte · bis Do. früh":"");
+ if(o.k==="lo_soho") return "tagsüber · kostet keine Zeit"; if(o.k==="lo_themse") return "abends · kostet keine Zeit";
+ if(o.k==="hotel") return lAbend()?"beendet den Tag":"";
+ if(o.k==="abfahrt") return "beendet London";
+ if(o.k==="club"||o.k==="ashcombe") return "kostet keine Zeit";
+ if(B[o.k]) return "schon besucht · kostet nichts mehr";
+ if(o.k==="verlag"||o.k==="museum") return "tagsüber"; return ""; };
+window.LWARN=async function(o){ const lb=ST.lb||0, B=ST.flags.lBes||{}, O=k=>LONDONORTE.find(x=>x.k===k);
+ const kostet=!(B[o.k]||o.k==="club"||o.k==="ashcombe")&&(o.kosten??1)>0||o.k==="hotel"||o.k==="abfahrt"; if(!kostet) return o;
+ let w=null, ziel=null;
+ if(lb===5&&!B.highgate&&o.k!=="highgate"){ w="Heute Vormittag wird Henry in Highgate beerdigt. Danach ist es vorbei."; ziel="highgate"; }
+ else if(lb===3&&!B.leichenhalle&&o.k!=="leichenhalle"){ w="Die Leichenhalle gibt Henry morgen für die Beerdigung frei. Heute Nachmittag ist die letzte Gelegenheit."; ziel="leichenhalle"; }
+ else if(lb===8&&!B.oxford&&o.k!=="oxford"){ w="Wenn ich noch nach Oxford will, dann jetzt. Der Zug kostet den ganzen Tag."; ziel="oxford"; }
+ else if(o.k==="abfahrt"&&lb<10){ w="Der Zug zur Fähre fährt erst am Donnerstagabend. Wenn ich jetzt fahre, lasse ich London hinter mir."; }
+ if(!w) return o; await say(ME(),w);
+ const opt=[]; if(ziel) opt.push({t:"("+O(ziel).n+")",k:"z",silent:1}); opt.push({t:"(Trotzdem: "+o.n+")",k:"t",silent:1},{t:"(Zurück zum Stadtplan)",k:"x",silent:1});
+ const k=await choose(opt); return k==="z"?O(ziel):k==="t"?o:null; };
+NEU.unshift(["London: Fristen auf dem Stadtplan","Mittwochvormittag auf dem Plan: gelbe Fristen unter den Orten, Rückfrage vor dem Verpassen der Beerdigung, Hotel als eigener Ort am Abend",async()=>{ await neuBase(0); ST.lb=5; ST.lbCost=0; ST.flags.pPlan=1; ST.flags.naechte=2; ST.flags.lBes={yard:1}; await neuGo("yard",[290,130],"left"); }]);
 
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
