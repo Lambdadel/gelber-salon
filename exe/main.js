@@ -30,7 +30,10 @@ async function holeJson(url) { const r = await net.fetch(url, { headers: { 'User
 
 async function patchen() {
   melde({ text: 'Suche nach Neuerungen …', anteil: null });
-  const wurzel = await holeJson(API + '/git/trees/' + ZWEIG);
+  // Fester Stand: Commit lesen und alles ueber dessen Kennung laden. Ueber den Zweignamen liefert GitHub frisch geaenderte Dateien minutenlang noch alt aus.
+  const kopf = await holeJson(API + '/commits/' + ZWEIG); if (!kopf || !kopf.sha || !kopf.commit || !kopf.commit.tree) throw new Error('Stand unklar');
+  const RAWFEST = 'https://raw.githubusercontent.com/' + REPO + '/' + kopf.sha + '/';
+  const wurzel = await holeJson(API + '/git/trees/' + kopf.commit.tree.sha);
   const neu = {}, soll = {};
   for (const o of ORDNER) {
     const e = (wurzel.tree || []).find(x => x.path === o && x.type === 'tree'); if (!e) throw new Error('Ordner fehlt');
@@ -46,7 +49,7 @@ async function patchen() {
     const rel = sicher(p); if (!rel) continue;
     melde({ text: 'Lade Neuerungen: ' + (n + 1) + ' von ' + fehlt.length, anteil: n / fehlt.length });
     try {
-      const r = await net.fetch(RAW + rel.split('/').map(encodeURIComponent).join('/') + '?s=' + soll[p].slice(0, 8), { headers: { 'User-Agent': 'gelber-salon-patcher' } });
+      const r = await net.fetch(RAWFEST + rel.split('/').map(encodeURIComponent).join('/') + '?s=' + soll[p].slice(0, 8), { headers: { 'User-Agent': 'gelber-salon-patcher' } });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const buf = Buffer.from(await r.arrayBuffer());
       if (blobSha(buf) !== soll[p]) throw new Error('Prüfsumme');

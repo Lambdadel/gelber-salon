@@ -1,7 +1,7 @@
 {
   "name": "der-gelbe-salon",
   "productName": "Der Gelbe Salon",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Der Gelbe Salon – Point-and-Click-Adventure",
   "author": "Maximilian Gödicke",
   "main": "main.js",
