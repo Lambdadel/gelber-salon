@@ -12485,6 +12485,27 @@ PLAN_FERTIG.gaite=F=>planHat("notenblatt")&&planHat("rollenheft")&&planHat("loge
 HINTS.push({id:"andere2",t:"Die anderen vier, später",a:()=>Object.keys(ST.flags).some(k=>/^wd_/.test(k)),h:["Die vier aus London reisen weiter: einer steht an Deck des Schiffs und später am Kai von Saint-Malo, die anderen findest du in Paris (Bibliothèque nationale, Charenton, Louvre, La Rotonde, bei den Taxis an der Gare).","Am Abend stehen alle vier rechts in der Eingangshalle der Villa. Sprich mit jedem.","Wem du erzählt hast, was du suchst, der steht im Schlussakt für dich auf. Das bringt Bonuswürfel. Erzählen kannst du auch noch unterwegs."]});
 NEU.unshift(["Die anderen vier: Wiedersehen","Startet in der Eingangshalle beim Empfang: Die vier stehen rechts (nach rechts gehen). Ansehen, ansprechen. Danach über das Menü „Neuerungen testen“ einzeln prüfbar: Schiff (Deck), Saint-Malo (Kai), Paris (Bibliothek, Charenton, Louvre, Rotonde, Gare)",async()=>{ await neuBase(3); ST.flags.adlerDa=1; ST.time=10; await neuGo("halle",[300,134],"right"); }]);
 NEU.unshift(["Charakterbogen aus Canva","Startet in der Eingangshalle und öffnet den Charakterbogen (Taste C): Papier und Balken sind jetzt Canva-Bilder. Klick schließt ihn. Die Knöpfe „Werte“ in der Figurenwahl sind ebenfalls neu.",async()=>{ await neuBase(3); await neuGo("halle",[200,134],"front"); BOGEN_CH=ST.char; BOGEN_RET="play"; mode="bogen"; }]);
+/* ================= Kapitelwahl: eine schlanke Spalte, sechs sichtbar, Pfeile und Mausrad zum Blättern (Max, 1.1.2027, 15:22) ================= */
+{ let KOFF=0; const frei=()=>CHAPS.filter((c,i)=>i<=kapFreiLies()), maxOff=()=>Math.max(0,frei().length-6);
+  const PX=236, PO=[PX,40], PU=[PX,166], inP=p=>mouse.x>=p[0]-9&&mouse.x<p[0]+9&&mouse.y>=p[1]-9&&mouse.y<p[1]+9;
+  const pfeil=(p,rot,an)=>{ const pf=img("ui_pfeil"); if(!pf.complete||!pf.width) return; g.save(); g.imageSmoothingEnabled=false; g.globalAlpha=an?1:0.25; if(an&&inP(p)) g.filter="brightness(1.5)"; g.translate(px(p[0]),px(p[1])); g.rotate(rot); g.drawImage(pf,px(-8),px(-7),px(16),px(14)); g.restore(); };
+  drawChap=function(now){ const bg=img("menu_kapitel"), fr=img("menu_rahmen"), A=frei(); KOFF=Math.max(0,Math.min(maxOff(),KOFF)); const L=A.slice(KOFF,KOFF+6);
+   g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); if(bg.complete&&bg.width) g.drawImage(bg,0,0,px(W),px(H));
+   txt("Kapitel wählen",160,12,"#e8c44a","center",11,true); chapBoxes=[];
+   L.forEach(([k,t,d],i)=>{ const x=92, y=27+i*25.5; const hl=mouse.y>=y&&mouse.y<y+24&&mouse.x>x&&mouse.x<x+136; chapBoxes.push([k,x,y]);
+    g.fillStyle=hl?"rgba(70,52,30,.82)":"rgba(10,8,14,.62)"; g.fillRect(px(x),px(y),px(136),px(24));
+    const im=chapBg(k), bx=x+2, by=y+2, bw=34, bh=20; if(im&&im.complete&&im.width){ const sh=im.height, sw=Math.min(im.width,Math.round(sh*26/14)), sx=Math.round((im.width-sw)*CHAP_BILD[k][1]); g.drawImage(im,sx,0,sw,sh,px(bx+3),px(by+2.5),px(bw-6),px(bh-5)); if(!hl){ g.fillStyle="rgba(8,6,12,.28)"; g.fillRect(px(bx+3),px(by+2.5),px(bw-6),px(bh-5)); } }
+    if(fr.complete&&fr.width) g.drawImage(fr,px(bx),px(by),px(bw),px(bh));
+    const m=/^(Kapitel \d+) · (.*)$/.exec(t)||[0,"",t]; txt(m[1],x+40,y+1,hl?"#ffe060":"#c9a84a","left",6,true); txt(m[2],x+40,y+8,hl?"#fff4c0":"#e8e0c8","left",8,true); const l=wrap(d,92,6)[0]||""; txt(l+(wrap(d,92,6).length>1?" …":""),x+40,y+17,"#a89a80","left",6,false); });
+   if(A.length>6){ pfeil(PO,-Math.PI/2,KOFF>0); pfeil(PU,Math.PI/2,KOFF<maxOff()); txt((KOFF+1)+"–"+(KOFF+L.length)+" von "+A.length,PX+26,100,"#a89a80","center",6,true); }
+   if(A.length<6) txt("Weitere Kapitel erscheinen, sobald du sie im Spiel erreicht hast.",160,27+A.length*25.5+4,"#a89a80","center",6,true);
+   txt("Zurück",160,186,mouse.y>=184&&mouse.y<196?"#ffe060":"#9ad0ff","center",9,false); };
+  const c0=chapClick; chapClick=function(){ if(frei().length>6){ if(inP(PO)){ if(KOFF>0){ KOFF--; try{ sfx("blatt"); }catch(e){} } return; } if(inP(PU)){ if(KOFF<maxOff()){ KOFF++; try{ sfx("blatt"); }catch(e){} } return; } } return c0.apply(this,arguments); };
+  addEventListener("wheel",e=>{ if(mode==="chap"){ KOFF=Math.max(0,Math.min(maxOff(),KOFF+(e.deltaY>0?1:-1))); } },{passive:true});
+  addEventListener("keydown",e=>{ if(!(mode==="chap")) return; if(e.key==="ArrowDown"||e.key==="PageDown") KOFF=Math.min(maxOff(),KOFF+1); if(e.key==="ArrowUp"||e.key==="PageUp") KOFF=Math.max(0,KOFF-1); });
+}
+NEU.unshift(["Kapitelwahl mit Pfeilen","Öffnet die Kapitelwahl mit allen zwölf Kapiteln freigeschaltet (nur für diesen Test): eine Spalte, sechs sichtbar, rechts Pfeile zum Blättern, auch Mausrad und Pfeiltasten.",async()=>{ try{ localStorage.setItem("gs-adv-kap","11"); }catch(e){} mode="chap"; }]);
+
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }
