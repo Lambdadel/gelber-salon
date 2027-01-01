@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022620"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022630"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -12366,6 +12366,30 @@ async function finEigen(){ const F=ST.flags, c=ST.char; if(!FE[c]||F.feDa||F.spi
 HINTS.push({id:"fin_eigen",t:"Schlussakt: Mein eigener Ort",a:()=>INFE()&&!ST.flags.feFertig,h:["Das ist nicht wirklich. Das Tor zeigt dir, was du am liebsten noch einmal anders gemacht hättest.","Sieh dir an, was dir angeboten wird, und benutze es. Du kannst annehmen, ablehnen oder genauer hinsehen.","Dein eigener Gegenstand zeigt, woraus das Trugbild gemacht ist. Benutze ihn mit dem, was dir angeboten wird."]});
 NEU.unshift(["Finale: Der eigene Ort","Schlussakt im Theater: Das Tor zeigt der Figur ihren eigenen Ort (je Spielfigur ein anderer). Das Angebot ansehen, dann benutzen: annehmen, ablehnen oder den eigenen Gegenstand einsetzen",async()=>{ await neuFinale({t:240,p:70,f:{stufe2:1,stufe3:1,warn1:1,schluss:1}}); await finEigen(); }]);
 
+/* Wahn im Gespräch: bei wenig Stabilität hört die Figur Sätze, die niemand gesagt hat */
+const HOER={
+ a:["Sie kommen spät. Der Vorhang ist längst offen.","Man hat Ihren Platz freigehalten. Erste Reihe, Mitte.","Es steht Ihnen gut, das Gelb.","Sie summen ja. Wissen Sie denn, was Sie da summen?","Haben Sie das Zeichen gefunden? Oder hat es Sie gefunden?","Er fragt nach Ihnen. Höflich. Noch."],
+ b:["Sie sollten die Maske jetzt abnehmen. Alle anderen haben es schon getan.","Wir haben Ihren Text längst gelernt. Sie müssen ihn nur noch sagen.","Über Carcosa gehen zwei Sonnen unter. Sie werden es sehen.","Hinter Ihnen steht jemand. Nicht umdrehen, das mag er nicht.","Sie waren schon einmal hier. Sie sind nur noch nicht angekommen.","Der König lässt fragen, ob Sie bleiben.","Ich bin gar nicht hier. Sie reden seit einer Weile mit einer Wand."],
+ wer:{vautrin:["Hélène fragt nach Ihnen. Sie fragt jeden Abend.","Ich habe Ihre Rolle nie gestrichen. Ich habe nur auf Sie gewartet."],
+  basile:["Ihr Kostüm hängt schon hinten. Es hat Ihre Maße. Seit Jahren."],
+  quill:["Ich habe Sie damals im Parkett gesehen. Dreißig Jahre her, und Sie saßen genau so da."],
+  tilney:["Wir proben heute Abend wieder. Es fehlt nur noch einer. Sie."]},
+ nach:["Nein. Das hat niemand gesagt. Die Lippen haben sich nicht bewegt.","Ein Blinzeln, und der Satz war nie da.","Ein fragender Blick trifft mich. Ich habe wohl zu lange geschwiegen.","Niemand sonst hat es gehört. Also war es nicht da."],
+ ich:{hale:"Das war kein Satz aus diesem Gespräch. Jemand hat ihn dazwischengeschrieben.",
+  marchand:"Das war keine Stimme aus diesem Raum. Das war ein Stichwort. Für mich.",
+  morrow:"Hab ich das gehört? Keiner verzieht eine Miene. Also nicht.",
+  albers:"Akustische Halluzination. Ich notiere es. Ich notiere es und rede weiter.",
+  ashby:"Der Satz hatte eine Farbe. Ich sage besser nicht, welche."}};
+let HOER_N=0, HOER_AN=false;
+function hoerDarf(who,text,opt){ if(HOER_AN||typeof who!=="string"||who==="me"||who==="narr"||(opt&&opt.voice)) return 0; if(typeof mode==="undefined"||mode!=="play"||!ST||!ST.char||!HOER.ich[ST.char]) return 0;
+ if(typeof TIER==="object"&&TIER&&TIER[who]) return 0; if(/^(luna|mira|treiz)$/.test(who)||/^(fe_|rf_|h22|traum|ns_)/.test(ST.room||"")) return 0; const F=ST.flags; if(F.spielEnde||(typeof finLive==="function"&&finLive())) return 0;
+ if(String(text).length<12) return 0; return wahnStufe(); }
+{ const s0=say; say=function(who,text,opt){ const p=s0.apply(this,arguments); let st=0; try{ st=hoerDarf(who,text,opt); }catch(e){} if(!st) return p; HOER_N++; const F=ST.flags;
+  const zwang=F._hoerTest; if(!zwang&&(HOER_N<5||Math.random()>(st>=2?0.3:0.12))) return p;
+  return Promise.resolve(p).then(async r=>{ if(HOER_AN||!ST||mode!=="play") return r; HOER_AN=true; HOER_N=0; try{ F._hoerTest=0; F._hu=F._hu||[]; let L=(st>=2?HOER.a.concat(HOER.b):HOER.a).concat(HOER.wer[who]||[]); if(HOER.wer[who]&&!F._hu.includes(HOER.wer[who][0])) L=HOER.wer[who];
+    let frei=L.filter(t=>!F._hu.includes(t)); if(!frei.length){ F._hu.length=0; frei=L; } const t=frei[Math.floor(Math.random()*frei.length)]; F._hu.push(t);
+    await sleep(250); if(typeof sfx==="function") try{ sfx("flatter"); }catch(e){} await s0(who,t); if(!F._hoer1){ F._hoer1=1; await s0("me",HOER.ich[ST.char]); } else await s0("narr",HOER.nach[Math.floor(Math.random()*HOER.nach.length)]); }catch(e){} finally{ HOER_AN=false; } return r; }); }; }
+NEU.unshift(["Wahn im Gespräch","Die Stabilität ist niedrig gesetzt. Sprich Basile an: Nach seinem ersten Satz fällt ein Satz, den er nicht gesagt hat, danach nur noch gelegentlich",async()=>{ await neuBase(3); ST.time=null; Object.assign(ST.flags,{stcIntro:1,gaertnerWeg:1}); ST.sta=Math.max(1,Math.floor(CHARS[ST.char].sta*0.3)); ST.flags._hoerTest=1; await neuGo("park_tag",[200,120],"left"); }]);
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }
