@@ -3,8 +3,8 @@
 const { app, BrowserWindow, ipcMain, protocol, net, shell } = require('electron');
 const path = require('path'), fs = require('fs'), crypto = require('crypto'), { pathToFileURL } = require('url');
 
-const REPO = 'Lambdadel/gelber-salon', ZWEIG = 'main', ORDNER = 'adventure';
-const API = 'https://api.github.com/repos/' + REPO, RAW = 'https://raw.githubusercontent.com/' + REPO + '/' + ZWEIG + '/' + ORDNER + '/';
+const REPO = 'Lambdadel/gelber-salon', ZWEIG = 'main', ORDNER = ['adventure', 'audio'];
+const API = 'https://api.github.com/repos/' + REPO, RAW = 'https://raw.githubusercontent.com/' + REPO + '/' + ZWEIG + '/';
 const RES = app.isPackaged ? process.resourcesPath : __dirname;
 const BASIS = path.join(RES, 'game');
 let PATCH, STAND, standDatei, basisBaum = {}, start = null, spiel = null;
@@ -12,12 +12,13 @@ let PATCH, STAND, standDatei, basisBaum = {}, start = null, spiel = null;
 protocol.registerSchemesAsPrivileged([{ scheme: 'salon', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } }]);
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
+const kennung = (b) => ORDNER.map(o => (b.sha && b.sha[o]) || '').join('-');
 function ladeStand() {
   PATCH = path.join(app.getPath('userData'), 'patch'); standDatei = path.join(app.getPath('userData'), 'stand.json');
-  try { basisBaum = JSON.parse(fs.readFileSync(path.join(RES, 'tree.json'), 'utf8')); } catch (_) { basisBaum = { sha: '', dateien: {} }; }
+  try { basisBaum = JSON.parse(fs.readFileSync(path.join(RES, 'tree.json'), 'utf8')); } catch (_) { basisBaum = { sha: {}, dateien: {} }; }
   try { STAND = JSON.parse(fs.readFileSync(standDatei, 'utf8')); } catch (_) { STAND = null; }
   // Nach einer neuen EXE mit neuerem Grundstand: alte Patches verwerfen, der Patcher gleicht neu ab.
-  if (!STAND || STAND.basis !== basisBaum.sha) { try { fs.rmSync(PATCH, { recursive: true, force: true }); } catch (_) {} STAND = { basis: basisBaum.sha, sha: basisBaum.sha, dateien: {}, zeit: 0 }; }
+  if (!STAND || STAND.basis !== kennung(basisBaum)) { try { fs.rmSync(PATCH, { recursive: true, force: true }); } catch (_) {} STAND = { basis: kennung(basisBaum), sha: Object.assign({}, basisBaum.sha), dateien: {}, zeit: 0 }; }
 }
 const speichereStand = () => { try { fs.mkdirSync(path.dirname(standDatei), { recursive: true }); fs.writeFileSync(standDatei, JSON.stringify(STAND)); } catch (_) {} };
 const sicher = (p) => { const n = path.posix.normalize('/' + p).slice(1); return n && !n.startsWith('..') && !path.isAbsolute(n) ? n : null; };
@@ -30,12 +31,16 @@ async function holeJson(url) { const r = await net.fetch(url, { headers: { 'User
 async function patchen() {
   melde({ text: 'Suche nach Neuerungen …', anteil: null });
   const wurzel = await holeJson(API + '/git/trees/' + ZWEIG);
-  const adv = (wurzel.tree || []).find(e => e.path === ORDNER && e.type === 'tree'); if (!adv) throw new Error('Ordner fehlt');
-  if (adv.sha === STAND.sha) { melde({ text: 'Das Spiel ist auf dem neuesten Stand.', anteil: 1, fertig: true }); return 0; }
-  const baum = await holeJson(API + '/git/trees/' + adv.sha + '?recursive=1'); if (baum.truncated) throw new Error('Liste unvollständig');
-  const soll = {}; for (const e of baum.tree) if (e.type === 'blob') soll[e.path] = e.sha;
+  const neu = {}, soll = {};
+  for (const o of ORDNER) {
+    const e = (wurzel.tree || []).find(x => x.path === o && x.type === 'tree'); if (!e) throw new Error('Ordner fehlt');
+    neu[o] = e.sha; if (e.sha === STAND.sha[o]) continue;
+    const baum = await holeJson(API + '/git/trees/' + e.sha + '?recursive=1'); if (baum.truncated) throw new Error('Liste unvollständig');
+    for (const b of baum.tree) if (b.type === 'blob') soll[o + '/' + b.path] = b.sha;
+  }
   const hat = (p) => STAND.dateien[p] || basisBaum.dateien[p];
   const fehlt = Object.keys(soll).filter(p => hat(p) !== soll[p]);
+  if (!fehlt.length) { STAND.sha = neu; STAND.zeit = Date.now(); speichereStand(); melde({ text: 'Das Spiel ist auf dem neuesten Stand.', anteil: 1, fertig: true }); return 0; }
   let n = 0, offen = 0;
   for (const p of fehlt) {
     const rel = sicher(p); if (!rel) continue;
@@ -50,9 +55,9 @@ async function patchen() {
     } catch (_) { offen++; }
     n++; if (n % 25 === 0) speichereStand();
   }
-  if (!offen) STAND.sha = adv.sha; STAND.zeit = Date.now(); speichereStand();
+  if (!offen) STAND.sha = neu; STAND.zeit = Date.now(); speichereStand();
   melde(offen ? { text: (fehlt.length - offen) + ' Dateien erneuert, ' + offen + ' folgen beim nächsten Start.', anteil: 1, fertig: true }
-              : { text: fehlt.length + ' Dateien erneuert. Das Spiel ist auf dem neuesten Stand.', anteil: 1, fertig: true });
+              : { text: fehlt.length + (fehlt.length === 1 ? ' Datei' : ' Dateien') + ' erneuert. Das Spiel ist auf dem neuesten Stand.', anteil: 1, fertig: true });
   return fehlt.length - offen;
 }
 
@@ -80,12 +85,12 @@ app.whenReady().then(() => {
   protocol.handle('salon', (req) => {
     const u = new URL(req.url); let rel = decodeURIComponent(u.pathname).replace(/^\/+/, '');
     if (rel.startsWith('__rahmen/')) { const n = sicher(rel.slice(9)); if (!n || !/^(spiel\.html|img\/[\w.-]+)$/.test(n)) return new Response('', { status: 404 }); return net.fetch(pathToFileURL(path.join(__dirname, n)).toString()); }
-    if (!rel || rel.endsWith('/')) rel += 'index.html';
+    if (rel.endsWith('/')) rel += 'index.html';
     const n = sicher(rel); if (!n) return new Response('', { status: 404 });
     const p = ort(n); if (!fs.existsSync(p)) return new Response('', { status: 404 });
     return net.fetch(pathToFileURL(p).toString());
   });
-  ipcMain.handle('info', () => ({ version: app.getVersion(), stand: STAND.sha.slice(0, 7), zeit: STAND.zeit }));
+  ipcMain.handle('info', () => ({ version: app.getVersion(), stand: String(STAND.sha.adventure || '').slice(0, 7), zeit: STAND.zeit }));
   ipcMain.on('spielen', (_e, voll) => { if (!spiel) spielFenster(voll); });
   ipcMain.on('schliessen', () => app.quit());
   startFenster();
