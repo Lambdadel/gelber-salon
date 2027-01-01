@@ -12504,7 +12504,7 @@ NEU.unshift(["Charakterbogen aus Canva","Startet in der Eingangshalle und öffne
   addEventListener("wheel",e=>{ if(mode==="chap"){ KOFF=Math.max(0,Math.min(maxOff(),KOFF+(e.deltaY>0?1:-1))); } },{passive:true});
   addEventListener("keydown",e=>{ if(!(mode==="chap")) return; if(e.key==="ArrowDown"||e.key==="PageDown") KOFF=Math.min(maxOff(),KOFF+1); if(e.key==="ArrowUp"||e.key==="PageUp") KOFF=Math.max(0,KOFF-1); });
 }
-NEU.unshift(["Kapitelwahl mit Pfeilen","Öffnet die Kapitelwahl mit allen zwölf Kapiteln freigeschaltet (nur für diesen Test): eine Spalte, sechs sichtbar, rechts Pfeile zum Blättern, auch Mausrad und Pfeiltasten.",async()=>{ try{ localStorage.setItem("gs-adv-kap","11"); }catch(e){} mode="chap"; }]);
+NEU.unshift(["Kapitelwahl mit Pfeilen","Öffnet die Kapitelwahl mit allen zwölf Kapiteln freigeschaltet (nur für diesen Test): eine Spalte, sechs sichtbar, rechts Pfeile zum Blättern, auch Mausrad und Pfeiltasten.",async()=>{ try{ localStorage.setItem("gs-adv-kap",String(CHAPS.length-1)); }catch(e){} mode="chap"; }]);
 
 /* ================= Menüs ohne gemalte Flächen (Max: alles aus Canva; Feinschliff 1.1.2027) =================
    Anleitung, Optionen, Speicherplätze, Figurenwahl: Hintergrund = Canva-Bild menu_kapitel (Bühne), Kästen = ui_knopf gestreckt.
@@ -12520,6 +12520,56 @@ NEU.unshift(["Kapitelwahl mit Pfeilen","Öffnet die Kapitelwahl mit allen zwölf
     try{ return fn.apply(this,arguments); } finally { g.fillRect=f0; g.strokeRect=s0; } };
   drawHelp=mitBild(drawHelp,{dunkel:0.45}); drawOpt=mitBild(drawOpt,{dunkel:0.45}); drawSlots=mitBild(drawSlots,{dunkel:0.35,rahmen:1}); drawSelect=mitBild(drawSelect,{dunkel:0.35,rahmen:1}); drawMappe=mitBild(drawMappe,{dunkel:0.5,papier:1});
   try{ img("menu_kapitel"); img("puz_papier"); img("menu_rahmen"); }catch(e){} }
+
+/* ================= Kapitelwahl: 17 Kapitel: London und Paris zweigeteilt, Saint-Malo, Schlussakt und Der Morgen danach als eigene Kapitel, Nummern folgen der Liste (Max, 1.1.2027, 15:46) ================= */
+{ const ALT=KAP_REIHE.slice();
+  CHAPS.splice(CHAPS.findIndex(c=>c[0]==="kervys")+1,0,["stmalo","Saint-Malo","Strandgut am Quai, Hafenamt und Reederei, Freitagabend"]);
+  CHAPS.splice(CHAPS.findIndex(c=>c[0]==="k6")+1,0,["schluss","Schlussakt · Das Tor","Die Maske fällt. Viertel nach zwölf ist alles entschieden"]);
+  CHAPS.find(c=>c[0]==="prolog")[1]="London · Henrys Tod"; CHAPS.find(c=>c[0]==="prolog")[2]="Montag und Dienstag: Reform Club, Gordon Square, Scotland Yard";
+  CHAPS.splice(CHAPS.findIndex(c=>c[0]==="prolog")+1,0,["london2","London · Die Beerdigung","Mittwoch und Donnerstag: Highgate, Oxford, der Zug zur Fähre"]);
+  CHAPS.find(c=>c[0]==="paris")[1]="Paris · Le Chat Noir"; CHAPS.find(c=>c[0]==="paris")[2]="Samstagmorgen: Gare Montparnasse, Rue Mouffetard, Févriers Tresor";
+  CHAPS.splice(CHAPS.findIndex(c=>c[0]==="paris")+1,0,["paris2","Paris · Die Stadt","Samstag bei Tag: die freien Orte, bevor es nach Saint-Cloud geht"]);
+  CHAPS.splice(CHAPS.findIndex(c=>c[0]==="schluss")+1,0,["morgen","Der Morgen danach","Sonntag, 18. Oktober: was von der Nacht geblieben ist"]);
+  CHAPS.forEach((c,i)=>{ c[1]="Kapitel "+(i+1)+" · "+c[1].replace(/^Kapitel \d+ · /,""); });
+  KAP_REIHE.length=0; CHAPS.forEach(c=>KAP_REIHE.push(c[0]));
+  CHAP_BILD.stmalo=["sm_quai",0.5]; CHAP_BILD.london2=["highgate",0.5]; CHAP_BILD.paris2=["gare",0.5]; CHAP_BILD.morgen=["ns_villa",0.3]; CHAP_BILD.schluss=["vtheater",0.5];
+  try{ if(localStorage.getItem("gs-adv-kapv")!=="2"){ const n=parseInt(localStorage.getItem("gs-adv-kap")||"0",10)||0; const k=ALT[Math.max(0,Math.min(ALT.length-1,n))]; localStorage.setItem("gs-adv-kap",String(Math.max(0,KAP_REIHE.indexOf(k)))); localStorage.setItem("gs-adv-kapv","2"); } }catch(e){}
+  const NR=k=>"Kapitel "+(KAP_REIHE.indexOf(k)+1);
+  const SUB={"Die Überfahrt":"zug","Kervys":"kervys","Der Nachtzug":"nachtzug","Paris · Le Chat Noir":"paris","Die Auffahrt":"k1","Das Diner":"k3","Die Villa erkunden":"k4","Der Wintergarten":"k5","Die Aufführung":"k6"};
+  const cc=chapterCard; chapterCard=async function(a,b){
+    if(b==="Der Nachtzug"&&ST&&ST.flags&&!ST.flags.smDone&&!window._kapZug) return cc.call(this,NR("stmalo"),"Saint-Malo");
+    if(a==="Schlussakt"&&b==="Das Tor") return cc.call(this,NR("schluss"),"Schlussakt · Das Tor");
+    if(/^Kapitel \d+$/.test(a)&&SUB[b]) a=NR(SUB[b]); return cc.call(this,a,b); };
+  const nb=nachBretagne; nachBretagne=async function(){ const F=ST.flags; if(window._kapZug){ window._kapZug=0; F.smDone=1; return nb.apply(this,arguments); }
+    if(F.smDone){ await cc(NR("nachtzug"),"Der Nachtzug"); } return nb.apply(this,arguments); };
+  const kv=kapVon; kapVon=function(st){ let i=kv(st); try{ const F=st.flags||{}, r=String(st.room||""); if(r.startsWith("sm_")) i=Math.max(i,KAP_REIHE.indexOf("stmalo")); if(F.schluss&&!r.startsWith("ca_")&&!F.carcosa) i=Math.max(i,KAP_REIHE.indexOf("schluss")); if(/^ns_/.test(r)) i=Math.max(i,KAP_REIHE.indexOf("morgen"));
+      if(i===0&&(st.lb||0)>=5) i=KAP_REIHE.indexOf("london2"); if(i===KAP_REIHE.indexOf("paris")&&F.tresorOffen) i=KAP_REIHE.indexOf("paris2"); }catch(e){} return i; };
+  const sg=startGame; startGame=async function(ch){
+    if(startAt==="stmalo"){ startAt="nachtzug"; window._kapZug=0; return sg.apply(this,arguments); }
+    if(startAt==="nachtzug"){ window._kapZug=1; return sg.apply(this,arguments); }
+    if(startAt==="paris2"){ startAt="paris"; window._kapP2=1; return sg.apply(this,arguments); }
+    const neu=()=>{ TEST=false; ST=JSON.parse(JSON.stringify(G0)); ST.endings=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); ST.char=ch; ST.inv=CHARS[ch].start.filter(k=>k!=="einladung"); ST.sta=CHARS[ch].sta; };
+    if(startAt==="london2"){ startAt=null; neu(); ST.flags={kennt:{},wissen:{ashcombe:1,fevrier:1},clubIntro:1,pPlan:1,pTod:1,pSeite:1,lBes:{club:1,ashcombe:1,yard:1,highgate:1}}; "pembroke hobbs barlow".split(" ").forEach(k=>{ if(KENN[k]) ST.flags.kennt[k]=1; });
+      if(!ST.inv.includes("brief")) ST.inv.push("brief"); ST.lb=5; ST.lbCost=1; ST.notes=ST.notes||[];
+      ["Henry Ashcombe wohnte in Bloomsbury, Gordon Square 14.","Pembroke: Henry übersetzte eine Seite aus „Le Roi en Jaune“ und war drei Stunden später tot. Die Seite kam von Février, Buchhandlung Le Chat Noir, Paris.","Mittwochvormittag: Henry wird in Highgate beerdigt. Der Zug zur Fähre fährt am Donnerstagabend."].forEach(n=>{ if(!ST.notes.includes(n)) ST.notes.push(n); });
+      mode="play"; await cc(NR("london2"),"London · Die Beerdigung"); const o=LONDONORTE.find(x=>x.k==="highgate"); return gotoRoom("highgate",o&&o.pos||[30,130],o&&o.face||"right"); }
+    if(startAt==="morgen"){ startAt=null; neu(); ST.flags={kennt:{},clubIntro:1,intro:1,k4:1,k5:1,k6:1,schluss:1,spielEnde:1,kapMorgen:1,mdPend:[1,null],mdS:{}}; Object.keys(KENN).forEach(k=>ST.flags.kennt[k]=1);
+      mode="play"; const M=MD[1]; await cc(NR("morgen"),"Der Morgen danach"); return gotoRoom(M.room,M.pos,M.face); }
+    if(startAt!=="schluss") return sg.apply(this,arguments);
+    startAt=null; TEST=false; ST=JSON.parse(JSON.stringify(G0)); ST.endings=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]");
+    ST.char=ch; ST.inv=CHARS[ch].start.filter(k=>k!=="einladung"); ST.inv.push("programm"); ST.sta=CHARS[ch].sta;
+    ST.flags={kennt:{},clubIntro:1,intro:1,halleIntro:1,salonIntro:1,adlerDa:1,gong:1,hintertuer:1,dinerIntro:1,dinerEnde:1,salonQuiet:1,k4:1,rede:1,colDone:1,k5:1,k6:1,vorhangAuf:1,stufe2:1,stufe3:1,warn1:1,warn2:1,bombeBekannt:1,liedStufe:1};
+    Object.keys(KENN).forEach(k=>ST.flags.kennt[k]=1);
+    ST.finV=1; ST.tmax=300; ST.time=235; ST.play=60; ST.halt=0; ST.tk=0; ST.bombAt=255; mode="play";
+    await gotoRoom("vtheater",[241,130],"back"); await schlussakt(); };
+  const ps=parisStart; parisStart=async function(){ if(!window._kapP2) return ps.apply(this,arguments); window._kapP2=0; const F=ST.flags;
+    Object.assign(F,{parisIntro:1,gareIntro:1,geldInfo:1,kellerIntro:1,febCode:1,febGesprochen:1,tresorOffen:1,mannGesehen:1}); if(ST.money==null) ST.money=60; if(!ST.inv.includes("einladung")) ST.inv.push("einladung");
+    note("Févriers Tresor: eine Einladung für „M. Lambert“ – heute Abend, 20 Uhr, Villa Vautrin in Saint-Cloud."); note("Février: Seine Nichte Colette serviert heute Abend in der Villa. Bis dahin ist Zeit für die Stadt.");
+    await cc(NR("paris2"),"Paris · Die Stadt"); return gotoRoom("gare",[300,132],"left"); };
+  { const en=ending; ending=async function(n,x){ if(ST&&ST.flags&&ST.flags.kapMorgen&&!ST.flags.mdPend){ const E=ENDINGS[n]||{}; return endScreen({title:"Der Morgen danach",sub:E.t||"",text:x||E.x||""}); } return en.apply(this,arguments); }; }
+  try{ const E=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); if(E&&E.length) kapFreiSetz(KAP_REIHE.indexOf("schluss")); }catch(e){}
+  NEU.unshift(["Kapitelwahl: siebzehn Kapitel","London und Paris sind zweigeteilt, Saint-Malo, der Schlussakt und der Morgen danach sind eigene Kapitel, die Nummern folgen der Liste. Öffnet die Kapitelwahl mit allem freigeschaltet (nur für diesen Test).",async()=>{ try{ localStorage.setItem("gs-adv-kap",String(KAP_REIHE.length-1)); }catch(e){} mode="chap"; }]);
+}
 
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
