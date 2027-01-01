@@ -965,7 +965,7 @@ async function k4Start(){ ST.flags.k4=1; ST.time=105; ST.tmax=150;
  await say(ME(),line({hale:"Eine Dreiviertelstunde. Für eine Bibliothek ist das eine Beleidigung.",marchand:"Galerie, Salon, Wintergarten. Und irgendwo die Zimmer, in die keiner soll.",morrow:"Eine Dreiviertelstunde. Reicht, wenn man weiß, wo man sucht.",albers:"Ich will wissen, was in diesem Haus nicht stimmt. Systematisch.",ashby:"Das Haus atmet. Ich höre es durch die Wände."})); }
 const _halleEnter=ROOMS.halle.enter;
 ROOMS.halle.enter=async()=>{ if(!ST.flags.k4) return _halleEnter();
- Object.keys(actors).forEach(k=>{ if(!["me","diener","leib"].includes(k)) delete actors[k]; }); };
+ Object.keys(actors).forEach(k=>{ if(!["me","diener","leib","riviere"].includes(k)) delete actors[k]; }); };
 const _hOpenSp=ACT.halle["open:speise"];
 ACT.halle["open:speise"]=ACT.halle["use:speise"]=async()=>{ if(!ST.flags.k4) return _hOpenSp(); await walkTo(70,108); await fadeOut(); await gotoRoom("speise",[250,124],"left"); };
 ACT.halle["look:speise"]=()=>say(ME(),ST.flags.k4?"Die Tür zum Speisesaal. Dahinter klappert Geschirr.":"Die Tür zum Speisesaal. Dahinter klappert Silber.");
@@ -1354,7 +1354,7 @@ ROOMS.halle.prep=()=>{ if(ST.flags.k4){ Object.keys(actors).forEach(k=>{ if(!["m
  if(ST.flags.elleryGeht) delete actors.ellery; };
 ROOMS.salon.prep=()=>{ if(!ST.flags.k4) return;
  mkActor("vautrin",{spr:"vautrin",x:146,y:124,face:"front",name:"Vautrin",col:"#e8c44a"}); mkActor("castel",{spr:"castel",x:100,y:130,face:"right",name:"Minister",col:"#c8c8e8"});
- mkActor("duclos",{spr:"duclos",x:186,y:132,face:"left",name:"Madame Duclos",col:"#d0b0e8"}); if(ST.flags.adlerDa) mkActor("adler",{spr:"adler",x:40,y:136,face:"right",name:"Adler",col:"#e0d0a0"}); };
+ if(!ST.flags.k5) mkActor("duclos",{spr:"duclos",x:186,y:132,face:"left",name:"Madame Duclos",col:"#d0b0e8"}); if(ST.flags.adlerDa&&!ST.flags.k5) mkActor("adler",{spr:"adler",x:40,y:136,face:"right",name:"Adler",col:"#e0d0a0"}); if(ST.flags.k5) delete actors.vautrin; };
 ROOMS.speise.prep=()=>{ if(ST.flags.k4){ Object.keys(actors).forEach(k=>{ if(k!=="me") delete actors[k]; }); mkActor("diener",{spr:"diener",x:70,y:116,face:"back",name:"Diener",col:"#b8e0c8"}); return; }
  Object.assign(actors.me,{face:"back"}); if(!ST.flags.adlerDa){ delete actors.adler; delete actors.oberle; } if(ST.flags.elleryGeht) delete actors.orlow; };
 ROOMS.galerie.prep=()=>{ if(ST.flags.ikoneOrlow) delete actors.orlow; };
@@ -1526,10 +1526,11 @@ async function startGame(ch){
  await introLondon(); ST.flags._clubEntry=1; await gotoRoom("club",[402,104],"left");
 }
 async function gotoRoom(r,pos,face){
+ if(mode==="play"&&fade<0.6&&fadeTarget<0.5&&actors.me&&ROOMS[ST.room]&&!window._k5Sz){ const b0=busy; busy=true; fadeTarget=1; await sleep(260); busy=b0; } /* weicher Raumwechsel: erst abblenden (Max 1.1.2027) */
  ST.room=r; const R=ROOMS[r]; Object.values(actors).forEach(a=>{ if(a.onArrive){ const f=a.onArrive; a.onArrive=null; try{ f(); }catch(_){} } }); if(walkResolve){ const f=walkResolve; walkResolve=null; f(); } actors={};
  mkActor("me",{spr:ST.char,x:pos[0],y:pos[1],face:face||"front",col:CHARS[ST.char].col});
  Object.entries(R.actors||{}).forEach(([id,o])=>mkActor(id,Object.assign({col:"#e8d8a0"},o)));
-  if(R.prep) R.prep(); k6Filter(); actors.riedel&&(actors.riedel.col="#d8d0ff"); actors.chauffeur&&(actors.chauffeur.col="#b8e0a0");
+  if(R.prep) R.prep(); if(window.VORAB){ const f=window.VORAB; window.VORAB=null; try{ f(); }catch(_){} } k6Filter(); actors.riedel&&(actors.riedel.col="#d8d0ff"); actors.chauffeur&&(actors.chauffeur.col="#b8e0a0");
  img(R.bg); if(R.fg) img(R.fg); mode="play"; fade=1; fadeTarget=0; save(); if(R.music){ musPlay(R.music); musVol(R.musvol??1); } ambRoom(); lookAt=null;
  busy=true; await sleep(400); try{ if(R.enter) await R.enter(); k6Filter(); } finally{ busy=false; }
 }
@@ -2696,11 +2697,12 @@ async function k5Raum(){ if(ST.flags.k6) await tick(1); }
 async function k5Start(){ ST.flags.k5=1; ST.time=160; ST.tmax=180; busy=true;
  await chapterCard("Kapitel 10","Der Wintergarten");
  await playCine("schrei",[{t0:0.4,t1:5.2,text:"Ein Schrei aus dem Wintergarten.",y:178,size:8,col:"#e8c44a"}],6,null);
- await gotoRoom("wintergarten",[60,124],"right");
- Object.keys(actors).forEach(k=>{ if(k!=="me") delete actors[k]; });
- mkActor("duclos",{spr:"duclos",x:160,y:104,face:"front",name:"Madame Duclos",col:"#d0b0e8",clip:91});
- mkActor("vautrin",{spr:"vautrin",x:270,y:126,face:"left",name:"Vautrin",col:"#e8c44a"});
- mkActor("diener",{spr:"diener",x:316,y:132,face:"left",name:"Diener",col:"#b8e0c8"});
+ const _k5cast=()=>{ Object.keys(actors).forEach(k=>{ if(k!=="me") delete actors[k]; });
+  mkActor("duclos",{spr:"duclos",x:160,y:104,face:"front",name:"Madame Duclos",col:"#d0b0e8",clip:91});
+  mkActor("vautrin",{spr:"vautrin",x:270,y:126,face:"left",name:"Vautrin",col:"#e8c44a"});
+  mkActor("diener",{spr:"diener",x:316,y:132,face:"left",name:"Diener",col:"#b8e0c8"}); };
+ window._k5Sz=1; window.VORAB=_k5cast; try{ await gotoRoom("wintergarten",[60,124],"right"); } finally{ window._k5Sz=0; }
+ if(!actors.vautrin) _k5cast();
  await narr("Ein Schrei aus dem Wintergarten. Als ich ankomme, steht Madame Duclos knietief im Teich, ihr Abendkleid schwarz vom Wasser.");
  await say("duclos","Sie lacht, hoch und schrill, und zeigt nach oben, auf die Glaskuppel. „Seht ihr sie nicht? Seht ihr nicht die beiden Sonnen?“");
  if(!blind()){ if(!await skillOnce("k5sta","Stabilität",ST.sta)) await sanity(roll(1,3)); }
@@ -2721,7 +2723,7 @@ async function adlerWG(){ const F=ST.flags; if(F.adlerWG) return; F.adlerWG=1;
 
 // Wintergarten in Kapitel 5
 { const R=ROOMS.wintergarten, _enter=R.enter;
-  R.enter=async()=>{ if(!ST.flags.k5) return _enter();
+  R.enter=async()=>{ if(!ST.flags.k5) return _enter(); if(window._k5Sz) return;
    if(!ST.flags.k6){ mkActor("duclos",{spr:"duclos",x:44,y:118,face:"right",name:"Madame Duclos",col:"#d0b0e8"}); mkActor("diener",{spr:"diener",x:80,y:124,face:"left",name:"Diener",col:"#b8e0c8"}); }
    await k5Raum(); };
   R.hot.push({id:"duclos",n:"Madame Duclos",actor:"duclos",walk:[70,126],face:"left"},{id:"diener",n:"Diener",actor:"diener",walk:[100,128],face:"left"},{id:"adler",n:"Adler",actor:"adler",walk:[220,124],face:"right"}); }
@@ -2974,13 +2976,13 @@ ACT.vtheater={
  "talk:oberle":()=>talkOberleTheater(),
  "use:fremder:ehering":()=>say(ME(),"Ich halte den Ring hoch. Der Fremde sieht nicht hin. Er hat keine Augen, mit denen er hinsehen müsste.")};
 
-async function k6Start(){ const F=ST.flags; F.k6=1; ST.tmax=300; ST.play=0; busy=true;
+async function k6Start(){ const F=ST.flags; ST.tmax=300; ST.play=0; busy=true;
  await narr("Irgendwo im Haus schlägt eine Uhr elf Mal. Vautrin klatscht leise in die Hände: „Meine Damen und Herren – das Theater.“");
  const unten=["unterbuehne","weinkeller","kellergang","sicherungen","probebuehne","kulissenlager"].includes(ST.room);
- await fadeOut(); await chapterCard("Kapitel 11","Die Aufführung");
+ await fadeOut(); F.k6=1; await chapterCard("Kapitel 11","Die Aufführung");
  if(unten){ await gotoRoom(ST.room,[actors.me?actors.me.x:160,actors.me?actors.me.y:130],"front"); await narr("Über mir klappen Sessel, dann wird es still. Durch die Ritzen der Falltür fällt gelbes Licht. Der Vorhang hebt sich – ohne mich."); F.vorhangAuf=1; F.ohneMich=1; busy=false; return; }
- await gotoRoom("theatergang",[212,112],"right");
- mkActor("diener",{spr:"diener",x:240,y:102,face:"left",name:"Diener",col:"#b8e0c8"});
+ window.VORAB=()=>mkActor("diener",{spr:"diener",x:240,y:102,face:"left",name:"Diener",col:"#b8e0c8"}); await gotoRoom("theatergang",[212,112],"right");
+ if(!actors.diener) mkActor("diener",{spr:"diener",x:240,y:102,face:"left",name:"Diener",col:"#b8e0c8"});
  await narr("Vor der Theatertür steht ein Diener und reicht jedem Gast, der hineingeht, eine weiße Halbmaske. Auf der Stirn jeder Maske: ein kleines gelbes Zeichen, eine verschlungene Spirale.");
  await say("diener","„Monsieur Vautrin bittet darum, dass Sie sie tragen.“",{voice:"diener_masken"});
  if(!ST.inv.includes("halbmaske")) addItem("halbmaske");
@@ -7784,8 +7786,8 @@ async function kvKurbel(){ const F=ST.flags; if(!F.kvOel||!F.kvPrisma||!F.kvKenn
  F.kvLicht=1; await narr("Ich drehe die Kurbel, bis meine Schultern brennen. Dann reiße ich ein Streichholz an."); await fadeOut();
  await playCine("leuchtfeuer",[{t0:0.8,t1:5.2,text:"Kurz. Kurz. Lang.",y:170,size:9,col:"#ffe6a0"},{t0:5.8,t1:10.4,text:"Zwei Boote drehen bei. Dahinter, für einen einzigen Umlauf, steht eine Stadt auf dem Wasser.",y:168,size:8},{t0:11,t1:15.4,text:"Beim nächsten Blitz ist da nur noch Meer.",y:170,size:8,col:"#e8c44a"}],16,"kervys");
  erkenntnis("leuchtfeuer"); note("Das Feuer von Kervys brennt wieder. Beide Boote sind heimgekommen."); return kvEnde(); }
-async function kvEnde(){ const F=ST.flags; F.kvEnde=1; fade=0; fadeTarget=0; await gotoRoom("kv_hafen",[196,124],"right");
- mkActor("yann",{spr:"yann",x:236,y:122,face:"left",name:"Yann",col:"#a8d0f0"}); mkActor("nanig",{spr:"nanig",x:150,y:126,face:"right",name:"Nanig",col:"#f0e0d0",sc:null}); mkActor("rozenn",{spr:"rozenn",x:118,y:122,face:"right",name:"Rozenn",col:"#f0d0a8"}); mkActor("goulven",{spr:"goulven",x:280,y:126,face:"left",name:"Goulven",col:"#d0e8d0"}); delete actors.nanig.sc;
+async function kvEnde(){ const F=ST.flags; F.kvEnde=1; fade=0; fadeTarget=0; const _kvCast=()=>{ Object.keys(actors).forEach(k=>{ if(k!=="me") delete actors[k]; }); mkActor("yann",{spr:"yann",x:236,y:122,face:"left",name:"Yann",col:"#a8d0f0"}); mkActor("nanig",{spr:"nanig",x:150,y:126,face:"right",name:"Nanig",col:"#f0e0d0",sc:null}); mkActor("rozenn",{spr:"rozenn",x:118,y:122,face:"right",name:"Rozenn",col:"#f0d0a8"}); mkActor("goulven",{spr:"goulven",x:280,y:126,face:"left",name:"Goulven",col:"#d0e8d0"}); delete actors.nanig.sc; }; window.VORAB=_kvCast; await gotoRoom("kv_hafen",[196,124],"right");
+ if(!actors.goulven) _kvCast();
  await narr("Bei Sonnenaufgang steht ganz Kervys an der Mole. Zwei Boote machen fest. Jemand lacht, jemand weint, und es ist dieselbe Person."); await say("yann","„Loïc sagt, er hat uns erst für eine andere Küste gehalten“, sagt Yann. „Weil es so hell war.“ Er drückt mir die Hand, sehr kurz und sehr fest."); await say("goulven","„Heute Nacht hat sie wieder gerufen“, sagt Goulven. „Ich hab die letzte Zeile zurückgesungen. Da war Ruhe.“");
  setFace("me","left"); addItem("wiegenlied"); addItem("spieldose"); await say("nanig","Nanig ist zum ersten Mal seit Jahren den Hügel heruntergekommen. Sie legt mir ein Notenblatt und die Spieldose in die Hände. „Da, wo Sie hinfahren, singen sie auch. Aber sie kennen nur den Anfang. Sie kennen jetzt das Ende.“"); note("Nanig gab mir das Wiegenlied und die Spieldose. „Sie kennen nur den Anfang. Sie kennen jetzt das Ende.“ Es könnte gegen Cassildas Lied helfen.");
  await say("rozenn","„Der Sturm hat das Gleis unterspült. Vor heute Abend fährt nichts“, sagt Rozenn. „Schlafen Sie. Das Bett im Schrank ist frei.“"); await narr("Ich schlafe zwölf Stunden. Falls ich träume, dann von einem Licht, das kommt und geht."); staHeal(4); await fadeOut(); return nachBretagne(); }
@@ -9694,6 +9696,12 @@ Object.keys(ACT).forEach(r=>{ if(r==="rotonde"||r==="all"||r==="vtheater") retur
 HINTS.push({id:"fgast",t:"Die Gäste",a:()=>VILLA()&&ST.flags.dinerEnde&&!ST.flags.k6&&!ST.flags.fgWeg,h:["Nach dem Diner haben Brun (Wintergarten), Orlow (Galerie) und Rivière (Halle) mehr zu sagen: drei Fragen, warnen, zur Rede stellen. Das kostet keine Zeit.","Einer der drei sagt etwas, das nicht stimmen kann, über Madame Vautrin oder über das Diner. Stell ihn mit genau diesem Satz zur Rede.","Warnen braucht ein Beweisstück: Brun den Ehering, das Tagebuch oder Hélènes Brief, Rivière Telegramm, Probenplan, Sicherungsplan oder Durchreibung, Orlow Totenschein, Brief oder Tagebuch."]});
 NEU.unshift(["Der falsche Gast und das Warnen","Wintergarten nach dem Diner, mit Ehering. Brun ansprechen: drei Fragen, warnen, zur Rede stellen. In diesem Testfeld ist Brun der falsche Gast; die Antwort über Madame Vautrin kann nicht stimmen",async()=>{ await neuBase(4); const F=ST.flags; F.brunDone=F.riviereDone=F.orlowDone=1; F.dinerEnde=1; F.fg="brun"; F.fgQ=0; ["ehering","telegramm","totenschein"].forEach(x=>{ if(!ST.inv.includes(x)) ST.inv.push(x); }); await neuGo("wintergarten",[200,128],"right"); }]);
 NEU.unshift(["Gäste warnen: ein echter Gast geht","Wie oben, aber Rivière ist die Falsche. Brun mit dem Ehering warnen: Er geht, sein Platz im Theater bleibt leer",async()=>{ await neuBase(4); const F=ST.flags; F.brunDone=F.riviereDone=F.orlowDone=1; F.dinerEnde=1; F.fg="riviere"; F.fgQ=1; ["ehering","telegramm","totenschein"].forEach(x=>{ if(!ST.inv.includes(x)) ST.inv.push(x); }); await neuGo("wintergarten",[200,128],"right"); }]);
+/* ---------- Figuren stehen schon im Raum, bevor die Szene beginnt (Max 1.1.2027) ---------- */
+{ const vor=(r,fn)=>{ const R=ROOMS[r]; if(!R) return; const p0=R.prep; R.prep=function(){ if(p0) p0.apply(this,arguments); try{ fn(ST.flags); }catch(_){} }; };
+ vor("wintergarten",F=>{ if(F.k5&&!F.k6&&!window._k5Sz&&!F.h22){ if(!actors.duclos) mkActor("duclos",{spr:"duclos",x:44,y:118,face:"right",name:"Madame Duclos",col:"#d0b0e8"}); if(!actors.diener) mkActor("diener",{spr:"diener",x:80,y:124,face:"left",name:"Diener",col:"#b8e0c8"}); } });
+ vor("unterbuehne",F=>{ if(F.k5&&!F.k6&&!F.colUnten&&F.colDone&&!actors.colette) mkActor("colette",{spr:"colette",x:120,y:116,face:"front",name:"Colette",col:"#f0b0b0",pose:"knie"}); });
+ vor("sf_deck",F=>{ if(F.sfFinch&&!F.sfEnde){ mkActor("finch",{spr:"finch",x:308,y:122,face:"front",name:"Arthur Finch",col:"#e8dcc0",pose:"maske",hold:1}); mkActor("collins",{spr:"collins",x:150,y:122,face:"right",name:"Collins",col:"#e8e8f8"}); } });
+ vor("kulissenlager",F=>{ const J=F.jgKL; if(J&&J.an===3&&!actors.jaeger) mkActor("jaeger",{spr:"blasser",x:262,y:104,face:"front",name:"Théo Marchal",col:"#f0f0f0"}); }); }
 /* ================= Paris: Eiffelturm, Notre-Dame, Katakomben, Louvre (1.1.2027) ================= */
 RG.paris.push("eiffel","notredame","kat_gang","kat_saal","louvre"); ["eiffel","notredame","kat_gang","kat_saal","louvre"].forEach(b=>WAHN[b]=b+"_w");
 PARISORTE_ALL.push({k:"eiffel",n:"Eiffelturm",x:64,y:86,pos:[296,128],face:"left"},{k:"notredame",n:"Notre-Dame",x:172,y:82,pos:[44,124],face:"right"},
