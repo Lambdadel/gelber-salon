@@ -12204,7 +12204,7 @@ function kapVon(st){ if(!st||!st.flags) return 0; const F=st.flags, r=String(st.
  if(RG.paris.includes(r)||F.parisIntro) return I("paris"); if(F.kvEnde&&!r.startsWith("kv_")&&!r.startsWith("sm_")&&RG.zug.includes(r)) return I("nachtzug"); if(r.startsWith("kv_")||r.startsWith("sm_")||F.kvHafen) return I("kervys"); if(r.startsWith("sf_")||F.sfIntro) return I("zug"); return 0; }
 function kapAbgleich(){ try{ const d=JSON.parse(localStorage.getItem("gs-adv-save")||"null"); if(d&&d.ST){ const st=d.ST; if(d.room&&!st.room) st.room=d.room; kapFreiSetz(kapVon(st)); } for(let i=0;i<12;i++){ const q=typeof slotGet==="function"?slotGet(i):null; if(q&&q.ST){ const st=q.ST; if(q.room&&!st.room) st.room=q.room; kapFreiSetz(kapVon(st)); } }
   const E=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); if(E&&E.length) kapFreiSetz(Math.max(0,KAP_REIHE.indexOf("k6"))); }catch(e){} }
-kapAbgleich();
+/* kein Abgleich beim Start: Kapitel werden nur durch Spielen frei (Max, 1.1.2027, 16:13) */
 { const g0=gotoRoom; gotoRoom=async function(r,...a){ const x=await g0.call(this,r,...a); try{ if(!TEST&&ST&&mode==="play") kapFreiSetz(kapVon(Object.assign({},ST,{room:ST.room||r}))); }catch(e){} return x; }; }
 { const frei=()=>CHAPS.filter((c,i)=>i<=kapFreiLies());
   drawChap=function(now){ const bg=img("menu_kapitel"), fr=img("menu_rahmen"), L=frei(); g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); if(bg.complete&&bg.width) g.drawImage(bg,0,0,px(W),px(H));
@@ -12535,7 +12535,7 @@ NEU.unshift(["Kapitelwahl mit Pfeilen","Öffnet die Kapitelwahl mit allen zwölf
   CHAPS.forEach((c,i)=>{ c[1]="Kapitel "+(i+1)+" · "+c[1].replace(/^Kapitel \d+ · /,""); });
   KAP_REIHE.length=0; CHAPS.forEach(c=>KAP_REIHE.push(c[0]));
   CHAP_BILD.stmalo=["sm_quai",0.5]; CHAP_BILD.london2=["highgate",0.5]; CHAP_BILD.paris2=["gare",0.5]; CHAP_BILD.morgen=["ns_villa",0.3]; CHAP_BILD.schluss=["vtheater",0.5];
-  try{ if(localStorage.getItem("gs-adv-kapv")!=="3"){ localStorage.setItem("gs-adv-kap","0"); localStorage.setItem("gs-adv-kapv","3"); kapAbgleich(); } }catch(e){} /* einmaliges Zuruecksetzen: frei ist nur, was Spielstaende wirklich erreicht haben (Max, 1.1.2027, 15:56) */
+  try{ if(localStorage.getItem("gs-adv-kapv")!=="4"){ localStorage.setItem("gs-adv-kap","0"); localStorage.setItem("gs-adv-kapv","4"); } }catch(e){} /* einmaliges Zuruecksetzen: frei ist nur, was Spielstaende wirklich erreicht haben (Max, 1.1.2027, 15:56) */
   const NR=k=>"Kapitel "+(KAP_REIHE.indexOf(k)+1);
   const SUB={"Die Überfahrt":"zug","Kervys":"kervys","Der Nachtzug":"nachtzug","Paris · Le Chat Noir":"paris","Die Auffahrt":"k1","Das Diner":"k3","Die Villa erkunden":"k4","Der Wintergarten":"k5","Die Aufführung":"k6"};
   const cc=chapterCard; chapterCard=async function(a,b){
@@ -12569,8 +12569,6 @@ NEU.unshift(["Kapitelwahl mit Pfeilen","Öffnet die Kapitelwahl mit allen zwölf
     note("Févriers Tresor: eine Einladung für „M. Lambert“ – heute Abend, 20 Uhr, Villa Vautrin in Saint-Cloud."); note("Février: Seine Nichte Colette serviert heute Abend in der Villa. Bis dahin ist Zeit für die Stadt.");
     await cc(NR("paris2"),"Paris · Die Stadt"); return gotoRoom("gare",[300,132],"left"); };
   { const en=ending; ending=async function(n,x){ if(ST&&ST.flags&&ST.flags.kapMorgen&&!ST.flags.mdPend){ const E=ENDINGS[n]||{}; return endScreen({title:"Der Morgen danach",sub:E.t||"",text:x||E.x||""}); } return en.apply(this,arguments); }; }
-  try{ const E=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); if(E&&E.length) kapFreiSetz(KAP_REIHE.indexOf("schluss")); }catch(e){}
-  try{ kapAbgleich(); }catch(e){}
   NEU.unshift(["Kapitelwahl: siebzehn Kapitel","London und Paris sind zweigeteilt, Saint-Malo, der Schlussakt und der Morgen danach sind eigene Kapitel, die Nummern folgen der Liste. Öffnet die Kapitelwahl mit allem freigeschaltet (nur für diesen Test).",async()=>{ try{ localStorage.setItem("gs-adv-kap",String(KAP_REIHE.length-1)); }catch(e){} mode="chap"; }]);
 }
 
