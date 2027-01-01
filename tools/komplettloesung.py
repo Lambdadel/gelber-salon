@@ -82,7 +82,7 @@ steps(['Mit <b>Pembroke</b> reden: „Wie ist er gestorben?“, „Woran hat Hen
 h2('Drei Tage in London')
 p('Von Montagnachmittag bis Donnerstagabend hat man sieben Abschnitte bei Tageslicht und drei Abende. Der erste Besuch eines Ortes kostet einen Abschnitt, Oxford zwei. Abends sind Verlag, Museum und Leichenhalle geschlossen. Die Leichenhalle ist nur bis Dienstag offen, die Beerdigung in Highgate nur am <b>Mittwochvormittag</b>. Am Donnerstagabend fährt automatisch der Zug zur Fähre; über „Waterloo“ kann man jederzeit früher abreisen. Kein Ort in London ist Pflicht, außer dem Brief aus Gordon Square.')
 h3('Gordon Square 14 – Henrys Wohnung (Pflicht)')
-bullets(['<b>Brief aus Paris</b> auf dem Schreibtisch nehmen (Pflicht: Kontakt zu Février, Le Chat Noir).',
+bullets(['<b>Brief aus Paris</b> auf dem Schreibtisch nehmen (Pflicht: Kontakt zu Février, Le Chat Noir). Ohne den Brief reist die Figur nicht ab.',
  'Löschpapier ansehen (Verborgenes erkennen): das Gelbe Zeichen spiegelverkehrt.',
  'Papierkorb: zerrissene Entwürfe (Stabilität). Grammophon: Henrys Platte.',
  'Mrs. Hobbs fragen: an jenem Abend / Besuch (ein Deutscher fragte nach ihm).',
@@ -470,6 +470,7 @@ _H=_j.load(open(os.path.join(ROOT,'tools/hinweise.json'),encoding='utf-8'))
 h1('Anhang: Bonuswürfel')
 p('<b>Verdienen:</b> Je drei Erkenntnisse bringen einen Bonuswürfel. Dazu kommt je einer für drei Hinweisketten. Mehr als fünf Würfel kann man nicht gleichzeitig besitzen; wer volle Taschen hat, sollte vorher einen einsetzen.')
 p('<b>Einsetzen:</b> Vor einer Probe fragt das Spiel, ob ein Würfel eingesetzt werden soll. Dann wird die Zehnerstelle zweimal gewürfelt, und der bessere Wurf zählt: Aus 30 % werden etwa 51 %, aus 50 % etwa 75 %, aus 70 % etwa 91 %. Bei Abwehrwürfen (Stabilität, Mana, Willenskraft) geht es nicht. Im Finale gilt je Gegenlied höchstens ein Würfel. Das Ende ist auch ohne Würfel zu schaffen.')
+p('Passen mehrere Hinweise zur Lage, blättert man mit den <b>Pfeilen</b> links und rechts (oder den Pfeiltasten). Vorn steht immer, was am jetzigen Ort zu tun ist, dahinter kommen der Hauptweg und freiwillige Nebensachen.')
 p('<b>Laterne:</b> Wer in den Hinweis-Briefen die <b>Lösung</b> (dritter Brief) öffnet, bekommt für dieses Rätsel keine Erkenntnis. Wink und Hinweis sind frei.')
 h2('Die drei Hinweisketten')
 bullets(['<b>Hélène Vautrin</b> (alle fünf): ihr Tagebuch, ihr Brief, die Platte ohne Etikett im Arbeitszimmer, der Ehering im Teich, der Totenschein im Wandtresor.',

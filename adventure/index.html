@@ -1657,7 +1657,17 @@ async function fallback(v,second,first){
  const n=second.hot?second.hot.n:(ITEMS[second.item]||{}).n;
  const generic={give:"Das will ich nicht hergeben.",open:"Das lässt sich nicht öffnen.",close:"Das lässt sich nicht schließen.",take:"Das lasse ich lieber, wo es ist.",look:"Nichts Besonderes.",talk:"Ich glaube nicht, dass ich darauf eine Antwort bekomme.",use:"Das bringt nichts.",push:"Es bewegt sich nicht.",pull:"Es bewegt sich nicht."};
  const per={hale:{use:"Interessant. Aber nutzlos.",take:"Ich bin Gast, kein Dieb."},marchand:{talk:"Selbst ich kann nicht jeden um den Finger wickeln.",use:"Chérie, das passt nicht zusammen."},morrow:{use:"Das passt nicht. Hab ich im Krieg schon nicht hingekriegt.",push:"Rührt sich nicht. Nicht mal mit Gewalt."},albers:{use:"Wissenschaftlich betrachtet: Unsinn.",take:"Ich nehme keine Proben ohne Erlaubnis."},ashby:{look:"Hübsche Linien. Sonst nichts.",use:"Nein. Das ergibt kein Bild."}};
- await say(ME(),(per[ST.char]&&per[ST.char][v])||generic[v]||"Das bringt nichts.");
+ const T=second.hot, mehr={give:["Das brauche ich noch.","Damit könnte hier niemand etwas anfangen."],
+  open:["Da gibt es nichts zu öffnen.","Es geht nicht auf. Vielleicht soll es das auch nicht.","Zu. Und es bleibt zu."],
+  close:["Da gibt es nichts zu schließen.","Das ist schon zu, so gut es geht."],
+  take:["Das gehört nicht mir.","Damit käme ich nicht weit.","Das bleibt besser hier.","Dafür habe ich keine Verwendung."],
+  talk:["Ich warte einen Moment. Es kommt keine Antwort.","Das wäre ein sehr einseitiges Gespräch.","Noch rede ich nicht mit Dingen."],
+  use:["Damit kann ich hier nichts anfangen.","Ich wüsste nicht, wozu.","So komme ich nicht weiter.","Ich probiere es. Nichts."],
+  push:["Ich drücke. Es drückt zurück.","Da gibt nichts nach.","Das steht fest."],
+  pull:["Ich ziehe daran. Mehr passiert nicht.","Das sitzt fest.","Da gibt nichts nach."]};
+ let L=[(per[ST.char]&&per[ST.char][v])||generic[v],...(mehr[v]||[])].filter(Boolean);
+ if(v==="look"&&T&&(T.exit||T._nav)) L=T._nav==="MAP"||/Stadtplan|Bahnhof/.test(T.n)?["Dort geht es wieder hinaus in die Stadt.","Der Weg nach draußen."]:["Da geht es weiter.","Ein Weg hinaus. Gut zu wissen, wo er ist.","Von hier aus komme ich dort hinüber."];
+ const alt=fallback.zuletzt; if(L.length>1) L=L.filter(t=>t!==alt); const t=L[Math.floor(Math.random()*L.length)]||"Das bringt nichts."; fallback.zuletzt=t; await say(ME(),t);
 }
 
 /* ---------------- Zeichnen ---------------- */
@@ -2012,7 +2022,10 @@ function loop(now){
   if(!busy&&!dlg) dlgActive=false;
   if(busy&&!dlg&&!sayResolve&&!ANIMS.length&&mode==="play"&&!(actors.me&&actors.me.walking)&&!Object.values(actors).some(a=>a.walking)){ busyIdle=(busyIdle||performance.now()); if(performance.now()-busyIdle>12000){ busy=false; walkPhase=false; busyIdle=0; actGen++; } } else busyIdle=0;
   drawScene(now); drawUI(now);
-  if(showHot&&!dlg&&mode==="play"){ HOTLBL.forEach(([n,x,y,ex])=>{ g.font=`${5*S}px Px, monospace`; const w=g.measureText(n).width/S+4; g.fillStyle="rgba(0,0,0,.62)"; g.fillRect(px(x-w/2),px(y),px(w),px(7)); txt(n,x,y+0.5,ex?"#bfe6ff":"#ffe68a","center",5,false); }); }
+  if(showHot&&!dlg&&mode==="play"){ const P=[]; g.font=`${5*S}px Px, monospace`;
+   HOTLBL.map(([n,x,y,ex])=>({n,x,y:Math.max(12,Math.min(136,y)),ex,w:g.measureText(n).width/S+4})).sort((p,q)=>p.y-q.y).forEach(l=>{ l.x=Math.max(l.w/2+1,Math.min(W-l.w/2-1,l.x));
+     const frei=y=>y>=12&&y<=136&&!P.some(q=>Math.abs(q.y-y)<7.5&&Math.abs(q.x-l.x)<(q.w+l.w)/2+1); for(let d=0;d<70;d++){ const t=[l.y+d,l.y-d].find(frei); if(t!=null){ l.y=t; break; } } P.push(l); });
+   P.forEach(l=>{ g.fillStyle="rgba(0,0,0,.62)"; g.fillRect(px(l.x-l.w/2),px(l.y),px(l.w),px(7)); txt(l.n,l.x,l.y+0.5,l.ex?"#bfe6ff":"#ffe68a","center",5,false); }); }
   if(hoverHot&&hoverHot.exit&&!dlg&&mode==="play"){ const a=exitArrow(hoverHot); txt(a,mouse.x+(a==="◀"?-7:a==="▶"?7:0),mouse.y+(a==="▼"?5:a==="▲"?-12:-4),"#ffe060","center",11,true); }
   if(mode==="play"&&!dlg){ if(ST.notes&&ST.notes.length&&performance.now()-(window._noteT||0)<2500) txt("▤ Neuer Hinweis in der Mappe (N)",160,2,"#ffe060","center",7,true); drawMenu(); drawMenuHint(); }
  }
@@ -2052,7 +2065,7 @@ function sfx(kind){ if(!MUS.ctx||!FXAN()) return; if(kind==="blatt") return sfxB
 /* ---------- Rätsel-Bildschirme ---------- */
 let PUZ=null;
 function openPuz(p){ return new Promise(r=>{ PUZ=Object.assign(p,{resolve:r,t0:performance.now(),msg:p.msg||""}); mode="puz"; }); }
-function closePuz(v){ if(!PUZ) return; const r=PUZ.resolve; PUZ=null; mode="play"; r&&r(v); }
+function closePuz(v){ if(!PUZ) return; const r=PUZ.resolve, w=PUZ.warte; PUZ=null; mode="play"; r&&r(v); w&&w(v); } // warte: Rätsel, deren Aufrufer auf ein eigenes Versprechen wartet; sonst blieb das Spiel nach Esc zwölf Sekunden stehen
 function pimg(n,x,y,w,h){ const im=img(n); if(!im.complete||!im.width) return; g.imageSmoothingEnabled=false; g.drawImage(im,px(x),px(y),px(w??im.width),px(h??im.height)); }
 function uiKnopf(x,y,w,h,hl){ const kn=img("ui_knopf"); if(!kn.complete||!kn.width) return; g.save(); g.imageSmoothingEnabled=false; if(hl) g.filter="brightness(1.45)"; g.drawImage(kn,px(x),px(y),px(w),px(h)); g.restore(); }
 function uiZettel(x,y,w,h){ const im=img("puz_papier"); if(!im.complete||!im.width) return; g.save(); g.imageSmoothingEnabled=false; g.drawImage(im,px(x),px(y),px(w),px(h)); g.restore(); }
@@ -3449,7 +3462,7 @@ function drawHotHints(now){ HOTLBL=[]; const R=ROOMS[ST.room]; if(!R||!R.hot) re
  R.hot.forEach(h=>{ if(h.when&&!h.when()) return; let x,y; if(h.actor){ const a=actors[h.actor]; if(!a) return; const sc=(a.sc||roomScale(a.y))*((window.SPR_K&&SPR_K[a.spr])||1); x=a.x; y=a.y-60*sc; } else if(h.r){ x=(h.r[0]+h.r[2])/2; y=(h.r[1]+h.r[3])/2; } else return;
   const k=Math.round(x/6)+":"+Math.round(y/6); if(seen.has(k)) return; seen.add(k);
   const p=0.6+0.4*Math.sin(now/200); g.fillStyle=h.exit?`rgba(120,200,255,${p})`:`rgba(255,224,96,${p})`; g.beginPath(); g.arc(x,y,2.2,0,7); g.fill(); g.strokeStyle="rgba(0,0,0,.8)"; g.lineWidth=0.6; g.stroke();
-  HOTLBL.push([h.n,Math.max(24,Math.min(296,x-Math.round(camX))),y+3,h.exit]); }); }
+  { const sx=x-Math.round(camX); if(sx<-20||sx>W+20) return; HOTLBL.push([h.n,sx,y+3,h.exit]); } }); }
 let HOTLBL=[];
 function exitArrow(h){ const x=h.walk?h.walk[0]:(h.r[0]+h.r[2])/2, y=h.walk?h.walk[1]:(h.r[1]+h.r[3])/2; return x<24?"◀":x>296?"▶":y>134?"▼":"▲"; }
 /* ---------- Kulissen-Leben Kapitel 5/6 ---------- */
@@ -5406,7 +5419,7 @@ function drawTalkHead(now){ if(!talkText||talkText.who==="narr"||OPT.heads===0||
  g.restore(); }
 
 /* ================= Navigation: logische Raumverknüpfung, sichtbare Ausgänge, breite Randzonen ================= */
-const NAV_E={"speise": {"tuer": "salon", "kueche": "kueche"}, "halle": {"speise": "kueche", "salon": "salon"}, "salon": {"halle": "halle"}, "galerie": {"halle": "salon", "biblio": "bibliothek"}, "bibliothek": {"galerie": "galerie"}, "arbeitszimmer": {"tuer": "bibliothek"}, "wintergarten": {"salon": "salon"}, "mouffetard": {"weiter": "MAP", "weiter2": "MAP"}, "laden": {"tuer": "mouffetard"}, "hinterzimmer": {"vorhang": "laden"}, "keller": {"treppe": "laden"}, "gare": {"weiter": "MAP", "weiter2": "MAP"}, "quai": {"weiter": "MAP", "weiter2": "MAP"}, "theater": {"weiter": "MAP", "weiter2": "MAP"}, "theatergang": {"wendel": "unterbuehne", "halle": "halle"}, "garderobe": {"gang": "theatergang"}, "unterbuehne": {"tuer": "weinkeller", "kgang": "kellergang"}, "weinkeller": {"zurueck": "unterbuehne", "kgang": "kellergang"}, "yard": {"tuer": "theatergang"}, "kueche": {"wendel": "kellergang", "halle": "halle"}, "garage": {"kueche": "kueche"}, "og_flur": {"leiter": "og_dach", "treppe": "kueche"}, "og_vautrin": {"flur": "og_flur"}, "og_helene": {"flur": "og_flur"}, "og_gast": {"flur": "og_flur"}, "og_bad": {"flur": "og_flur"}, "og_dach": {"luke": "og_flur"}, "kellergang": {"wendel": "kueche", "k4": "unterbuehne"}, "probebuehne": {"gang": "kellergang"}, "kulissenlager": {"gang": "kellergang"}, "sicherungen": {"gang": "kellergang"}, "rotonde": {"tuer": "MAP"}, "gaite": {"treppe": "MAP"}, "lutetia": {"tuer": "MAP"}, "prefecture": {"tuer": "MAP"}, "bn": {"tuer": "MAP"}, "charenton": {"tuer": "MAP"}, "stcloud": {"zurueck": "MAP", "pfad": "seineufer"}, "seineufer": {"weg": "stcloud"}};
+const NAV_E={"speise": {"tuer": "salon", "kueche": "kueche"}, "halle": {"speise": "kueche", "salon": "salon"}, "salon": {"halle": "halle"}, "galerie": {"halle": "salon", "biblio": "bibliothek"}, "bibliothek": {"galerie": "galerie"}, "arbeitszimmer": {"tuer": "bibliothek"}, "wintergarten": {"salon": "salon"}, "mouffetard": {"weiter": "MAP", "weiter2": "MAP"}, "laden": {"tuer": "mouffetard"}, "hinterzimmer": {"vorhang": "laden"}, "keller": {"treppe": "laden"}, "gare": {"weiter": "MAP", "weiter2": "MAP"}, "quai": {"weiter": "MAP", "weiter2": "MAP"}, "theater": {"weiter": "MAP", "weiter2": "MAP"}, "theatergang": {"wendel": "unterbuehne", "halle": "halle"}, "garderobe": {"gang": "theatergang"}, "unterbuehne": {"tuer": "weinkeller", "kgang": "kellergang"}, "weinkeller": {"zurueck": "unterbuehne", "kgang": "kellergang"}, "yard": {"tuer": "MAP"}, "kueche": {"wendel": "kellergang", "halle": "halle"}, "garage": {"kueche": "kueche"}, "og_flur": {"leiter": "og_dach", "treppe": "kueche"}, "og_vautrin": {"flur": "og_flur"}, "og_helene": {"flur": "og_flur"}, "og_gast": {"flur": "og_flur"}, "og_bad": {"flur": "og_flur"}, "og_dach": {"luke": "og_flur"}, "kellergang": {"wendel": "kueche", "k4": "unterbuehne"}, "probebuehne": {"gang": "kellergang"}, "kulissenlager": {"gang": "kellergang"}, "sicherungen": {"gang": "kellergang"}, "rotonde": {"tuer": "MAP"}, "gaite": {"treppe": "MAP"}, "lutetia": {"tuer": "MAP"}, "prefecture": {"tuer": "MAP"}, "bn": {"tuer": "MAP"}, "charenton": {"tuer": "MAP"}, "stcloud": {"zurueck": "MAP", "pfad": "seineufer"}, "seineufer": {"weg": "stcloud"}};
 
 NAV_E.kueche=Object.assign(NAV_E.kueche||{},{garage:"garage"}); NAV_E.galerie=Object.assign(NAV_E.galerie||{},{halle:"salon"});
 const NAV_LINK={}; for(const [r,m] of Object.entries(NAV_E)) for(const [hid,t] of Object.entries(m)){ if(t==="MAP") continue; NAV_LINK[t]=NAV_LINK[t]||{}; if(NAV_LINK[t][r]===undefined) NAV_LINK[t][r]=hid; else NAV_LINK[t][r]=null; }
@@ -5423,7 +5436,7 @@ function navPos(room,hid){ const R=ROOMS[room]; if(!R) return null; const h=(R.h
   NAVT=0; try{ return await _go(r,pos,face); } finally{ window.NAV_FINAL=0; } }; }
 // Ausgänge benennen und Randzonen verbreitern
 for(const [room,m] of Object.entries(NAV_E)){ const R=ROOMS[room]; if(!R) continue; const W=R.w||320;
- for(const [hid,t] of Object.entries(m)){ const h=(R.hot||[]).find(q=>q.id===hid); if(!h) continue; h._nav=t; { const sh=navShort(t), key=sh.toLowerCase().replace(/^(der|die|das|zur|zum)\s+/,"").slice(0,5); if(!/→/.test(h.n)&&!h.n.toLowerCase().includes(key)) h.n=h.n+" → "+sh; }
+ for(const [hid,t] of Object.entries(m)){ const h=(R.hot||[]).find(q=>q.id===hid); if(!h) continue; h._nav=t; { const sh=navShort(t), key=sh.toLowerCase().replace(/^(der|die|das|zur|zum)\s+/,"").slice(0,5); const doppelt=h.n.toLowerCase().split(/[^a-zäöüß]+/).some(w=>w.length>3&&sh.toLowerCase().includes(w)); if(!/→/.test(h.n)&&!doppelt&&!h.n.toLowerCase().includes(key)) h.n=h.n+" → "+sh; }
   if(h.r){ h._r0=h.r.slice(); const r=h.r; if(r[0]<=2&&r[2]<=26) h.r=[0,Math.min(r[1],48),Math.max(r[2],14),144]; else if(r[2]>=W-2&&r[0]>=W-26) h.r=[Math.min(r[0],W-14),Math.min(r[1],48),W,144]; else if(r[1]>=128) h.r=[r[0],126,r[2],144]; } } }
 // Randzonen nach hinten sortieren, damit kleinere Hotspots Vorrang haben
 for(const R of Object.values(ROOMS)) if(R.hot){ const a=R.hot.filter(h=>!(h._nav&&h._r0)), b=R.hot.filter(h=>h._nav&&h._r0); R.hot.length=0; R.hot.push(...a,...b); }
@@ -5981,7 +5994,7 @@ const HINTS=[
  {id:"licht",t:"Das Buch und das Licht",a:()=>VILLA()&&fl("k5")&&!fl("dunkel"),h:["Anselme sagte es: „Löscht das Licht. Verbrennt das Buch.“","Der Souffleur gibt das Buch nur im Dunkeln aus der Hand. Wo kommt im Keller der Strom her?","Im Sicherungsraum (Kellergang) die Hauptsicherung herausnehmen – dann den Souffleur im Dunkeln um das Buch bringen."]},
  {id:"bombe",t:"Die Kiste unter der Bühne",a:()=>VILLA()&&fl("k5")&&!fl("bombeAus"),h:["In der Unterbühne steht eine Kiste, die tickt.","Der Zettel am Balken ist ein Plan. Du brauchst etwas zum Schneiden.","Schminkschere (Garderobe) oder Kneifzange (Kulissenlager) – und den Sicherungsplan vom Balken lesen, bevor du schneidest."]},
  {id:"allg",t:"Weiter",a:()=>true,h:["Sieh dich gründlich um – H oder Tab zeigt alle Stellen, die man anklicken kann.","Sprich mit allen Personen, und lies die Hinweismappe (N): Dort steht, was du schon weißt.","Die Komplettlösung (PDF) beschreibt jeden Schritt, falls du ganz festhängst."]}];
-let HINT_OPEN=false, HINT_CUR=null;
+let HINT_OPEN=false, HINT_CUR=null, hinweiseAktiv, blaettern;
 function hintAktuell(){ return HINTS.find(h=>{ try{ return h.a(); }catch(_){ return false; } }); }
 function hintText(h,i){ const v=h.h[i]; return typeof v==="function"?v():v; }
 function hintStufe(h){ const S=ST.flags.hintS=ST.flags.hintS||{}; return S[h.id]||0; }
@@ -6152,7 +6165,7 @@ function cglow(x,y,r,a,c){ lichtFx(x,y,r,a,c); }
   A["push:kamin"]=ros; A["use:kamin"]=ros; A["open:kamin"]=ros; }
 ERK.salonRosette="Das Fach hinter der Kaminrosette entdeckt";
 /* Hintergrund-Rätsel 3: Bibliothek – die Kaminuhr auf die Stunde des Fremden stellen */
-{ const R=ROOMS.bibliothek; if(!R.hot.find(h=>h.id==="kaminuhr")) R.hot.splice(R.hot.length-1,0,{id:"kaminuhr",n:"Kaminuhr",r:[384,0,404,28],walk:[372,112],face:"back"});
+{ const R=ROOMS.bibliothek; { const i=R.hot.findIndex(h=>h.id==="uhr"); if(i>=0) R.hot.splice(i,1); } /* die alte „Wanduhr“ lag genau über der Kaminuhr und fing die Klicks ab */ if(!R.hot.find(h=>h.id==="kaminuhr")) R.hot.splice(R.hot.length-1,0,{id:"kaminuhr",n:"Kaminuhr",r:[384,0,404,28],walk:[372,112],face:"back"});
   const A=ACT.bibliothek;
   A["look:kaminuhr"]=()=>say(ME(),ST.flags.uhrBibAuf?"Die Uhr zeigt zehn vor zwölf. Unter ihr steht das kleine Fach offen.":"Eine Kaminuhr aus Bronze. Sie steht. Die Zeiger lassen sich drehen – unter dem Zifferblatt ist ein feiner Spalt im Sockel.");
   const uhr=async()=>{ const F=ST.flags; if(F.uhrBibAuf) return say(ME(),"Das Fach im Sockel ist leer.");
@@ -7816,7 +7829,7 @@ CINE_BILDER.leuchtfeuer=["cine_leuchtfeuer"]; CINE_L.leuchtfeuer=()=>({wasser:0.
   for(let i=0;i<34;i++){ const x=(i*67+t*4*(1+i%3))%320, y=92+((i*29)%100); g.fillStyle=`rgba(200,214,235,${0.08+0.1*Math.abs(Math.sin(t*1.4+i))})`; g.fillRect(px(x),px(y),px(5+i%6),px(0.6)); }
   g.fillStyle="rgba(4,4,10,.5)"; g.fillRect(0,px(160),px(320),px(40)); C.lines.forEach(l=>{ if(t>l.t0&&t<l.t1){ g.globalAlpha=Math.min(1,(t-l.t0)*2,(l.t1-t)*2); txtBlock(l.text,160,l.y,l.col||"#e8e0c8",l.size||8); g.globalAlpha=1; } }); const a=t<0.6?1-t/0.6:t>C.dur-0.8?(t-C.dur+0.8)/0.8:0; if(a>0){ g.fillStyle=`rgba(0,0,0,${Math.min(1,a)})`; g.fillRect(0,0,px(320),px(200)); } if(t>C.dur) endCine(); }; }
 /* Hinweise */
-{ const F=()=>ST.flags, KV=()=>inR("kv_hafen","kv_gasthof","kv_kapelle","kv_haus","kv_klippe","kv_lampe","kv_watt")&&!F().kvLicht, i=HINTS.findIndex(h=>h.id==="summer"); HINTS.splice(i,0,
+{ const F=()=>ST.flags, KV=()=>inR("kv_hafen","kv_gasthof","kv_kapelle","kv_haus","kv_klippe","kv_lampe","kv_watt","kv_strand","kv_friedhof")&&!F().kvLicht, i=HINTS.findIndex(h=>h.id==="summer"); HINTS.splice(i,0,
  {id:"kv1",t:"Der Turmschlüssel",a:()=>KV()&&!F().kvTurmSchl,h:["Goulven ging mit dem Schlüssel zur Kapelle und kam ohne ihn zurück. Der Weg links am Hafen führt hin.","Sprich mit Rozenn oder dem Abbé und lies die drei Gedenktafeln. Vier Schiffe sind Gräber.","Rot und Blau hängen neben Schwarz, Weiß und Schwarz blieben auf See. Es ist das braune Schiff ganz rechts. (Votivschiffe benutzen)"]},
  {id:"kv2",t:"Petroleum",a:()=>KV()&&!F().kvOel,h:["Ein Leuchtturm braucht Petroleum. Am Hafen steht ein Fass davon.","Du brauchst ein Gefäß. Rozenn weiß, wo eines steht.","Nimm die Blechkanne am Schuppen beim Leuchtturm, füll sie am Petroleumfass im Hafen und leere sie oben in den Kessel."]},
  {id:"kv3",t:"Das Lied der Steine",a:()=>KV()&&!F().kvGoulven,h:["Im Watt unter dem Leuchtturm summt jemand hinter einer Reihe von Steinen. Eine alte Frau weiß mehr.","Frag Yann, Rozenn oder Mrs. Alcott nach Nanig und Hélène. Spiel bei Nanig die neun Töne der Spieldose nach.","Steine im Watt benutzen: größter, kleinster, schiefer Stein, dann beide Zwillinge. Den glatten auslassen. Danach mit Goulven reden."]},
@@ -8785,12 +8798,12 @@ NEU.unshift(["Träume: verstörte Fassungen und Rahmen der Trauernden","Bei jede
 /* Bestandene Träume mitzählen (kammerMorgen und reiseMorgen bekommen heil>0, wenn man dem Wesen entkommen ist) */
 { let tief=0; const zaehl=(f)=>async function(heil,txt){ const F=ST.flags, m=/^traum(\d)$/.exec(ST.room||""); if(!tief&&heil>0&&m){ F.trGut=F.trGut||[]; if(!F.trGut.includes(+m[1])) F.trGut.push(+m[1]); } tief++; try{ return await f.apply(this,arguments); } finally{ tief--; } };
   kammerMorgen=zaehl(kammerMorgen); reiseMorgen=zaehl(reiseMorgen); }
-const TRFIN={1:["traumding","Das Blätternde","Zwischen zwei Herren im Frack sitzt etwas, das in sich selbst blättert, Seite um Seite, ohne Hände."],2:["traumding2","Die Registratorin","In der Loge gegenüber steht eine Frau mit einem Karteikasten vor der Brust und zieht eine Karte, ohne hinzusehen."],3:["traumding3","Die Trauernde","Im Mittelgang steht eine Frau in Schwarz, den Schleier bis zum Boden. Sie hält eine Hand an den Rand des Rampenlichts, als wollte sie es zurechtrücken."],4:["traumding4","Der Wattgänger","Im Mittelgang steht einer mit einer Laterne, und um seine Stiefel ist der Teppich nass."],5:["traumding5","Der Schaffner","Am Ende der Reihe steht ein Schaffner und hält die Zange bereit, als wäre dies ein Wagen."],6:["traumding6","Die Vorleserin","Im Mittelgang steht eine Gestalt in nassen Laken und liest lautlos von einem Zettel ab."]};
+const TRFIN={1:["traumding","Das Blätternde","Zwischen zwei Herren im Frack sitzt etwas, das in sich selbst blättert, Seite um Seite, ohne Hände."],2:["traumding2","Die Registratorin","In der Loge gegenüber steht eine Frau mit einem Karteikasten vor der Brust und zieht eine Karte, ohne hinzusehen."],3:["traumding3","Die Trauernde","Im Mittelgang steht eine Frau in Schwarz, den Schleier bis zum Boden. Sie hält eine Hand an den Rand des Rampenlichts, als wollte sie es zurechtrücken."],4:["traumding4","Der Wattgänger","Im Mittelgang steht einer mit einer Laterne, und um seine Stiefel ist der Teppich nass."],5:["traumding5","Der Schaffner","Am Ende der Reihe steht ein Schaffner und hält die Zange bereit, als wäre dies ein Wagen."],6:["traumding6","Die Vorleserin","Im Mittelgang steht eine Gestalt in nassen Laken und liest lautlos von einem Zettel ab."],7:["traumding7","Der Heizer","Im Mittelgang steht einer im Lederschurz. Hinter dem Rost in seiner Brust brennt es gelb, und der Teppich um ihn riecht nach Ruß."]};
 let TRFIN_ZEIG=null;
 { const R=ROOMS.vtheater, p0=R.props; R.props=function(now){ const L=(p0&&p0.apply(this,arguments))||[]; const Z=TRFIN_ZEIG; if(Z){ if(now>Z.t1) TRFIN_ZEIG=null; else { const im=img(Z.b); if(im.complete&&im.width) L.push({y:Z.y,f:()=>{ const u=(now-Z.t0)/1000, al=Math.max(0,Math.min(1,u/1.2,(Z.t1-now)/900)); const h=62, w=Math.round(im.width*h/im.height); g.save(); g.globalAlpha=al*0.92; g.drawImage(im,Math.round(Z.x-w/2),Math.round(Z.y-h),w,h); g.restore(); }}); } } return L; };
   const f0=finTakt; finTakt=async function(){ const r=await f0.apply(this,arguments); const F=ST.flags; if(r||F.trFin||ST.room!=="vtheater"||F.dunkel||F.spielEnde||mode!=="play"||STUFE()<2) return r;
     const G=F.trGut||[], mal=F.traumMal||0; if(!G.length&&!mal) return r; F.trFin=1;
-    if(G.length){ const n=G[G.length-1], Z=TRFIN[n]; img(Z[0]); TRFIN_ZEIG={b:Z[0],x:268,y:141,t0:performance.now(),t1:performance.now()+60000}; await narr(Z[2]); await narr("Niemand sonst sieht hin. Es wendet mir zu, was es statt eines Gesichts hat, und wartet darauf, dass ich wieder laufe.");
+    if(G.length){ const n=G[G.length-1], Z=TRFIN[n]||TRFIN[1]; img(Z[0]); TRFIN_ZEIG={b:Z[0],x:268,y:141,t0:performance.now(),t1:performance.now()+60000}; await narr(Z[2]); await narr("Niemand sonst sieht hin. Es wendet mir zu, was es statt eines Gesichts hat, und wartet darauf, dass ich wieder laufe.");
       await say(ME(),line({hale:"Dich kenne ich. Dir bin ich schon einmal entkommen. Du bist das Stück, nicht die Welt.",marchand:"Nein. Nicht noch einmal. Ich bin dir entkommen, und ich weiß jetzt, wie.",morrow:"Dich kenne ich. Du hast mich schon einmal nicht gekriegt.",albers:"Ich kenne dich. Du bist ein Bild, das mir jemand in den Kopf gelegt hat. Ich bin schon einmal aufgewacht.",ashby:"Ich kenne dich. Ich habe dich schon einmal nicht angesehen, und ich lebe noch."}));
       const Zg=TRFIN_ZEIG; if(Zg) Zg.t1=performance.now()+900; await narr("Es bleibt stehen, wo es steht. Dann ist der Gang leer, und der Teppich ist trocken."); const m=bwGib(G.length>=4?2:1,"Im Traum geübt"); note("Im Theater: "+Z[1]+" aus meinem Traum stand im Gang. Ich bin nicht gelaufen. "+m); await narr(m+"."); sfx("ok"); }
     else { await narr("Im Mittelgang steht etwas, das ich aus meinen Nächten kenne. An meinen Oberarmen werden die Abdrücke kalt."); await say(ME(),line({hale:"Nein. Nicht hier! Nicht wach!",marchand:"Nein, nein. Ich bin doch wach!",morrow:"Nicht jetzt. Verdammt, nicht jetzt!",albers:"Das ist nicht möglich. Ich bin wach!",ashby:"Ich sehe nicht hin. Ich sehe nicht hin!"})); await sanity(2); note("Im Theater: Etwas aus meinen Träumen stand im Gang. Es hat mich schon einmal gehalten."); }
@@ -9764,7 +9777,7 @@ async function eifLenoir(){ const F=ST.flags, a=actors.lenoir;
 async function eifFunk(){ const F=ST.flags, a=actors.lenoir; if(F.eifPeil) return say(ME(),"Der Sender ist gefunden. Ich muss das nicht noch einmal hören.");
  if(!F.eifStoer) return say(ME(),"Die Funkbude des Heeres. Ohne den Funker habe ich darin nichts verloren.");
  let w=F.eifWelle||1750, gehoert=0, buch=0;
- const ok=await new Promise(res=>{ openPuz({msg:"Lenoirs Empfänger. Das Protokoll liegt links.",
+ const ok=await new Promise(res=>{ openPuz({warte:res,msg:"Lenoirs Empfänger. Das Protokoll liegt links.",
   draw(now){ puzFrame(); pimg("puz_funk",0,0,320,180); txt("Welle "+w+" m",161,4,"#f0d890","center",8,true); puzFoot(); },
   click(x,y){ if(y>=182&&x>=270){ closePuz(false); res(false); return; }
    if(x<112&&y>128){ buch=1; sfx("klick"); PUZ.msg="Protokoll: vor drei Nächten Welle 1850. Vorgestern 1875. Gestern 1900. Heute noch kein Eintrag."; return; }
@@ -9971,7 +9984,7 @@ async function louBild(){ const F=ST.flags; if(F.louBild) return say(ME(),"Ich h
  if(!F.louSchueler) return say(ME(),"Die Staffelei steht so, dass nur sie die Leinwand sieht. Es wäre unhöflich, einfach herumzugehen.");
  await say("odile","„Drei Dinge hat er verlangt, die ich nicht zeichnen wollte. Finden Sie sie selbst. Ich sage Ihnen dann, was er dazu gesagt hat.“");
  const G=F.louG=F.louG||{}; const P=[["boot",92,118,22,"Das Boot"],["sonne",128,32,14,"Die zweite Sonne"],["zeichen",252,131,16,"Das Zeichen"]];
- const ok=await new Promise(res=>{ openPuz({msg:"Odiles Leinwand. Was gehört nicht in einen Hafen von Lorrain?",
+ const ok=await new Promise(res=>{ openPuz({warte:res,msg:"Odiles Leinwand. Was gehört nicht in einen Hafen von Lorrain?",
   draw(now){ puzFrame(); pimg("puz_odile",0,0,320,180); puzFoot(); },
   click(x,y){ if(y>=182&&x>=270){ closePuz(false); res(false); return; }
    const p=P.find(p=>Math.hypot(x-p[1],y-p[2])<p[3]);
@@ -10028,7 +10041,7 @@ ROOMS.rb_wg={bg:"wg_morgen",music:"winter",musvol:0.05,name:"Wintergarten · 5. 
  enter:async()=>{ const S=ST.flags.rbS; if(!S.wg){ S.wg=1; await narr("Die Tür zum Wintergarten war von innen abgeschlossen. Ich habe den zweiten Schlüssel seit dem Krieg nicht mehr gebraucht. Die Lampen sind aus. Es ist sehr still."); await say(ME(),"Hélène? Du hast die ganze Nacht kein Licht gemacht. Hélène."); } }};
 async function rbTeich(){ const S=ST.flags.rbS; if(S.teich) return say(ME(),"Ich sehe nicht noch einmal hin. Ich werde es für den Rest meines Lebens sehen.");
  await walkTo(160,124); setFace("me","back"); const G=S.tg=S.tg||{};
- const ok=await new Promise(res=>{ openPuz({msg:"Der Rand des Teichs.",
+ const ok=await new Promise(res=>{ openPuz({warte:res,msg:"Der Rand des Teichs.",
   draw(now){ puzFrame(); pimg("rb_teich",0,0,320,180); puzFoot(); },
   click(x,y){ if(y>=182&&x>=270){ closePuz(false); res(false); return; }
    const p=[["schuhe",87,100,30,"Ihre Pantoffeln. Nebeneinander, die Spitzen zum Wasser. So stellt man Schuhe hin, wenn man wiederkommen will."],["nadel",133,123,16,"Die Haarnadel mit der Margerite fehlt. Das hier ist die andere, die schlichte. Die gute hat sie irgendwo gelassen, wo ich sie nicht finde."],["buch",200,130,30,"Das gelbe Buch. Aufgeschlagen, das Gesicht nach unten, die Seiten dick vom Wasser. Ich habe es ihr im Juli mitgebracht. Ich weiß nicht einmal mehr, warum."],["rose",250,40,20,"Eine weiße Rose auf dem Wasser. Sie treibt nicht. Nichts in diesem Teich bewegt sich."]].find(p=>Math.hypot(x-p[1],y-p[2])<p[3]);
@@ -10056,7 +10069,7 @@ async function rbOdile(){ const S=ST.flags.rbS, a=actors.odile; if(S.vorz) retur
  if(a) a.pose=null;
  await say("odile","„Monsieur Vautrin. Pünktlich wie ein Gläubiger.“ Sie legt den Pinsel weg. „Ich habe die Türme gezeichnet, wie Sie sie beschrieben haben. Sehen Sie nach, ob es Ihre sind.“");
  const G={};
- const ok=await new Promise(res=>{ openPuz({msg:"Odiles Vorzeichnung. Drei Dinge muss ich ihr noch sagen. Ich weiß, wo sie hingehören.",
+ const ok=await new Promise(res=>{ openPuz({warte:res,msg:"Odiles Vorzeichnung. Drei Dinge muss ich ihr noch sagen. Ich weiß, wo sie hingehören.",
   draw(now){ puzFrame(); pimg("puz_vorz",0,0,320,180); puzFoot(); },
   click(x,y){ if(y>=182&&x>=270){ closePuz(false); res(false); return; }
    let k=null; if(Math.hypot(x-97,y-120)<22) k="boot"; else if(Math.hypot(x-252,y-131)<20) k="zeichen"; else if(y<62&&x>78&&x<262) k="sonne";
@@ -10198,7 +10211,7 @@ async function scEtienne(){ const F=ST.flags; ST._ticked=1;
 async function scZeichnen(){ const F=ST.flags, a=actors.etienne; removeItem("kreide"); F.scGab=1;
  await say("etienne","Ich lege die Kreide neben seine Hand. Der Finger hält an. Dann nimmt er sie, so selbstverständlich, wie ein anderer eine Gabel nimmt, und zeichnet. Gerade Linien, ohne abzusetzen.");
  const G={};
- const ok=await new Promise(res=>{ openPuz({msg:"Étiennes Zeichnung auf dem Tisch. Ich sehe sie mir genau an.",
+ const ok=await new Promise(res=>{ openPuz({warte:res,msg:"Étiennes Zeichnung auf dem Tisch. Ich sehe sie mir genau an.",
   draw(now){ puzFrame(); pimg("puz_etienne",0,0,320,180); puzFoot(); },
   click(x,y){ if(y>=182&&x>=270){ closePuz(false); res(false); return; }
    let k=null; if(Math.hypot(x-157,y-66)<11) k="kreuze"; else if(Math.hypot(x-211,y-92)<17) k="figur"; else if(x>120&&x<198&&y>98&&y<150) k="reihen"; else if(x>134&&x<180&&y>40&&y<56) k="buehne"; else if(Math.hypot(x-88,y-142)<24) k="wein"; else if(Math.hypot(x-221,y-131)<12) k="stift";
@@ -10331,7 +10344,7 @@ async function loMabel(){ const F=ST.flags; ST._ticked=1; const a=actors.mabel;
 async function loFormen(){ const F=ST.flags; ST._ticked=1;
  if(!F.loFormOk) return say(ME(),"Fünf Gipsgesichter auf einem Bord, jedes mit einem Anhänger. Vorlagen, nehme ich an. Ich sollte erst fragen, bevor ich in einer fremden Werkstatt herumstöbere.");
  const G={};
- const ok=await new Promise(res=>{ openPuz({msg:"Fünf Abgüsse auf dem Bord. Welcher ist die Vorlage, und was stimmt mit ihm nicht?",
+ const ok=await new Promise(res=>{ openPuz({warte:res,msg:"Fünf Abgüsse auf dem Bord. Welcher ist die Vorlage, und was stimmt mit ihm nicht?",
   draw(now){ puzFrame(); pimg("puz_soho",0,0,320,180); puzFoot(); },
   click(x,y){ if(y>=182&&x>=270){ closePuz(false); res(false); return; }
    let k=null; const T=[[31,114],[91,115],[166,112],[233,115],[291,115]], C=[[32,72],[91,70],[160,72],[228,74],[287,72]];
@@ -10390,7 +10403,7 @@ async function loTubbs(){ const F=ST.flags; ST._ticked=1; const a=actors.tubbs;
 async function loMauer(){ const F=ST.flags; ST._ticked=1;
  if(!F.loWo){ await say(ME(),"Granit, nass vom Nebel. Dahinter der Fluss, schwarz und breit. Von hier aus sehe ich nur die Lichter vom anderen Ufer."); return; }
  const G={};
- const ok=await new Promise(res=>{ openPuz({msg:"Ich beuge mich über die Brüstung. Oben das andere Ufer, unten sein Spiegelbild. Was stimmt nicht?",
+ const ok=await new Promise(res=>{ openPuz({warte:res,msg:"Ich beuge mich über die Brüstung. Oben das andere Ufer, unten sein Spiegelbild. Was stimmt nicht?",
   draw(now){ puzFrame(); pimg("puz_themse",0,0,320,180); puzFoot(); },
   click(x,y){ if(y>=182&&x>=270){ closePuz(false); res(false); return; }
    let k=null; if(Math.hypot(x-272,y-142)<24) k="hut"; else if(Math.hypot(x-172,y-120)<9||Math.hypot(x-201,y-120)<9) k="monde"; else if(Math.hypot(x-37,y-108)<20) k="gestalt"; else if(x>96&&x<232&&y>88&&y<140) k="tuerme"; else if(Math.hypot(x-231,y-13)<10) k="mond"; else if(y<66) k="ufer"; else if(y<140) k="wasser"; else k="stein";
@@ -10443,6 +10456,9 @@ window.LWARN=async function(o){ const lb=ST.lb||0, B=ST.flags.lBes||{}, O=k=>LON
  if(!w) return o; await say(ME(),w);
  const opt=[]; if(ziel) opt.push({t:"("+O(ziel).n+")",k:"z",silent:1}); opt.push({t:"(Trotzdem: "+o.n+")",k:"t",silent:1},{t:"(Zurück zum Stadtplan)",k:"x",silent:1});
  const k=await choose(opt); return k==="z"?O(ziel):k==="t"?o:null; };
+/* Ohne Févriers Brief keine Abreise: Sonst fährt die Figur nach Paris, ohne eine Adresse zu haben (gefunden im Skriptdurchlauf, 1.1.2027) */
+{ const lw=window.LWARN; window.LWARN=async function(o){ if(o.k==="abfahrt"&&!ST.inv.includes("brief")){ await say(ME(),"Nach Paris, ja. Aber zu wem? Henrys Post liegt noch in seiner Wohnung am Gordon Square. Ohne Namen und Adresse steige ich in keinen Zug."); return null; } return lw(o); };
+  const la=londonAbfahrt; londonAbfahrt=async function(){ if(!ST.inv.includes("brief")){ await narr("Auf dem Weg zum Bahnhof lasse ich das Taxi am Gordon Square halten. Zwei Minuten, mehr nicht. Auf Henrys Schreibtisch liegt obenauf ein Brief mit Pariser Briefmarke."); await briefNehmen(); } return la.apply(this,arguments); }; }
 NEU.unshift(["London: Fristen auf dem Stadtplan","Mittwochvormittag auf dem Plan: gelbe Fristen unter den Orten, Rückfrage vor dem Verpassen der Beerdigung, Hotel als eigener Ort am Abend",async()=>{ await neuBase(0); ST.lb=5; ST.lbCost=0; ST.flags.pPlan=1; ST.flags.naechte=2; ST.flags.lBes={yard:1}; await neuGo("yard",[290,130],"left"); }]);
 
 /* ===== Nebenaufgabe über drei Orte: Gepäckabschnitt aus der Melone (London), Gepäckaufbewahrung Gare Montparnasse (Paris), Platzbuch als Beweisstück (Villa) ===== */
@@ -10483,7 +10499,7 @@ async function csRegal(){ const F=ST.flags; ST._ticked=1;
  if(!F.csSchein){ await say(ME(),"Koffer, Reisetaschen, Hutschachteln, an jedem ein Zettel mit einer Nummer. Ohne Abschnitt habe ich hier nichts zu suchen."); return; }
  if(F.csBuch){ await say(ME(),"Die graue Schachtel steht noch da, leer und offen. Sie tropft nicht mehr."); return; }
  let auf=0;
- const ok=await new Promise(res=>{ openPuz({msg:"Die Zettel gehen von 1 bis 98. Welches Stück gehört nicht hierher?",
+ const ok=await new Promise(res=>{ openPuz({warte:res,msg:"Die Zettel gehen von 1 bis 98. Welches Stück gehört nicht hierher?",
   draw(now){ puzFrame(); pimg("puz_consigne",0,0,320,180); puzFoot(); },
   click(x,y){ if(y>=182&&x>=270){ closePuz(false); res(false); return; }
    let k=null; if(x>252&&x<300&&y>102&&y<142) k="schachtel"; else if(x>250&&x<305&&y>=142&&y<170) k="pfuetze"; else if(x<24) k="haken"; else if(y<150&&x>30&&x<302) k="gepaeck"; else k="boden";
@@ -12613,6 +12629,44 @@ function standMerken(){ STABIL={ref:ST,d:JSON.stringify({ST,pos:[actors.me.x,act
   try{ const q=sessionStorage.getItem("gs-adv-lade"); if(q!=null){ sessionStorage.removeItem("gs-adv-lade"); setTimeout(()=>slotLoad(+q),300); } }catch(e){} }
 
 document.fonts&&document.fonts.load(`${8*S}px Px`);
+/* ===== Laterne: alle passenden Hinweise, blätterbar (1.1.2027) =====
+   Bis dahin zeigte sie nur den ersten passenden Eintrag, und alles hinter „Weiter“ (Träume, Carcosa, Hélènes Abend, Nebenorte) kam nie an die Reihe. */
+{ const H=id=>HINTS.find(h=>h.id===id), F=()=>ST.flags;
+  // mehr als drei Briefe gibt es nicht: überzählige Stufen in den Lösungsbrief ziehen
+  HINTS.forEach(h=>{ if(h.h.length>3&&h.id!=="schiff2"&&h.id!=="stmalo"){ const r=h.h.slice(2); h.h=[h.h[0],h.h[1],r.every(x=>typeof x==="string")?r.join(" "):()=>r.map(x=>typeof x==="function"?x():x).join(" ")]; } });
+  H("lachaise").h=["Freiwillig. Der Wärter weiß, wo die Truppe von 1895 liegt. Frag ihn nach dem Grab.","Bitte ihn darum, die Platten abreiben zu dürfen. Jede Platte zweimal anklicken.","Wichtig ist die neunte Platte, unten rechts."];
+  H("lo_tilney2").h=["Mrs. Tilney weiß noch mehr.","Frag sie nach den fünf Kisten auf dem Foto und danach, wer am Lichtpult stand.","Beide Antworten bringen je einen neuen Ort auf den Stadtplan: das Lagerhaus in Wapping und Somerset House."];
+  Object.assign(H("eigen"),{t:"Dein eigener Weg",h:["Jede Figur hat eine Stelle, an der nur sie eine eigene Lösung bekommt.","Die Antwort ist mit „Nur …“ markiert.",()=>"Deine Stelle: "+({hale:"das Bücherregal in Févriers Laden",marchand:"Steward Collins auf der Hyades",morrow:"Pembrokes Schreibtisch in Oxford",albers:"Finch im Laderaum der Hyades",ashby:"die Votivschiffe in der Kapelle von Kervys"}[ST.char]||"siehe Komplettlösung")+"."]});
+  // Lösungsbriefe, die alle fünf Figuren aufzählen, nennen nur die gespielte
+  for(const id of ["rfdrin","sig"]){ const t=H(id).h[2]; if(typeof t==="string") H(id).h[2]=()=>{ const n={hale:"Hale",marchand:"Marchand",morrow:"Morrow",albers:"Albers",ashby:"Ashby"}[ST.char], m=n&&new RegExp(n+": (.*?)(?= (?:Hale|Marchand|Morrow|Albers|Ashby): |$)").exec(t); return m?m[1][0].toUpperCase()+m[1].slice(1):t; }; }
+  const ersetze=(id,L)=>{ const i=HINTS.findIndex(h=>h.id===id); HINTS.splice(i,1,...L); };
+  ersetze("schiff2",[
+   {id:"schiff2",t:"Das übrige Schiff",a:()=>inR("sf_salon","sf_deck","sf_kabine","sf_lade")&&!(F().sfFunkOk&&F().sfKiste5),h:["Die Hyades hat mehr Räume als Salon, Deck und Kabinen.","Im Rauchsalon führt der Gang zu den Kabinen auch hinauf zum Funkraum und hinunter zum Maschinenraum.","Beides ist freiwillig, aber nach dem Gespräch mit Finch nicht mehr erreichbar. Hinter dem Maschinenraum liegt noch ein Frachtraum."]},
+   {id:"schifffunk",t:"Der Funkraum",a:()=>inR("sf_funk")&&!F().sfFunkOk,h:["Den Funker stört etwas in seinem Empfang. Rede mit ihm.","Frag nach dem Störer, bis du es selbst versuchen darfst. Die Kladde und der Kalender sagen, wo er sendet: „auf dem Jahr“.","Die Welle ist 1925: grob auf 1900, fein auf 25."]},
+   {id:"schiffmasch",t:"Der Maschinenraum",a:()=>inR("sf_masch")&&!F().sfKiste5,h:["Ferguson kann Hilfe gebrauchen. Biete sie ihm an.","Jedes Rad nimmt seinem Kessel Druck und gibt ihn an einen anderen weiter. Drei Drehungen genügen.","Die Räder in dieser Reihenfolge drehen: links, links, Mitte. Danach ist das Schott nach achtern offen."]},
+   {id:"schiffkiste",t:"Die fünfte Kiste",a:()=>inR("sf_fracht")&&!F().sfKiste5,h:["Auf dem Schloss steht 099. Jemand hat kurz vor der richtigen Zahl aufgehört.","Gesucht ist die Zahl, die Finch nicht aussprechen kann.","Das Schloss auf 100 stellen."]}]);
+  ersetze("stmalo",[
+   {id:"stmalo",t:"Saint-Malo",a:()=>inR("sm_quai"),h:["Alles hier ist freiwillig. Das Tor rechts am Quai führt zum Nachtzug und fragt vorher nach.","Im Hafenamt und in der Reederei lässt sich etwas über die Hyades und ihre Fracht herausfinden.","Mit dem Ladeschein aus der Reederei zum Zöllner am Quai: Er hebt die Plane."]},
+   {id:"stmaloamt",t:"Das Hafenamt",a:()=>inR("sm_amt"),h:["Frag Quéré, was er untersucht.","Er lässt dich die Peilungen selbst eintragen: ein Feuer anklicken, dann auf die See.","Moines 120, Arche 235, Kervys 355 Grad."]},
+   {id:"stmaloreed",t:"Die Reederei",a:()=>inR("sm_reed")&&!hasI("ladeschein"),h:["Frag Mlle Le Bihan, was nicht aufgeht, dann sieh in die Kartei.","1925 verweist auf 1922, 1922 auf 1895. In der Lade 1895 brauchst du den Namen eines Schiffs.","Unter „Aldebaran“ nachsehen. Den Namen erfährt man vom Hafenmeister, vom Schiffsmodell, aus dem Hafenbuch 1895 im Hafenamt oder von Mlle Le Bihan."]}]);
+  // Reihenfolge: erst der Ort, an dem man steht, dann der Hauptweg, dann Nebensachen, ganz hinten „Weiter“
+  const ORT=new Set("traum1 traum2 traum3 traum4 traum5 traum6 traum7 ca1 ca2 ca3 ca4 ca5 ca6 ca7 h22a h22b h22c h22d h22e h22f rfdrin morgen fin_eigen jgkl eiffel notredame katakomben louvre scdorf opera lachaise sphinx lo_docks lo_somerset lo_bethlem lo_tilney2 schifffunk schiffmasch schiffkiste stmalo stmaloamt stmaloreed".split(" "));
+  const SPAET=new Set("allg sbl eigen handr sfrag liest k4zeit fgast rueckblick sig losoho lothemse consigne rueckblende andere andere2 kvs1 kvs2 park1 schiff2".split(" "));
+  const rang=h=>h.id==="allg"?3:ORT.has(h.id)?0:SPAET.has(h.id)?2:1;
+  HINTS.forEach((h,i)=>{ h._i=i; }); HINTS.sort((a,b)=>rang(a)-rang(b)||a._i-b._i);
+  const GESCHLOSSEN=()=>/^(traum\d|rf_|ns_|ca_|fe_)/.test(ST.room)||(typeof IN22==="function"&&IN22()); // dort gilt nur, was dort zu tun ist
+  hinweiseAktiv=function(){ const ok=h=>{ try{ return !!h.a(); }catch(_){ return false; } };
+    if(F().rb===1) return [H("rueckblick")];
+    const L=HINTS.filter(ok); if(GESCHLOSSEN()){ const E=L.filter(h=>rang(h)===0); if(E.length) return E; } if(rang(L[0])===2) L.unshift(L.pop()); return L; };
+  hintAktuell=function(){ return hinweiseAktiv()[0]; };
+  const P=[{x:28,r:-1},{x:276,r:1}], ueber=p=>mouse.x>=p.x-2&&mouse.x<p.x+18&&mouse.y>=92&&mouse.y<112;
+  blaettern=function(d){ const L=hinweiseAktiv(); if(L.length<2) return; const i=L.indexOf(HINT_CUR); HINT_CUR=L[(Math.max(0,i)+d+L.length)%L.length]; HINT_GROSS=null; sfx("blatt"); };
+  const d0=drawHints; drawHints=function(now){ d0.apply(this,arguments); if(!HINT_OPEN||!HINT_CUR||HINT_GROSS!=null) return; const L=hinweiseAktiv(); if(L.length<2) return;
+    txt((L.indexOf(HINT_CUR)+1)+" von "+L.length,284,163,"#c8a040","right",7,true); PFEILE(P,ueber); };
+  const c0=hintClick; hintClick=function(){ if(HINT_CUR&&HINT_GROSS==null&&hinweiseAktiv().length>1) for(const p of P) if(ueber(p)) return blaettern(p.r); return c0.apply(this,arguments); };
+  addEventListener("keydown",e=>{ if(!HINT_OPEN||(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")) return; blaettern(e.key==="ArrowLeft"?-1:1); e.preventDefault(); e.stopImmediatePropagation(); },true);
+}
+function PFEILE(P,ueber){ const im=img("ui_pfeil"); if(!im.complete||!im.width) return; for(const p of P){ g.save(); g.imageSmoothingEnabled=false; g.globalAlpha=ueber(p)?1:0.8; g.translate(px(p.x+8),px(102)); if(p.r<0) g.scale(-1,1); g.drawImage(im,px(-8),px(-7),px(16),px(14)); g.restore(); } }
 requestAnimationFrame(loop);
 </script>
 </body>
