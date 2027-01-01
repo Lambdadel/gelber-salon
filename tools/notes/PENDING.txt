@@ -227,3 +227,5 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 - Gegenstände neu aus Canva-Blättern (MAHfXEnkBxc, MAHfXMCafMI, MAHfXIJzxaA): pl_ashcombe_brief, pr_loesch (FUNDBILD), pr_h22nadeln, pr_glockenbrett/pr_schluesselbrett (Paar am Pfeiler zwischen Fenster und Wendeltreppe), speise_deko (Tafelaufsätze, Prop bei y 93.5).
 - Eigene Gegenstände (SIG): lupe, riechsalz, messer, stethoskop, skizzenbuch (Canva MAHfXNLYat4). „Benutze“ öffnet Menü; „Hier anwenden“ ruft den eigenen Weg über SIGPICK (wählt die Antwort „(Nur …“). Nachreichen in alten Ständen über ST.flags.sigDa.
 - Anleitung: drei neue Seiten.
+- Karte 1922: K22 (eg22/og22) nutzt die Rechtecke der Karte von 1925 (window._KR); Bild karte_eg22 aus Canva (MAHfXEzpCIo, Vorlage tools/ref/karte/eg.png), Obergeschoss ist karte_og aufgehellt. rb_wg und rb_saal zeigen dieselbe Karte. Alle Räume offen (Hélène kennt ihr Haus).
+- Mit der Maus geprüft: Titel, Karte 1922 (beide Etagen, schließen), Morrows Messer (Menü, Wofür, Hier anwenden), Hélènes Start am Frisiertisch und Nadeln nehmen. Nur angesehen: Diner-Tafel, Küche, Ashcombe. Ungeprüft: die vier anderen eigenen Gegenstände am Ort, Ton.

@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701021100"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701021200"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -10262,6 +10262,26 @@ let SIGPICK=0;
   const gr=gotoRoom; gotoRoom=async function(r){ const res=await gr.apply(this,arguments); try{ const S=ST&&SIG[ST.char]; if(S&&!ST.flags.sigDa&&!/^(helene22|h22|rb_|traum|ca_)/.test(ST.room||"")){ ST.flags.sigDa=1; if(!ST.inv.includes(S.it)) ST.inv.push(S.it); } }catch(_){ } return res; };
   HINTS.push({id:"sig",t:"Der eigene Gegenstand",a:()=>!!(ST&&SIG[ST.char]&&ST.inv.includes(SIG[ST.char].it)),h:["Jede Figur trägt einen Gegenstand, den nur sie hat. „Benutze“ im Inventar öffnet ein kleines Menü.","„Wofür taugt das?“ sagt, an was für einer Stelle er hilft. Steht man an der richtigen Stelle, erscheint „Hier anwenden“.","Hale: Lupe an der Lücke im Regal bei Février. Marchand: Riechfläschchen bei Steward Collins. Morrow: Taschenmesser an Pembrokes Schreibtisch. Albers: Stethoskop bei Finch im Laderaum. Ashby: Skizzenbuch bei den Votivschiffen in Kervys."]});
   NEU.unshift(["Eigener Gegenstand je Figur","Oxford mit Morrow: im Inventar das Taschenmesser benutzen. Es öffnet ein Menü mit „Hier anwenden“, „Wofür taugt das?“ und „Die Klinge prüfen“. Das Messer lässt sich auch direkt mit dem Schreibtisch benutzen",async()=>{ const alt=NEU_CH; NEU_CH="morrow"; await neuBase(0); NEU_CH=alt; const R=ROOMS.oxford, e=R.enter; R.enter=null; await neuGo("oxford",[200,128],"right"); R.enter=e; }]); }
+
+/* ================= Karte der Villa von 1922 (Hélène, Sébastien) ================= */
+{ const KR=window._KR||{}, ab=(k,r)=>(KR[k]||{})[r];
+  const K22={eg22:{t:"Erdgeschoss",bild:"karte_eg22",r:{h22halle:["halle","Eingangshalle"],h22kueche:["kueche","Küche"],h22speise:["speise","Speisesaal"],h22salon:["salon","Salon"],h22gal:["galerie","Galerie"],h22bib:["bibliothek","Bibliothek"],h22arbeit:["arbeitszimmer","Arbeitszimmer"],h22wg:["wintergarten","Wintergarten"],h22saal:["vtheater","Gartensaal"]},von:"eg"},
+             og22:{t:"Obergeschoss",bild:"karte_og",r:{helene22:["og_helene","Hélènes Zimmer"],h22flur:["og_flur","Galerieflur"],h22seb:["og_vautrin","Sébastien"]},von:"og"}};
+  const ALIAS={rb_wg:"h22wg",rb_saal:"h22saal"}, wo=()=>ALIAS[ST.room]||ST.room;
+  const et22=r=>{ r=ALIAS[r]||r; return K22.eg22.r[r]?"eg22":K22.og22.r[r]?"og22":null; };
+  const v0=vEtage; vEtage=function(r){ return v0(r)||et22(r); };
+  const hl=b=>mouse.x>=b[0]&&mouse.x<b[0]+b[2]&&mouse.y>=b[1]&&mouse.y<b[1]+b[3], ZU=[262,184,50,11], tabR=i=>[8,171+i*13,58,11], TAB=["eg22","og22"];
+  const plate=(t,x,y,col,s)=>{ g.font=`${s*S}px Px, monospace`; const w=g.measureText(t).width/S+5; g.fillStyle="rgba(10,7,4,.82)"; g.fillRect(px(x-w/2),px(y-1.5),px(w),px(s+3)); g.strokeStyle="#7a5a26"; g.lineWidth=Math.max(1,S*.35); g.strokeRect(px(x-w/2),px(y-1.5),px(w),px(s+3)); txt(t,x,y,col,"center",s,false); };
+  const btn=(b,t,on)=>{ g.fillStyle=on?"#5a3a12":"rgba(14,10,6,.88)"; g.fillRect(px(b[0]),px(b[1]),px(b[2]),px(b[3])); g.strokeStyle=on||hl(b)?"#e8c44a":"#7a5a26"; g.lineWidth=Math.max(1,S*.4); g.strokeRect(px(b[0]),px(b[1]),px(b[2]),px(b[3])); txt(t,b[0]+b[2]/2,b[1]+2.5,on||hl(b)?"#ffe8a0":"#c8b48a","center",6,false); };
+  const d0=drawKarte; drawKarte=function(now){ const E=K22[karteEtage]; if(!E) return d0(now);
+   g.fillStyle="#0a0806"; g.fillRect(0,0,px(W),px(H)); const im=img(E.bild); if(im.complete&&im.width){ g.save(); g.imageSmoothingEnabled=false; if(E.bild==="karte_og") g.filter="brightness(1.55) saturate(0.9)"; g.drawImage(im,0,0,px(W),px(H)); g.restore(); }
+   const cur=wo(); for(const r in E.r){ const b=ab(E.von,E.r[r][0]); if(!b) continue; const cx=(b[0]+b[2])/2, w=b[2]-b[0], hier=cur===r;
+    if(hier){ g.strokeStyle=`rgba(255,220,90,${0.65+0.35*Math.sin(now/300)})`; g.lineWidth=px(1); g.strokeRect(px(b[0]+1),px(b[1]+1),px(w-2),px(b[3]-b[1]-2)); }
+    const y=b[3]-b[1]<45?(b[1]+b[3])/2-3:b[1]+(b[3]-b[1])*.56, n=E.r[r][1]; g.font=`${6*S}px Px, monospace`; const sz=g.measureText(n).width/S+6>w?5:6; plate(n,cx,y,hier?"#ffe068":"#ecdcb0",sz); if(hier) txt("● hier",cx,y+9,"#ffe068","center",5,true); }
+   plate("Villa Vautrin, Sommer 1922",58,5,"#e8c44a",7); TAB.forEach((k,i)=>btn(tabR(i),K22[k].t,k===karteEtage)); btn(ZU,"Schließen (K)",false); };
+  const c0=karteClick; karteClick=function(){ if(!K22[karteEtage]) return c0(); const i=[0,1].find(i=>hl(tabR(i))); if(i!=null){ karteEtage=TAB[i]; return; } mode="play"; };
+  const o0=karteOeffnen; karteOeffnen=function(){ const e=et22(ST.room); if(!e) return o0(); img("karte_eg22"); img("karte_og"); karteEtage=e; mode="karte"; };
+  NEU.unshift(["Karte der Villa von 1922","Als Hélène in der Halle: Taste K oder im Menü „Villa-Karte“. Grundriss bei Tag, der linke Flügel ist noch der Gartensaal. Unten links die Etage wählen. Dieselbe Karte gibt es in Vautrins Rückblick am Teich und im Gartensaal",async()=>{ await neuBase(4); h22Test({anker:1,schleife:2,w:0.1,flurIntro:1,halleIntro:1},["h22nadel","h22buch"]); await neuGo("h22halle",[240,120],"front"); karteOeffnen(); }]); }
 
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
