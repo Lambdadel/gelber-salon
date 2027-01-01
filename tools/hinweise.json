@@ -1018,7 +1018,7 @@
   "h": [
    "Alles hier ist freiwillig. Das Tor rechts am Quai führt zum Nachtzug und fragt vorher nach.",
    "Hafenamt: Quéré fragen, was er untersucht, dann die Peilungen selbst eintragen. Ein Feuer anklicken, dann auf die See: Moines 120, Arche 235, Kervys 355 Grad.",
-   "Reederei: Mlle Le Bihan fragen, was nicht aufgeht, dann in die Kartei. 1925 verweist auf 1922, 1922 auf 1895. In der Lade 1895 unter dem Schiff „Aldebaran“ nachsehen (den Namen nennen der Hafenmeister und das Schiffsmodell).",
+   "Reederei: Mlle Le Bihan fragen, was nicht aufgeht, dann in die Kartei. 1925 verweist auf 1922, 1922 auf 1895. In der Lade 1895 unter dem Schiff „Aldebaran“ nachsehen (den Namen erfährt man vom Hafenmeister, vom Schiffsmodell, aus dem Hafenbuch 1895 im Hafenamt oder von Mlle Le Bihan).",
    "Mit dem Ladeschein zum Zöllner am Quai: Er hebt die Plane."
   ]
  },
@@ -1043,7 +1043,7 @@
   "id": "sphinx",
   "t": "Sphinx Theatre",
   "h": [
-   "Freiwillig und ohne Zeitkosten, nur bei Tag. Mrs. Hobbs nach den Franzosen und der Probe fragen, dann um das Licht bitten.",
+   "Freiwillig und ohne Zeitkosten, nur bei Tag. Mrs. Tilney nach den Franzosen und der Probe fragen, dann um das Licht bitten.",
    "Der Lichtstand steht im Regiebuch auf dem Tisch.",
    "Weiß unten, Gelb oben, Blau Mitte, Rot unten."
   ]
