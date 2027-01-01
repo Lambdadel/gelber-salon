@@ -13,5 +13,6 @@ json.dump({'sha':sha,'dateien':d},open('tree.json','w'))
 print('Grundstand',sha,len(d),'Dateien')
 P
 [ "$2" = "nurdaten" ] && exit 0
-npx electron-builder --win nsis --x64
+npx electron-builder --win dir --x64 || true   # NSIS-Ziel von electron-builder braucht Wine; der Installer entsteht mit makensis (apt-get install nsis)
+makensis -V2 setup.nsi
 ls -la dist/*.exe
