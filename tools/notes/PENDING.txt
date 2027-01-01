@@ -210,3 +210,6 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 - Behoben: Rivière verschwand 0,4 s nach Betreten der Halle (halle.enter löschte sie), Salon in Kapitel 10 (Vautrin, Duclos, Adler standen kurz da), k5Start, Diener im Theatergang, kvEnde, Wintergarten, Unterbühne (Colette), Deck (Finch, Collins), Kulissenlager (Théo).
 - Neuer Haken window.VORAB: Funktion, die gotoRoom direkt nach prep ausführt. Für Szenen, die nach dem Raumwechsel Figuren brauchen. Figuren nie in enter oder nach await gotoRoom erzeugen.
 - gotoRoom blendet jetzt erst ab (260 ms), wenn das Bild sichtbar ist. Kein harter Schnitt mehr.
+
+[1.1., 05:10] Vautrins Rückblick (Idee 1 aus Teil B). Einstieg: arbeitszimmer look:tisch, wenn F.h22===2 und !F.rb. Räume rb_wg (wg_morgen), rb_louvre (louvre, Odile), rb_saal (saal23, Überlagerung saal23_stuhl). Stills rb_teich, puz_vorz. Figur spr_seb22 (tools/seb22.py, aus spr_vautrin umgefärbt). F.rb 1/2, F.rbS Zwischenstand, F.rbInv/rbT/rbPos gesichert. tick ruht in rb_-Räumen. talkVautrin-Wrapper: Satz vom leeren Boot (F.rbGesagt).
+- Mit der Maus gespielt: alle drei Szenen, Rückkehr, Inventar zurück. Nicht geprüft: Gespräch mit Vautrin danach, Ton. Tester-Falle: Klicks ins Rätselbild gehen daneben, wenn die Kamera gerollt ist.

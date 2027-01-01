@@ -169,6 +169,13 @@ steps(['<b>Eiffelturm</b>: Mit <b>Funker Lenoir</b> reden → „Sie sehen müde
  '<b>Notre-Dame</b>: Die <b>Figur mit Maske</b> zwischen der zweiten und dritten Chimäre ansehen. Mit <b>Türmer Gaudry</b> reden → „Die mit der Maske. Seit wann sitzt sie da?“ Sie wechselt den Platz und sitzt nun ganz rechts. Dort <b>nehmen</b> → „(Die Augen schließen und zugreifen)“ → <b>Schmaler Papierstreifen</b> (die fehlende Liedzeile).',
  '<b>Katakomben</b>: Mit <b>Aufseher Dutilleul</b> reden → Theatertruppe → „Lassen Sie mich hineingehen“ (Laterne) → „Wie finde ich den Weg?“. An den drei Kreuzungen: <b>Mitte</b> (der Strich an der Decke), dann <b>rechts</b> (die Schädel sehen weg), dann <b>links</b> (dort ist es still). Ein falscher Gang führt ohne Verlust zurück zum Anfang. Im Saal die <b>geritzte Wand</b> rechts ansehen: acht Namen, der neunte „lui-même“. Beim Hinaufgehen bleibt die Laterne bei Dutilleul.',
  '<b>Louvre</b>: Mit der Kopistin <b>Odile Marchais</b> reden → „Was malen Sie da?“ → „Wer hat dieses Bild bei Ihnen bestellt?“ → „Zeigen Sie mir, was er verlangt hat“. Auf der Leinwand das <b>leere Boot</b>, die <b>bleiche zweite Sonne</b> oben links und das <b>gelbe Zeichen</b> unten rechts anklicken. Ihr Rat wirkt später in der Villa: Wer in der Galerie das Tuch vom Bild zieht, bekommt einen dort erlittenen Stabilitätsverlust sofort zurück.'])
+h2('Optional: Vautrins Rückblick (Villa, nach Hélènes Abend)')
+p('Nur wer Hélènes Abend von 1922 gespielt hat. Kostet keine Zeit, hat keine Sackgasse, das Inventar kommt am Ende zurück.')
+steps(['Im <b>Arbeitszimmer</b> den <b>Schreibtisch ansehen</b> → „Den Trauerflor aufheben“. Man spielt Sébastien Vautrin.',
+ '<b>Wintergarten, 5. August 1922</b>: Den <b>Teich</b> ansehen. Auf dem Rand <b>Pantoffeln</b>, <b>Haarnadel</b> und <b>gelbes Buch</b> anklicken.',
+ '<b>Louvre, Dezember 1922</b>: Mit der <b>Kopistin</b> reden. Auf der Vorzeichnung das <b>Boot</b>, den <b>Himmel über den Türmen</b> und die <b>Ecke unten rechts</b> anklicken.',
+ '<b>Gartensaal, März 1923</b>: Die <b>Kreidelinien</b> benutzen und eine Zahl nennen (Neunundneunzig oder Hundert). Vautrin stellt den ersten Stuhl, danach ist man zurück im Jahr 1925.',
+ 'Ertrag: Erkenntnis, Eintrag in der Mappe, ein Bonuswürfel. Danach gibt es bei <b>Vautrin</b> den Satz „Das Boot auf Ihrem Bild ist nicht leer, nicht wahr?“ für einen weiteren Bonuswürfel.'])
 h2('Optional: Saint-Cloud bei Tag und das Gitter am Seineufer')
 steps(['<b>Saint-Cloud</b> (Stadtplan, links): Mit dem <b>Gärtner</b> reden (Bau ohne Fenster → 1924; Teich; Seineufer). Charme → er erlaubt den Schuppen; sonst nach dem zweiten Gespräch geht er zum Mittagessen.',
  'Im <b>Geräteschuppen</b>: <b>Gartenschere</b> und <b>Brecheisen</b>.',
