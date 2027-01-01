@@ -365,7 +365,7 @@
   "h": [
    "Février ist nicht zu sehen. Vielleicht weiß die Nachbarschaft, wie man hineinkommt.",
    "Madame Picard am Fischstand kennt einen Zweitschlüssel – aber die Katze sitzt darauf.",
-   "Frag Madame Picard nach einem Fisch für die Katze."
+   null
   ]
  },
  {
@@ -571,8 +571,8 @@
   "t": "Palme, Uhr und Flügel",
   "h": [
    "Im Salon ist mehr versteckt als Champagner.",
-   "Sieh in der Palme im Salon nach.",
-   "Palme benutzen → Messingschlüsselchen. Dann Standuhr in der Halle öffnen."
+   null,
+   null
   ]
  },
  {
@@ -1055,6 +1055,41 @@
    "Die Maschine muss stehen, bevor das Schott aufgeht. Der Hebel am Maschinentelegrafen glüht.",
    "Auf dem Kohlenhaufen links liegt Putzwolle. Benutze sie mit dem Maschinentelegrafen.",
    "Danach kommt Wasser. Nimm den Ventilschlüssel vom Haken links und benutze ihn mit dem Schott rechts. Dem Heizer kannst du ausweichen; mit der Putzwolle hältst du ihn einmal auf."
+  ]
+ },
+ {
+  "id": "lo_docks",
+  "t": "Wapping · Lagerhaus",
+  "h": [
+   "Freiwillig und ohne Zeitkosten. Der Verwalter zeigt sein Buch nur gegen Papier: den Lagerschein von Mrs. Tilney.",
+   "Im Lagerbuch alle vier Zeilen anklicken, zuletzt die unterste.",
+   "Danach Bucht 5 ansehen: Im Staub liegt eine Plombe."
+  ]
+ },
+ {
+  "id": "lo_somerset",
+  "t": "Somerset House",
+  "h": [
+   "Freiwillig und ohne Zeitkosten, nur bei Tag. Den Schreiber nach Ada Quill fragen, dann das Lesepult benutzen.",
+   "Mrs. Tilney sagte: Lower Marsh in Lambeth, und ihr Mann lebte noch. Eine Witwe scheidet aus.",
+   "Der dritte Eintrag: Ada Quill, Lower Marsh, Ehefrau des Albert Quill."
+  ]
+ },
+ {
+  "id": "lo_bethlem",
+  "t": "Bethlem Hospital",
+  "h": [
+   "Freiwillig und ohne Zeitkosten, nur bei Tag. Auf Worte reagiert der alte Mann nicht. Er braucht etwas, das er vom Lichtpult kennt.",
+   "Das gelbe Glas aus dem Sphinx Theatre mit ihm benutzen.",
+   "Seine Frage beantwortet das Regiebuch im Sphinx Theatre: Weiß aus, Gelb ganz, Blau halb, Rot aus."
+  ]
+ },
+ {
+  "id": "lo_tilney2",
+  "t": "Sphinx Theatre: zwei weitere Spuren",
+  "h": [
+   "Mrs. Tilney weiß noch mehr. Frag sie nach den fünf Kisten auf dem Foto und danach, wer am Lichtpult stand.",
+   "Beide Antworten bringen je einen neuen Ort auf den Stadtplan."
   ]
  }
 ]
