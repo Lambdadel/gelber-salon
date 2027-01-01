@@ -4788,7 +4788,7 @@ umbau("og_helene",{bg:"og_helene2",w:480,
  hot:{spiegel:{r:[188,18,208,48],walk:[204,78],face:"back"},frisier:{r:[180,44,232,72],walk:[206,78],face:"back"},klavier:{r:[360,26,428,84],walk:[394,90],face:"back"},noten:{r:[382,34,404,48],walk:[394,90],face:"back"},
   bett:{r:[48,10,142,84],walk:[96,90],face:"back"},stuhl:{r:[144,38,178,78],walk:[160,86],face:"back"},fenster:{r:[244,0,332,72],walk:[288,80],face:"back"},flur:{r:[452,8,480,92],walk:[462,96],face:"right"}},
  go:{"*":[460,100]}});
-ROOMS.og_helene.props=function(){ return ST.flags.spiegelAuf?[]:[{y:80,f:()=>{ const im=img("og_helene_laken"); if(im.complete&&im.width) g.drawImage(im,178,8); }}]; };
+ROOMS.og_helene.props=function(){ return []; }; /* wird weiter unten ersetzt (pr_tuch) */
 
 umbau("club",{bg:"club2",w:480,
  walk:[[2,144],[478,144],[478,100],[430,98],[312,98],[310,102],[268,102],[266,96],[204,96],[202,102],[156,102],[154,98],[90,98],[2,102]], scale:[96,0.7,144,0.9],
