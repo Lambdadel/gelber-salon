@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701021300"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701021400"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -3493,7 +3493,7 @@ const LONDONORTE=[
  {k:"highgate",n:"Highgate · Beerdigung",x:104,y:22,pos:[14,132],face:"right",auf:()=>(ST.lb||0)===5,zu:()=>(ST.lb||0)<5?"Die Beerdigung ist erst am Mittwochvormittag.":"Die Beerdigung ist vorbei."},
  {k:"oxford",n:"Paddington → Oxford",x:32,y:58,pos:[14,132],face:"right",auf:()=>(ST.lb||0)<=8,kosten:2,zu:"Für Oxford ist es zu spät."},
  {k:"abfahrt",n:"Waterloo · Zug zur Fähre nach Frankreich",x:74,y:160,auf:()=>true}];
-function londonPuz(){ return openPuz({msg:"Wohin? Jeder Ort kostet einen Tagesabschnitt (Oxford zwei).",
+function londonPuz(){ return openPuz({msg:"Wohin? Jeder Ort kostet einen Tagesabschnitt (Oxford zwei, Soho und das Embankment keinen).",
  draw(now){ puzFrame(); pimg("puz_london",0,0,320,180); g.fillStyle="rgba(20,12,4,.22)"; g.fillRect(0,0,px(320),px(180));
   g.fillStyle="rgba(0,0,0,.6)"; g.fillRect(px(96),px(2),px(128),px(12)); txt(LBL[ST.lb||0],160,4,"#ffe68a","center",7,false);
   LONDONORTE.forEach(o=>{ const hl=Math.hypot(mouse.x-o.x,mouse.y-o.y)<10, here=ST.room===o.k, auf=o.auf(), p=(Math.sin(now/300)+1)/2;
@@ -3506,7 +3506,7 @@ async function londonPlan(){ if(ST.lb==null) ST.lb=0; if(ST.lbCost){ ST.lb=Math.
  if(ST.lb>=10){ await fadeOut(); await narr("Donnerstagabend. Die Koffer sind gepackt, der Zug zur Fähre fährt um halb zehn von Waterloo nach Southampton."); return londonAbfahrt(); }
  const o=await londonPuz(); if(!o) return; await fadeOut();
  if(o.k==="abfahrt") return londonAbfahrt();
- ST.lbCost=o.kosten||1; await gotoRoom(o.k,o.pos,o.face); }
+ ST.lbCost=o.kosten??1; await gotoRoom(o.k,o.pos,o.face); }
 async function londonAbfahrt(){ if(ST.flags.pikeSumm||ST.flags.hobbsSumm) await narr("Beim Abschied summt jemand leise vor sich hin, ohne es zu merken. Die Melodie aus Henrys Grammophon.");
  delete ST.lb; return travel(); }
 // Reform Club und Gordon Square führen jetzt auf den Stadtplan
@@ -5385,7 +5385,7 @@ function headInfo(spr){ if(spr in HEADC) return HEADC[spr]; let key="spr_"+spr+"
   if(y0<0) return HEADC[spr]=null; const H=y1-y0+1; const P=(MOUTHPOS[spr]&&MOUTHPOS[spr]["10"])||[0.5,0.112];
   const mx=Math.floor(P[0]*FW), my=y0+Math.round(P[1]*H); const side=Math.max(12,Math.round(H*0.25)); const cx=Math.round((x0+x1)/2*0.4+mx*0.6);
   return HEADC[spr]={im,FW,sx:fr*FW+cx-Math.round(side/2),sy:Math.max(0,y0-2),side,mx:mx-(cx-Math.round(side/2)),my:my-Math.max(0,y0-2),big:H>=60}; } catch(e){ return HEADC[spr]=null; } }
-window.HD_LIST=["blasser","collins","dutilleul","etienne","faehrmann","finch","gaudry","goulven","kerdrel","koenig","lenoir","menard","nanig","odile","rozenn","seb22","tom","wirtin","yann","helene22","helene","adler", "ainsworth", "albers", "anselme", "ashby", "barlow", "bibliothekarin", "boissard", "brun", "cassilda", "castel", "chauffeur", "colette", "diener", "duclos", "ellery", "fevrier", "fremder", "gaertner", "gaspard", "hale", "hobbs", "junge", "koch", "lavergne", "leib", "louis", "marchand", "morrow", "oberle", "orlow", "pembroke", "picard", "pike", "portier", "price", "riedel", "riviere", "souffleur", "summer", "vautrin"];
+window.HD_LIST=["blasser","collins","dutilleul","etienne","faehrmann","finch","gaudry","goulven","kerdrel","koenig","lenoir","menard","nanig","odile","rozenn","seb22","tom","wirtin","yann","helene22","helene","mabel","tubbs","adler", "ainsworth", "albers", "anselme", "ashby", "barlow", "bibliothekarin", "boissard", "brun", "cassilda", "castel", "chauffeur", "colette", "diener", "duclos", "ellery", "fevrier", "fremder", "gaertner", "gaspard", "hale", "hobbs", "junge", "koch", "lavergne", "leib", "louis", "marchand", "morrow", "oberle", "orlow", "pembroke", "picard", "pike", "portier", "price", "riedel", "riviere", "souffleur", "summer", "vautrin"];
 const HD_HAS=new Set(window.HD_LIST||[]);
 function drawTalkHead(now){ if(!talkText||talkText.who==="narr"||OPT.heads===0||mode!=="play") return; let a=actors[talkText.who]; if(!a||!a.spr){ const sp={biblio:"bibliothekarin",henri:"leib",leib2:"leib",souff:"souffleur"}[talkText.who]||talkText.who; if(!HD_HAS.has(sp)) return; a={spr:sp,x:a?a.x:240,col:a&&a.col}; }
  if(HD_HAS.has(a.spr)){ const i0=img("hd_"+a.spr+"_0"), i1=img("hd_"+a.spr+"_1"); if(i0.complete&&i0.width){ const B=46, sx=a.x-Math.round(camX), bx=sx>160?3:W-B-3, by=12;
@@ -10283,6 +10283,133 @@ let SIGPICK=0;
   const c0=karteClick; karteClick=function(){ if(!K22[karteEtage]) return c0(); const i=[0,1].find(i=>hl(tabR(i))); if(i!=null){ karteEtage=TAB[i]; return; } mode="play"; };
   const o0=karteOeffnen; karteOeffnen=function(){ const e=et22(ST.room); if(!e) return o0(); img("karte_eg22"); img("karte_og"); karteEtage=e; mode="karte"; };
   NEU.unshift(["Karte der Villa von 1922","Als Hélène in der Halle: Taste K oder im Menü „Villa-Karte“. Grundriss bei Tag, der linke Flügel ist noch der Gartensaal. Unten links die Etage wählen. Dieselbe Karte gibt es in Vautrins Rückblick am Teich und im Gartensaal",async()=>{ await neuBase(4); h22Test({anker:1,schleife:2,w:0.1,flurIntro:1,halleIntro:1},["h22nadel","h22buch"]); await neuGo("h22halle",[240,120],"front"); karteOeffnen(); }]); }
+
+/* ================= London auffüllen: Maskenwerkstatt in Soho, Themseufer bei Nacht (Max 1.1.2027) ================= */
+RG.london.push("lo_soho","lo_themse");
+LONDONORTE.splice(LONDONORTE.length-1,0,
+ {k:"lo_soho",n:"Soho · Maskenwerkstatt Finch",x:170,y:116,pos:[30,112],face:"right",kosten:0,auf:()=>!lAbend(),zu:"Abends ist die Werkstatt geschlossen."},
+ {k:"lo_themse",n:"Embankment · bei Nacht",x:150,y:146,pos:[20,124],face:"right",kosten:0,auf:()=>lAbend(),zu:"Bei Tag ist am Embankment nichts zu sehen als Fluss und Verkehr. Abends soll dort einer stehen und summen."});
+ITEMS.frachtbrief={n:"Durchschlag des Frachtbriefs",icon:"frachtbrief",look:"Finch & Sohn, Soho, an S. Vautrin, Saint-Cloud. Drei Kisten, neunundneunzig Halbmasken, weiß, ab Southampton mit dem Dampfer Hyades. Die 99 hat jemand mit Rotstift durchgekreuzt und nichts daneben geschrieben."};
+ITEMS.fahrkarte={n:"Nasse Fahrkarte",icon:"fahrkarte",look:"Waterloo nach Southampton Docks, dritter Klasse, gelocht. Sie steckte im Schweißband einer Melone. Gelocht heißt benutzt. Das Datum ist der kommende Donnerstag."};
+ERK.loSoho="In Soho gesehen, von wessen Gesicht die Masken genommen sind"; ERK.loThemse="In der Themse gesehen, was sich dort spiegelt";
+ROOMS.lo_soho={bg:"lo_soho",music:"london",musvol:0.35,name:"Soho · Finch & Sohn, Masken",w:320,
+ walk:[[4,143],[316,143],[316,112],[244,112],[238,100],[12,100],[4,106]], scale:[100,0.84,144,1.08],
+ prep(){ mkActor("mabel",{spr:"mabel",x:214,y:103,face:"front",name:ST.flags.loMabel?"Mabel Croft":"Gehilfin",col:"#d8b8a0",pose:"maske"}); },
+ hot:[
+  {id:"tuer",n:"Ladentür",r:[0,8,22,96],walk:[22,106],face:"left",exit:true},
+  {id:"fenster",n:"Schaufenster",r:[34,8,62,62],walk:[48,102],face:"back"},
+  {id:"masken",n:"Maskenwand",r:[80,2,300,42],walk:[150,102],face:"back"},
+  {id:"weiss",n:"Weiße Halbmasken",r:[100,44,300,55],walk:[170,102],face:"back"},
+  {id:"formen",n:"Gipsabgüsse",r:[102,55,128,68],walk:[116,102],face:"back"},
+  {id:"bank",n:"Werkbank",r:[100,68,196,96],walk:[150,102],face:"back"},
+  {id:"kisten",n:"Kisten mit Stroh",r:[222,68,246,96],walk:[232,104],face:"back"},
+  {id:"buch",n:"Auftragsbuch",r:[254,58,286,68],walk:[250,114],face:"right"},
+  {id:"mabel",n:"Gehilfin",actor:"mabel"}],
+ enter:async()=>{ const F=ST.flags; if(F.loSohoDa) return; F.loSohoDa=1; await narr("Old Compton Street, ein Laden mit blindem Schaufenster: FINCH & SOHN, MASKEN, VERLEIH UND ANFERTIGUNG. Drinnen riecht es nach Gips und Leim."); await narr("Von der Wand sehen mir zweihundert Gesichter zu. An der Werkbank steht eine junge Frau und hält eins davon in den Händen, als müsse sie es trösten."); }};
+async function loMabel(){ const F=ST.flags; ST._ticked=1; const a=actors.mabel;
+ if(!F.loMabel){ F.loMabel=1; if(a) a.name="Mabel Croft"; const h=ROOMS.lo_soho.hot.find(h=>h.id==="mabel"); if(h) h.n="Mabel Croft"; await say("mabel","„Wir verleihen diese Woche nichts. Mr. Finch ist verreist.“ Sie legt die Maske nicht weg. „Croft. Ich mache hier den Gips an.“"); }
+ for(;;){ const o=[{t:"Wohin ist Mr. Finch verreist?",k:"wo"},{t:"Was sind das für weiße Masken?",k:"weiss"}];
+  if(F.loWeiss) o.push({t:"Nach welchem Gesicht sind sie gemacht?",k:"form"});
+  if(F.loForm&&!hasI("frachtbrief")&&!F.loBrief) o.push({t:"Neunundneunzig. Stimmt die Zahl?",k:"zahl"});
+  o.push({t:"Ich will Sie nicht aufhalten.",k:"bye",keep:1});
+  const k=await choose(o);
+  if(k==="wo"){ await say("mabel","„Nach Southampton, mit der Ware voraus. Die Kisten fahren am Donnerstag mit dem Dampfer nach Frankreich, und er fährt mit. Er lässt sie nicht aus den Augen. Seit Wochen nicht.“"); await say("mabel","„Er schläft hier, wissen Sie. Auf der Werkbank. Und er zählt im Schlaf.“"); }
+  else if(k==="weiss"){ F.loWeiss=1; await say("mabel","„Ein Auftrag aus Frankreich. Neunundneunzig Halbmasken, alle gleich, für das Publikum einer Uraufführung. Ein Monsieur Vautrin, Saint-Cloud. Bezahlt im Voraus, in Gold.“"); await say(ME(),line({hale:"Vautrin. Derselbe Name wie auf meiner Einladung.",marchand:"Vautrin. Der Mann lädt also nicht nur ein, er kleidet sein Publikum auch ein.",morrow:"Vautrin. Der Name steht auf der Einladung in meiner Tasche.",albers:"Vautrin. Der Absender meiner Einladung bestellt Masken für seine Gäste.",ashby:"Vautrin. Neunundneunzig gleiche Gesichter. Das ist kein Kostüm, das ist eine Palette mit einer einzigen Farbe.",default:"Vautrin. Derselbe Name wie auf der Einladung."})); note("Soho: Die Werkstatt Finch hat 99 gleiche weiße Halbmasken für Vautrin in Saint-Cloud gemacht. Sie fahren am Donnerstag mit dem Dampfer nach Frankreich."); }
+  else if(k==="form"){ F.loFormOk=1; await say("mabel","„Nach einem Abguss, den er uns geschickt hat. Der steht drüben bei den anderen.“ Sie sieht nicht hin. „Sehen Sie ihn sich an. Aber fassen Sie ihn nicht an. Mr. Finch hat ihn angefasst.“"); }
+  else if(k==="zahl"){ F.loBrief=1; await say("mabel","„Neunundneunzig hat er gegossen. Ich habe jede einzelne geschliffen, ich weiß, wie viele es waren.“ Sie zieht ein dünnes Blatt aus der Schürze. „Beim Packen waren es hundert. Ich habe dreimal gezählt und dann nichts gesagt.“"); await say("mabel","„Das ist der Durchschlag vom Frachtbrief. Nehmen Sie ihn. Wenn Sie Mr. Finch begegnen: Er soll nach Hause kommen. Ohne die Kisten.“"); addItem("frachtbrief"); sfx("ok"); note("Soho: Mabel Croft hat beim Packen hundert Masken gezählt, eine mehr, als Finch gegossen hat."); }
+  else return; } }
+async function loFormen(){ const F=ST.flags; ST._ticked=1;
+ if(!F.loFormOk) return say(ME(),"Fünf Gipsgesichter auf einem Bord, jedes mit einem Anhänger. Vorlagen, nehme ich an. Ich sollte erst fragen, bevor ich in einer fremden Werkstatt herumstöbere.");
+ const G={};
+ const ok=await new Promise(res=>{ openPuz({msg:"Fünf Abgüsse auf dem Bord. Welcher ist die Vorlage, und was stimmt mit ihm nicht?",
+  draw(now){ puzFrame(); pimg("puz_soho",0,0,320,180); puzFoot(); },
+  click(x,y){ if(y>=182&&x>=270){ closePuz(false); res(false); return; }
+   let k=null; const T=[[31,114],[91,115],[166,112],[233,115],[291,115]], C=[[32,72],[91,70],[160,72],[228,74],[287,72]];
+   const ti=T.findIndex(q=>Math.hypot(x-q[0],y-q[1])<9), ci=C.findIndex(q=>Math.hypot(x-q[0],y-q[1])<25);
+   if(ti===2) k="zettel"; else if(ti>=0) k="z"+ti; else if(ci===2) k="augen"; else if(ci>=0) k="c"+ci; else if(x>118&&x<202&&y>16&&y<104) k="stroh"; else if(y>128&&x<70) k="gips"; else if(y>130&&x>90&&x<230) k="pinsel";
+   if(!k){ PUZ.msg="Altes Holz, weiß gesprenkelt."; return; } sfx("klick");
+   PUZ.msg={c0:"Ein lachender alter Mann. Jede Falte sitzt. Der hat Modell gesessen und dabei eine Geschichte erzählt.",c1:"Ein strenger Bärtiger, vermutlich für den Lear. Die Augen stehen offen, wie bei allen hier.",c3:"Ein Kindergesicht, ernst vom Stillhalten. Auch hier: offene Augen.",c4:"Ein Pantalone mit langer Nase. Der ist modelliert, nicht abgenommen.",
+    z0:"„Nr. 14, Clown, alt.“ Finchs Schrift, sauber und klein.",z1:"„Nr. 22, König.“ Finchs Schrift.",z3:"„Nr. 31, Knabe.“ Finchs Schrift.",z4:"„Nr. 7, Pantalone.“ Finchs Schrift.",
+    augen:"Eine junge Frau, die Augen geschlossen, die Lippen fast ein Lächeln. Kein Modell hält so still. Das ist von einem Gesicht genommen, das nicht mehr geatmet hat.",
+    zettel:"Dieser Anhänger ist nicht von Finch. Französisch, mit violettem Stempel: „Moulage. Fragile. Exp.: S. V., Saint-Cloud.“ Darunter, mit Bleistift, in Finchs Schrift: „Augen öffnen. 99 Stück.“",
+    stroh:"Sie liegt als Einzige noch in ihrer Kiste, im Stroh, in dem sie gekommen ist. Das Stroh ist immer noch feucht. Es riecht nach stehendem Wasser.",
+    gips:"Eine Schüssel mit angerührtem Gips. Er hat eine Haut gezogen. Hier ist seit Tagen nichts gegossen worden.",pinsel:"Pinsel, Spachtel, ein Lappen. Das Werkzeug eines Mannes, der es sehr genau nimmt."}[k];
+   if(k==="augen"||k==="zettel"||k==="stroh") G[k]=1; if(G.augen&&G.zettel&&G.stroh) setTimeout(()=>{ if(PUZ){ closePuz(true); res(true); } },3600); } }); });
+ if(!ok) return say(ME(),"Ich habe noch nicht alles gesehen. Die Gesichter laufen nicht weg.");
+ if(F.loForm) return; F.loForm=1;
+ await say(ME(),line({hale:"Eine Totenmaske. Vautrin lässt sein Publikum das Gesicht einer Toten tragen, und Finch hat ihr für ihn die Augen geöffnet.",marchand:"Eine Totenmaske. Neunundneunzig Gäste, und jeder trägt dieselbe tote Frau vor dem Gesicht. Mit offenen Augen.",morrow:"Das ist von einer Toten abgenommen. Und der Mann hier hat ihr die Augen aufgemacht, neunundneunzig Mal.",albers:"Ein Abguss post mortem, die Muskulatur ist völlig erschlafft. Jemand lässt ein ganzes Publikum dieses Gesicht tragen.",ashby:"Sie schläft nicht. So sieht niemand aus, der schläft. Und er hat ihr die Augen aufgemalt, neunundneunzig Mal.",default:"Eine Totenmaske. Und Finch hat ihr die Augen geöffnet."}));
+ await say("mabel","„Seit die da ist, zählt er“, sagt die Gehilfin hinter mir. „Erst die Masken. Dann die Stufen, die Löffel, meine Schritte. Und nachts summt es hier drin, wenn keiner da ist.“");
+ erkenntnis("loSoho"); note("Soho: Die weißen Masken sind nach der Totenmaske einer jungen Frau gemacht, geschickt von S. V. aus Saint-Cloud. Finch hat ihr die Augen geöffnet."); const m=bwGib(1,"Die Vorlage der Masken erkannt"); toastTxt=m; toastUntil=performance.now()+2600; }
+ACT.lo_soho={
+ "use:tuer":()=>londonPlan(), "open:tuer":()=>londonPlan(), "look:tuer":()=>say(ME(),"Die Ladentür. Die Glocke darüber ist mit einem Lappen umwickelt, damit sie nicht läutet."),
+ "look:fenster":()=>say(ME(),"Das Schaufenster ist von innen mit Kreide geweißt. Draußen geht Soho vorbei und sieht nicht herein."),
+ "look:masken":()=>say(ME(),"Harlekin, Pantalone, Fuchs und Hase, ein Dutzend Teufel. Alles Leihware, jede mit einer Nummer am Band. Keine sieht der anderen ähnlich."),
+ "take:masken":()=>say(ME(),"Die sind nummeriert und gehören dem Haus. Und ich will keine davon tragen."),
+ "look:weiss":async()=>{ await say(ME(),"Eine Reihe weißer Halbmasken, alle gleich. Ausschuss, nehme ich an: hier ein Riss, dort eine Blase im Gips."); await say(ME(),"Die Gesichtszüge sind trotzdem dieselben. Eine hohe Stirn, schmale Brauen. Sie sehen alle in dieselbe Richtung, zur Werkbank."); },
+ "take:weiss":()=>say(ME(),"Ich strecke die Hand aus und ziehe sie wieder zurück. Ohne einen guten Grund fasse ich die nicht an."),
+ "look:formen":()=>loFormen(), "use:formen":()=>loFormen(), "take:formen":()=>say(ME(),"Die bleiben, wo sie sind."),
+ "look:bank":()=>say(ME(),"Gipsstaub, Leimtöpfe, feine Feilen. An der Kante der Werkbank hat jemand Striche ins Holz geritzt, in Bündeln zu fünf. Ich höre bei hundert auf zu zählen, und es geht noch weiter."),
+ "look:kisten":()=>say(ME(),"Leere Transportkisten, mit Stroh ausgelegt. Drei fehlen: Man sieht die hellen Rechtecke im Staub, wo sie gestanden haben."),
+ "look:buch":async()=>{ await say(ME(),"Das Auftragsbuch. Die letzten Seiten sind nur noch eine Spalte Zahlen, von eins bis neunundneunzig, wieder und wieder. Auf der letzten Seite steht einmal, klein: 100?"); },
+ "take:buch":()=>say(ME(),"Das Buch gehört in den Laden. Was darin steht, vergesse ich nicht so schnell."),
+ "talk:mabel":()=>loMabel(), "look:mabel":()=>say(ME(),"Eine junge Frau mit Gips an den Unterarmen. Sie hält eine weiße Halbmaske in beiden Händen und sieht aus, als habe sie lange nicht geschlafen.")};
+ROOMS.lo_themse={bg:"lo_themse",music:"london",musvol:0.2,name:"Victoria Embankment · Nacht",w:320,
+ walk:[[4,143],[316,143],[316,104],[60,104],[56,110],[4,110]], scale:[104,0.56,144,0.8],
+ prep(){ mkActor("tubbs",{spr:"tubbs",x:50,y:108,face:"front",name:ST.flags.loTubbs?"Alf Tubbs":"Kaffeemann",col:"#e0c0a0",pose:"becher",sc:0.62}); },
+ hot:[
+  {id:"zurueck",n:"Zurück in die Stadt",r:[0,112,8,144],walk:[8,126],face:"left",exit:true},
+  {id:"stand",n:"Kaffeestand",r:[0,44,44,100],walk:[66,110],face:"left"},
+  {id:"laterne",n:"Laterne",r:[152,14,168,100],walk:[168,106],face:"back"},
+  {id:"turm",n:"Uhrturm",r:[198,18,210,62],walk:[204,106],face:"back"},
+  {id:"bruecke",n:"Brücke",r:[232,48,320,68],walk:[270,106],face:"back"},
+  {id:"mauer",n:"Brüstung",r:[84,74,150,100],walk:[120,105],face:"back"},
+  {id:"treppe",n:"Treppe zum Wasser",r:[262,70,292,104],walk:[276,106],face:"back"},
+  {id:"tubbs",n:"Kaffeemann",actor:"tubbs"}],
+ enter:async()=>{ const F=ST.flags; if(F.loThDa) return; F.loThDa=1; await narr("Das Embankment nach Mitternacht. Nebel auf dem Fluss, die Laternen stehen in ihren eigenen Höfen aus Licht, und das Pflaster glänzt, als sei es eben erst gegossen."); await narr("Ein Kaffeestand auf Rädern ist das Einzige, was hier noch wach ist."); }};
+async function loTubbs(){ const F=ST.flags; ST._ticked=1; const a=actors.tubbs;
+ if(!F.loTubbs){ F.loTubbs=1; if(a) a.name="Alf Tubbs"; const h=ROOMS.lo_themse.hot.find(h=>h.id==="tubbs"); if(h) h.n="Alf Tubbs"; await say("tubbs","„Kaffee einen Penny, Rat umsonst.“ Er hebt den Becher. „Tubbs. Ich stehe hier seit dem Krieg, und seit dem Krieg kommt um diese Zeit keiner mehr, der nicht muss.“"); }
+ for(;;){ const o=[{t:"Eine ruhige Nacht?",k:"ruhig"}];
+  if(F.loSummer) o.push({t:"Wo genau steht er?",k:"wo"});
+  if(F.loSpiegel&&!F.loDanke) o.push({t:"Ich habe ins Wasser gesehen.",k:"wasser"});
+  o.push({t:"Gute Nacht, Mr. Tubbs.",k:"bye",keep:1});
+  const k=await choose(o);
+  if(k==="ruhig"){ F.loSummer=1; await say("tubbs","„Bis auf den Summer. Ein Herr in Grau, mit Melone. Steht seit Samstag jeden Abend da vorn an der Brüstung und summt. Vier Töne, immer dieselben. Er sieht nicht hinüber. Er sieht hinunter.“"); await say(ME(),"Vier Töne. Und er sieht ins Wasser, nicht über den Fluss."); }
+  else if(k==="wo"){ F.loWo=1; await say("tubbs","„Zwischen der zweiten Laterne und meinem Stand. Vorgestern hat er den Hut auf die Mauer gelegt und ist die Treppe hinunter. Hinaufgekommen ist er nicht.“ Er trinkt. „Gestern Abend stand er wieder da. Trocken.“"); await say("tubbs","„Der Hut liegt noch. Ich fass den nicht an. Sehen Sie selber über die Mauer, wenn Sie müssen. Ich hab's einmal getan.“"); }
+  else if(k==="wasser"){ F.loDanke=1; await say("tubbs","„Man sieht's Ihnen an.“ Er schiebt mir einen Becher hin. „Der geht aufs Haus. Ich hab danach drei Nächte zugehabt. Dann dachte ich: Irgendwer muss doch hier stehen und Licht machen.“"); await say(ME(),"Der Kaffee ist bitter und heiß, und er schmeckt nach nichts als Kaffee. Das ist im Augenblick viel."); }
+  else return; } }
+async function loMauer(){ const F=ST.flags; ST._ticked=1;
+ if(!F.loWo){ await say(ME(),"Granit, nass vom Nebel. Dahinter der Fluss, schwarz und breit. Von hier aus sehe ich nur die Lichter vom anderen Ufer."); return; }
+ const G={};
+ const ok=await new Promise(res=>{ openPuz({msg:"Ich beuge mich über die Brüstung. Oben das andere Ufer, unten sein Spiegelbild. Was stimmt nicht?",
+  draw(now){ puzFrame(); pimg("puz_themse",0,0,320,180); puzFoot(); },
+  click(x,y){ if(y>=182&&x>=270){ closePuz(false); res(false); return; }
+   let k=null; if(Math.hypot(x-272,y-142)<24) k="hut"; else if(Math.hypot(x-172,y-120)<9||Math.hypot(x-201,y-120)<9) k="monde"; else if(Math.hypot(x-37,y-108)<20) k="gestalt"; else if(x>96&&x<232&&y>88&&y<140) k="tuerme"; else if(Math.hypot(x-231,y-13)<10) k="mond"; else if(y<66) k="ufer"; else if(y<140) k="wasser"; else k="stein";
+   sfx("klick");
+   PUZ.msg={hut:F.loKarte?"Die Melone. Innen am Schweißband ist ein heller Fleck, wo die Karte gesteckt hat.":"Eine graue Melone, innen trocken, außen nass. Im Schweißband steckt eine Fahrkarte. Ich nehme sie heraus.",monde:"Am Himmel steht ein Mond. Im Wasser liegen zwei, dicht nebeneinander, und keiner von beiden zittert mit den Wellen.",gestalt:"Links unter mir steht jemand im Wasser, bis zu den Knien, in etwas Fahlem, Zerrissenem. Oben auf dem Pflaster steht dort niemand. Ich sehe nicht noch einmal hin, ob er zu mir aufsieht.",tuerme:"Hinter den gespiegelten Lagerhäusern stehen Türme, schmal und verdreht, höher als alles am Ufer. Oben gibt es sie nicht. Ich sehe zweimal nach.",mond:"Ein Mond, blass, ganz gewöhnlich. Der gehört hierher.",ufer:"Lagerhäuser, Gaslaternen, die Brücke. London, wie es sein soll.",wasser:"Schwarzes Wasser, Laternenlicht in langen Streifen.",stein:"Nasser Granit. Jemand hat mit dem Fingernagel Striche hineingekratzt."}[k];
+   if(k==="hut"&&!F.loKarte){ F.loKarte=1; addItem("fahrkarte"); sfx("ok"); }
+   if(k==="monde"||k==="gestalt"||k==="tuerme") G[k]=1; if(G.monde&&G.gestalt&&G.tuerme) setTimeout(()=>{ if(PUZ){ closePuz(true); res(true); } },3800); } }); });
+ if(!ok) return say(ME(),"Ich richte mich auf. Ganz gesehen habe ich es noch nicht, und ein Teil von mir ist froh darum.");
+ if(F.loSpiegel) return; F.loSpiegel=1;
+ await say(ME(),line({hale:"Türme, zwei Monde, eine Gestalt in Fetzen. Ich kenne das. Ich habe es gelesen, und jetzt liegt es in der Themse.",marchand:"Das ist keine Spiegelung. Das ist ein Bühnenbild, und jemand hat es unter die Stadt gehängt.",morrow:"Der Fluss zeigt eine andere Stadt. Ich hab viel gesehen, aber Wasser hat mich noch nie angelogen.",albers:"Eine optische Täuschung hätte Regeln. Das hier hat Türme. Ich schreibe es auf, bevor ich anfange, es mir auszureden.",ashby:"Das Wasser malt nicht ab, was oben steht. Es malt, was kommt. Ich kenne die Farbe der Gestalt.",default:"Der Fluss spiegelt eine Stadt, die hier nicht steht."}));
+ erkenntnis("loThemse"); note("Embankment: In der Themse spiegeln sich Türme, zwei Monde und eine Gestalt in fahlem Gelb, die es am Ufer nicht gibt. Dort steht abends ein summender Mann in Grau."); const m=bwGib(1,"In die Themse gesehen"); toastTxt=m; toastUntil=performance.now()+2600; }
+ACT.lo_themse={
+ "use:zurueck":()=>londonPlan(), "look:zurueck":()=>say(ME(),"Der Weg zurück in die Straßen, in denen noch Fenster hell sind."),
+ "look:stand":()=>say(ME(),"Ein Kaffeestand auf Rädern, gestreifte Plane, ein dampfender Kessel. Das wärmste Licht am ganzen Ufer."), "use:stand":()=>loTubbs(),
+ "look:laterne":()=>say(ME(),"Eine Gaslaterne auf gusseisernem Fuß. Unter ihr ist das Pflaster trocken, in der Form von zwei Schuhsohlen."),
+ "look:turm":()=>say(ME(),"Der Uhrturm von Westminster. Das Zifferblatt leuchtet durch den Nebel. Ich warte auf den Schlag, und er kommt nicht."),
+ "look:bruecke":()=>say(ME(),"Die Brücke, eine Kette aus Lichtern. Irgendwo dahinter liegt Waterloo, und von dort geht am Donnerstag der Zug."),
+ "look:mauer":()=>loMauer(), "use:mauer":()=>loMauer(),
+ "look:treppe":()=>say(ME(),"Stufen hinunter zum Wasser, glitschig von Algen. Die untersten liegen schon im Fluss."),
+ "use:treppe":()=>say(ME(),"Drei Stufen, dann bleibe ich stehen. Es gibt nichts dort unten, was ich aus der Nähe sehen müsste."),
+ "talk:tubbs":()=>loTubbs(), "look:tubbs":()=>say(ME(),"Ein breiter alter Mann mit Schnauzbart und rotem Schal. Er steht mit dem Rücken zum Fluss und tut das mit Absicht.")};
+/* Nachklang: Frachtbrief bei Finch, Fahrkarte am Bahnsteig */
+{ ACT.sf_lade=ACT.sf_lade||{}; ["give","use"].forEach(v=>{ ACT.sf_lade[v+":finch:frachtbrief"]=async()=>{ if(!actors.finch) return; removeItem("frachtbrief"); await say("finch","Er liest den Durchschlag, die durchgekreuzte Zahl. „Mabel hat mitgezählt.“ Zum ersten Mal sieht er mich an. „Dann bin ich es nicht allein, der hundert sieht. Sagen Sie ihr … sagen Sie ihr, ich komme heim.“"); const m=bwGib(1,"Finch Mabels Zählung gebracht"); toastTxt=m; toastUntil=performance.now()+2600; }; });
+  const la=londonAbfahrt; londonAbfahrt=async function(){ if(hasI("fahrkarte")&&!ST.flags.loLoch){ ST.flags.loLoch=1; await narr("Waterloo, Bahnsteig elf. Der Schaffner locht meine Fahrkarte und gibt sie mir zurück. Ich halte sie neben die nasse aus der Melone: Das Loch sitzt an derselben Stelle. Es ist dieselbe Nummer."); note("Die Fahrkarte aus der Melone am Embankment trägt dieselbe Nummer wie meine eigene."); } return la.apply(this,arguments); }; }
+HINTS.push({id:"losoho",t:"London: die Maskenwerkstatt",a:()=>inR(RG.london)&&fl("pPlan")&&!fl("loForm"),h:["In Soho arbeitet ein Maskenbildner für Vautrin. Die Werkstatt hat nur tagsüber offen und kostet keine Zeit.","Frag die Gehilfin nach den weißen Masken und nach dem Gesicht, nach dem sie gemacht sind. Dann sieh dir die Gipsabgüsse auf dem Bord an.","Am mittleren Abguss drei Dinge ansehen: das Gesicht, den Anhänger, das Stroh in der Kiste. Danach gibt dir die Gehilfin auf Nachfrage den Durchschlag des Frachtbriefs."]});
+HINTS.push({id:"lothemse",t:"London: das Ufer bei Nacht",a:()=>inR(RG.london)&&fl("pPlan")&&!fl("loSpiegel"),h:["Am Embankment steht abends jemand und summt. Der Ort ist nur an den Abenden offen und kostet keine Zeit.","Frag den Mann am Kaffeestand nach der Nacht und danach, wo der Summer steht. Dann über die Brüstung sehen.","Im Spiegelbild die zwei Monde, die Türme und die Gestalt links anklicken. Im Hut auf der Mauer steckt eine Fahrkarte."]});
+["lo_soho","lo_themse","puz_soho","puz_themse","it_frachtbrief","it_fahrkarte"].forEach(n=>img(n));
+NEU.unshift(["London: Maskenwerkstatt in Soho","Gehilfin ansprechen (weiße Masken, dann das Gesicht), Gipsabgüsse ansehen: Gesicht, Anhänger und Stroh des mittleren anklicken. Danach „Neunundneunzig. Stimmt die Zahl?“",async()=>{ await neuBase(0); ST.lb=2; ST.flags.pPlan=1; await neuGo("lo_soho",[30,112],"right"); }]);
+NEU.unshift(["London: Themseufer bei Nacht","Kaffeemann ansprechen (ruhige Nacht, wo steht er), dann die Brüstung: zwei Monde, Türme, Gestalt links, Hut rechts",async()=>{ await neuBase(0); ST.lb=1; ST.flags.pPlan=1; await neuGo("lo_themse",[20,124],"right"); }]);
 
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);

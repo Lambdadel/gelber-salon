@@ -235,3 +235,9 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 - Küchenbretter: von Canva ins Raumbild gemalt (MAHfXOd714U, Vorlage tools/ref/raum/kueche3_bretter.png), als Ausschnitt [305,24,333,67] in kueche3.png übernommen; pr_schluesselbrett/pr_glockenbrett entfernt; Glocke zittert als verschobener Ausschnitt des Raumbilds.
 - Träume mit der Maus: 2, 4, 5, 6 erscheinen 170 px entfernt, rund 5 s Vorlauf in freier Zeit. Traum 3 hat keine Verfolgung (Zeitgeber, alle 11 s eine Hand, nur am Code gelesen). Tür im Zugtraum: Vorlauf lief während der Texte ab, jetzt T.vorlauf (beginnt erst, wenn man handeln kann).
 - Eigene Gegenstände am Ort mit der Maus: Hale, Marchand, Albers, Ashby, Morrow. Ashbys „Hier anwenden“ erst nach kvSchlTipp; danach öffnet wie zuvor das Schiffsrätsel.
+
+1.1.2027, 06:25 – London aufgefüllt (live)
+- lo_soho (Maskenwerkstatt Finch, nur tags) und lo_themse (Embankment, nur abends), beide kosten:0 (londonPlan nutzt jetzt o.kosten??1). Figuren mabel (Pose maske), tubbs (Pose becher), Sprechköpfe hd_mabel/hd_tubbs, Nahbilder puz_soho, puz_themse, Gegenstände frachtbrief, fahrkarte. Canva: Räume MAHfXDt0WI0, MAHfXNNlMZA; Figuren MAHfXN3C_vw, MAHfXKr5Uv4; Nahbilder MAHfXMQ3iek, MAHfXH-SuWM; Köpfe MAHfXGTcL80, MAHfXBTuWPI; Gegenstände MAHfXP3halg.
+- Kette Soho: Mabel (weiße Masken, loWeiss) -> „Nach welchem Gesicht“ (loFormOk) -> Abgüsse: Gesicht, Anhänger, Stroh (loForm, Erkenntnis loSoho, Bonuswürfel) -> „Stimmt die Zahl?“ -> frachtbrief. Nachklang: Frachtbrief an Finch im Laderaum (+1 Bonuswürfel).
+- Kette Themse: Tubbs (ruhige Nacht, loSummer; wo, loWo) -> Brüstung: Monde, Türme, Gestalt (loSpiegel, Erkenntnis loThemse, Bonuswürfel), Hut gibt fahrkarte; Nachklang in londonAbfahrt (loLoch).
+- Mit der Maus durchgespielt: beide Ketten ganz. Ungeprüft: Frachtbrief bei Finch, Nachsatz in Waterloo, Wahnfassungen fehlen, Ton.
