@@ -365,3 +365,14 @@ Falle: k6Filter löscht im Finale alle Figuren, die nicht auf der Liste stehen (
 [1.1.2027, 19:38] Große Prüfrunde (elf Punkte). SACKGASSE behoben: h22Lade war zweimal definiert (Hélènes Frisiertisch 1922 und Arbeitszimmer 1922), die zweite Fassung überschrieb die erste, man kam seit f3c477d5 (01:22) nicht aus dem Zimmer. Zweite heißt jetzt h22AzLade. REGEL: vor einer neuen Funktion prüfen, ob der Name schon vergeben ist.
 Außerdem: Eiffelturm-Empfänger wieder mit eigenem Bild (puz_eiffunk), Hale benutzt seine eigene Lupe in der Leichenhalle, gefundenes Riechsalz heilt wieder, nach dem Laden steht man an der gespeicherten Stelle (acht Räume), Kervys-Karte: Beschriftung Strand sitzt am Sand, Komplettlösung mit allen 53 Erkenntnissen.
 [1.1.2027] Nachtrag: alle 53 Erkenntnisse ausgelöst. Ring im Teich zählte nur nach erneutem Kerzenlicht (behoben), Gepäckaufbewahrung: Zurück direkt nach dem Buchfund verschluckte Notiz und Erkenntnis (behoben).
+
+== 1.1.2027 spaet: dritte Pruefliste (Max 23:31), Zwischenstand ==
+- Gestellte Fragen werden je Person gemerkt (ASKWER, gefragt(), frageFrei()); vorher verschwand "Was suchen Sie hier?" bei allen, sobald einer sie beantwortet hatte. Namensfrage hat keep:1.
+- puzVor(): "Zurueck"/Esc schliesst ein geloestes Raetsel als geloest ab (vorher ging bei 12 von 38 die Loesung in der Anzeigepause verloren). Test: /raetsel mit sofortigem Zurueck.
+- gesprZu(): angesprochene Figuren drehen sich zur Spielfigur (Ausnahme h22bib, noTurn, sitzend).
+- Eigener Gegenstand: Menuezeile "Mit etwas oder jemandem benutzen" (Hale erreichte use:leiche:lupe vorher nie).
+- kenntText: Beruf plus Name ("Polizeiarzt Ainsworth") verliert den Namen, Akkusativ nach frag/kennen Sie usw.
+- Speicher gesperrt/voll: Ersatzspeicher, Meldung (_spFehler). Bilder laden bis zu fuenfmal nach.
+- Pembroke nennt beim Auftrag drei Adressen aus Henrys Mantel (Soho, Sphinx, Embankment), damit die Orte einen Anlass haben.
+- Mappe: Eintraege werden nicht mehr ueber Seiten gerissen (17 Zeilen je Seite).
+- Sprechtext beginnt ab y=12, Kopfzeile bleibt frei. Verfolger-Zeitschritt hoechstens 50 ms.
