@@ -9608,7 +9608,14 @@ function gelbPos(id){ if(id in GELB_POS) return GELB_POS[id]; const R=ROOMS[id];
   for(let t=0;t<14&&!p;t++){ const x=Math.round(w*(0.14+0.72*(((h%997)/997+t*0.381)%1))); for(let y=142-((h>>>11)%14);y>96;y--) if(inPoly(x,y,R.walk)&&inPoly(x-10,y-3,R.walk)&&inPoly(x+10,y-3,R.walk)){ p=[x,y-2]; break; } } }
  return GELB_POS[id]=p; }
 function gelbDa(id){ id=id||(ST&&ST.room); if(!ST||!id||ST.flags.k6) return null; const L=liestL(); if(!L) return null; const F=ST.flags; if(F.gelb&&F.gelb[id]) return null;
- const h=liestHash(id); if((h>>>3)%12>=Math.ceil(L*1.2)) return null; const p=gelbPos(id); if(!p) return null; return {p,o:GELB_K[(h>>>7)%GELB_K.length]}; }
+ const h=liestHash(id); if((h>>>3)%12>=Math.ceil(L*1.2)) return null; const p=gelbFrei(id); if(!p) return null; return {p,o:GELB_K[(h>>>7)%GELB_K.length]}; }
+/* Max 1.1.2027: Das Gelbe lag direkt vor einer Figur. Es hält jetzt Abstand zu allen Figuren im Raum (einmal je Raumbesuch festgelegt). */
+const GELB_FREI={};
+function gelbFrei(id){ const p0=gelbPos(id); if(!p0||!ST||ST.room!==id||typeof actors==="undefined") return p0; const G=GELB_FREI; if(G.id===id&&G.n===ST.flags._besuchN) return G.p;
+ const R=ROOMS[id], w=R.w||W, nahe=(x,y)=>Object.keys(actors).some(k=>k!=="me"&&actors[k]&&Math.abs(actors[k].x-x)<72&&Math.abs(actors[k].y-y)<30); let p=p0;
+ if(nahe(p0[0],p0[1])){ let best=null; for(let x=24;x<w-24;x+=12) for(let y=140;y>104;y-=5){ if(!(inPoly(x,y,R.walk)&&inPoly(x-10,y-3,R.walk)&&inPoly(x+10,y-3,R.walk))||nahe(x,y)) continue; const d=Math.abs(x-p0[0])+Math.abs(y-p0[1]); if(!best||d<best[2]) best=[x,y-2,d]; } if(best) p=[best[0],best[1]]; }
+ G.id=id; G.n=ST.flags._besuchN; G.p=p; const h=R.hot.find(h=>h.id==="gelbding"); if(h){ h.r=[p[0]-11,p[1]-11,p[0]+11,p[1]+2]; h.walk=[p[0]+14,Math.min(142,p[1]+3)]; } return p; }
+{ const g0=gotoRoom; gotoRoom=async function(){ if(ST&&ST.flags) ST.flags._besuchN=(ST.flags._besuchN||0)+1; GELB_FREI.id=null; return g0.apply(this,arguments); }; }
 async function gelbSchau(){ const d=gelbDa(); if(!d) return; const F=ST.flags; await walkTo(d.p[0]+14,Math.min(142,d.p[1]+3)); setFace("me","left"); await say(ME(),d.o.t);
  F.gelb=F.gelb||{}; F.gelb[ST.room]=1; F.gelbN=(F.gelbN||0)+1; grusel(); await narr(GELB_WEG[(F.gelbN-1)%GELB_WEG.length]);
  if(F.gelbN===1){ note("Seit ich im Stück gelesen habe, liegt manchmal etwas Gelbes da, wo es nicht hingehört. Wenn ich hinsehe, ist es fort."); await say(ME(),"Seit ich diese Seiten gelesen habe, sehe ich Gelb. Je mehr ich lese, desto öfter, fürchte ich."); }
