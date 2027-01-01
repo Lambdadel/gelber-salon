@@ -205,3 +205,8 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 - Alles optional, keine Kosten außer je 1 Stabilität an den Schreckstellen. Hinweise eiffel, notredame, katakomben, louvre. Vier Testfelder "Paris: ...".
 - Mit der Maus gespielt: alle vier Orte bis zum Ertrag, Stadtplan, Rückgabe der Laterne, Galerie mit Odiles Rat. Nicht gespielt: Speichern und Laden in den neuen Räumen, Ton (Melodie am Funkgerät).
 - Rätselbilder dürfen nicht nach fadeOut geöffnet werden (Bild bleibt schwarz).
+
+[1.1., 04:30] Figuren ploppen nicht mehr auf (Max 03:57). Prüfprogramm: Figurenliste bei sichtbarem Bild vergleichen, alle Räume in Kapitel 2/4/5 und elf Kapitelanfänge.
+- Behoben: Rivière verschwand 0,4 s nach Betreten der Halle (halle.enter löschte sie), Salon in Kapitel 10 (Vautrin, Duclos, Adler standen kurz da), k5Start, Diener im Theatergang, kvEnde, Wintergarten, Unterbühne (Colette), Deck (Finch, Collins), Kulissenlager (Théo).
+- Neuer Haken window.VORAB: Funktion, die gotoRoom direkt nach prep ausführt. Für Szenen, die nach dem Raumwechsel Figuren brauchen. Figuren nie in enter oder nach await gotoRoom erzeugen.
+- gotoRoom blendet jetzt erst ab (260 ms), wenn das Bild sichtbar ist. Kein harter Schnitt mehr.
