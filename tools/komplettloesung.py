@@ -94,7 +94,7 @@ steps(['„Es geht um Henry Ashcombe“: Selbstmord, eindeutig – nur das Lache
  '„Können Sie uns in Paris helfen?“ – mit Polizeifoto und Brief (oder dem Tinten-Fund aus der Leichenhalle) leichter: <b>Empfehlung an Inspecteur Lavergne</b>.'])
 h3('St Pancras Mortuary – Dr. Ainsworth (Rätsel: die Lupe)')
 steps(['Ainsworth nach der Todesursache fragen.','Den Toten ansehen: Unter den Nägeln ist etwas Gelbes, mit bloßem Auge nicht erkennbar (Albers schafft es mit Medizin direkt).',
- 'Ainsworth um den <b>Bericht</b> bitten – er geht zu den Kühlfächern und sucht.','Jetzt die <b>Lupe vom Instrumentenwagen</b> nehmen und auf Henry benutzen: das Gelbe Zeichen in der Handfläche. Die Lupe wird zurückgelegt.'])
+ 'Ainsworth um den <b>Bericht</b> bitten – er geht zu den Kühlfächern und sucht.','Jetzt die <b>Lupe vom Instrumentenwagen</b> nehmen und auf Henry benutzen: das Gelbe Zeichen in der Handfläche. Die Lupe wird zurückgelegt. Hale braucht sie nicht: Seine eigene Leselupe genügt.'])
 h3('Oxford – Magdalen College (zwei Abschnitte)')
 steps(['Mit <b>Mr. Pike</b> über den Professor reden (Überreden): Pembroke schläft nicht und summt.','Danach Pike fragen, was im Kamin verbrannt wurde.',
  'Den <b>Kamin</b> untersuchen (nach Pikes Hinweis leichter): <b>halb verbrannte Seiten</b> – Pembroke hat die Übersetzung selbst gelesen.','Briefbündel lesen (17 Jahre Briefe mit Février).',
@@ -476,8 +476,13 @@ h2('Die drei Hinweisketten')
 bullets(['<b>Hélène Vautrin</b> (alle fünf): ihr Tagebuch, ihr Brief, die Platte ohne Etikett im Arbeitszimmer, der Ehering im Teich, der Totenschein im Wandtresor.',
  '<b>Claire Aumont</b>, die Darstellerin der Cassilda (alle drei): in der Garderobe die Kostüme ansehen, im Arbeitszimmer das Bücherregal benutzen (Rechnungen), auf der Probebühne die zwei Stühle ansehen.',
  '<b>Der neunte Schauspieler</b> (vier von sechs): die Rechnungen im Arbeitszimmer (Buchführung), Anatole Bruns Zählung, Adlers oder Oberles Film, der fehlende Schatten, das Regiebuch auf der Probebühne, die neunte Rolle im Programmheft oder auf dem Theaterzettel.'])
-h2('Alle 20 Erkenntnisse')
-bullets(['<b>Paris:</b> Madame Boissard mit nur 10 Francs überzeugen · Anselme in Charenton mit Musik beruhigen · Brun in der Rotonde im Wortgefecht besiegen · mit Brun einen Cadavre exquis schreiben.',
+h2('Alle 53 Erkenntnisse')
+bullets(['<b>Überfahrt und Kervys:</b> Finch beruhigen · die hundertste Maske über Bord werfen · den Sender im Funkraum auf Welle 1925 finden · die fünfte Kiste im Heck öffnen · das Leuchtfeuer anzünden · Nanig die Wahrheit über Hélène sagen · Goulven nach dem Lied fragen oder ihn vorsichtig zurückholen · die Glocke in die Kapelle bringen · an Hélènes leerem Grab ein Licht anzünden.',
+ '<b>London, freie Orte:</b> Gipsabgüsse in Soho · Spiegelbild in der Themse · Lichtpult im Sphinx Theatre · Lagerbuch in Wapping · Testament in Somerset House · Albert Quill in Bethlem.',
+ '<b>Saint-Malo:</b> die drei Peilungen · die Kartei bis 1895.',
+ '<b>Paris, freie Orte:</b> Eiffelturm · Notre-Dame · Katakomben · Louvre · Opéra · Père Lachaise · Platzbuch aus der Gepäckaufbewahrung · Dorf Saint-Cloud · das gelbe Kleid aus dem Teich · dem Teich das Kinderbild zeigen.',
+ '<b>Zwischenspiele:</b> Hélènes Abend · Vautrins Rückblick · Vautrin auf das leere Boot ansprechen · die Erinnerung der eigenen Figur · den falschen Gast zur Rede stellen · im Schlussakt den eigenen Gegenstand einsetzen.',
+ '<b>Paris:</b> Madame Boissard mit nur 10 Francs überzeugen · Anselme in Charenton mit Musik beruhigen · Brun in der Rotonde im Wortgefecht besiegen · mit Brun einen Cadavre exquis schreiben.',
  '<b>Kellerschlüssel</b> (je Durchgang meist nur eine davon): den Koch mit der Salonglocke weglocken · den Koch mit Champagner bestechen · den Schlüssel als Personal verkleidet bekommen.',
  '<b>Verstecke:</b> Hélènes Frisiertisch · unter dem Galerie-Parkett · hinter der Kaminrosette im Salon · in der Kaminuhr der Bibliothek · der Ring im Teich.',
  '<b>Hélène und Vautrin:</b> den verhängten Spiegel aufdecken · Hélènes Stimme auf der Platte hören · Vautrin mit dem Stück antworten (setzt die Seiten aus Oxford voraus).',

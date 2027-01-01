@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022673"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022674"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 /* Sprachaufnahmen der Figuren ruhen, bis alles vertont ist (1.1.2027). true schaltet Stimmen und Optionszeile wieder ein; Dateien bleiben in audio/. */
 const STIMMEN=false;
@@ -1545,7 +1545,7 @@ async function gotoRoom(r,pos,face){
  busy=true; await sleep(400); try{ if(R.enter) await R.enter(); k6Filter(); } finally{ busy=false; }
 }
 function save(){ if(ST) localStorage.setItem("gs-adv-save",JSON.stringify({ST,pos:actors.me?[actors.me.x,actors.me.y]:null})); }
-async function load(){ const d=JSON.parse(localStorage.getItem("gs-adv-save")||"null"); if(!d) return false; ST=d.ST; ST.flags.intro=1; { const F=ST.flags; if(F.schluss&&typeof F.schluss==="object"){ F.schlz=Object.assign(F.schlz||{},F.schluss); delete F.schluss; } } await gotoRoom(ST.room,d.pos||[160,140]); return true; }
+async function load(){ const d=JSON.parse(localStorage.getItem("gs-adv-save")||"null"); if(!d) return false; ST=d.ST; ST.flags.intro=1; { const F=ST.flags; if(F.schluss&&typeof F.schluss==="object"){ F.schlz=Object.assign(F.schlz||{},F.schluss); delete F.schluss; } } window.NAV_FINAL=d.pos?1:0; await gotoRoom(ST.room,d.pos||[160,140]); return true; }
 
 /* ---------------- Eingabe ---------------- */
 function toLogic(e){ const r=cv.getBoundingClientRect(); return [ (e.clientX-r.left)/r.width*W, (e.clientY-r.top)/r.height*H ]; }
@@ -3594,7 +3594,7 @@ ROOMS.leichenhalle={bg:"leichenhalle",music:"keller",musvol:0.6,name:"St Pancras
 ROOMS.leichenhalle.under=function(now){ const a=0.06+0.04*Math.sin(now/90)+0.02*Math.sin(now/37); g.fillStyle=`rgba(255,240,180,${a})`; g.beginPath(); if(ROOMS.leichenhalle.bg==="leichenhalle2") g.arc(238,22,30,0,7); else g.arc(130,30,26,0,7); g.fill(); };
 ACT.leichenhalle={ "use:tuer":()=>londonPlan(),
  "look:leiche":()=>leicheSehen(), "use:leiche":()=>leicheSehen(), "use:leiche:lupe":()=>leicheLupe(),
- "look:wagen":()=>say(ME(),ST.inv.includes("lupe")?"Skalpelle, Pinzetten, eine leere Stelle, wo die Lupe lag.":"Skalpelle, Pinzetten, eine Messinglupe. Ainsworth behält den Wagen im Auge."),
+ "look:wagen":()=>say(ME(),ST.char!=="hale"&&ST.inv.includes("lupe")?"Skalpelle, Pinzetten, eine leere Stelle, wo die Lupe lag.":"Skalpelle, Pinzetten, eine Messinglupe. Ainsworth behält den Wagen im Auge."),
  "take:wagen":()=>lupeNehmen(),
  "look:faecher":()=>say(ME(),"Kühlfächer mit Messingschildern. Eines ist mit Kreide beschriftet: „Ashcombe – Mi. Highgate“."),
  "open:faecher":async()=>{ if(ST.flags.ainsWeg) return say(ME(),"Ainsworth sucht noch. Ich lasse ihn."); return say("ainsworth","„Bitte nicht. Die anderen Herrschaften sind nicht für Besucher.“"); },
@@ -3611,8 +3611,8 @@ async function leicheTinte(){ const F=ST.flags; if(F.ainsTinte) return say(ME(),
  F.ainsTinte=1; await narr("Unter den Fingernägeln der linken Hand: gelbe Tinte. Er hat sich etwas in die Handfläche geschrieben und es wieder weggerieben. Durch das Glas ist es noch zu erkennen.");
  await narr("Das Gelbe Zeichen. Auf seiner eigenen Haut.");
  if(!await skillOnce("tinteSta","Stabilität",ST.sta)) await sanity(roll(1,3)); note("Leichenhalle: Henry hat sich das Gelbe Zeichen in die Handfläche geschrieben – mit gelber Tinte.");
- if(ST.inv.includes("lupe")&&!F.lupeZurueck){ F.lupeZurueck=1; removeItem("lupe"); await say(ME(),"Ich lege die Lupe zurück auf den Wagen, bevor Ainsworth es merkt."); } }
-async function lupeNehmen(){ const F=ST.flags; if(ST.inv.includes("lupe")) return say(ME(),"Die habe ich schon.");
+ if(ST.char!=="hale"&&ST.inv.includes("lupe")&&!F.lupeZurueck){ F.lupeZurueck=1; removeItem("lupe"); await say(ME(),"Ich lege die Lupe zurück auf den Wagen, bevor Ainsworth es merkt."); } }
+async function lupeNehmen(){ const F=ST.flags; if(ST.char==="hale") return say(ME(),"Seine Lupe lasse ich liegen. Meine eigene ist besser."); if(ST.inv.includes("lupe")) return say(ME(),"Die habe ich schon.");
  if(F.lupeZurueck) return say(ME(),"Ich brauche sie nicht mehr.");
  if(!F.ainsWeg) return say("ainsworth","„Die Instrumente bitte nicht, Sir. Das sind keine Andenken.“");
  addItem("lupe"); await say(ME(),"Solange er in den Fächern kramt, nehme ich die Lupe vom Wagen."); }
@@ -5500,7 +5500,7 @@ Object.assign(ACT.all,{
  "use:flachmann":async()=>{ ST.flags.flachN=(ST.flags.flachN||0)+1; if(staHeal(2)) await say(ME(),"Ein Schluck Cognac. Er brennt, und für einen Moment ist die Welt wieder fest."); if(ST.flags.flachN>=3){ removeItem("flachmann"); await say(ME(),"Leer."); } },
  "use:riechsalz":async()=>{ if(staHeal(4)){ removeItem("riechsalz"); await say(ME(),"Ammoniak. Meine Augen tränen – und der Nebel in meinem Kopf reißt auf."); } else await say(ME(),"Ich brauche es jetzt nicht."); }});
 addDetail("garage",[],{"take:werkzeug":async()=>{ if(ST.flags.flachGen) return say(ME(),"Den Rest lasse ich hängen."); ST.flags.flachGen=1; addItem("flachmann"); await say(ME(),"Hinter den Zangen, versteckt: ein silberner Flachmann. Der Chauffeur hat seine Geheimnisse."); },"open:werkzeug":()=>ACT.garage["take:werkzeug"]()});
-addDetail("og_bad",[],{"open:spiegel":async()=>{ if(ST.flags.riechGen) return say(ME(),"Rasierzeug, Pomade, nichts mehr für mich."); ST.flags.riechGen=1; addItem("riechsalz"); await say(ME(),"Hinter dem Spiegel ein Schränkchen. Rasierzeug – und ein Fläschchen Riechsalz."); },"use:spiegel":()=>ACT.og_bad["open:spiegel"]()});
+addDetail("og_bad",[],{"open:spiegel":async()=>{ if(ST.flags.riechGen) return say(ME(),"Rasierzeug, Pomade, nichts mehr für mich."); if(ST.char==="marchand") return say(ME(),"Rasierzeug, Pomade und ein Fläschchen Riechsalz. Meines riecht besser."); ST.flags.riechGen=1; addItem("riechsalz"); await say(ME(),"Hinter dem Spiegel ein Schränkchen. Rasierzeug – und ein Fläschchen Riechsalz."); },"use:spiegel":()=>ACT.og_bad["open:spiegel"]()});
 { const tb=ACT.rotonde["talk:bar"]; ACT.rotonde["talk:bar"]=async()=>{ await tb(); if(!ST.flags.rotCafe&&(ST.money==null||await bezahle(2,"Café"))){ ST.flags.rotCafe=1; staHeal(2); await say(ME(),"Der Kaffee ist heiß und bitter. Für einen Moment fühle ich mich wie ein Mensch."); } }; }
 for(const k of ["give:colette:mitgliedsbuch","give:colette:bauakte"]){ const f=ACT.all[k]; if(f) ACT.all[k]=async()=>{ const had=ST.flags.colLucien; await f(); if(!had&&ST.flags.colLucien&&staHeal(2)) await narr("Wenigstens einer Familie habe ich heute die Wahrheit gebracht. Das gibt mir Halt."); }; }
 
@@ -5967,7 +5967,7 @@ const HINTS=[
  {id:"pemb",t:"Der Auftrag",a:()=>inR("club")&&!fl("pPlan"),h:["Pembroke hat dich nicht ohne Grund in den Club bestellt.","Frag Pembroke, was er eigentlich von dir möchte.","Sprich mit Pembroke und wähle „Was soll ich für Sie tun?“."]},
  {id:"brief",t:"Henrys Wohnung",a:()=>inR(RG.london)&&fl("pPlan")&&!hasI("brief"),h:["Henry hatte Kontakte nach Paris. Wo bewahrt ein Gelehrter seine Post auf?","Geh über den Stadtplan zum Gordon Square 14 und sieh dir den Schreibtisch an.","Nimm in Henrys Wohnung den Brief aus Paris vom Schreibtisch."]},
  {id:"loesch",t:"Das Löschpapier",a:()=>inR("ashcombe")&&!fl("loeschGelesen"),h:["Auf dem Schreibtisch liegt mehr als Post. Manche Schrift liest man nur verkehrt herum.","Das Löschpapier hat die letzte Notiz spiegelverkehrt aufgesogen.","Nimm das Löschpapier und benutze es auf dem Fenster: gegen das Licht gehalten wird die Spiegelschrift lesbar."]},
- {id:"lupe",t:"Der Tote",a:()=>inR("leichenhalle")&&!fl("ainsTinte"),h:["Henry hat etwas an den Händen, das man mit bloßem Auge nicht sieht.","Du brauchst ein Vergrößerungsglas – und Dr. Ainsworth darf es nicht merken.","Bitte Ainsworth um den Bericht. Während er sucht, nimm die Lupe vom Instrumentenwagen und benutze sie auf Henry."]},
+ {id:"lupe",t:"Der Tote",a:()=>inR("leichenhalle")&&!fl("ainsTinte"),h:["Henry hat etwas an den Händen, das man mit bloßem Auge nicht sieht.","Du brauchst ein Vergrößerungsglas – und Dr. Ainsworth darf es nicht merken.","Bitte Ainsworth um den Bericht. Während er sucht, nimm die Lupe vom Instrumentenwagen und benutze sie auf Henry. Hale kann seine eigene Leselupe benutzen."]},
  {id:"oxf",t:"Pembrokes Geheimnis",a:()=>inR("oxford")&&!fl("pembLade")&&!hasI("seiten"),h:["Pembroke hat hier etwas verbrannt – oder weggeschlossen.","Frag Mr. Pike nach dem Kamin. Oder: Das Zahlenschloss am Schreibtisch heißt „Seit wir schreiben“ – die Briefe verraten, wie lange.","Kamin untersuchen (nach Pikes Hinweis) → Seiten. Oder Schreibtisch-Code: 17 Jahre Briefe, 1925 − 17 = 1908."]},
  {id:"arch",t:"Das Archiv",a:()=>inR("verlag")&&!fl("adlerBrief"),h:["Mr. Price erinnert sich nicht an das Datum – aber an ein Ereignis.","Der Brief kam, „als der Drucker streikte“. Die Zettel an der Wand verraten, wann das war.","Streik zwei Monate vor der Sommerpause, Sommerpause im August → Schublade „Juni“ im Archivschrank."]},
  {id:"kat",t:"Der Zettelkatalog",a:()=>inR("museum")&&!fl("katGeholt"),h:["Im Katalog steht das Stück nicht unter seinem eigenen Namen.","Sieh unter O–R nach „Roi en Jaune“ – dort steht ein Verweis.","Katalog → O–R → Verweis „Œuvre, Théâtre de l’“ → Signatur 11795.k.31 → Leihschein an den Lesepulten abgeben."]},
@@ -6357,7 +6357,7 @@ function slotInfo(d){ const S=d.ST||{}, c=CHARS[S.char], r=ROOMS[S.room]; const 
 function slotSave(i){ if(!ST) return; const d={ST,pos:actors.me?[Math.round(actors.me.x),Math.round(actors.me.y)]:null,when:new Date().toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})};
   localStorage.setItem(slotKey(i),JSON.stringify(d)); toastTxt=TEST?"Im Testfeld wird nicht gespeichert":"Gespeichert auf Platz "+(i+1); toastUntil=performance.now()+1800; mode=SLOT_RET; }
 async function slotLoad(i){ const d=slotGet(i); if(!d||!d.ST) return; TEST=false; HINT_OPEN=false; MENU=false; ST=JSON.parse(JSON.stringify(d.ST)); ST.flags=ST.flags||{}; ST.flags.intro=1; busy=false; dlg=null;
-  await gotoRoom(ST.room,d.pos||[160,140]); toastTxt="Platz "+(i+1)+" geladen"; toastUntil=performance.now()+1800; }
+  window.NAV_FINAL=d.pos?1:0; /* gespeicherte Stelle, nicht die Tür */ await gotoRoom(ST.room,d.pos||[160,140]); toastTxt="Platz "+(i+1)+" geladen"; toastUntil=performance.now()+1800; }
 function drawSlots(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); slotBoxes=[];
  txt(SLOT_MODE==="save"?"Spielstand speichern":"Spielstand laden",160,8,"#e8c44a","center",11,true);
  txt(SLOT_MODE==="save"?"Wähle einen Platz. Ein belegter Platz wird erst nach Bestätigung überschrieben.":"Wähle einen Spielstand.",160,24,"#887","center",6,false);
@@ -9521,7 +9521,7 @@ ROOMS.h22arbeit={bg:"arbeit22",wb:"arbeit22_w",music:"winter",musvol:0.1,name:"A
   {id:"tisch",n:"Schreibtisch",r:[146,72,248,116],walk:[196,124],face:"back"},
   {id:"tuer",n:"Zur Bibliothek",r:[268,10,318,104],walk:[290,114],face:"right"}],
  prep(){ h22Prep(); }, under(now){ h22Wahn(now); }, props(){ return []; }};
-async function h22Lade(){ const S=H22(); await walkTo(160,124); setFace("me","back");
+async function h22AzLade(){ const S=H22(); await walkTo(160,124); setFace("me","back");
  if(S.ladeAuf) return say(ME(),"Leer bis auf seine Siegellackstangen.");
  if(!ST.inv.includes("h22ladeschl")){ S.ladeZu=1; sfx("nein"); await say(ME(),"Abgeschlossen. Nicht vor mir, aus Gewohnheit. Sein Vater hat es schon so gehalten."); return say(ME(),"Das Schlüsselchen hängt an seiner Uhrkette. Und die Uhr trägt er seit Sonntag nicht mehr. Die Weste hängt oben."); }
  S.ladeAuf=1; removeItem("h22ladeschl"); sfx("schloss"); await say(ME(),"Das Schlüsselchen dreht sich leicht.");
@@ -9542,7 +9542,7 @@ ACT.h22arbeit={
  "look:lampe":()=>say(ME(),"Die grüne Lampe brennt. Er lässt sie an, wenn er nur kurz hinübergeht. Er ist seit zwei Stunden nur kurz hinübergegangen."),
  "look:tisch":()=>say(ME(),"Briefe, Löschpapier, das Tintenfass. Die rechten Laden sind offen. Die linke oben ist die, die er abschließt."),
  "look:lade":()=>say(ME(),H22().ladeAuf?"Die Lade steht offen.":"Die linke obere Lade. Die einzige im Haus mit einem Schloss, das benutzt wird."),
- "open:lade":()=>h22Lade(),"use:lade":()=>h22Lade(),"use:h22ladeschl:lade":()=>h22Lade(),"use:lade:h22ladeschl":()=>h22Lade(),"use:h22ladeschl:tisch":()=>h22Lade(),"use:tisch:h22ladeschl":()=>h22Lade(),"open:tisch":()=>h22Lade(),
+ "open:lade":()=>h22AzLade(),"use:lade":()=>h22AzLade(),"use:h22ladeschl:lade":()=>h22AzLade(),"use:lade:h22ladeschl":()=>h22AzLade(),"use:h22ladeschl:tisch":()=>h22AzLade(),"use:tisch:h22ladeschl":()=>h22AzLade(),"open:tisch":()=>h22AzLade(),
  "use:lade:h22nadel":async()=>{ await walkTo(160,124); await say(ME(),"Ich versuche es mit einer Nadel. Das Schloss ist besser als das an meinem Frisiertisch. Sein Vater hat an Schlössern nie gespart."); },"use:h22nadel:lade":()=>ACT.h22arbeit["use:lade:h22nadel"](),
  "look:tuer":()=>say(ME(),"Zurück in die Bibliothek."),
  "use:tuer":async()=>{ await walkTo(290,114); await h22Raus(); await gotoRoom("h22bib",[14,124],"right"); await h22BibIntro(); },"open:tuer":()=>ACT.h22arbeit["use:tuer"]()};
@@ -9780,7 +9780,7 @@ async function eifFunk(){ const F=ST.flags, a=actors.lenoir; if(F.eifPeil) retur
  if(!F.eifStoer) return say(ME(),"Die Funkbude des Heeres. Ohne den Funker habe ich darin nichts verloren.");
  let w=F.eifWelle||1750, gehoert=0, buch=0;
  const ok=await new Promise(res=>{ openPuz({warte:res,msg:"Lenoirs Empfänger. Das Protokoll liegt links.",
-  draw(now){ puzFrame(); pimg("puz_funk",0,0,320,180); txt("Welle "+w+" m",161,4,"#f0d890","center",8,true); puzFoot(); },
+  draw(now){ puzFrame(); pimg("puz_eiffunk",0,0,320,180); txt("Welle "+w+" m",161,4,"#f0d890","center",8,true); puzFoot(); },
   click(x,y){ if(y>=182&&x>=270){ closePuz(false); res(false); return; }
    if(x<112&&y>128){ buch=1; sfx("klick"); PUZ.msg="Protokoll: vor drei Nächten Welle 1850. Vorgestern 1875. Gestern 1900. Heute noch kein Eintrag."; return; }
    if(Math.hypot(x-100,y-97)<16){ w=Math.max(1700,w-25); sfx("tick"); PUZ.msg="Linker Knopf: die Welle wird kürzer. Jetzt "+w+" Meter."; return; }
@@ -10279,10 +10279,14 @@ const SIG={
   xt:"(Den Raum skizzieren)",x:async()=>{ showHot=true; setTimeout(()=>{ showHot=false; },6000); await say(ME(),"Ein paar Striche. Beim Zeichnen sehe ich, was ich sonst übergehe."); }}};
 let SIGPICK=0;
 { const ch0=choose; choose=function(opts){ if(SIGPICK){ const o=opts.find(o=>/^\(Nur /.test(o.t)); if(o){ SIGPICK=0; return Promise.resolve(o.k); } } return ch0.apply(this,arguments); };
+  const gefunden={lupe:{n:"Lupe",look:"Dr. Ainsworths Lupe, Messing, schwer. Ich habe sie ausgeliehen. Ohne zu fragen.",use:()=>say(ME(),"Durch das Glas sehe ich vor allem meine eigenen Fingerabdrücke. Ich sollte sie auf das richten, was Ainsworth mir nicht zeigen will.")},
+   riechsalz:{n:"Riechsalz",look:"Ein Fläschchen Riechsalz. Ammoniak, scharf genug, um Tote zu wecken – fast.",use:ACT.all["use:riechsalz"]}}; /* gefundene Stücke gehören nicht zur eigenen Ausrüstung */
+  const fremd=it=>gefunden[it]&&ST&&ST.char&&SIG[ST.char]&&SIG[ST.char].it!==it;
+  for(const it in gefunden){ const E={n:ITEMS[it].n,look:ITEMS[it].look}; ["n","look"].forEach(f=>Object.defineProperty(ITEMS[it],f,{enumerable:true,configurable:true,get:()=>fremd(it)?gefunden[it][f]:E[f]})); }
   const sigAn=async()=>{ const S=SIG[ST.char]; if(!S) return; SIGPICK=1; try{ await S.fn(); } finally{ SIGPICK=0; } };
   Object.entries(SIG).forEach(([c,S])=>{ CHARS[c].start.push(S.it); img("it_"+S.it);
    ACT[S.room]=ACT[S.room]||{}; ["use","give","open","push","pull"].forEach(v=>{ ACT[S.room][v+":"+S.hot+":"+S.it]=async()=>{ if(ST.char!==c||!S.frei()) return say(ME(),"Das ist hier schon getan."); await sigAn(); }; });
-   ACT.all["use:"+S.it]=ACT.all["open:"+S.it]=async()=>{ ST._ticked=1; for(;;){ const o=[]; if(ST.char===c&&ST.room===S.room&&S.frei()) o.push({t:"(Hier anwenden: "+S.hier+")",k:"hier",silent:1,keep:1}); o.push({t:"(Wofür taugt das?)",k:"wozu",silent:1,keep:1},{t:S.xt,k:"x",silent:1,keep:1},{t:"(Wegstecken)",k:"weg",silent:1,keep:1});
+   ACT.all["use:"+S.it]=ACT.all["open:"+S.it]=async()=>{ if(fremd(S.it)) return gefunden[S.it].use(); ST._ticked=1; for(;;){ const o=[]; if(ST.char===c&&ST.room===S.room&&S.frei()) o.push({t:"(Hier anwenden: "+S.hier+")",k:"hier",silent:1,keep:1}); o.push({t:"(Wofür taugt das?)",k:"wozu",silent:1,keep:1},{t:S.xt,k:"x",silent:1,keep:1},{t:"(Wegstecken)",k:"weg",silent:1,keep:1});
      const k=await choose(o); if(k==="hier"){ const h=ROOMS[S.room].hot.find(h=>h.id===S.hot); if(h&&h.walk) await walkTo(h.walk[0],h.walk[1]); await sigAn(); return; } if(k==="wozu"){ await say(ME(),S.wozu); continue; } if(k==="x"){ await S.x(); continue; } return; } }; });
   // laufende Spielstände: den eigenen Gegenstand einmal nachreichen
   const gr=gotoRoom; gotoRoom=async function(r){ const res=await gr.apply(this,arguments); try{ const S=ST&&SIG[ST.char]; if(S&&!ST.flags.sigDa&&!/^(helene22|h22|rb_|traum|ca_)/.test(ST.room||"")){ ST.flags.sigDa=1; if(!ST.inv.includes(S.it)) ST.inv.push(S.it); } }catch(_){ } return res; };
@@ -12203,7 +12207,7 @@ ACT.kv_friedhof={
 /* Yann schickt zum Strand; Karte */
 { const y0=kvYann; kvYann=async function(){ const F=ST.flags; if(!F.kvStrandAuf){ F.kvStrandAuf=1; ST._ticked=1; await say("yann","„Wenn Sie etwas vom Schiff vermissen: Unten am Strand liest die alte Soazig auf, was angetrieben wird. Die Stufen hinter dem letzten Haus.“"); toastTxt="Neuer Ort in Kervys: Strand"; toastUntil=performance.now()+3200; } return y0.apply(this,arguments); };
   const A=ACT.kv_hafen, m0=A["look:mole"]; A["look:mole"]=async()=>{ await m0(); const F=ST.flags; if(!F.kvStrandAuf){ F.kvStrandAuf=1; await say(ME(),"Links davon, unter den Häusern, treibt es Holz an den Strand. Dort geht jemand mit einer Laterne."); toastTxt="Neuer Ort in Kervys: Strand"; toastUntil=performance.now()+3200; } }; }
-KV_ORTE.push({id:"kv_friedhof",n:"Friedhof",r:[82,26,118,46],p:[52,104],f:"right",wenn:F=>F.kvKap},{id:"kv_strand",n:"Strand",r:[122,148,166,170],p:[70,100],f:"right",wenn:F=>F.kvStrandAuf});
+KV_ORTE.push({id:"kv_friedhof",n:"Friedhof",r:[82,26,118,46],p:[52,104],f:"right",wenn:F=>F.kvKap},{id:"kv_strand",n:"Strand",r:[168,126,212,156],p:[70,100],f:"right",wenn:F=>F.kvStrandAuf});
 /* Vor dem Anzünden nachfragen, wenn im Dorf noch etwas offen ist */
 { const k0=kvKurbel; kvKurbel=async function(){ const F=ST.flags; if(F.kvOel&&F.kvPrisma&&F.kvKennung){ const offen=[]; if(ST.inv.includes("kvglocke")||(F.kvBootKlopf&&!F.kvGlockeDa)) offen.push("die Glocke vom Strand"); if(ST.inv.includes("kvkerze")||(F.kvLatTipp&&!F.kvGrab)) offen.push("die dunkle Laterne auf dem Friedhof");
    if(offen.length){ await say(ME(),"Wenn das Feuer brennt, ist diese Nacht in Kervys vorbei. Offen ist noch: "+offen.join(" und ")+"."); const k=await choose([{t:"Erst das zu Ende bringen.",k:"n"},{t:"Das Feuer geht vor. Jetzt anzünden.",k:"j"}]); if(k==="n") return; } } return k0.apply(this,arguments); }; }
