@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022200"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022230"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -1428,8 +1428,12 @@ function addItem(k){ if(!ST.inv.includes(k)) ST.inv.push(k); flashInv=performanc
 function removeItem(k){ ST.inv=ST.inv.filter(x=>x!==k); }
 let flashInv=0, BW_EINSATZ=false;
 async function skill(name,val){ let r=1+Math.floor(Math.random()*100), z="";
- if(BW_EINSATZ){ BW_EINSATZ=false; const r2=(Math.floor(Math.random()*10)*10+r%10)||100; z=" (aus "+r+" und "+r2+")"; r=Math.min(r,r2); }
- const ok=r<=val; toastTxt=(ok?"✓ ":"✗ ")+name+" "+val+" % – gewürfelt: "+r+z; toastUntil=performance.now()+2600; await sleep(900); return ok; }
+ if(BW_EINSATZ){ BW_EINSATZ=false; const r2=(Math.floor(Math.random()*10)*10+r%10)||100; WURF_R2=r2; WURF_R1=r; z=" (aus "+r+" und "+r2+")"; r=Math.min(r,r2); }
+ const ok=r<=val; toastTxt=(ok?"✓ ":"✗ ")+name+" "+val+" % – gewürfelt: "+r+z;
+ if(typeof wurfZeig==="function"&&OPT.wurf!==0&&!window._skip){ toastUntil=0; await wurfZeig(name,val,r,z?WURF_R2:0,ok); toastUntil=performance.now()+1200*(OPT.txt||1); return ok; }
+ if(OPT.klick&&typeof wurfKlick==="function"&&!window._skip){ toastUntil=performance.now()+1e9; await wurfKlick(); toastUntil=0; return ok; }
+ toastUntil=performance.now()+2600*(OPT.txt||1); await sleep(900*(OPT.txt||1)); return ok; }
+let WURF_R2=0, WURF_R1=0;
 let toastTxt="", toastUntil=0;
 let MENU=false, MENUHINT=0;
 function menuItems(){ const it=[]; if(karteDa()) it.push(["◈  Villa-Karte","K",()=>{ MENU=false; karteOeffnen(); }]);
@@ -3385,7 +3389,7 @@ function grusel(){ if(!MUS.ctx||!FXAN()) return; musInit(); const C=MUS.ctx, t=C
 
 /* ---------- Einstellungen ---------- */
 const OPT=Object.assign({txt:1},JSON.parse(localStorage.getItem("gs-adv-opt")||"{}")); OPT.hd=0; /* Grafikumschalter ruht (Max 31.12., 14:55): Schalter aus dem Menü genommen, Code und Bilder bleiben */ let HDK=1; const HDFIG={pembroke:1}; const HDBG={club3:"hd_club3",pl_club_sessel:"hd_pl_club_sessel",pl_club_sessel2:"hd_pl_club_sessel2",pl_club_tisch:"hd_pl_club_tisch",pl_club_lampe:"hd_pl_club_lampe"};
-function optSave(){ localStorage.setItem("gs-adv-opt",JSON.stringify({txt:OPT.txt,fx:OPT.fx,heads:OPT.heads,marks:OPT.marks,klick:OPT.klick?1:0,raumklang:OPT.raumklang===0?0:1,klar:OPT.klar?1:0,hd:OPT.hd?1:0})); }
+function optSave(){ localStorage.setItem("gs-adv-opt",JSON.stringify({txt:OPT.txt,fx:OPT.fx,heads:OPT.heads,marks:OPT.marks,klick:OPT.klick?1:0,wurf:OPT.wurf===0?0:1,raumklang:OPT.raumklang===0?0:1,klar:OPT.klar?1:0,hd:OPT.hd?1:0})); }
 // Geräusche laufen über einen eigenen Regler, unabhängig von der Musik
 function FXAN(){ return (OPT.fx??0.6)>0; }
 function fxBus(C){ if(!MUS.fx||MUS.fx.context!==C){ MUS.fx=C.createGain(); MUS.fx.gain.value=0.7*(OPT.fx??0.6); MUS.fx.connect(C.destination); } return MUS.fx; }
@@ -3398,12 +3402,13 @@ function optRows(){ return [
  ["Raumklang",OPT.raumklang===0?"aus":"an",()=>{ OPT.raumklang=OPT.raumklang===0?1:0; optSave(); }],
  ["Textgeschwindigkeit",OPT.klick?"nur per Klick":OPT.txt>1.2?"langsam":OPT.txt<0.8?"schnell":"normal",()=>{ if(OPT.klick){ OPT.klick=0; OPT.txt=1; } else if(OPT.txt>1.2) OPT.txt=0.65; else if(OPT.txt<0.8){ OPT.klick=1; OPT.txt=1; } else OPT.txt=1.5; optSave(); }],
  ["Schrift",OPT.klar?"klar":"pixelig",()=>{ OPT.klar=OPT.klar?0:1; optSave(); }],
+ ["Würfelproben",OPT.wurf===0?"würfelt das Spiel":"selbst würfeln",()=>{ OPT.wurf=OPT.wurf===0?1:0; optSave(); }],
  ["Sprechköpfe",OPT.heads===0?"aus":"an",()=>{ OPT.heads=OPT.heads===0?1:0; optSave(); }],
  ["Ausgänge markieren",OPT.marks===0?"aus":"an",()=>{ OPT.marks=OPT.marks===0?1:0; optSave(); }],
  ["Speichern","Speicherplätze (F5)",()=>{ save(); slotOpen("save","opt"); }]].filter(r=>OPT_RET!=="title"||!["Speichern"].includes(r[0])); }
 function drawOpt(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); txt("Optionen",160,8,"#e8c44a","center",11,true);
  optRows().forEach(([n,v],i)=>{ const y=27+i*13, hl=mouse.y>=y-3&&mouse.y<y+9.5&&mouse.x>40&&mouse.x<280; g.fillStyle=hl?"#2a2440":"#17141f"; g.fillRect(px(40),px(y-3),px(240),px(12.5)); txt(n,52,y,"#e8e0c8","left",8,false); txt(v,268,y,hl?"#ffe060":"#9ad0ff","right",8,false); });
- txt("Tasten: H/Tab halten = Hervorheben · N = Mappe · Leertaste = Text weiter · M = Musik",160,166,"#a89a80","center",6,false);
+ txt("Tasten: H/Tab halten = Hervorheben · N = Mappe · Leertaste = Text weiter · M = Musik",160,172,"#a89a80","center",6,false);
  txt("Zurück",160,184,mouse.y>=182?"#ffe060":"#9ad0ff","center",9,false); }
 function optClick(){ if(mouse.y>=180){ mode=OPT_RET||"play"; return; } optRows().forEach(([n,v,f],i)=>{ const y=27+i*13; if(mouse.y>=y-3&&mouse.y<y+9.5&&mouse.x>40&&mouse.x<280) f(mouse.x); }); }
 
@@ -3444,9 +3449,9 @@ function drawMappe(now){ g.fillStyle="#0e0b08"; g.fillRect(0,0,px(W),px(H));
  vis.forEach((l,i)=>{ if(l.n>=0&&(l.n===mappeSel||l.n===hn)){ g.fillStyle=l.n===mappeSel?"rgba(150,60,20,.28)":"rgba(90,60,20,.14)"; g.fillRect(px(13),px(25+i*9),px(294),px(9)); } txt(l.t,18,26+i*9,l.sch?"#7a1c10":"#2a1c10","left",7,false); });
  const hl=x=>mouse.y>=182&&Math.abs(mouse.x-x)<22;
  txt("Schlüsse: "+schlussAnzahl()+" / "+SCHLUSS.length,20,184,"#a89a80","left",8,false);
- if(pages>1){ txt("◀",120,184,mappeSeite>0?(hl(120)?"#ffe060":"#9ad0ff"):"#444","center",9,false); txt((mappeSeite+1)+" / "+pages,160,184,"#a89a80","center",8,false); txt("▶",200,184,mappeSeite<pages-1?(hl(200)?"#ffe060":"#9ad0ff"):"#444","center",9,false); }
+ if(pages>1){ txt("◀",120,184,mappeSeite>0?(hl(120)?"#ffe060":"#9ad0ff"):"#444","center",9,false); txt((mappeSeite+1)+" / "+pages,160,184,"#a89a80","center",8,false); txt("▶",200,184,mappeSeite<pages-1?(hl(200)?"#ffe060":"#9ad0ff"):"#444","center",9,false); txt("◀◀",88,184,mappeSeite>0?(hl(88)?"#ffe060":"#9ad0ff"):"#444","center",9,false); txt("▶▶",232,184,mappeSeite<pages-1?(hl(232)?"#ffe060":"#9ad0ff"):"#444","center",9,false); }
  txt("Schließen (N)",300,184,mouse.y>=182&&mouse.x>250?"#ffe060":"#9ad0ff","right",8,false); }
-function mappeClick(){ const P=17; if(mouse.y>=182&&Math.abs(mouse.x-120)<22){ mappeSeite=Math.max(0,mappeSeite-1); return; } if(mouse.y>=182&&Math.abs(mouse.x-200)<22){ mappeSeite++; return; }
+function mappeClick(){ const P=17; if(mouse.y>=182&&Math.abs(mouse.x-88)<13){ mappeSeite=0; return; } if(mouse.y>=182&&Math.abs(mouse.x-232)<13){ mappeSeite=9999; return; } if(mouse.y>=182&&Math.abs(mouse.x-120)<18){ mappeSeite=Math.max(0,mappeSeite-1); return; } if(mouse.y>=182&&Math.abs(mouse.x-200)<18){ mappeSeite++; return; }
  if(mouse.y>=182&&mouse.x>250){ mappeSel=-1; mode="play"; return; }
  if(mouse.y>=25&&mouse.y<25+P*9&&mouse.x>12&&mouse.x<308){ const l=mappeLines[mappeSeite*P+Math.floor((mouse.y-25)/9)]; if(l&&l.n>=0){ const now=performance.now();
    if(mappeSel<0){ mappeSel=l.n; sfx("tick"); return; } if(mappeSel===l.n){ mappeSel=-1; return; }
@@ -11526,6 +11531,32 @@ NEU.unshift(["Traum auf dem Schiff: der Kessel","Rauchsalon: die Polsterbank ben
 { const t0=tick; tick=async function(m){ const F=ST&&ST.flags; if(F&&F.k4&&!F.rede&&!F.k5&&!ST._redeGo&&ST.time!=null&&ST.time+m>=150){ const r=148-ST.time; if(r>0) await t0(r); else ST._ticked=1;
    if(!F.redeWart&&mode==="play"){ F.redeWart=1; await say(ME(),"Gleich halb elf. Die Gäste sehen immer öfter zur Salontür, aber niemand fängt an. Es ist, als wartete das Haus, bis ich mich setze: im Salon, aufs Sofa."); } return; } return t0(m); }; }
 NEU.unshift(["Villa: Die Rede wartet auf dich","Nach dem Diner durch viele Räume gehen: Die Uhr bleibt kurz vor halb elf stehen, bis du dich im Salon aufs Sofa setzt und sitzen bleibst",async()=>{ await neuBase(4); ST.flags.k4=1; ST.flags.rede=0; ST.flags.k5=0; ST.time=144; ST.tmax=150; await neuGo("halle",null,"front"); }]);
+/* ===== Selbst würfeln: Würfelbrett und Zehnerwürfel aus Canva (Max 1.1.2027). Das Ergebnis bleibt stehen, wie es die Textoption vorgibt ===== */
+let WURF=null;
+function wurfKlick(){ return new Promise(res=>{ WURF={nur:1,res}; }); }
+function wurfZeig(name,val,r,r2,ok){ ["puz_wurf","fx_w10","fx_w10g"].forEach(n=>img(n)); return new Promise(res=>{ WURF={name,val,r,r1:r2?WURF_R1:r,r2:r2||0,ok,ph:0,t:performance.now(),res}; }); }
+function wurfWeiter(){ const Wf=WURF; if(!Wf) return; const now=performance.now(); if(Wf.nur){ WURF=null; Wf.res(); return; }
+ if(Wf.ph===0){ Wf.ph=1; Wf.t=now; Wf.kl=0; sfx("klack"); } else if(Wf.ph===2&&now-Wf.t>250){ WURF=null; Wf.res(); } }
+function wurfDraw(now){ const Wf=WURF; if(!Wf||Wf.nur) return; const d=now-Wf.t, auto=!OPT.klick;
+ if(Wf.ph===0&&auto&&d>6000) wurfWeiter(); if(Wf.ph===1&&d>1250){ Wf.ph=2; Wf.t=now; sfx(Wf.ok?"ok":"nein"); } if(Wf.ph===2&&auto&&now-Wf.t>2600*(OPT.txt||1)){ WURF=null; Wf.res(); return; }
+ g.fillStyle="rgba(0,0,0,.6)"; g.fillRect(0,0,px(W),px(H)); const bi=img("puz_wurf"); if(bi.complete&&bi.width) g.drawImage(bi,px(60),px(26),px(200),px(112.5));
+ txt(Wf.name+" · "+Wf.val+" %",160,44,"#f0d890","center",9,true);
+ const zehn=v=>{ const t=Math.floor((v%100)/10)*10; return t===0?"00":String(t); }, eins=String(Wf.r%10);
+ const L=Wf.r2?[[108,zehn(Wf.r1),0,Wf.r1!==Wf.r],[160,zehn(Wf.r2),1,Wf.r2!==Wf.r||Wf.r1===Wf.r],[212,eins,0,false]]:[[130,zehn(Wf.r),0,false],[190,eins,0,false]];
+ if(Wf.r2&&Wf.r1===Wf.r2) L[1][3]=true;
+ L.forEach((q,i)=>{ const sh=img(q[2]?"fx_w10g":"fx_w10"); if(!sh.complete||!sh.width) return; let fr=5, x=q[0], y=84, a=1;
+  if(Wf.ph===0){ fr=5; y=84+Math.round(Math.sin(now/300+i)*1.5); }
+  else if(Wf.ph===1){ const k=Math.min(1,(now-Wf.t)/1100), e=1-k; fr=k>=1?5:Math.floor(now/(60+k*120)+i*2)%5; x=q[0]-e*e*(70+i*12); y=84-Math.abs(Math.sin(k*9+i))*e*26; const kl=Math.floor(k*5); if(i===0&&kl!==Wf.kl&&k<0.9){ Wf.kl=kl; sfx("klick"); } }
+  else if(q[3]) a=0.4;
+  g.save(); g.globalAlpha=a; g.imageSmoothingEnabled=false; g.drawImage(sh,fr*26,0,26,26,px(x-20),px(y-20),px(40),px(40)); g.restore();
+  if(Wf.ph===2||(Wf.ph===1&&fr===5)) txt(q[1],x,y-5,q[3]?"#6a5a40":"#3a2410","center",9,false); else if(Wf.ph===0) txt("?",x,y-5,"#8a7450","center",9,false); });
+ if(Wf.ph===2){ txt((Wf.ok?"✓ Gelungen: ":"✗ Misslungen: ")+Wf.r+(Wf.r2?"  (der bessere von "+Wf.r1+" und "+Wf.r2+")":""),160,112,Wf.ok?"#a8f0a0":"#ff9a8a","center",8,true); if(!auto&&Math.floor(now/450)%2) txt("▼ Klick",160,124,"#f0d890","center",6,true); }
+ else if(Wf.ph===0){ txt("Unter oder gleich "+Wf.val+" gelingt",160,112,"#d8cfa8","center",7,true); if(Math.floor(now/450)%2) txt("Klick: würfeln",160,124,"#ffe060","center",8,true); } }
+{ const l0=loop; loop=function(now){ l0(now); if(WURF&&!WURF.nur){ try{ wurfDraw(now); drawCursor(); }catch(e){} } };
+  const c0=click; click=function(r){ if(WURF){ wurfWeiter(); return; } return c0(r); };
+  addEventListener("keydown",e=>{ if(WURF&&(e.key===" "||e.key==="Enter")){ e.preventDefault(); e.stopImmediatePropagation(); wurfWeiter(); } },true); }
+NEU.unshift(["Selbst würfeln","Zwei Proben hintereinander, die zweite mit Bonuswürfel: Klick würfelt, die Würfel rollen über das Brett. Das Ergebnis bleibt stehen, wenn die Textgeschwindigkeit auf „nur per Klick“ steht. In den Optionen lässt sich das Würfeln abschalten",async()=>{ await neuBase(4); await neuGo("salon",[160,130],"front"); await skill("Überreden",45); ST.flags.bw=2; await skill("Psychologie",60); }],
+ ["Mappe: zur letzten Seite","Mappe mit N öffnen: Unten springen die Doppelpfeile zur ersten und zur letzten Seite",async()=>{ await neuBase(4); for(let i=1;i<=60;i++) note("Testhinweis Nummer "+i+": nur damit die Mappe mehrere Seiten hat."); await neuGo("salon",[160,130],"front"); mode="mappe"; mappeSeite=0; }]);
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }
