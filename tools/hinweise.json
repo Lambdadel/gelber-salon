@@ -1091,5 +1091,14 @@
    "Mrs. Tilney weiß noch mehr. Frag sie nach den fünf Kisten auf dem Foto und danach, wer am Lichtpult stand.",
    "Beide Antworten bringen je einen neuen Ort auf den Stadtplan."
   ]
+ },
+ {
+  "id": "andere",
+  "t": "Die anderen vier",
+  "h": [
+   "In London triffst du vier Menschen, die derselben Sache nachgehen: im Lesesaal des Museums, in der Leichenhalle, in Highgate, im Verlag und im Sphinx Theatre. Wen du selbst spielst, der fehlt.",
+   "Frag jeden, was er sucht. Danach kannst du erzählen, was du selbst suchst.",
+   "Wer dein Wissen bekommt, gibt dir etwas mit: einen Rat, eine Notiz, einen Bonuswürfel oder etwas Ruhe. Es kostet keine Zeit und man kann nichts falsch machen."
+  ]
  }
 ]

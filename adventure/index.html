@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022437"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022438"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -12039,6 +12039,74 @@ NEU.unshift(["Tiere: Luna im Sphinx Theatre","Katze ansehen (Mrs. Tilney nennt d
  ["Tiere: Krähen auf dem Père Lachaise","Krähen auf Grab und Bank, eine am Boden. Nah herangehen",async()=>{ await neuBase(3); await neuGo("lachaise",[60,120],"right"); }],
  ["Tiere: Ratten in den Katakomben","Etwa alle 25 Sekunden huscht eine Ratte an der Wand entlang und setzt sich kurz auf",async()=>{ await neuBase(3); await neuGo("kat_gang",[260,120],"right"); }],
  ["Tiere: der Hund im Gasthof von Kervys","Hund vor dem Kamin ansehen, ansprechen, streicheln (Rozenn nennt den Namen)",async()=>{ await neuBase(2); await neuGo("kv_gasthof",[170,110],"left"); }]);
+
+/* ================= Die anderen vier (Max 1.1.2027, 13:03): Die Spielfiguren, die man nicht gewählt hat, kommen als Figuren in der Geschichte vor.
+   Muster London: je einer an einem Ort, an dem er ohnehin wäre. ST.flags.and[name] = 1 (man hat geteilt) oder 2 (er hat etwas mitgegeben). Kostet keine Zeit. */
+const ANDERE={
+ hale:{room:"museum",x:214,y:116,face:"left",pose:"lesen",wer:"Herr mit Büchern",
+  seh:"Ein Herr um die fünfundvierzig mit grauem Bart, der drei Bücher zugleich aufgeschlagen hat und in keinem liest. Er sieht immer wieder zum Katalog hinüber.",
+  vor:"„Hale. Thomas Hale, Literatur, eigentlich nur das Theater des letzten Jahrhunderts.“ Er schiebt einen Bestellzettel über das Pult. „Ich warte seit neun Uhr auf ein Stück, das dieses Haus laut Katalog besitzt und laut Magazin nie besessen hat.“",
+  warum:"„Neunzehnhundertelf hat mir ein Antiquar in der Charing Cross Road ein Buch gezeigt und nicht verkauft. Gelber Einband, kein Verlag. Ich habe eine Seite gelesen. Seitdem suche ich die übrigen, und seit diesem Herbst sucht noch jemand, mit mehr Geld als ich.“",
+  teil:"Er hört zu, ohne mich zu unterbrechen, und schreibt nichts auf. „Dann sind wir zu zweit. Das ist unangenehm, aber es ist besser als allein.“",
+  gabe:"„Nehmen Sie das mit: Das Stück fängt harmlos an. Den ersten Akt hat jeder Zensor durchgewinkt. Wer Ihnen etwas daraus vorliest, fängt immer damit an. Hören Sie auf, bevor er umblättert.“",
+  notiz:"Dr. Thomas Hale (Lesesaal): Der erste Akt des Stücks ist harmlos. Gefährlich wird es, wenn jemand weiterliest.",
+  zu:"„Wie Sie meinen. Ich sitze ohnehin noch eine Weile hier.“ Er schlägt ein viertes Buch auf.",
+  spaeter:["„Der Bestellzettel ist zurückgekommen. ‚Nicht am Platz.‘ Das schreiben sie auch, wenn ein Buch verbrannt ist.“","„Wenn Sie nach Paris fahren: Fragen Sie in der Bibliothèque nationale nicht nach dem Titel. Fragen Sie nach dem Jahr.“"]},
+ albers:{room:"leichenhalle",x:150,y:100,face:"right",pose:null,wer:"Dame im grünen Mantel",
+  seh:"Eine blonde Frau von Ende dreißig in einem dunkelgrünen Mantel. Sie steht neben dem Tisch und sieht sich die Hände an, wie Ärzte es tun, bevor sie etwas anfassen.",
+  vor:"„Albers. Doktor Albers, aus Berlin.“ Sie gibt mir nicht die Hand. „Ich habe um Einsicht in einen Befund gebeten und warte, dass jemand Nein sagt. Bisher sagt niemand etwas.“",
+  warum:"„Ich hatte vor zwei Jahren Nachtwache in Charenton. Saal vier. Ein Patient hat jede Nacht dieselben Sätze gesagt, auf Französisch, in Versen. Letzten Monat lag ein Mann in der Charité, der kein Französisch konnte. Dieselben Sätze. Er kam aus London.“",
+  teil:"Sie nickt langsam. „Das ist keine Krankheit, die ich kenne. Aber es verhält sich wie eine: Es braucht Kontakt.“",
+  gabe:"„Ein Rat, kein Rezept: Wenn Ihnen jemand einen Satz vorsagt und Sie merken, dass Sie das Ende schon wissen, dann zählen Sie. Laut, rückwärts, von hundert. Es hält den Kopf bei sich.“ Ich zähle zur Probe bis neunzig. Es hilft tatsächlich.",
+  notiz:"Dr. Margarethe Albers (Leichenhalle): Dieselben Verse in Charenton und in Berlin. Ihr Rat gegen das Mitsprechen: laut rückwärts zählen.",
+  zu:"„Verständlich. Ich würde mir auch nichts erzählen.“ Sie sieht wieder auf das Laken.",
+  spaeter:["„Der Befund ist da. Todesursache: Herzstillstand. Das ist keine Ursache, das ist eine Beschreibung.“","„Ich fahre weiter nach Paris. In Charenton gibt es ein Nachtbuch, in dem ich selbst geschrieben habe. Ich will wissen, wer danach hineingeschrieben hat.“"]},
+ ashby:{room:"highgate",x:304,y:136,face:"left",pose:"zeichnen",wer:"Junger Mann mit Skizzenbuch",
+  seh:"Ein junger Mann mit Farbe an den Manschetten. Er zeichnet nicht die Gräber. Er zeichnet den Himmel darüber und radiert ihn wieder aus.",
+  vor:"„Ashby. Julian. Ich male, wenn es sein muss, und dichte, wenn keiner hinsieht.“ Er klappt das Skizzenbuch halb zu. „Sie trampeln mir durchs Bild, aber das Bild taugt ohnehin nichts.“",
+  warum:"„Letzten Winter habe ich eine Nacht durchgearbeitet und am Morgen stand eine Farbe auf der Leinwand, die ich nicht besitze. Ein Gelb. Seitdem sehe ich es an Orten, an denen etwas passiert ist. Hier ist der ganze Rasen voll davon.“",
+  teil:"Er sieht mich zum ersten Mal richtig an. „Sie sehen es nicht, oder? Aber Sie wissen, dass es da ist. Das ist fast schlimmer.“",
+  gabe:"Er reißt ein Blatt heraus und gibt es mir. Ein Zeichen aus drei Bögen, mit Kohle, schnell hingeworfen. „Das zeichnet meine Hand, wenn ich nicht aufpasse. Wenn Sie es irgendwo gemalt sehen, ist der Maler nicht mehr zu sprechen. Gehen Sie dann nicht allein hinein.“",
+  notiz:"Julian Ashby (Highgate): Er sieht ein Gelb an Orten, an denen etwas geschehen ist. Seine Hand zeichnet ein Zeichen aus drei Bögen.",
+  zu:"„Auch gut. Dann stehen Sie mir wenigstens nicht im Licht.“",
+  spaeter:["„Es wird dunkler im Bild, je länger ich hier sitze. Draußen nicht. Nur im Bild.“","„In Paris soll ein Bild hängen, das mit diesem Gelb gemalt ist. Im Louvre, in einem Saal, den sie ungern aufschließen. Ich fahre hin, sobald ich das Fahrgeld habe.“"]},
+ morrow:{room:"verlag",x:338,y:120,face:"left",pose:null,wer:"Chauffeur",
+  seh:"Ein breiter Mann Anfang dreißig in dunkelblauer Chauffeursuniform, die Mütze tief in der Stirn. Er steht, wie Leute stehen, die lange im Graben gestanden haben: mit dem Rücken zur Wand und der Tür im Blick.",
+  vor:"„Morrow. Jack. Ich fahre für Leute, die nicht selbst fahren wollen.“ Er nickt zum Schreibtisch. „Von hier aus habe ich einen Herrn gefahren, der nicht bezahlt hat. Ich warte, bis einer die Kasse aufmacht.“",
+  warum:"„Ein Herr in Grau, von dieser Tür nach Wapping und zurück. Er hat im Oktober bei offenem Verdeck nicht gefroren. Am Lagerhaus haben zwei Mann eine Kiste auf einen Rollwagen geladen, und als sie an meinem Wagen vorbeikam, hat etwas darin gesungen. Kein Tier. Ich kenne das Geräusch, das Blech macht, wenn es warm wird. Das war es nicht.“",
+  teil:"„Dann bin ich nicht verrückt.“ Er sagt es ohne Erleichterung. „Oder wir sind es beide, das ist im Feld auch vorgekommen.“",
+  gabe:"„Eins noch. Das Lagerhaus in Wapping trägt ein großes C am Tor, und der Verwalter dort führt Buch über alles. Und die zwei Mann haben an der Kiste getragen wie an einem Klavier. So schwer ist kein Theaterkram.“",
+  notiz:"Jack Morrow (Verlag): Er hat einen Herrn in Grau vom Verlag zu einem Lagerhaus in Wapping gefahren. In der Kiste, die dort verladen wurde, hat etwas gesungen.",
+  zu:"„In Ordnung. Ich frage auch nicht gern.“ Er sieht wieder zur Tür.",
+  spaeter:["„Sie zahlen nicht. Sie sagen, der, der unterschrieben hat, arbeitet nicht mehr hier. Das sagen sie immer.“","„Ich nehme das Schiff am Donnerstag. Nicht wegen dem Geld. Wegen dem, was gesungen hat. Ich will wissen, ob es ankommt.“"]},
+ marchand:{room:"sphinx",x:272,y:120,face:"left",pose:null,wer:"Dame in Rot",
+  seh:"Eine junge Frau in rotem Mantel und rotem Hut. Sie steht am Vorhang und summt, sehr leise, und bricht jedes Mal an derselben Stelle ab.",
+  vor:"„Marchand. Vivienne.“ Sie spricht Englisch mit Pariser Melodie. „Ich singe im ‚Grelot‘ am Montmartre. Hier bin ich, weil eine alte Frau mir gesagt hat, dass dieses Lied von hier kommt.“",
+  warum:"„Solange Vernet hat es mir beigebracht, in der Garderobe, eine Strophe. Die zweite wollte sie nicht. Vor einem Monat hat ein Herr im Publikum die zweite mitgesungen. Danach ist er aufgestanden und hat mir eine Karte dagelassen, gelb, ohne Namen.“",
+  teil:"„Sie auch.“ Sie lacht nicht. „Ich dachte, ich sei die Einzige, die dumm genug ist, einer Melodie nachzureisen.“",
+  gabe:"„Hören Sie zu, ich singe es einmal und nur bis dahin, wo ich aufhöre.“ Sie singt vier Takte. Es ist ein Wiegenlied, und es ist falsch herum: Es steigt, wo es fallen müsste. „Wenn Sie das irgendwo hören und jemand singt weiter, dann singen Sie die erste Strophe dagegen. Laut. Es bringt sie aus dem Takt.“",
+  notiz:"Vivienne Marchand (Sphinx Theatre): ein Wiegenlied, das steigt, wo es fallen müsste. Wenn jemand die zweite Strophe singt: die erste dagegen singen.",
+  zu:"„Comme vous voulez.“ Sie summt weiter und bricht wieder ab.",
+  spaeter:["„Die Akustik ist tot. Jemand hat den Saal so verhängt, dass nichts zurückkommt. Das macht man nicht gegen Lärm.“","„Ich fahre zurück nach Paris. Solange schuldet mir eine zweite Strophe oder wenigstens den Grund, warum nicht.“"]}};
+const andF=()=>ST.flags.and=ST.flags.and||{};
+function andDa(n){ return ST&&ST.char&&ST.char!==n&&!ST.flags.k6; }
+async function andRede(n){ const A=ANDERE[n], id="o_"+n, S=andF(), F=ST.flags; ST._ticked=1; const a=actors[id]; if(a){ await walkTo(a.x+(A.face==="left"?-30:30),Math.min(140,a.y+6)); setFace("me",A.face==="left"?"right":"left"); }
+ if(!F["andN_"+n]){ F["andN_"+n]=1; andName(n); await say(id,A.vor); }
+ for(;;){ const o=[]; o.push({t:"Was suchen Sie hier?",k:"warum"}); if(F["andW_"+n]&&!S[n]) o.push({t:"(erzählen, was ich selbst suche)",k:"teil",keep:1}); if(S[n]) o.push({t:"Gibt es etwas Neues?",k:"neu",keep:1}); o.push({t:"Ich will nicht weiter stören.",k:"bye",keep:1});
+  const k=await choose(o); if(k==="bye"){ if(!S[n]&&F["andW_"+n]&&!F["andZ_"+n]){ F["andZ_"+n]=1; await say(id,A.zu); } return; }
+  if(k==="warum"){ F["andW_"+n]=1; await say(id,A.warum); }
+  else if(k==="teil"){ await say(ME(),"Ich erzähle, was ich weiß: die Einladung auf gelbem Papier, der Name Vautrin, das Stück, das niemand gedruckt haben will."); await say(id,A.teil); await say(id,A.gabe); S[n]=2; note(A.notiz);
+   if(n==="albers"){ const mx=CHARS[ST.char].sta; if(ST.sta<mx){ ST.sta=Math.min(mx,ST.sta+2); toastTxt="Stabilität +2 (jetzt "+ST.sta+")"; toastUntil=performance.now()+2600; } }
+   else { toastTxt=bwGib(1,"Geteiltes Wissen"); toastUntil=performance.now()+2600; }
+   const z=Object.keys(S).length; if(z===2) await say(ME(),"Das ist der Zweite, der derselben Sache nachgeht wie ich. Es beruhigt mich nicht. Aber es ist gut zu wissen."); if(z===4){ note("Vier andere suchen dasselbe wie ich, jeder aus seinem eigenen Grund."); await say(ME(),"Vier. Vier Menschen, die nichts miteinander zu tun haben, und alle sind wir in derselben Woche in London. Jemand hat uns nicht eingeladen. Jemand hat uns gesammelt."); } }
+  else if(k==="neu"){ const i=(F["andS_"+n]=(F["andS_"+n]||0)+1); await say(id,A.spaeter[(i-1)%A.spaeter.length]); } } }
+function andName(n){ const A=ANDERE[n], id="o_"+n, k=ST.flags["andN_"+n], nm=k?CHARS[n].n:A.wer; if(actors[id]) actors[id].name=nm; const h=ROOMS[A.room].hot.find(h=>h.id===id); if(h) h.n=nm; }
+Object.keys(ANDERE).forEach(n=>{ const A=ANDERE[n], id="o_"+n, R=ROOMS[A.room]; if(!R) return;
+ R.hot.push({id,n:A.wer,r:[A.x-9,A.y-44,A.x+9,A.y],walk:[A.x+(A.face==="left"?-30:30),Math.min(140,A.y+6)],face:A.face==="left"?"right":"left",when:()=>andDa(n)&&!!actors[id]});
+ const p0=R.prep; R.prep=function(){ const r=p0&&p0.apply(this,arguments); if(andDa(n)){ mkActor(id,{spr:n,x:A.x,y:A.y,face:A.face,name:A.wer,col:CHARS[n].col,noTurn:1,pose:A.pose||undefined}); andName(n); } return r; };
+ const T=ACT[A.room]=ACT[A.room]||{}; T["talk:"+id]=()=>andRede(n); T["look:"+id]=()=>{ ST._ticked=1; return say(ME(),A.seh); }; });
+HINTS.push({id:"andere",t:"Die anderen vier",a:()=>!!ST.flags.and||Object.keys(ANDERE).some(n=>ST.flags["andN_"+n]),h:["In London triffst du vier Menschen, die derselben Sache nachgehen: im Lesesaal des Museums, in der Leichenhalle, in Highgate, im Verlag und im Sphinx Theatre. Wen du selbst spielst, der fehlt.","Frag jeden, was er sucht. Danach kannst du erzählen, was du selbst suchst.","Wer dein Wissen bekommt, gibt dir etwas mit: einen Rat, eine Notiz, einen Bonuswürfel oder etwas Ruhe. Es kostet keine Zeit und man kann nichts falsch machen."]});
+NEU.unshift(["Die anderen vier: Begegnungen in London","Im Lesesaal steht eine der anderen vier Figuren (als Thomas: Dr. Albers in der Leichenhalle wählen). Ansehen, ansprechen, fragen, dann erzählen",async()=>{ await neuBase(0); await neuGo(ST.char==="hale"?"leichenhalle":"museum",ST.char==="hale"?[90,120]:[180,130],"right"); }]);
 
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
