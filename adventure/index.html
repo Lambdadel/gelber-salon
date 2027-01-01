@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701020500"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701020700"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -9980,6 +9980,118 @@ NEU.unshift(["Paris: Louvre, die Kopistin","Odile an der Staffelei ansprechen (w
 NEU.unshift(["Paris: Katakomben, der Saal ohne Karte","Aufseher nach Truppe und Weg fragen, Laterne geben lassen. Gänge ansehen: Mitte, rechts, links. Falsch führt nur zurück. Im Saal die geritzte Wand mit der Laterne ansehen",async()=>{ await neuBase(3); await neuGo("kat_gang",[60,122],"right"); }]);
 NEU.unshift(["Paris: Notre-Dame, eine Chimäre zu viel","Figur mit Maske ansehen, den Türmer darauf ansprechen (sie wechselt den Platz), danach mit geschlossenen Augen nehmen, was sie im Maul hat",async()=>{ await neuBase(3); await neuGo("notredame",[44,124],"right"); }]);
 NEU.unshift(["Paris: Eiffelturm, der fremde Sender","Funker ansprechen (müde), Sender suchen: Protokoll lesen, Welle 1925 stellen, Kopfhörer. Danach am Orientierungstisch 255 Grad wählen",async()=>{ await neuBase(3); await neuGo("eiffel",[296,128],"left"); }]);
+/* ================= Vautrins Rückblick: 1922 bis 1923 (Max 1.1.2027) ================= */
+RG.paris.push("rb_wg","rb_louvre","rb_saal"); MOUTHPOS.seb22=MOUTHPOS.vautrin; if(window.SPR_K&&SPR_K.vautrin) SPR_K.seb22=SPR_K.vautrin;
+const INRB=()=>!!ST&&/^rb_/.test(ST.room||"");
+{ const t0=tick; tick=async function(m){ if(INRB()) return; return t0(m); }; }
+function rbPrep(){ const m=actors.me; if(m){ m.spr="seb22"; m.col="#c9b8e8"; } }
+ERK.rueckblick="Gesehen, wie Sébastien Vautrin das Theater gebaut hat"; ERK.rbBoot="Vautrin an das leere Boot erinnert";
+async function rbTitel(a,b){ await fadeOut(); await chapterCard(a,b); }
+async function rbStart(){ const F=ST.flags; F.rb=1; F.rbT=ST.time; F.rbInv=ST.inv.slice(); F.rbPos=[actors.me.x,actors.me.y]; ST.inv=[]; F.rbS={};
+ await narr("Der Flor ist aus Seide und schwerer, als er sein dürfte. Als ich ihn anhebe, riecht das Zimmer nach nassem Stein und nach Orchideen.");
+ await narr("Ich kenne diesen Morgen nicht. Aber meine Hand kennt das Band, und sie bindet es um einen Ärmel, der nicht meiner ist.");
+ await rbTitel("Sébastien","5. August 1922, kurz nach sechs"); await gotoRoom("rb_wg",[292,112],"left"); }
+ROOMS.rb_wg={bg:"wg_morgen",music:"winter",musvol:0.05,name:"Wintergarten · 5. August 1922",w:320,
+ walk:[[2,144],[318,144],[318,104],[250,102],[238,120],[80,120],[56,108],[2,112]], scale:[104,0.64,144,1],
+ prep(){ rbPrep(); },
+ hot:[
+  {id:"bank",n:"Steinbank",r:[4,72,52,104],walk:[40,116],face:"left"},
+  {id:"teich",n:"Teich",r:[84,80,236,116],walk:[160,124],face:"back"},
+  {id:"rose",n:"Weiße Rose",r:[186,120,204,130],walk:[176,130],face:"right"},
+  {id:"tuer",n:"Tür zum Park",r:[268,40,300,98],walk:[286,106],face:"back"}],
+ enter:async()=>{ const S=ST.flags.rbS; if(!S.wg){ S.wg=1; await narr("Die Tür zum Wintergarten war von innen abgeschlossen. Ich habe den zweiten Schlüssel seit dem Krieg nicht mehr gebraucht. Die Lampen sind aus. Es ist sehr still."); await say(ME(),"Hélène? Du hast die ganze Nacht kein Licht gemacht. Hélène."); } }};
+async function rbTeich(){ const S=ST.flags.rbS; if(S.teich) return say(ME(),"Ich sehe nicht noch einmal hin. Ich werde es für den Rest meines Lebens sehen.");
+ await walkTo(160,124); setFace("me","back"); const G=S.tg=S.tg||{};
+ const ok=await new Promise(res=>{ openPuz({msg:"Der Rand des Teichs.",
+  draw(now){ puzFrame(); pimg("rb_teich",0,0,320,180); puzFoot(); },
+  click(x,y){ if(y>=182&&x>=270){ closePuz(false); res(false); return; }
+   const p=[["schuhe",87,100,30,"Ihre Pantoffeln. Nebeneinander, die Spitzen zum Wasser. So stellt man Schuhe hin, wenn man wiederkommen will."],["nadel",133,123,16,"Die Haarnadel mit der Margerite fehlt. Das hier ist die andere, die schlichte. Die gute hat sie irgendwo gelassen, wo ich sie nicht finde."],["buch",200,130,30,"Das gelbe Buch. Aufgeschlagen, das Gesicht nach unten, die Seiten dick vom Wasser. Ich habe es ihr im April mitgebracht. Ich weiß nicht einmal mehr, warum."],["rose",250,40,20,"Eine weiße Rose auf dem Wasser. Sie treibt nicht. Nichts in diesem Teich bewegt sich."]].find(p=>Math.hypot(x-p[1],y-p[2])<p[3]);
+   if(!p){ PUZ.msg="Dunkles Wasser. Darin spiegelt sich das Glasdach, und sonst nichts. Ich suche nicht weiter hinein."; return; }
+   G[p[0]]=1; sfx("klick"); PUZ.msg=p[4]; if(G.schuhe&&G.nadel&&G.buch) setTimeout(()=>{ if(PUZ){ closePuz(true); res(true); } },3200); } }); });
+ if(!ok) return; S.teich=1;
+ await say(ME(),"Sie ist hineingegangen wie in ein anderes Zimmer. Ohne Eile. Die Schuhe ausgezogen, weil man drinnen keine Schuhe trägt.");
+ await narr("Auf der Innenseite des Buchdeckels klebt noch der Zettel des Antiquars: „Léotard, Rue Mouffetard. Ein Geschenk für Madame.“ Darunter, in ihrer Schrift, frisch: „Er wartet am Ufer. Es ist nur ein kurzes Stück.“");
+ await say(ME(),"Ich habe es gekauft. Ich habe es einpacken lassen. Ich habe es ihr auf den Tisch gelegt.");
+ await say(ME(),"Dann gibt es ein Ufer. Dann ist sie nicht fort, sondern drüben. Und was ein Buch öffnen kann, kann ein Haus auch.");
+ await rbTitel("Sébastien","Dezember 1922, ein Dienstag"); await gotoRoom("rb_louvre",[60,128],"right"); }
+ACT.rb_wg={
+ "look:bank":()=>say(ME(),"Ihre Bank. Das Kissen ist noch eingedrückt."), "use:bank":()=>say(ME(),"Ich setze mich nicht. Wenn ich mich setze, stehe ich nicht mehr auf."),
+ "look:teich":()=>rbTeich(), "use:teich":()=>rbTeich(),
+ "look:rose":()=>say(ME(),"Eine weiße Rose auf den Fliesen. Sie hat sie gestern Abend geschnitten. Sie schneidet nie Rosen."), "take:rose":()=>say(ME(),"Ich lasse sie liegen. Es ist das Letzte, was sie irgendwo hingelegt hat."),
+ "look:tuer":()=>say(ME(),"Die Tür zum Park. Von innen abgeschlossen, der Schlüssel steckt nicht. Sie wollte nicht, dass jemand hinausgeht. Oder herein."),
+ "open:tuer":()=>say(ME(),"Nein. Erst muss ich zum Teich. Ich weiß es, und ich gehe trotzdem langsam."), "use:tuer":()=>say(ME(),"Nein. Erst muss ich zum Teich. Ich weiß es, und ich gehe trotzdem langsam.")};
+ROOMS.rb_louvre={bg:"louvre",music:"winter",musvol:0.08,name:"Louvre · Dezember 1922",w:480,
+ walk:ROOMS.louvre.walk, scale:ROOMS.louvre.scale,
+ prep(){ rbPrep(); mkActor("odile",{spr:"odile",x:376,y:124,face:"right",name:"Kopistin",col:"#e0c8c0",pose:"malt",poseFlip:true}); },
+ hot:[{id:"ausgang",n:"Zum Ausgang",r:[12,20,62,112],walk:[40,122],face:"left"},{id:"b4",n:"Hafen von Lorrain",r:[312,34,384,84],walk:[340,124],face:"back"},
+  {id:"staffelei",n:"Staffelei",r:[398,64,426,118],walk:[430,130],face:"left"},{id:"odile",n:"Kopistin",actor:"odile",walk:[344,130],face:"right"}],
+ enter:async()=>{ const S=ST.flags.rbS; if(!S.lou){ S.lou=1; await narr("Vier Monate. Ich habe das Haus nicht verkauft und das Buch nicht verbrannt. Ich habe es gelesen, bis zum Ende, und seither weiß ich, wie das Ufer aussieht. Ich kann es nur nicht malen."); } }};
+async function rbOdile(){ const S=ST.flags.rbS, a=actors.odile; if(S.vorz) return say("odile","„Nächsten Dienstag, Monsieur. Und bringen Sie kein Gelb mehr mit.“");
+ if(a) a.pose=null;
+ await say("odile","„Monsieur Vautrin. Pünktlich wie ein Gläubiger.“ Sie legt den Pinsel weg. „Ich habe die Türme gezeichnet, wie Sie sie beschrieben haben. Sehen Sie nach, ob es Ihre sind.“");
+ const G={};
+ const ok=await new Promise(res=>{ openPuz({msg:"Odiles Vorzeichnung. Drei Dinge muss ich ihr noch sagen. Ich weiß, wo sie hingehören.",
+  draw(now){ puzFrame(); pimg("puz_vorz",0,0,320,180); puzFoot(); },
+  click(x,y){ if(y>=182&&x>=270){ closePuz(false); res(false); return; }
+   let k=null; if(Math.hypot(x-97,y-120)<22) k="boot"; else if(Math.hypot(x-252,y-131)<20) k="zeichen"; else if(y<62&&x>78&&x<262) k="sonne";
+   if(!k){ PUZ.msg=y<112&&x>78&&x<262?"Die Türme stimmen. Sie hat sie gezeichnet, ohne sie je gesehen zu haben. Das Wasser auch.":"Das ist der Louvre. Der gehört nicht zum Bild."; return; }
+   G[k]=1; sfx("klick");
+   PUZ.msg=k==="boot"?"„Das Boot bleibt leer.“ Odile: „Ein leeres Boot ist ein trauriges Boot, Monsieur.“ „Es ist nicht leer. Sie ist nur schon ausgestiegen.“":k==="sonne"?"„Hier oben fehlt eine zweite Sonne. Bleich, und höher als die andere.“ Odile lacht nicht. „Es gibt nur eine.“ „Dort nicht.“":"Ich tauche den Finger in ihr Neapelgelb und setze das Zeichen in die Ecke. Ich habe es nie geübt. Meine Hand kann es.";
+   if(G.boot&&G.sonne&&G.zeichen) setTimeout(()=>{ if(PUZ){ closePuz(true); res(true); } },3400); } }); });
+ if(a){ a.pose="malt"; a.poseFlip=true; } if(!ok) return; S.vorz=1;
+ await say("odile","„Ich zeichne Ihnen das vor, weil Sie zahlen und weil Sie trauern. Malen müssen Sie es selbst.“ Sie wischt sich die Finger ab, lange. „Und tun Sie mir einen Gefallen: Hängen Sie es nirgends auf, wo Gäste sind.“");
+ await say(ME(),"Es wird Gäste geben, Mademoiselle. Hundert. Ein Ufer braucht Leute, die hinübersehen.");
+ await rbTitel("Sébastien","März 1923"); await gotoRoom("rb_saal",[40,124],"right"); }
+ACT.rb_louvre={
+ "use:ausgang":()=>say(ME(),"Noch nicht. Ich bin wegen der Zeichnung gekommen."), "look:ausgang":()=>say(ME(),"Der Ausgang. Draußen schneit es auf die Tuilerien."),
+ "look:b4":()=>say(ME(),"Claude Lorrain. Ein Hafen, eine Sonne, Schiffe, die irgendwohin fahren. Hélène mochte es. Sie sagte, man sehe dem Licht an, dass jemand erwartet wird."),
+ "look:staffelei":()=>rbOdile(), "use:staffelei":()=>rbOdile(), "talk:odile":()=>rbOdile(),
+ "look:odile":()=>say(ME(),"Mademoiselle Marchais. Die beste Kopistin im Haus, sagt der Wärter, und die einzige, die keine Fragen stellt. Noch nicht.")};
+ROOMS.rb_saal={bg:"saal23",music:"winter",musvol:0.06,name:"Gartensaal · März 1923",w:320,
+ walk:[[2,144],[232,144],[232,106],[60,104],[2,110]], scale:[100,0.8,144,1.16],
+ prep(){ rbPrep(); }, under(now){ if(ST.flags.rbS&&ST.flags.rbS.stuhl){ const v=pimgL("saal23_stuhl"); if(v) g.drawImage(v,0,0); } },
+ hot:[
+  {id:"tuer",n:"Tür zur Halle",r:[6,20,46,104],walk:[30,112],face:"left"},
+  {id:"sessel",n:"Verhängter Sessel",r:[26,60,64,98],walk:[70,110],face:"left"},
+  {id:"buehne",n:"Durchbruch",r:[122,8,180,92],walk:[150,108],face:"back"},
+  {id:"teppich",n:"Teppichrolle",r:[182,86,220,100],walk:[200,110],face:"back"},
+  {id:"geruest",n:"Gerüst",r:[236,20,318,84],walk:[224,112],face:"right"},
+  {id:"lampe",n:"Arbeitslampe",r:[266,114,286,136],walk:[226,130],face:"right"},
+  {id:"kreide",n:"Kreidelinien",r:[60,112,226,140],walk:[140,122],face:"front"}],
+ enter:async()=>{ const S=ST.flags.rbS; if(!S.saal){ S.saal=1; await narr("Hélènes Gartensaal. Hier hat sie die Wand zwischen den Fenstern angestarrt und gesagt, dort gehöre etwas hin. Ich habe die Wand gestern herausschlagen lassen. Sie hatte recht."); await say(ME(),"Die Arbeiter sind fort. Drei sind letzte Woche nicht wiedergekommen, und der Polier sagt, das sei auf Baustellen so. Ich habe nicht nachgefragt."); } }};
+async function rbKreide(){ const S=ST.flags.rbS; if(S.stuhl) return say(ME(),"Die Reihen stimmen. Es fehlen nur noch neunundneunzig.");
+ await say(ME(),"Der Polier hat die Reihen angerissen und wartet auf eine Zahl. Wie viele Plätze, Monsieur?");
+ const k=await choose([{t:"Neunundneunzig.",k:"99"},{t:"Hundert.",k:"100"},{t:"So viele, wie hineinpassen.",k:"viele"}]);
+ if(k==="viele"){ return say(ME(),"Nein. Das Buch nennt eine Zahl. Ich habe sie unterstrichen gefunden, in ihrer Handschrift."); }
+ if(k==="100") await say(ME(),"Hundert, habe ich gesagt. Dann habe ich es durchgestrichen. Neunundneunzig für die Gäste. Und einer, der von selbst kommt.");
+ else await say(ME(),"Neunundneunzig für die Gäste. Und einer daneben, für den, der von selbst kommt. So steht es am Rand, in ihrer Schrift.");
+ await say(ME(),"Den ersten Stuhl stelle ich selbst."); await fadeOut(); S.stuhl=1; sfx("knarr"); await sleep(500); await fadeIn();
+ await narr("Roter Samt, Messing, ein Klappsitz. Er steht allein auf dem Parkett und sieht in das dunkle Loch zwischen den Fenstern. Ich setze mich nicht. Es ist nicht mein Platz.");
+ await say(ME(),"Wenn der Saal voll ist und das Stück zu Ende gespielt wird, kommt sie über das Wasser zurück. Oder wir gehen alle hinüber. Ich habe aufgehört, den Unterschied wichtig zu finden.");
+ return rbEnde(); }
+ACT.rb_saal={
+ "look:tuer":()=>say(ME(),"Die Tür zur Halle. Ich habe dem Personal gesagt, dieser Flügel werde renoviert. Das ist nicht gelogen."), "use:tuer":()=>say(ME(),"Ich gehe erst, wenn die Zahl steht."), "open:tuer":()=>say(ME(),"Ich gehe erst, wenn die Zahl steht."),
+ "look:sessel":()=>say(ME(),"Ihr Lesesessel, unter einem Laken. Ich habe ihn nicht hinaustragen lassen. Er kommt in die Loge."),
+ "look:buehne":()=>say(ME(),"Ein Loch in der Wand, mit rohem Holz gefasst. Dahinter war einmal die Garderobe. Jetzt ist dahinter Platz für ein Ufer."), "use:buehne":()=>say(ME(),"Ich gehe nicht hinein. Die Bühne gehört denen, die spielen. Ich war immer nur der, der die Dinge hinstellt."),
+ "look:teppich":()=>say(ME(),"Der Läufer für den Mittelgang. Rot. Der Händler wollte mir Gelb verkaufen, und ich habe ihn angeschrien. Ich weiß nicht mehr, warum."),
+ "look:geruest":()=>say(ME(),"Das Gerüst für die Decke. Die Fenster werden zugemauert, wenn die Sitze stehen. Ein Theater braucht kein Draußen."),
+ "look:lampe":()=>say(ME(),"Eine Grubenlampe, die einer der drei stehen gelassen hat. Sie brennt noch. Niemand hat Öl nachgefüllt."), "take:lampe":()=>say(ME(),"Sie ist warm. Ich lasse sie stehen, falls sie doch wiederkommen."),
+ "look:kreide":()=>rbKreide(), "use:kreide":()=>rbKreide()};
+async function rbEnde(){ const F=ST.flags; await fadeOut(); ST.inv=(F.rbInv||[]).slice(); delete F.rbInv; if(F.rbT!=null){ ST.time=F.rbT; delete F.rbT; } F.rb=2; const p=F.rbPos||[200,112]; delete F.rbPos;
+ await chapterCard("1925","Vautrins Arbeitszimmer"); await gotoRoom("arbeitszimmer",p,"back");
+ await narr("Der Trauerflor liegt wieder auf dem Schreibtisch, zusammengelegt. Meine Finger riechen nach Kreide.");
+ await say(ME(),"Er hat das Buch selbst gekauft. Er hat den ersten Stuhl selbst hingestellt. Er will niemandem schaden. Er will nur, dass hundert Leute für ihn eine Tür aufhalten.");
+ erkenntnis("rueckblick"); note("Vautrins Rückblick: Er fand Hélène am 5. August 1922 am Teich, mit dem Buch, das er ihr geschenkt hatte. Seither baut er das Ufer nach: das Bild, den Saal, neunundneunzig Plätze und einen. Er glaubt, sie sei „nur schon ausgestiegen“.");
+ const m=bwGib(1,"Vautrins Rückblick"); toastTxt=m; toastUntil=performance.now()+2600; }
+{ const A=ACT.arbeitszimmer, l0=A["look:tisch"]; const kann=()=>ST.flags.h22===2&&!ST.flags.rb;
+ A["look:tisch"]=async function(){ await l0.apply(this,arguments); if(!kann()) return; await say(ME(),"Halb unter dem Notizblock liegt ein schmales schwarzes Band aus Seide. Ein Trauerflor. Er ist drei Jahre alt und sieht aus wie heute Morgen abgelegt.");
+  const k=await choose([{t:"(Den Trauerflor aufheben)",k:"ja",silent:1},{t:"(Liegen lassen)",k:"nein",silent:1}]); if(k==="ja") return rbStart(); };
+ const tv=talkVautrin; talkVautrin=async function(){ const F=ST.flags; if(F.rb===2&&!F.rbGesagt&&!F.k6){ const k=await choose([{t:"Das Boot auf Ihrem Bild ist nicht leer, nicht wahr?",k:"boot"},{t:"(Etwas anderes)",k:"x",silent:1}]);
+   if(k==="boot"){ F.rbGesagt=1; ST._ticked=1; await say("vautrin","Sein Lächeln bleibt stehen wie eine Uhr. „Wer hat Ihnen …“ Er sieht auf seine Hände, als suche er Kreide daran."); await say("vautrin","„Sie ist nur schon ausgestiegen“, sagt er sehr leise. „Sie werden es heute Nacht sehen. Alle werden es sehen.“ Er geht einen Schritt zurück. Zum ersten Mal an diesem Abend weiß er nicht, wohin mit den Händen.");
+    erkenntnis("rbBoot"); note("Vautrin: Auf den Satz vom leeren Boot verliert er die Fassung. Er tut das alles, um Hélène wiederzusehen."); const m=bwGib(1,"Vautrin aus der Fassung gebracht"); toastTxt=m; toastUntil=performance.now()+2600; return; } }
+  return tv.apply(this,arguments); }; }
+HINTS.push({id:"rueckblick",t:"Vautrins Rückblick",a:()=>VILLA()&&ST.flags.h22===2&&ST.flags.rb!==2&&!ST.flags.k6,h:["Wer Hélènes Abend erlebt hat, findet in Vautrins Arbeitszimmer etwas auf dem Schreibtisch.","Schreibtisch ansehen und den Trauerflor aufheben. Am Teich Pantoffeln, Haarnadel und Buch ansehen. Im Louvre mit der Kopistin reden und auf der Zeichnung Boot, Himmel und die Ecke unten rechts anklicken.","Im Gartensaal die Kreidelinien benutzen und eine Zahl nennen. Danach kann man Vautrin auf das leere Boot ansprechen."]});
+NEU.unshift(["Vautrins Rückblick","Arbeitszimmer 1925 nach Hélènes Abend: Schreibtisch ansehen, Trauerflor aufheben. Drei Szenen als Sébastien: Teich am Morgen, Louvre, Gartensaal im Umbau. Danach Vautrin auf das Boot ansprechen",async()=>{ await neuBase(4); ST.flags.h22=2; await neuGo("arbeitszimmer",[200,112],"back"); }]);
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }
