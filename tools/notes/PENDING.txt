@@ -310,3 +310,10 @@ Nicht geprüft: Ton; Laufbilder der neuen Figuren (stehen nur); echte Abläufe �
 - Gelbe Dinge (gelbFrei) halten 72 px Abstand zu Figuren; gelb_handschuh neu aus Canva (MAHfY3IQOyU).
 - 13 Wahnfassungen nachgeliefert (sc_platz, sc_wirt, lo_soho, lo_themse, consigne, rf_*, ns_villa, wg_morgen, saal23): Vorlagen tools/ref/wahn/<name>.jpg, Umsetzung tools/wahn_balken.py.
 - Im Code Gemaltes: Kabinenspiegel ist jetzt Canva-Ausschnitt sf_kabine_spiegel (Vorlage tools/ref/patch/), ferne Vögel (AMB birds) nutzen tier_kraehe_3/4. Achtung: Spiegel og_helene, Kulissenlager und Ashcombe-Brief waren schon Canva; die gemalten Fassungen weiter oben in der Datei sind toter Code (später überschrieben: og_helene3 mit pr_tuch, kulissenlager2 mit pr_mauer/pr_seil, ashcombe.under=null). Vor einer Prüfung immer die zuletzt zugewiesene Fassung ansehen. Komplettlösung/hinweise.json für die drei Londoner Orte und die Tiere noch nicht nachgezogen. Ungeprüft: Ton, Speichern/Laden in lo_docks/lo_somerset/lo_bethlem.
+
+[1.1.2027, 13:02] TODO, von Max beauftragt („der Rest klingt gut und sollte direkt auf die Todo“):
+1. Kervys ausbauen: ein bis zwei Zusatzorte (Leuchtturm innen, Kapelle), mit Figuren, Rätsel, Wahnfassung, Tieren; Prüfliste abarbeiten.
+2. Villa vor dem Diner: Park und Teich bei Tag als begehbarer Ort.
+3. Finale: je Spielfigur eine eigene kurze Szene (zweiter Durchgang lohnt sich).
+Begleiter (die anderen vier Ermittler an Treffpunkten): Max hat nach der Idee gefragt, Claudes Entwurf steht im Thread (13:01). NICHT beauftragt, auf Max' Ja warten.
+Bedienelemente aus Canva (Max 12:54 „alles von Canva bitte“): erledigt sind ui_nadel_*, ui_scheibe, ui_rahmen, ui_pfeil (Commit 57ec8923). Offen: gemalte Teile in Rätselbildern (bombePuz, sicherungPuz, tresorPuz, souffleurPuz, wandtresorPuz, loeschPuz, uhrNoten, koffer), Menü- und Hinweisflächen (drawMenu, drawHints, btn), drawRain, drawSign, drawBogen. Vor dem Ersetzen prüfen, ob die Fassung noch aktiv ist (viel toter Code).
