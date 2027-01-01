@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022400"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022420"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -8394,7 +8394,7 @@ ACT.traum1={
  "use:ding:traumkrugvoll":async()=>ACT.traum1["give:ding:traumkrugvoll"]() };
 TRAEUME[1]=async()=>{ ST.flags.tr1={n:0,dist:-1,x:null}; await gotoRoom("traum1",[150,116],"front"); };
 HINTS.push({id:"traum1",t:"Der Traum",a:()=>ST.room==="traum1",h:["Sieh dir das Bett genau an. Wer liegt darin?","Mit den Händen weckst du den Schläfer nicht. Auf dem Waschtisch steht ein Krug.","Nimm den Krug, fülle ihn am schwarzen Wasser und benutze ihn mit dem Bett. Das Wesen kommt von selbst auf dich zu: Bleib in Bewegung, lauf unten am Bildrand an ihm vorbei. Der volle Krug treibt es einmal zurück."]});
-WAHN.kammer="traum1";
+WAHN.kammer="kammer_w";
 /* ---------- Traum 2: Der Lesesaal, der sich selbst katalogisiert ---------- */
 ITEMS.traumkarte={n:"Meine Karteikarte",icon:"karteikarte0",look:"Mein Name, in fremder Handschrift. Darunter: „Bestand. Nicht ausleihbar.“ Ein Feld für den Stempel ist leer."};
 ITEMS.traumkartest={n:"Gestempelte Karteikarte",icon:"karteikarte",look:"Quer über meinem Namen steht jetzt in Rot: ZURÜCKGEGEBEN."};
@@ -10864,6 +10864,11 @@ function kartRand(K,klein,now){ KART_PF.forEach(p=>{ if(!kartGeht(K,p)) return; 
 function kartKlick(K,x,y){ const p=KART_PF.find(p=>kartGeht(K,p)&&Math.hypot(x-p[3],y-p[4])<13); if(p){ K.tx+=p[1]; K.ty+=p[2]; sfx("knarr"); return true; }
  if(x>=260&&x<=316&&y>=2&&y<=36){ kartZu(K,(x-262)/52*320,(y-4)/29.25*180); sfx("knarr"); return true; } return false; }
 const kartPin=(K,o,col,gross)=>{ const x=o.x*2-K.x, y=o.y*2-K.y; g.fillStyle="rgba(20,8,4,.8)"; g.beginPath(); g.arc(px(x),px(y-8),px(gross+1),0,7); g.fill(); g.fillRect(px(x-1),px(y-5),px(2),px(6)); g.fillStyle=col; g.beginPath(); g.arc(px(x),px(y-8),px(gross),0,7); g.fill(); g.fillRect(px(x-0.5),px(y-5),px(1),px(6)); return [x,y]; };
+/* Wahnsinn auf den Karten: Ortsnamen kippen kurz in andere Wörter (Max 1.1.2027, 11:21). Der Ort unter dem Zeiger bleibt lesbar. */
+const KART_WIRR={p:["Carcosa","Lac de Hali","Rue des Masques","Théâtre du Roi","Alar","Yhtill","Hastur","Demhe","Cassilda","Le Neuvième"],l:["Carcosa","Lake of Hali","Yhtill","The Pallid Mask","Hastur","Alar","Demhe","King's Row","The Ninth"]};
+const kartWirr=(n,i,stadt,fest)=>{ const st=typeof wahnStufe==="function"?wahnStufe():0; if(!st||fest) return n; const now=performance.now(), W=KART_WIRR[stadt];
+ if(st>=2){ const slot=Math.floor(now/2600), u=now%2600; const h=(slot*7+i*13)%5; return h<2&&u>180?W[(slot+i*3)%W.length]:n; }
+ const slot=Math.floor(now/8000), u=now%8000; return (slot*5)%11===i%11&&u<900?W[(slot+i)%W.length]:n; };
 const kartLbl=(x,y,la,plakette)=>{ let lx=x+(la==="left"?8:la==="right"?-8:0), ly=la==="center"?y+3:y-12; if((ly<40&&lx>222)||(plakette&&ly<18&&lx<150)){ la=lx>222?"right":"left"; lx=x+(la==="left"?8:-8); ly=Math.max(ly,lx>222?40:18); if(Math.abs(ly-(y-12))>6){ la="center"; lx=x; ly=y+3; } } return [lx,ly,la]; };
 const kartTreffer=(K,o,x,y)=>Math.hypot(x-(o.x*2-K.x),y-(o.y*2-K.y)+5)<13;
 const kartSicht=(K,o)=>{ const x=o.x*2-K.tx, y=o.y*2-K.ty; return x>14&&x<306&&y>14&&y<176; };
@@ -10882,7 +10887,7 @@ stadtplanPuz=function(){ const SH=planSeh(); PARISORTE.length=0; PARISORTE_ALL.f
   PARISORTE.forEach((o,i)=>{ const hl=!R&&kartTreffer(K,o,mouse.x,mouse.y), here=ST.room===o.k, ab=!here&&planFertig(o), war=!here&&War[o.k], p=(Math.sin(now/300)+1)/2, ziel=R&&R.o===o;
    const [x,y]=kartPin(K,o,here?"#e8c44a":(hl||ziel)?"#ffe060":ab?"#6a6450":war?"#8a2a20":"#d8281c",here?5+p:4.5); if(ab) txt("✓",x,y-12.5,"#e8e0c0","center",7,false);
    let n=o.n.replace(/ · beendet Paris/,""); if(kipp>=0&&!hl&&(kipp*7+3)%PARISORTE.length===i&&(now%2300)<900) n=PLAN_W[kipp%PLAN_W.length];
-   const [lx,ly,la]=kartLbl(x,y,o.la||"center",0); txt(n,lx,ly,(hl||ziel)?"#ffe060":here?"#e8c44a":ab?"#b8b09a":"#fff3d0",la,7,true);
+   const [lx,ly,la]=kartLbl(x,y,o.la||"center",0); txt(kartWirr(n,PARISORTE.indexOf(o),"p",hl||ziel||here),lx,ly,(hl||ziel)?"#ffe060":here?"#e8c44a":ab?"#b8b09a":"#fff3d0",la,7,true);
    if(o.k==="_villa") txt("beendet Paris",lx,ly+9,"#e8c44a",la,5,true); else if(ab) txt("abgehakt",lx,ly+9,"#8a8470",la,5,true); });
   let f=0; if(R) f=kartReise(K,R,now,st>=2); g.restore(); if(R&&f>=1.25){ const o=R.o; R=null; closePuz(o); return; }
   if(!R) kartRand(K,"puz_stadtplan2",now); puzFoot(); },
@@ -11481,7 +11486,7 @@ WEGM.london="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     { const st=wahnStufe(); if(st>=1&&pimgL("puz_london2_g_w")){ const al=st>=2?0.68+0.27*Math.sin(now/1700):Math.max(0,Math.sin(now/2600))**6*0.6; if(al>0.01){ g.save(); g.globalAlpha=al; pimg("puz_london2_g_w",-K.x,-K.y,640,360); g.restore(); } } }
     LONDONORTE.forEach(o=>{ const hl=!R&&kartTreffer(K,o,mouse.x,mouse.y), here=ST.room===o.k, auf=o.auf(), ab=!here&&planFertig(o), p=(Math.sin(now/300)+1)/2, ziel=R&&R.o===o;
      const [x,y]=kartPin(K,o,here?"#e8c44a":!auf?"#6a6058":(hl||ziel)?"#ffe060":ab?"#6a6450":"#d8281c",here?5+p:4.5); if(ab&&auf) txt("✓",x,y-12.5,"#e8e0c0","center",7,false);
-     const [lx,ly,la]=kartLbl(x,y,o.la||"center",1); txt(o.n,lx,ly,(hl||ziel)?"#ffe060":here?"#e8c44a":auf?(ab?"#b8b09a":"#fff3d0"):"#a8a090",la,7,true);
+     const [lx,ly,la]=kartLbl(x,y,o.la||"center",1); txt(kartWirr(o.n,LONDONORTE.indexOf(o),"l",hl||ziel||here),lx,ly,(hl||ziel)?"#ffe060":here?"#e8c44a":auf?(ab?"#b8b09a":"#fff3d0"):"#a8a090",la,7,true);
      const fr=window.LFRIST&&LFRIST(o); if(fr) txt(fr,lx,ly+9,auf?"#e8c44a":"#8a7a58",la,5,true); else if(ab) txt("abgehakt",lx,ly+9,"#8a8470",la,5,true); });
     let f=0; if(R) f=kartReise(K,R,now,false); g.restore(); if(R&&f>=1.25){ const o=R.o; R=null; closePuz(o); return; }
     g.fillStyle="rgba(20,8,4,.88)"; g.fillRect(px(4),px(3),px(112),px(12)); txt(LBL[ST.lb||0],60,5,"#ffe68a","center",7,false);
@@ -11599,6 +11604,130 @@ function wurfDraw(now){ const Wf=WURF; if(!Wf||Wf.nur) return; const d=now-Wf.t,
   addEventListener("keydown",e=>{ if(WURF&&(e.key===" "||e.key==="Enter")){ e.preventDefault(); e.stopImmediatePropagation(); wurfWeiter(); } },true); }
 NEU.unshift(["Paris: große Karte über mehrere Seiten","Alle Orte offen. Die Karte ist doppelt so groß: Pfeile am Rand blättern, oben rechts die Übersicht zum Springen. Louvre und Lutetia sind hier schon abgehakt",async()=>{ await neuBase(5); PARISORTE_ALL.forEach(o=>{ if(o.k!=="_villa") o.when=null; }); Object.assign(ST.flags,{planVon:"quai",louvreRat:1,hatte:{filmdose:1,seidentuch:1}}); await neuGo("quai"); stadtplan(); }],["Paris: Orte tauchen nach und nach auf","Neues Spiel in Paris: Sehenswürdigkeiten fehlen anfangs. Jede Fahrt zu einem neuen Ort bringt die nächstgelegene auf die Karte",async()=>{ await neuBase(5); await neuGo("gare"); stadtplan(); }],["London: Karte im Wahn","Stabilität sehr niedrig: Die Wahnfassung der Londoner Karte blendet über",async()=>{ await neuBase(1); ST.lb=2; ST.flags.pPlan=1; ST.sta=Math.min(ST.sta,8); await neuGo("club",[280,116],"left"); const o=await londonPuz(); if(o&&o.pos){ await fadeOut(); await gotoRoom(o.k,o.pos,o.face); } }],["London: große Karte über mehrere Seiten","Wie in Paris: Pfeile am Rand blättern, oben rechts die Übersicht",async()=>{ await neuBase(1); ST.lb=2; ST.flags.pPlan=1; await neuGo("club",[280,116],"left"); const o=await londonPuz(); if(o&&o.pos){ await fadeOut(); await gotoRoom(o.k,o.pos,o.face); } }],["Bonuswürfel unter dem Menü","Drei Bonuswürfel im Vorrat. Esc, L (Hinweise) oder ein Rätselbild öffnen: Das Würfelsymbol unten verschwindet, solange etwas darüber liegt",async()=>{ await neuBase(4); ST.flags.bw=3; await neuGo("salon",[160,130],"front"); }],["Selbst würfeln","Zwei Proben hintereinander, die zweite mit Bonuswürfel: Klick würfelt, die Würfel rollen über das Brett. Das Ergebnis bleibt stehen, wenn die Textgeschwindigkeit auf „nur per Klick“ steht. In den Optionen lässt sich das Würfeln abschalten",async()=>{ await neuBase(4); await neuGo("salon",[160,130],"front"); await skill("Überreden",45); ST.flags.bw=2; await skill("Psychologie",60); }],
  ["Mappe: zur letzten Seite","Mappe mit N öffnen: Unten springen die Doppelpfeile zur ersten und zur letzten Seite",async()=>{ await neuBase(4); for(let i=1;i<=60;i++) note("Testhinweis Nummer "+i+": nur damit die Mappe mehrere Seiten hat."); await neuGo("salon",[160,130],"front"); mode="mappe"; mappeSeite=0; }]);
+NEU.unshift(["Karten im Wahn: Ortsnamen kippen","Pariser Karte bei sehr niedriger Stabilität: etwa jeder dritte Name steht kurz als anderes Wort da. Der Ort unter dem Zeiger bleibt richtig lesbar",async()=>{ await neuBase(5); ST.flags.parisFrei=1; ST.sta=Math.max(1,Math.floor(CHARS[ST.char].sta*0.2)); await gotoRoom("quai",[160,132],"front"); stadtplan(); }]);
+/* Neue Stücke (Max 1.1.2027, 11:12: Musik überall prüfen, neu bauen und verteilen) */
+Object.assign(SONGS,{
+ // 1922: ein Haus, in dem noch nichts geschehen ist
+ h22:{bpm:60,steps:12,parts:[
+  {inst:"harp",pan:0.25,v:0.07,pat:P(`G3 - D4 - B4 - D4 - G4 - D4 -  E3 - B3 - G4 - B3 - E4 - B3 -  C3 - G3 - E4 - G3 - C4 - G3 -  D3 - A3 - F#4 - A3 - D4 - A3 -  G3 - D4 - B4 - D4 - G4 - D4 -  E3 - B3 - G4 - B3 - E4 - B3 -  C3 - G3 - E4 - G3 - D3 - A3 -  G3 - D4 - B4 - D4 - G4 - - -`)},
+  {inst:"strings",pan:-0.2,v:0.0308,chord:1,pat:P(`G3B3D4 - - - - - - - - - - -  E3G3B3 - - - - - - - - - - -  C3E3G3 - - - - - - - - - - -  D3F#3A3 - - - - - - - - - - -  G3B3D4 - - - - - - - - - - -  E3G3B3 - - - - - - - - - - -  C3E3G3 - - - - - D3F#3A3 - - - - -  G3B3D4 - - - - - - - - - - -`)},
+  {inst:"flute",pan:0,v:0.056,pat:P(`. . . . . . . . . . . .  B4 - - - - - G4 - - - - -  E4 - - - - - - - G4 - - -  A4 - - - - - - - - - . .  . . . . . . . . . . . .  D5 - - - - - B4 - - - - -  C5 - - - B4 - A4 - - - - -  G4 - - - - - - - - - . .`)}]},
+ // Saint-Malo: ein bretonischer Reigen, den der Wind immer wieder abreißt
+ stmalo:{bpm:66,steps:12,parts:[
+  {inst:"cello",pan:-0.2,v:0.065,pat:P(`A2 - - - - - - - - - - -  A2 - - - - - - - - - - -  C3 - - - - - - - - - - -  G2 - - - - - - - - - - -  A2 - - - - - - - - - - -  F2 - - - - - - - - - - -  G2 - - - - - E2 - - - - -  A2 - - - - - - - - - - -`)},
+  {inst:"flute",pan:0.15,v:0.065,pat:P(`A4 - B4 - C5 - D5 - - - C5 -  B4 - A4 - G4 - A4 - - - - -  C5 - D5 - E5 - F#5 - - - E5 -  D5 - C5 - B4 - D5 - - - - -  E5 - D5 - C5 - B4 - - - A4 -  C5 - - - A4 - F4 - - - - -  G4 - A4 - B4 - E4 - - - G4 -  A4 - - - - - - - . . . .`)},
+  {inst:"harp",pan:0.3,v:0.052,chord:1,pat:P(`A3E4 - - - - - A3E4 - - - - -  A3E4 - - - - - A3E4 - - - - -  C4G4 - - - - - C4G4 - - - - -  G3D4 - - - - - G3D4 - - - - -  A3E4 - - - - - A3E4 - - - - -  F3C4 - - - - - F3C4 - - - - -  G3D4 - - - - - E3B3 - - - - -  A3E4 - - - - - - - - - - -`)},
+  {inst:"bell",pan:-0.35,v:0.0325,pat:P(`. . . . . . . . . . . .  . . . . . . . . . . . .  . . . . . . . . . . . .  . . . . . . D5 - - - - -  . . . . . . . . . . . .  . . . . . . . . . . . .  . . . . . . . . . . . .  E5 - - - - - - - - - - -`)}]},
+ // Unter Deck: die Maschine zählt, und etwas zählt mit
+ maschine:{bpm:84,steps:16,parts:[
+  {inst:"bass",pan:0,v:0.108,pat:P(`D2 - . . D2 - F2 - D2 - . . C2 - D2 -  D2 - . . D2 - F2 - D2 - . . Ab2 - G2 -  D2 - . . D2 - F2 - D2 - . . C2 - D2 -  D2 - . . D2 - Eb2 - D2 - . . C2 - C#2 -`)},
+  {inst:"cello",pan:-0.25,v:0.054,pat:P(`D3 - - - - - - - - - - - - - - -  Eb3 - - - - - - - - - - - - - - -  D3 - - - - - - - - - - - - - - -  C#3 - - - - - - - - - - - - - - -`)},
+  {drum:1,pat:P(`h . . . h . . . h . . . h . h .  h . . . h . . . h . . . h . . .  h . . . h . . . h . . . h . h .  h . . . h . . . h . h . h . . .`)},
+  {inst:"bell",pan:0.35,v:0.024,pat:P(`. . . . . . . . . . . . . . . .  . . . . . . . . A4 - - - - - - -  . . . . . . . . . . . . . . . .  . . . . Ab4 - - - - - - - - - - -`)}]},
+ // Funk: ein Zeichen, das niemand gesendet hat
+ funk:{bpm:72,steps:16,parts:[
+  {inst:"choir",pan:-0.1,v:0.048,chord:1,pat:P(`D3A3E4 - - - - - - - - - - - - - - -  D3A3E4 - - - - - - - - - - - - - - -  Bb2F3D4 - - - - - - - - - - - - - - -  C3G3E4 - - - - - - - - - - - - - - -`)},
+  {wave:"sine",v:0.048,a:0.004,r:0.02,sus:1,echo:1,pat:P(`A5 . A5 . A5 - - . A5 . . . A5 - - .  . . . . . . . . . . . . . . . .  A5 - - . A5 . A5 . . . A5 - - . . .  . . . . . . . . E6 . E6 . . . . .`)},
+  {inst:"cello",pan:0.2,v:0.064,pat:P(`. . . . . . . . . . . . . . . .  D2 - - - - - - - - - - - - - - -  . . . . . . . . . . . . . . . .  C2 - - - - - - - - - - - C#2 - - -`)}]},
+ // Notre-Dame: ein Choral, dem eine Stimme zu viel folgt
+ kathedrale:{bpm:50,steps:16,parts:[
+  {inst:"organ",pan:0,v:0.045,chord:1,pat:P(`D3A3D4F4 - - - - - - - D3A3D4F4 - - - - - - -  Bb2G3D4G4 - - - - - - - Bb2G3D4F4 - - - - - - -  A2E3C#4E4 - - - - - - - A2E3C#4A4 - - - - - - -  D3A3D4F4 - - - - - - - - - - - - - - -  F3A3C4F4 - - - - - - - F3A3C4A4 - - - - - - -  C3G3C4E4 - - - - - - - C3G3C4G4 - - - - - - -  G2G3Bb3D4 - - - - - - - G2G3Bb3E4 - - - - - - -  A2E3A3D4 - - - - - - - A2E3A3C#4 - - - - - - -`)},
+  {inst:"flute",pan:0.2,v:0.03,pat:P(`. . . . . . . . . . . . . . . .  . . . . . . . . . . . . . . . .  . . . . . . . . E5 - - - - - - -  D5 - - - - - - - - - - - - - - -  . . . . . . . . . . . . . . . .  . . . . . . . . C5 - - - - - - -  Bb4 - - - - - - - . . . . . . . .  . . . . . . . . Eb5 - - - - - - -`)},
+  {inst:"bell",pan:-0.3,v:0.04,pat:P(`D4 - - - - - - - - - - - - - - -  . . . . . . . . . . . . . . . .  . . . . . . . . . . . . . . . .  . . . . . . . . . . . . . . . .  D4 - - - - - - - - - - - - - - -  . . . . . . . . . . . . . . . .  . . . . . . . . . . . . . . . .  . . . . . . . . . . . . . . . .`)}]},
+ // Katakomben: Tropfen, und zwischen den Tropfen ein Atem
+ gruft:{bpm:46,steps:16,parts:[
+  {inst:"cello",pan:0,v:0.085,pat:P(`C2 - - - - - - - - - - - - - - -  C2 - - - - - - - - - - - - - - -  B1 - - - - - - - - - - - - - - -  C2 - - - - - - - - - - - - - - -`)},
+  {inst:"choir",pan:-0.2,v:0.0425,chord:1,pat:P(`C4Eb4G4 - - - - - - - - - - - - - - -  C4Eb4Gb4 - - - - - - - - - - - - - - -  B3D4F4 - - - - - - - - - - - - - - -  C4Eb4G4 - - - - - - - - - - - - - - -`)},
+  {inst:"harp",pan:0.35,v:0.068,pat:P(`. . . . . . Eb5 - - - - - - - - -  . . . . . . . . . . G4 - - - - -  . . . F#4 - - - - - - - - - - - -  . . . . . . . . . . . . C5 - - -  . . . . . . . . . . . . . . . .  . . . . . Ab4 - - - - - - - - - -  . . . . . . . . . D5 - - - - - -  . . . . . . . . . . . . . . . .`)}]},
+ // Louvre: ein Menuett für leere Säle
+ louvre:{bpm:72,steps:12,parts:[
+  {inst:"harpsi",pan:0.2,v:0.168,pat:P(`F4 - A4 - C5 - - - Bb4 - A4 -  G4 - Bb4 - D5 - - - C5 - Bb4 -  A4 - C5 - F5 - - - E5 - D5 -  C5 - - - A4 - - - . . . .  F4 - A4 - C5 - - - Bb4 - A4 -  G4 - Bb4 - D5 - - - C5 - Bb4 -  A4 - G4 - F4 - - - E4 - - -  F4 - - - - - - - Db5 - - -`)},
+  {inst:"cello",pan:-0.2,v:0.14,pat:P(`F2 - - - C3 - - - C3 - - -  G2 - - - D3 - - - D3 - - -  F2 - - - C3 - - - Bb2 - - -  C3 - - - E3 - - - C3 - - -  F2 - - - C3 - - - C3 - - -  G2 - - - D3 - - - D3 - - -  C3 - - - C3 - - - C2 - - -  F2 - - - - - - - . . . .`)},
+  {inst:"strings",pan:0,v:0.042,chord:1,pat:P(`F3A3C4 - - - - - - - - - - -  G3Bb3D4 - - - - - - - - - - -  F3A3C4 - - - - - - - - - - -  E3G3C4 - - - - - - - - - - -  F3A3C4 - - - - - - - - - - -  G3Bb3D4 - - - - - - - - - - -  E3G3Bb3 - - - - - - - - - - -  F3A3C4 - - - - - - - F3Ab3Db4 - - -`)}]},
+ // Opéra: ein Walzer von oben, durch vier Stockwerke Stein
+ opera:{bpm:84,steps:12,parts:[
+  {inst:"strings",pan:-0.15,v:0.092,lp:1200,pat:P(`D5 - - - - - - - F5 - - -  Eb5 - - - - - - - C5 - - -  Bb4 - - - D5 - - - F5 - - -  F5 - - - - - - - Eb5 - - -  D5 - - - - - - - Bb4 - - -  C5 - - - - - - - A4 - - -  Bb4 - - - C5 - - - A4 - - -  Bb4 - - - - - - - - - . .`)},
+  {inst:"bass",pan:0,v:0.161,pat:P(`Bb2 - - - . . . . . . . .  F2 - - - . . . . . . . .  Bb2 - - - . . . . . . . .  F2 - - - . . . . . . . .  G2 - - - . . . . . . . .  F2 - - - . . . . . . . .  Eb2 - - - F2 - - - F2 - - -  Bb2 - - - . . . . . . . .`)},
+  {inst:"harp",pan:0.3,v:0.0644,chord:1,pat:P(`. . . . D4F4 - - - D4F4 - - -  . . . . Eb4A4 - - - Eb4A4 - - -  . . . . D4F4 - - - D4F4 - - -  . . . . Eb4A4 - - - Eb4A4 - - -  . . . . D4G4 - - - D4G4 - - -  . . . . Eb4A4 - - - Eb4A4 - - -  . . . . Bb3G4 - - - C4A4 - - -  . . . . D4F4 - - - . . . .`)}]},
+ // Der See unter dem Haus: derselbe Walzer, ertrunken
+ see:{bpm:48,steps:12,parts:[
+  {inst:"cello",pan:0,v:0.095,pat:P(`G2 - - - - - - - - - - -  G2 - - - - - - - - - - -  Eb2 - - - - - - - - - - -  D2 - - - - - - - - - - -`)},
+  {inst:"bell",pan:0.3,v:0.057,pat:P(`D5 - - - - - - - F5 - - -  Eb5 - - - - - - - - - - -  . . . . . . . . . . . .  . . . . . . . . . . . .  Bb4 - - - D5 - - - F5 - - -  F#5 - - - - - - - - - - -  . . . . . . . . . . . .  . . . . . . . . . . . .`)},
+  {inst:"choir",pan:-0.25,v:0.0418,chord:1,pat:P(`G3Bb3D4 - - - - - - - - - - -  G3Bb3D4 - - - - - - - - - - -  Eb3G3Bb3 - - - - - - - - - - -  D3F#3A3 - - - - - - - - - - -`)}]},
+ // Père Lachaise: Herbst, und Namen, die keiner mehr liest
+ lachaise:{bpm:56,steps:16,parts:[
+  {inst:"piano",pan:-0.1,v:0.075,pat:P(`E3 - B3 - G4 - - - B3 - G4 - B4 - - -  C3 - G3 - E4 - - - G3 - E4 - G4 - - -  A2 - E3 - C4 - - - E3 - C4 - E4 - - -  B2 - F#3 - D#4 - - - F#3 - B3 - D#4 - - -  E3 - B3 - G4 - - - B3 - G4 - B4 - - -  C3 - G3 - E4 - - - G3 - E4 - G4 - - -  A2 - E3 - C4 - - - B2 - F#3 - B3 - - -  E3 - B3 - E4 - - - - - - - - - - -`)},
+  {inst:"flute",pan:0.2,v:0.06,pat:P(`. . . . . . . . B4 - - - E5 - - -  G5 - - - - - - - E5 - - - - - - -  C5 - - - B4 - - - A4 - - - - - - -  F#4 - - - - - - - - - - - . . . .  . . . . . . . . B4 - - - E5 - - -  G5 - - - - - F#5 - E5 - - - - - - -  C5 - - - E5 - - - D#5 - - - - - - -  E5 - - - - - - - - - - - . . . .`)},
+  {inst:"strings",pan:0.1,v:0.027,chord:1,pat:P(`E3G3B3 - - - - - - - - - - - - - - -  C3E3G3 - - - - - - - - - - - - - - -  A2C3E3 - - - - - - - - - - - - - - -  B2D#3F#3 - - - - - - - - - - - - - - -  E3G3B3 - - - - - - - - - - - - - - -  C3E3G3 - - - - - - - - - - - - - - -  A2C3E3 - - - - - - - B2D#3F#3 - - - - - - -  E3G3B3 - - - - - - - - - - - - - - -`)}]},
+ // Sphinx Theatre: ein Gassenhauer, der den Text vergessen hat
+ sphinx:{bpm:78,steps:16,parts:[
+  {inst:"piano",pan:0.15,v:0.095,pat:P(`G4 - C5 - E5 - C5 - G4 - C5 - E5 - - -  A4 - D5 - F5 - D5 - A4 - - - . . . .  G4 - B4 - D5 - B4 - G4 - B4 - F5 - - -  E5 - - - - - . . . . . . . . . .  G4 - C5 - E5 - C5 - G4 - C5 - E5 - - -  A4 - D5 - F5 - D5 - A4 - - - . . . .  G4 - B4 - D5 - F5 - E5 - D5 - C#5 - - -  . . . . . . . . . . . . . . . .`)},
+  {inst:"bass",pan:-0.1,v:0.133,pat:P(`C2 - - - G2 - - - C2 - - - G2 - - -  D2 - - - A2 - - - D2 - - - . . . .  G2 - - - D2 - - - G2 - - - B2 - - -  C2 - - - . . . . . . . . . . . .  C2 - - - G2 - - - C2 - - - G2 - - -  D2 - - - A2 - - - D2 - - - . . . .  G2 - - - D2 - - - G2 - - - Ab2 - - -  . . . . . . . . . . . . . . . .`)},
+  {inst:"choir",pan:-0.3,v:0.038,chord:1,pat:P(`. . . . . . . . . . . . . . . .  . . . . . . . . . . . . . . . .  . . . . . . . . . . . . . . . .  . . . . C4E4G4 - - - - - - - - - - -  . . . . . . . . . . . . . . . .  . . . . . . . . . . . . . . . .  . . . . . . . . . . . . . . . .  C4Eb4Gb4 - - - - - - - - - - - - - - -`)}]},
+ // Soho bei Nacht: ein Klavier hinter einer Kellertür
+ soho:{bpm:88,steps:16,parts:[
+  {inst:"bass",pan:0,v:0.12,pat:P(`D2 - - - F2 - - - A2 - - - C3 - - -  G2 - - - Bb2 - - - D3 - - - F2 - - -  C2 - - - E2 - - - G2 - - - Bb2 - - -  A2 - - - G2 - - - F2 - - - E2 - - -`)},
+  {inst:"piano",pan:0.25,v:0.0525,chord:1,pat:P(`. . F3A3C4 - - - . . . . F3A3C4 - . . . .  . . F3Bb3D4 - - - . . . . F3Bb3D4 - . . . .  . . E3G3Bb3 - - - . . . . E3G3Bb3 - . . . .  . . E3G3C#4 - - - . . . . E3G3C#4 - - - - -`)},
+  {inst:"flute",pan:-0.25,v:0.0525,pat:P(`. . . . . . . . . . . . . . . .  . . . . . . . . . . . . . . . .  . . . . . . . . . . . . . . . .  . . . . . . . . . . . . . . . .  A4 - - - - - F4 - D4 - - - - - - -  . . . . D5 - - - Bb4 - - - - - - -  G4 - - - - - E4 - C4 - - - - - - -  . . . . . . . . C#5 - - - - - - -`)},
+  {drum:1,pat:P(`h . . . h . h . h . . . h . h .  h . . . h . h . h . . . h . h .  h . . . h . h . h . . . h . h .  h . . . h . h . h . . . h . . .`)}]},
+ // Themse im Nebel: vier Töne einer Uhr, die man nicht sieht
+ themse:{bpm:50,steps:16,parts:[
+  {inst:"cello",pan:-0.15,v:0.095,pat:P(`E2 - - - - - - - - - - - - - - -  E2 - - - - - - - - - - - - - - -  C2 - - - - - - - - - - - - - - -  B1 - - - - - - - - - - - - - - -  E2 - - - - - - - - - - - - - - -  E2 - - - - - - - - - - - - - - -  A1 - - - - - - - - - - - - - - -  B1 - - - - - - - - - - - - - - -`)},
+  {inst:"bell",pan:0.3,v:0.0665,pat:P(`E4 - - - G#4 - - - F#4 - - - B3 - - -  . . . . . . . . . . . . . . . .  . . . . . . . . . . . . . . . .  . . . . . . . . . . . . . . . .  E4 - - - F#4 - - - G#4 - - - E4 - - -  . . . . . . . . . . . . . . . .  . . . . . . . . . . . . . . . .  . . . . . . . . B3 - - - - - - -`)},
+  {inst:"flute",pan:0,v:0.057,pat:P(`. . . . . . . . . . . . . . . .  . . . . . . . . G4 - - - - - - -  E4 - - - - - - - - - - - . . . .  . . . . F#4 - - - - - - - - - - -  . . . . . . . . . . . . . . . .  . . . . . . . . B4 - - - - - - -  A4 - - - - - G4 - E4 - - - - - - -  . . . . . . . . . . . . . . . .`)},
+  {inst:"choir",pan:0.1,v:0.0342,chord:1,pat:P(`E3B3 - - - - - - - - - - - - - - -  E3B3 - - - - - - - - - - - - - - -  C3G3 - - - - - - - - - - - - - - -  B2F#3 - - - - - - - - - - - - - - -  E3B3 - - - - - - - - - - - - - - -  E3B3 - - - - - - - - - - - - - - -  A2E3 - - - - - - - - - - - - - - -  B2F#3 - - - - - - - - - - - - - - -`)}]},
+ // Traum: ein Wiegenlied, rückwärts gesungen
+ traum:{bpm:54,steps:12,parts:[
+  {inst:"bell",pan:0.3,v:0.063,pat:P(`C5 - E5 - G#5 - - - E5 - - -  D5 - F#5 - Bb5 - - - F#5 - - -  C5 - E5 - G#5 - - - D5 - - -  Bb4 - - - - - - - . . . .`)},
+  {inst:"voice",pan:-0.25,v:0.054,slide:0.97,pat:P(`. . . . . . . . . . . .  E4 - - - - - - - - - - -  . . . . . . . . . . . .  D4 - - - - - - - - - - -`)},
+  {inst:"cello",pan:0,v:0.09,pat:P(`C2 - - - - - - - - - - -  C2 - - - - - - - - - - -  C2 - - - - - - - - - - -  Bb1 - - - - - - - B1 - - -`)},
+  {inst:"choir",pan:0.1,v:0.0324,chord:1,pat:P(`C3E3G#3 - - - - - - - - - - -  D3F#3Bb3 - - - - - - - - - - -  C3E3G#3 - - - - - - - - - - -  Bb2D3F#3 - - - - - - - - - - -`)}]},
+ // Saint-Cloud: eine Musette vom Dorfplatz, zu fröhlich für den Tag
+ dorf:{bpm:76,steps:12,parts:[
+  {inst:"accordion",pan:-0.15,v:0.108,pat:P(`D5 - - - B4 - G4 - B4 - - -  C5 - - - A4 - F#4 - A4 - - -  B4 - C5 - D5 - E5 - D5 - B4 -  A4 - - - - - - - . . . .  D5 - - - B4 - G4 - B4 - - -  C5 - - - A4 - F#4 - A4 - - -  B4 - A4 - G4 - F#4 - E4 - F#4 -  G4 - - - - - - - . . . .`)},
+  {inst:"bass",pan:0,v:0.168,pat:P(`G2 - - - . . . . . . . .  D2 - - - . . . . . . . .  G2 - - - . . . . . . . .  D2 - - - . . . . . . . .  G2 - - - . . . . . . . .  D2 - - - . . . . . . . .  E2 - - - . . . . D2 - - -  G2 - - - . . . . . . . .`)},
+  {inst:"harp",pan:0.3,v:0.072,chord:1,pat:P(`. . . . B3D4 - - - B3D4 - - -  . . . . A3C4 - - - A3C4 - - -  . . . . B3D4 - - - B3D4 - - -  . . . . A3C4 - - - A3C4 - - -  . . . . B3D4 - - - B3D4 - - -  . . . . A3C4 - - - A3C4 - - -  . . . . G3B3 - - - F#3A3 - - -  . . . . B3D4 - - - . . . .`)}]},
+ // Der Morgen danach: es ist hell, und das ist schon alles
+ morgen:{bpm:58,steps:16,parts:[
+  {inst:"piano",pan:-0.1,v:0.12,pat:P(`D3 - A3 - F#4 - - - A3 - D4 - F#4 - - -  B2 - F#3 - D4 - - - F#3 - B3 - D4 - - -  G2 - D3 - B3 - - - D3 - G3 - B3 - - -  A2 - E3 - C#4 - - - E3 - A3 - C#4 - - -  D3 - A3 - F#4 - - - A3 - D4 - F#4 - - -  B2 - F#3 - D4 - - - F#3 - B3 - D4 - - -  G2 - D3 - B3 - - - A2 - E3 - C#4 - - -  D3 - A3 - D4 - - - - - - - - - - -`)},
+  {inst:"strings",pan:0.15,v:0.0672,pat:P(`. . . . . . . . . . . . . . . .  . . . . . . . . F#5 - - - - - - -  D5 - - - - - - - B4 - - - - - - -  E5 - - - - - - - - - - - . . . .  . . . . . . . . A5 - - - - - - -  F#5 - - - - - - - D5 - - - - - - -  B4 - - - - - - - C#5 - - - - - - -  D5 - - - - - - - - - - - . . . .`)},
+  {inst:"strings",pan:0,v:0.0336,chord:1,pat:P(`D3F#3A3 - - - - - - - - - - - - - - -  B2D3F#3 - - - - - - - - - - - - - - -  G2B2D3 - - - - - - - - - - - - - - -  A2C#3E3 - - - - - - - - - - - - - - -  D3F#3A3 - - - - - - - - - - - - - - -  B2D3F#3 - - - - - - - - - - - - - - -  G2B2D3 - - - - - - - A2C#3E3 - - - - - - -  D3F#3A3 - - - - - - - - - - - - - - -`)}]},
+ // Erinnerung: so war es, oder so erzählt man es sich
+ rueck:{bpm:60,steps:16,parts:[
+  {inst:"harp",pan:0.25,v:0.11,pat:P(`A3 - E4 - A4 - C5 - E5 - - - C5 - A4 -  F3 - C4 - F4 - A4 - C5 - - - A4 - F4 -  C3 - G3 - C4 - E4 - G4 - - - E4 - C4 -  E3 - B3 - E4 - G#4 - B4 - - - G#4 - E4 -`)},
+  {inst:"voice",pan:-0.2,v:0.077,pat:P(`. . . . . . . . . . . . . . . .  . . . . . . . . . . . . . . . .  . . . . . . . . . . . . . . . .  . . . . . . . . . . . . . . . .  E5 - - - - - - - C5 - - - A4 - - -  A4 - - - - - - - F4 - - - - - - -  G4 - - - - - - - E4 - - - G4 - - -  G#4 - - - - - - - - - - - . . . .`)},
+  {inst:"cello",pan:0,v:0.088,pat:P(`A2 - - - - - - - - - - - - - - -  F2 - - - - - - - - - - - - - - -  C2 - - - - - - - - - - - - - - -  E2 - - - - - - - - - - - - - - -`)}]},
+ // Hotelzimmer: die Uhr auf dem Gang und ein Klavier zwei Stockwerke tiefer
+ kammer:{bpm:60,steps:16,parts:[
+  {inst:"piano",pan:0.2,v:0.08,lp:1500,pat:P(`F#4 - - - A4 - - - C#5 - - - - - - -  . . . . . . . . . . . . . . . .  E4 - - - G#4 - - - B4 - - - - - - -  . . . . . . . . . . . . . . . .  F#4 - - - A4 - - - D5 - - - - - - -  . . . . . . . . . . . . . . . .  E4 - - - G#4 - - - C#5 - - - - - C5 -  . . . . . . . . . . . . . . . .`)},
+  {inst:"cello",pan:-0.15,v:0.07,pat:P(`F#2 - - - - - - - - - - - - - - -  F#2 - - - - - - - - - - - - - - -  E2 - - - - - - - - - - - - - - -  E2 - - - - - - - - - - - - - - -  D2 - - - - - - - - - - - - - - -  D2 - - - - - - - - - - - - - - -  C#2 - - - - - - - - - - - - - - -  C#2 - - - - - - - - - - - - - - -`)},
+  {drum:1,pat:P(`h . . . h . . . h . . . h . . .`)}]}});
+Object.entries({"h22": "helene22 h22flur h22halle h22bib h22wg h22speise h22gal h22salon h22kueche h22saal h22arbeit h22seb", "stmalo": "sm_quai sm_amt sm_reed", "maschine": "sf_masch sf_lade sf_fracht", "funk": "sf_funk eiffel", "kathedrale": "notredame", "gruft": "kat_gang kat_saal", "louvre": "louvre rb_louvre", "opera": "opera", "see": "opera_see", "lachaise": "lachaise", "sphinx": "sphinx", "soho": "lo_soho", "themse": "lo_themse", "traum": "traum1 traum2 traum3 traum4 traum5 traum6 traum7", "dorf": "sc_platz sc_wirt", "morgen": "ns_villa ns_gare ns_club ns_ufer ns_teich", "rueck": "rf_hale rf_ashby rf_marchand rf_albers rf_morrow", "kammer": "kammer", "amt": "consigne", "kulisse": "rb_saal"}).forEach(([s,L])=>L.split(" ").forEach(r=>{ if(ROOMS[r]) ROOMS[r].music=s; }));
+NEU.unshift(["Musik: achtzehn neue Stücke","Jeder Klick: nächstes neues Stück, der Name steht oben. Reihenfolge: 1922, Saint-Malo, Maschine, Funk, Notre-Dame, Katakomben, Louvre, Opéra, See, Père Lachaise, Sphinx, Soho, Themse, Traum, Dorf, Morgen danach, Erinnerung, Hotelzimmer",async()=>{ const L=["h22","stmalo","maschine","funk","kathedrale","gruft","louvre","opera","see","lachaise","sphinx","soho","themse","traum","dorf","morgen","rueck","kammer"]; window._mu2=((window._mu2??-1)+1)%L.length; if(!ST.char) await neuBase(0); musPlay(L[window._mu2]); musVol(1); toastTxt="Musik "+(window._mu2+1)+"/18: "+L[window._mu2]; toastUntil=performance.now()+4000; }]);
+
+/* Nebenfiguren gehen ein paar Schritte (Max 1.1.2027, 11:12: neue Animationen). Nur wenn nichts läuft; beim ersten Klick bleiben sie stehen. */
+const GANG={dawes:[[-30,0],[22,2]],ferguson:[[-34,2],[10,0]],caradec:[[-36,2],[30,0]],quere:[[-28,2],[20,0]],lebihan:[[-26,0],[18,2]],tilney:[[-30,2],[24,0]],pompier:[[-32,2],[22,0]],gardien:[[-34,2],[30,0]]};
+const GANG_S={next:0,room:null};
+function gangTick(){ try{ if(!ST||!ST.room||typeof actors!=="object") return; const now=performance.now();
+ if(GANG_S.room!==ST.room){ GANG_S.room=ST.room; GANG_S.next=now+5000+Math.random()*4000; }
+ const frei=mode==="play"&&!busy&&!dlg&&!sayResolve&&!PUZ&&!MENU&&!(typeof HINT_OPEN!=="undefined"&&HINT_OPEN)&&!/^traum/.test(ST.room);
+ for(const id in GANG){ const a=actors[id]; if(!a||a.spr!==id) continue;
+  if(a._gang&&a.walking&&!frei){ a.walking=false; a.onArrive=null; a._gang=0; a.face="front"; if(a._gp){ a.pose=a._gp; a.hold=1; a._gp=null; } continue; }
+  if(!frei||a.walking||a.talk||a.act||now<GANG_S.next) continue;
+  if(a._hx==null){ a._hx=a.x; a._hy=a.y; a._gi=0; }
+  const P=GANG[id], d=P[a._gi%P.length]; a._gi++; let [tx,ty]=clampWalk(a._hx+d[0],a._hy+d[1]); const me=actors.me;
+  if(me&&Math.abs(me.x-tx)<22&&Math.abs(me.y-ty)<10){ GANG_S.next=now+3000; continue; }
+  if(Math.hypot(tx-a.x,ty-a.y)<8){ GANG_S.next=now+2000; continue; }
+  if(a.hold&&a.pose&&!GANG_TRAG[id]){ GANG_S.next=now+6000; continue; }
+  if(a.hold&&a.pose){ a._gp=a.pose; a.pose=null; a.hold=0; }
+  a._gang=1; a.tx=tx; a.ty=ty; a.walking=true; a.onArrive=()=>{ a._gang=0; a.face="front"; if(a._gp){ a.pose=a._gp; a.hold=1; a._gp=null; } };
+  GANG_S.next=now+7000+Math.random()*6000; break; } }catch(_){} }
+const GANG_TRAG={caradec:1,pompier:1,gardien:1};
+setInterval(gangTick,400);
+NEU.unshift(["Neue Figuren gehen: Hafenamt Saint-Malo","Der Hafenmeister hat sein Fernrohr schon weggelegt. Nach ein paar Sekunden geht er ein paar Schritte, bleibt stehen, geht zurück. Ein Klick auf ihn hält ihn an",async()=>{ await neuBase(3); ST.flags.smPeilOk=1; ST.flags.smQue=1; await neuGo("sm_amt",null,"front"); GANG_S.next=performance.now()+1500; }]);
+NEU.unshift(["Neue Figuren gehen: Père Lachaise","Der Wärter geht mit dem Schlüsselbund ein paar Schritte auf und ab",async()=>{ await neuBase(5); await neuGo("lachaise",null,"front"); GANG_S.next=performance.now()+1500; }]);
+
+NEU.unshift(["Hotelzimmer im Wahn","Russell Hotel, Zimmer 9 bei sehr niedriger Stabilität: die verstörte Fassung blitzt auf (Masken in der Tapete, zwei Monde im Fenster, nasses Bett)",async()=>{ await neuBase(0); await neuGo("kammer",null,"front"); await sanity(3); }]);
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }

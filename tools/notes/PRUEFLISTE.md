@@ -1,0 +1,46 @@
+# Prüfliste nach jedem neuen Ort, jeder neuen Figur, jedem neuen Stück
+(Max, 1.1.2027, 11:30: „leg dir eine Liste an, was du alles prüfen musst nach Erstellung, damit du nichts vergisst“)
+
+## Raum
+- [ ] Proportionen: Figur vorn und hinten im Bild ansehen (scale), Türen und Möbel passen zur Figurengröße
+- [ ] Lauffläche: Figur kann nicht durch Möbel oder Wände, alle Hotspots erreichbar
+- [ ] Hintergrund aus Canva, 320 breit oder scrollend, kein Rand, kein Text im Bild
+- [ ] Wandgegenstände sind ins Raumbild gemalt, nicht aufgesetzt
+- [ ] Wahnfassung *_w vorhanden, gleicher Aufbau, in WAHN eingetragen
+- [ ] Regen nur auf Glas, Lichter/Ambiente (AMBX) sitzen
+- [ ] Raum steht in RG.london/zug/paris (sonst wird er nachts schwarz)
+- [ ] Musik zugeordnet (eigenes oder passendes Stück), Lautstärke gegen Nachbarräume, Geräusche in RK_MAP
+
+## Figuren
+- [ ] Standbilder, Laufbilder (Seite, vorn, hinten), Pose: jede aus eigenem Canva-Bild
+- [ ] Ausschnitt auf hellem und dunklem Grund: kein Saum, kein Rest vom Canva-Grund
+- [ ] Laufbilder gleich hell und gleich groß wie Standbilder
+- [ ] Sprechbild hd_<name>_0/1 vorhanden und erkennbar
+- [ ] Größe (SPR_K) neben der Spielfigur ansehen
+- [ ] Kennung gegen vorhandene Figuren geprüft, Name in KENN, Sprechfarbe vergeben
+- [ ] Figur steht beim Betreten schon da (kein Aufploppen)
+
+## Gegenstände
+- [ ] Inventarbild aus Canva, sauber, ohne Rand
+- [ ] Liegt sichtbar im Raum und verschwindet beim Nehmen (FUND)
+- [ ] Weggegeben oder verbraucht: removeItem
+- [ ] ITEMS-Text ohne Vorwissen
+
+## Logik und Text
+- [ ] Jeder Name, jede Adresse, jedes Datum ist vorher lesbar oder erfragbar
+- [ ] Datum passt zur Zeitleiste (Schiff 15./16.10., Saint-Malo 16.10., Paris Samstag 17.10., Aufführung abends)
+- [ ] Rätsel: Lösung steht irgendwo im Spiel, kein Raten; Hinweis in der Laterne (HINTS, drei Stufen)
+- [ ] Keine Sackgasse, kein stiller Verlust; vor Punkt ohne Rückkehr wird gefragt
+- [ ] Zusatzorte kosten keine Zeit (ST._ticked=1), Kernorte mit Frist zeigen sie auf der Karte
+- [ ] Ort erscheint auf der Karte erst nach einem Fund, Pin sitzt an der gemalten Stelle, Name eindeutig, „abgehakt“-Regel (PLAN_FERTIG)
+- [ ] Notiz im Notizbuch
+
+## Technik
+- [ ] Testfeld (NEU.unshift vor dem TOUR-Block)
+- [ ] GFXV erhöht
+- [ ] node --check, reg.js „Fehler: 0“
+- [ ] Neue Teile mit der Maus durchgeklickt, Bild angesehen
+- [ ] Speichern und Laden im neuen Raum
+- [ ] Komplettlösung und tools/hinweise.json aktualisiert, PDF kopiert
+- [ ] PENDING.txt und Projektnotiz ergänzt
+- [ ] Max ehrlich sagen, was geprüft ist und was nicht (Ton kann ich nicht hören)
