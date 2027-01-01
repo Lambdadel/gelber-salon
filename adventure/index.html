@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022560"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022580"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -2173,7 +2173,7 @@ ROOMS.mouffetard={get bg(){ return ST&&ST.flags.ladenOffen?"mouffetard_offen":"m
 ACT.mouffetard={
  "look:cafe":()=>say(ME(),"Das Café du Marché. Geschlossen, die Stühle hochgestellt. Hinter der Scheibe brennt eine einzelne Kerze auf dem Tresen."),
  "open:cafe":()=>say(ME(),"Verriegelt. Auf einem Zettel: „Fermé pour deuil“ – wegen Trauerfall geschlossen."),
- "look:stuehle":()=>say(ME(),"Gestapelte Bistrostühle, nass vom Regen. Auf einer Lehne hat jemand mit Kreide ein Zeichen gemalt – drei verschlungene Haken."),
+ "look:stuehle":()=>say(ME(),"Gestapelte Bistrostühle, nass vom Regen. Auf einer Lehne hat jemand mit Kreide ein Zeichen gemalt – ein Stab, zwei Haken, ein langer Bogen."),
  "look:obst":()=>say(ME(),"Ein Gemüsestand unter einer gestreiften Markise. Die Äpfel sind alle angebissen – ein einziger Biss, immer an derselben Stelle."),
  "take:obst":()=>say(ME(),"Ich lasse die Äpfel liegen."),
  "look:saeule":async()=>{ await say(ME(),"Eine Litfaßsäule voller Plakate: Mistinguett im Casino de Paris, ein Boxkampf, ein Zirkus."); if(!ST.flags.saeuleSp){ ST.flags.saeuleSp=1; await say(ME(),"Darunter, halb abgerissen, ein älteres Plakat: „LE ROI EN JAUNE – une seule représentation – Villa Claire, Saint-Cloud“. Kein Datum."); note("Rue Mouffetard, Litfaßsäule: altes Plakat „Le Roi en Jaune – une seule représentation – Villa Claire, Saint-Cloud“."); } },
@@ -8612,7 +8612,7 @@ ITEMS.traumzettel={n:"Namenszettel",icon:"traumzettel",look:"Ein Zettel mit Schn
 Object.assign(TRAUMBASE,{118:["traumding4",0.7,14],124:["traumding5",0.86,10],126:["traumding6",0.8,10]});
 const RTR=n=>(ST.flags["tr"+n]=ST.flags["tr"+n]||{n:0,dist:-1,x:null});
 ITEMS.traumtau={n:"Tau mit Haken",icon:"traumtau",look:"Ein nasses Schiffstau mit einem rostigen Haken. Es ist schwerer, als es sein dürfte, und es zieht ein wenig, landeinwärts."};
-ITEMS.traumbillet2={n:"Gelochter Fahrschein",icon:"zugkarte",look:"CARCOSA, einfache Fahrt, entwertet. Das Loch hat drei Arme. Wenn ich hindurchsehe, liegt dahinter etwas anderes als davor."};
+ITEMS.traumbillet2={n:"Gelochter Fahrschein",icon:"zugkarte",look:"CARCOSA, einfache Fahrt, entwertet. Das Loch hat die Form des Zeichens. Wenn ich hindurchsehe, liegt dahinter etwas anderes als davor."};
 ITEMS.traumfeder={n:"Federhalter",icon:"traumfeder",look:"Der Federhalter vom Pult. An der Feder hängt gelbe Tinte, und sie trocknet nicht."};
 ["traumtau","traumfeder"].forEach(k=>img("it_"+k));
 /* Zweite Etappe: zweite Canva-Fassung des Raums blendet ein, dazu je Wesen eigene Teilchen (Canva-Blätter) */
@@ -11530,7 +11530,7 @@ ACT.traum7={
  "take:schluessel":async()=>{ const T=RTR(7); T.key=1; addItem("traumschluessel"); await say(ME(),"Ich hebe den Schlüssel vom Haken. Der Haken bleibt warm, als hätte eben noch eine Hand daran gehangen."); await tr7Zug(); },
  "look:feuer":async()=>{ const T=RTR(7); if(T.st2) return say(ME(),"Sie sind aus. Die Gesichter hinter dem Glas sehen mir trotzdem nach."); await say(ME(),"Hinter jedem Schauglas liegen Masken in der Glut, weiß, mit offenen Mündern. Sie verbrennen nicht. Jemand brennt sie."); if(!T.fe){ T.fe=1; await sanity(1); } },
  "use:feuer":async()=>{ await say(ME(),RTR(7).st2?"Die Türen sind kalt und zu.":"Die Türen glühen. Ich komme nicht näher als eine Armlänge."); await tr7Zug(); },
- "look:uhren":()=>say(ME(),"Fünf Manometer. Keine Zahlen auf den Blättern, nur ein Zeichen mit drei Armen, und alle Zeiger stehen darauf."),
+ "look:uhren":()=>say(ME(),"Fünf Manometer. Keine Zahlen auf den Blättern, nur das Zeichen, Stab, zwei Haken, Bogen, und alle Zeiger stehen darauf."),
  "look:telegraf":async()=>{ const T=RTR(7); T.tel=1; if(T.st2) return say(ME(),"Der Zeiger steht auf STOP. Die Glocke dahinter schlägt immer noch an, irgendwo, für eine andere Maschine."); await say(ME(),"Ein Maschinentelegraf aus Messing. Der Zeiger steht auf VORAUS VOLL. Wo der Hafen eingraviert sein müsste, steht ein anderes Wort, und ich kann es lesen."); await say(ME(),"Der Hebel glüht dunkelrot. Solange diese Maschine läuft, kommen wir dort an."); },
  "use:telegraf":async()=>{ const T=RTR(7); if(T.st2){ await say(ME(),"Er steht auf STOP und bleibt dort. Ich muss hier raus."); return tr7Zug(); } T.tel=1; await say(ME(),"Ich fasse den Hebel an und reiße die Hand zurück. Glühendes Messing. Mit bloßen Händen geht das nicht, ich brauche etwas dazwischen."); await sanity(1); await tr7Zug(); },
  "use:telegraf:traumlappen":async()=>{ const T=RTR(7); if(T.st2) return say(ME(),"Er steht schon auf STOP."); removeItem("traumlappen"); await narr("Ich wickle die Putzwolle um den Hebel. Sie zischt und stinkt, aber sie hält. Ich stemme mich dagegen, und der Zeiger wandert: HALBE, LANGSAM, STOP."); sfx("klack"); await narr("Irgendwo schlägt eine Glocke zurück. Dann hört das Stampfen auf, mitten im Takt."); reiseSt2(T); await narr("Die Feuerungen fallen in sich zusammen. Das Schiff legt sich auf die Seite, ganz langsam, wie jemand, der sich schlafen legt, und durch die Flurplatten kommt schwarzes Wasser."); await say(ME(),"Das Schott! Ich muss durch das Schott, bevor das hier vollläuft!"); T.stopp=Math.max(T.stopp||0,performance.now()+2500); },
@@ -11813,7 +11813,7 @@ async function dkBucht5(){ const F=ST.flags; ST._ticked=1;
  if(!F.dkOk) return say(ME(),"Bucht fünf ist leer. Alle anderen sind bis unter den Bogen gestapelt. Am Boden, wo etwas lange gestanden hat, ist das Pflaster heller.");
  if(hasI("plombe")) return say(ME(),"Ein helles Rechteck im Pflaster, so groß wie eine Kiste. Dreißig Jahre Staub ringsum und keiner darin.");
  await say(ME(),"Ein helles Rechteck im Pflaster, so groß wie eine Kiste. Dreißig Jahre Staub ringsum und keiner darin. Am Rand, im Staub, glänzt etwas."); addItem("plombe");
- await say(ME(),"Eine Bleiplombe, aufgebrochen. Kein Zollstempel. Ein Zeichen aus drei Haken, das ich nicht lange ansehe."); await say("pruett","„Die alte. Nehmen Sie sie mit. Ich hebe so etwas nicht auf.“"); }
+ await say(ME(),"Eine Bleiplombe, aufgebrochen. Kein Zollstempel. Ein Zeichen, Stab, zwei Haken, Bogen, das ich nicht lange ansehe."); await say("pruett","„Die alte. Nehmen Sie sie mit. Ich hebe so etwas nicht auf.“"); }
 ACT.lo_docks={
  "use:tor":()=>londonPlan(),"open:tor":()=>londonPlan(),"look:tor":()=>say(ME(),"Das Ladetor zum Kai, zwei Stockwerke hoch. Dahinter die Themse im Nebel und am anderen Ufer Speicher, die aussehen wie dieser."),
  "look:haken":()=>say(ME(),"Ein Kranhaken an einer Kette, groß genug für ein Klavier. Er dreht sich ein wenig, obwohl kein Wind geht."),"pull:haken":()=>say("pruett","„Der trägt zwei Tonnen und gehört der Hafenbehörde. Lassen Sie ihn hängen.“"),
