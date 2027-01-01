@@ -183,6 +183,12 @@ steps(['<b>Sphinx Theatre.</b> Nach dem Lichtpult Mrs. Tilney fragen: „Auf dem
  '<b>Lagerhaus in Wapping.</b> Mit Mr. Pruett reden, dann das Lagerbuch öffnen und alle vier Zeilen zu den Kisten anklicken. Das gibt einen Bonuswürfel. In Bucht 5 liegt die Zollplombe. Sie erklärt später den Frachtraum der Hyades.',
  '<b>Somerset House.</b> Mit Mr. Amory reden, dann am Pult den Kalender der Testamente öffnen. Richtig ist der dritte Eintrag: Ada Quill, Lower Marsh, Ehefrau des Albert Quill. Du bekommst die Abschrift, Bethlem erscheint.',
  '<b>Bethlem Hospital.</b> Albert Quill schweigt, bis du das gelbe Glas bei ihm benutzt. Danach fragt er nach dem Lichtstand. Richtig: „Weiß aus, Gelb ganz, Blau halb, Rot aus.“ Das kostet einen Punkt Stabilität und gibt einen Bonuswürfel und eine Notiz, die in der Mappe den Schluss „Licht“ stützt.'])
+h2('Optional: Kervys, Strand und Friedhof')
+p('Beide Orte sind freiwillig und kosten nichts. Sie stehen auf der Karte von Kervys, sobald man mit Yann gesprochen (Strand) und die Kapelle betreten hat (Friedhof). Vor dem Anzünden des Leuchtfeuers fragt das Spiel nach, wenn hier noch etwas offen ist.')
+steps(['<b>Strand.</b> Das <b>Rettungsboot</b> benutzen: Darunter klopft etwas, kurz, kurz, lang. Bei den Stufen den <b>Riemen</b> nehmen und mit dem Boot benutzen. Die <b>Glocke</b> aufheben.',
+ '<b>Kapelle.</b> Die Glocke <b>Abbé Kerdrel</b> geben. Er hängt sie auf und lässt läuten: 3 Stabilität, ein Bonuswürfel.',
+ '<b>Friedhof.</b> Den <b>hellen Stein</b> und die <b>Grablaterne</b> ansehen. Danach in der Kapelle eine <b>Opferkerze</b> nehmen und mit der Grablaterne benutzen: 2 Stabilität, ein Bonuswürfel, und ein Hinweis auf die Stimme im Watt.',
+ 'Die <b>fünfte Kiste</b> am Strand kann man ansehen und anfassen. Öffnen lässt sie sich nicht.'])
 h2('Tiere')
 p('Tiere kosten nichts und können nichts verderben. Luna liegt im Sphinx Theatre, Mira am Ofen im Wirtshaus von Saint-Cloud, der Hund Treiz im Gasthof von Kervys. Ansehen nennt den Namen, „Rede mit“ gibt eine Antwort, „Benutze“ streichelt. Das erste Streicheln jeder Katze gibt einen Punkt Stabilität zurück. Luna macht einen Buckel, wenn am Lichtpult Gelb brennt. Möwen und Krähen fliegen auf, wenn man nah kommt.')
 h2('Optional: Die Erinnerung jeder Figur')

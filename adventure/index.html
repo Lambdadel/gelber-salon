@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022438"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022439"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -1752,11 +1752,13 @@ function drawScene(now){
  if(ST){ const c=CHARS[ST.char]; if(ST.time!=null||ST.lb!=null) txt(clockTxt()+(ST.att?"  ·  Aufmerksamkeit "+Math.min(ST.att,AUFM_VOLL)+"/"+AUFM_VOLL:""),14,2,"#c8c0a8","left",7,true); if(mode==="play"&&!dlg){ const hl=mouse.y<11&&mouse.x<11; txt("≡",4,1,hl||MENU?"#ffe060":"rgba(168,154,128,.55)","left",8,true); } txt("STA "+ST.sta,316,2,ST.sta<CHARS[ST.char].sta-3?"#ff9a80":"#c8c0a8","right",7,true); }
  // Sprechtext
  if(talkText){ const a=actors[talkText.who]; const col=talkText.who==="narr"?"#e8e0c8":(a?a.col:"#fff");
-  const lines=wrap(talkText.text,talkText.who==="narr"?280:220,8);
+  const RT=redeTeile(talkText), lines=wrap(RT.text,talkText.who==="narr"?280:220,8);
   g.font=`${8*S}px Px, monospace`; const mw=Math.max(...lines.map(l=>g.measureText(l).width/S));
   let x=160,y=16; if(a){ const s=roomScale(a.y); x=a.x-Math.round(camX); y=a.y-FH*s-lines.length*9-2; }
   x=Math.max(mw/2+4,Math.min(W-mw/2-4,x)); y=Math.max(3,Math.min(SCN_H-lines.length*9-3,y));
-  lines.forEach((l,i)=>txt(l,x,y+i*9,col,"center",8,true));
+  if(!RT.gemischt) lines.forEach((l,i)=>txt(l,x,y+i*9,RT.alles?col:"#e8e0c8","center",8,true));
+  else { let cur=0; lines.forEach((l,i)=>{ let at=RT.text.indexOf(l,cur); if(at<0) at=cur; cur=at+l.length; const fz=t=>String(t).replace(/f(?=[il])/g,"f\u200C"); g.font=`${8*S}px Px, monospace`; let lx=x-g.measureText(fz(l)).width/S/2, j=0;
+    while(j<l.length){ let e=j+1; const m=RT.mask[at+j]; while(e<l.length&&RT.mask[at+e]===m) e++; const st=l.slice(j,e); txt(st,lx,y+i*9,m?col:"#e8e0c8","left",8,true); g.font=`${8*S}px Px, monospace`; lx+=g.measureText(fz(st)).width/S; j=e; } }); }
   if(OPT.klick&&sayResolve&&performance.now()>talkText.until){ const bl=Math.floor(performance.now()/450)%2; if(bl) txt("▼",x+Math.min(mw/2,60),y+lines.length*9-6,col,"center",6,true); }
   if(performance.now()>talkText.until&&sayResolve&&!OPT.klick) sayResolve(); }
  drawStaFx(now);
@@ -5395,10 +5397,18 @@ function headInfo(spr){ if(spr in HEADC) return HEADC[spr]; let key="spr_"+spr+"
   return HEADC[spr]={im,FW,sx:fr*FW+cx-Math.round(side/2),sy:Math.max(0,y0-2),side,mx:mx-(cx-Math.round(side/2)),my:my-Math.max(0,y0-2),big:H>=60}; } catch(e){ return HEADC[spr]=null; } }
 window.HD_LIST=["blasser","collins","dutilleul","etienne","faehrmann","finch","gaudry","goulven","kerdrel","koenig","lenoir","menard","nanig","odile","rozenn","seb22","tom","wirtin","yann","helene22","helene","mabel","tubbs","adler", "ainsworth", "albers", "anselme", "ashby", "barlow", "bibliothekarin", "boissard", "brun", "cassilda", "castel", "chauffeur", "colette", "diener", "duclos", "ellery", "fevrier", "fremder", "gaertner", "gaspard", "hale", "hobbs", "junge", "koch", "lavergne", "leib", "louis", "marchand", "morrow", "oberle", "orlow", "pembroke", "picard", "pike", "portier", "price", "riedel", "riviere", "souffleur", "summer", "vautrin"];
 const HD_HAS=new Set(window.HD_LIST||[]);
+/* Rede und Erzähltext trennen (Max, 1.1.2027): Bei Nebenfiguren ist nur gesprochen, was in „…“ steht. Die Zeichen selbst fallen weg,
+   Gesprochenes steht in der Farbe der Figur, Erzähltes in der Erzählfarbe, und der Mund im Portrait bewegt sich nur bei Gesprochenem. */
+function redeTeile(T){ if(T._rt&&T._rt.src===T.text) return T._rt; const src=T.text; let text=src, mask=null, alles=true, gemischt=false;
+ if(T.who!=="me"&&T.who!=="narr"){ if(src.indexOf("„")>=0){ let o="", m=[], drin=false; for(const ch of src){ if(ch==="„"&&!drin){ drin=true; continue; } if(ch==="“"&&drin){ drin=false; continue; } o+=ch; m.push(drin); }
+    text=o; mask=m; alles=!m.some((v,i)=>!v&&!/\s/.test(o[i])); gemischt=!alles&&m.some(v=>v); }
+  else if(/^\s*(Er|Sie|Es|Der|Die|Das|Ein|Eine|Sein|Seine|Ihr|Ihre|Beide|Keiner|Niemand|Dann|Kein|Keine)\s/.test(src)&&!/^\s*(Sie|Ihr|Ihre)\s+(haben|sind|werden|wollen|können|müssen|dürfen|sollten|wissen|kommen|gehen|sehen|suchen|brauchen)\b/.test(src)){ alles=false; } }
+ if(!mask) mask=Array.from(text,()=>alles);
+ return T._rt={src,text,mask,alles,gemischt}; }
 function drawTalkHead(now){ if(!talkText||talkText.who==="narr"||OPT.heads===0||mode!=="play") return; let a=actors[talkText.who]; if(!a||!a.spr){ const sp={biblio:"bibliothekarin",henri:"leib",leib2:"leib",souff:"souffleur"}[talkText.who]||talkText.who; if(!HD_HAS.has(sp)) return; a={spr:sp,x:a?a.x:240,col:a&&a.col}; }
  if(HD_HAS.has(a.spr)){ const i0=img("hd_"+a.spr+"_0"), i1=img("hd_"+a.spr+"_1"); if(i0.complete&&i0.width){ const B=46, sx=a.x-Math.round(camX), bx=sx>160?3:W-B-3, by=12;
    const el=now-talkText.start, ph=Math.floor(el/110), speaking=el<talkText.text.length*45*(OPT.txt||1)&&!(curAudio&&curAudio.paused&&audioOn);
-   const cz=45*(OPT.txt||1), ci=Math.min(talkText.text.length-1,Math.floor(el/cz)), ch=talkText.text[ci]||" ", vor=talkText.text[Math.max(0,ci-1)]||" "; const pause=/[.,;:!?…–]/.test(ch)||(ch===" "&&/[.,;:!?…–]/.test(vor)); const open=speaking&&!pause&&(el%200)<120; // gleichmäßiger Sprechtakt, Pause an Satzzeichen
+   const cz=45*(OPT.txt||1), ci=Math.min(talkText.text.length-1,Math.floor(el/cz)), ch=talkText.text[ci]||" ", vor=talkText.text[Math.max(0,ci-1)]||" "; const pause=/[.,;:!?…–]/.test(ch)||(ch===" "&&/[.,;:!?…–]/.test(vor)); const open=speaking&&!pause&&(el%200)<120&&redeTeile(talkText).mask[Math.min(ci,redeTeile(talkText).mask.length-1)]!==false; // gleichmäßiger Sprechtakt, Pause an Satzzeichen
    g.fillStyle="rgba(10,8,14,.92)"; g.fillRect(px(bx),px(by),px(B),px(B)); g.strokeStyle=a.col||"#e8d8a0"; g.lineWidth=S; g.strokeRect(px(bx)+S/2,px(by)+S/2,px(B)-S,px(B)-S);
    g.save(); g.imageSmoothingEnabled=false; const flip=sx>160; if(flip){ g.translate(px(bx+2)*2+px(B-4),0); g.scale(-1,1); }
    g.drawImage(open&&i1.complete?i1:i0,px(bx+2),px(by+2),px(B-4),px(B-4)); g.restore(); return; } }
@@ -7668,8 +7678,8 @@ ROOMS.kv_watt={bg:"kv_watt",music:"kervys",musvol:0.3,name:"Kervys · Watt",w:40
  enter:async()=>{ const F=ST.flags; if(F.kvWatt) return; F.kvWatt=1; await narr("Es ist Ebbe. Das Meer hat sich weiter zurückgezogen, als es sollte. Sechs Steine stehen in einer Reihe, als warteten sie auf jemanden."); await narr("Dahinter ist Nebel, und im Nebel summt ein Mann."); }};
 /* ---------- Karte von Kervys ---------- */
 const KV_ORTE=[{id:"kv_hafen",n:"Hafen",r:[96,60,182,102],p:[20,120],f:"right"},{id:"kv_kapelle",n:"Kapelle",r:[56,8,90,36],p:[28,118],f:"right"},{id:"kv_haus",n:"Nanigs Haus",r:[44,120,104,160],p:[26,104],f:"right"},{id:"kv_klippe",n:"Leuchtturm",r:[262,8,308,64],p:[18,102],f:"right"}];
-async function kvWege(){ const hier=ST.room, z=await openPuz({msg:"Wohin?",draw(now){ puzFrame(); pimg("puz_kervys",0,0,320,180); KV_ORTE.forEach(o=>{ const hv=mouse.x>=o.r[0]&&mouse.x<o.r[2]&&mouse.y>=o.r[1]&&mouse.y<o.r[3], da=o.id===hier, cx=(o.r[0]+o.r[2])/2; if(o.id==="kv_haus"&&!ST.flags.kvNanig) return; if(hv&&!da){ g.strokeStyle="rgba(150,30,20,.9)"; g.lineWidth=px(1); g.beginPath(); g.ellipse(px(cx),px((o.r[1]+o.r[3])/2),px((o.r[2]-o.r[0])/2+3),px((o.r[3]-o.r[1])/2+3),0,0,7); g.stroke(); } txt(o.n+(da?" (hier)":""),cx,o.r[3]+2,da?"#c8c0b0":hv?"#ffe060":"#f4ead0","center",7,true); }); puzFoot(); },
-  click(x,y){ if(puzBack(x,y)) return; const o=KV_ORTE.find(o=>x>=o.r[0]&&x<o.r[2]&&y>=o.r[1]&&y<o.r[3]&&(o.id!=="kv_haus"||ST.flags.kvNanig)); if(!o) return; if(o.id===hier){ PUZ.msg="Hier bin ich schon."; return; } closePuz(o); }}); if(!z) return; await fadeOut(); return gotoRoom(z.id,z.p.slice(),z.f); }
+async function kvWege(){ const hier=ST.room, z=await openPuz({msg:"Wohin?",draw(now){ puzFrame(); pimg("puz_kervys",0,0,320,180); KV_ORTE.forEach(o=>{ const hv=mouse.x>=o.r[0]&&mouse.x<o.r[2]&&mouse.y>=o.r[1]&&mouse.y<o.r[3], da=o.id===hier, cx=(o.r[0]+o.r[2])/2; if(o.id==="kv_haus"&&!ST.flags.kvNanig) return; if(o.wenn&&!o.wenn(ST.flags)) return; if(hv&&!da){ g.strokeStyle="rgba(150,30,20,.9)"; g.lineWidth=px(1); g.beginPath(); g.ellipse(px(cx),px((o.r[1]+o.r[3])/2),px((o.r[2]-o.r[0])/2+3),px((o.r[3]-o.r[1])/2+3),0,0,7); g.stroke(); } txt(o.n+(da?" (hier)":""),cx,o.r[3]+2,da?"#c8c0b0":hv?"#ffe060":"#f4ead0","center",7,true); }); puzFoot(); },
+  click(x,y){ if(puzBack(x,y)) return; const o=KV_ORTE.find(o=>x>=o.r[0]&&x<o.r[2]&&y>=o.r[1]&&y<o.r[3]&&(o.id!=="kv_haus"||ST.flags.kvNanig)&&(!o.wenn||o.wenn(ST.flags))); if(!o) return; if(o.id===hier){ PUZ.msg="Hier bin ich schon."; return; } closePuz(o); }}); if(!z) return; await fadeOut(); return gotoRoom(z.id,z.p.slice(),z.f); }
 async function kvGeh(r,p,f,wx,wy){ if(wx!=null) await walkTo(wx,wy); await fadeOut(); return gotoRoom(r,p,f); }
 /* ---------- Handlungen ---------- */
 Object.assign(ACT,{kv_hafen:{
@@ -12107,6 +12117,107 @@ Object.keys(ANDERE).forEach(n=>{ const A=ANDERE[n], id="o_"+n, R=ROOMS[A.room]; 
  const T=ACT[A.room]=ACT[A.room]||{}; T["talk:"+id]=()=>andRede(n); T["look:"+id]=()=>{ ST._ticked=1; return say(ME(),A.seh); }; });
 HINTS.push({id:"andere",t:"Die anderen vier",a:()=>!!ST.flags.and||Object.keys(ANDERE).some(n=>ST.flags["andN_"+n]),h:["In London triffst du vier Menschen, die derselben Sache nachgehen: im Lesesaal des Museums, in der Leichenhalle, in Highgate, im Verlag und im Sphinx Theatre. Wen du selbst spielst, der fehlt.","Frag jeden, was er sucht. Danach kannst du erzählen, was du selbst suchst.","Wer dein Wissen bekommt, gibt dir etwas mit: einen Rat, eine Notiz, einen Bonuswürfel oder etwas Ruhe. Es kostet keine Zeit und man kann nichts falsch machen."]});
 NEU.unshift(["Die anderen vier: Begegnungen in London","Im Lesesaal steht eine der anderen vier Figuren (als Thomas: Dr. Albers in der Leichenhalle wählen). Ansehen, ansprechen, fragen, dann erzählen",async()=>{ await neuBase(0); await neuGo(ST.char==="hale"?"leichenhalle":"museum",ST.char==="hale"?[90,120]:[180,130],"right"); }]);
+
+/* ================= Kervys: Strand und Friedhof (1.1.2027, Max: „Kervys mit Zusatzorten“) =================
+   Beide Orte sind freiwillig und kosten nichts. Strand: Riemen, Rettungsboot, Glocke der Hyades, die der Abbé aufhängt.
+   Friedhof: Hélènes Stein ohne Todestag, Grablaterne, Kerze aus der Kapelle. */
+RG.zug.push("kv_strand","kv_friedhof"); ["kv_strand","kv_friedhof"].forEach(b=>{ WAHN[b]=b+"_w"; img(b); });
+Object.assign(ITEMS,{
+ riemen:{n:"Riemen",icon:"riemen",look:"Ein Riemen aus einem Rettungsboot der Hyades. Die weiße Farbe ist halb abgescheuert. Lang genug für einen Hebel."},
+ kvglocke:{n:"Glocke vom Bootsdeck",icon:"kvglocke",look:"Eine kleine Messingglocke vom Bootsdeck der Hyades, grün vom Salzwasser. Am Klöppel hängt noch ein Stück Tau. Soazig sagt, so etwas gehört in die Kapelle."},
+ kvkerze:{n:"Opferkerze",icon:"kvkerze",look:"Eine dicke Kerze aus der Kapelle der Heimkehr. Für jemanden, der heute Nacht draußen ist."}});
+["it_riemen","it_kvglocke","it_kvkerze","pr_riemen","pr_kvglocke","pr_kvflamme"].forEach(n=>img(n));
+Object.assign(ERK,{kvGlocke:"Die Glocke der Hyades in die Kapelle von Kervys gebracht",kvGrab:"An Hélènes leerem Grab ein Licht angezündet"});
+Object.assign(RK_MAP,{kv_strand:"regen wasser wind",kv_friedhof:"wind wasser"});
+Object.assign(KENN,{soazig:{re:"Soazig",k:"Strandgängerin",g:"f",vok:"Madame",voll:"Soazig"}}); { const K=KENN.soazig; K.rx=new RegExp("(^|[^A-Za-zÄÖÜäöüß])("+K.re+")(s)?(?![A-Za-zÄÖÜäöüß])","g"); const k0=kennt; kennt=function(id){ return (id==="soazig"&&!!(ST&&ST.flags&&ST.flags.kvSoa))||k0(id); }; }
+HD_LIST.push("soazig"); HD_HAS.add("soazig"); Object.assign(window.SPR_K||(window.SPR_K={}),{soazig:0.9});
+AMBX.kv_strand=[{t:"glow",x:309,y:84,r:13,c:"255,170,80"}]; AMBX.kv_friedhof=[]; const KV_GRABLICHT=[{t:"glow",x:276,y:84,r:12,c:"255,180,90"}];
+
+ROOMS.kv_strand={bg:"kv_strand",music:"kervys",musvol:0.45,name:"Kervys · Strand",w:400,
+ walk:[[4,143],[396,143],[396,106],[312,104],[226,99],[214,93],[64,91],[8,98]],scale:[91,0.62,144,1.05],
+ prep(){ const F=ST.flags; mkActor("soazig",{spr:"soazig",x:318,y:106,face:"front",name:F.kvSoa?"Soazig":"Strandgängerin",col:"#b8d0e8",pose:"laterne",noTurn:1}); const h=ROOMS.kv_strand.hot.find(h=>h.id==="soazig"); if(h) h.n=F.kvSoa?"Soazig":"Strandgängerin"; },
+ under(now){ ambDraw(AMBX.kv_strand,now); },
+ props(now){ const F=ST.flags, L=[{y:900,f:()=>kvRegen(now)}]; if(!F.kvRiemen) L.push({y:92,f:()=>prop("pr_riemen",52,124)}); if(F.kvBoot&&!F.kvGlockeHab) L.push({y:93,f:()=>prop("pr_kvglocke",222,104)}); return L; },
+ hot:[{id:"treppe",n:"Treppe ins Dorf",r:[20,30,78,88],walk:[66,94],face:"left",exit:true},{id:"kisten",n:"Vier Kisten",r:[84,62,183,89],walk:[134,95],face:"back"},{id:"fuenfte",n:"Fünfte Kiste",r:[186,62,213,89],walk:[198,95],face:"back"},
+  {id:"boot",n:"Rettungsboot",r:[230,60,303,98],walk:[248,102],face:"back"},{id:"ring",n:"Rettungsring",r:[321,84,347,99],walk:[334,108],face:"back"},{id:"stuhl",n:"Liegestuhl",r:[350,66,374,96],walk:[362,108],face:"back"},{id:"wrack",n:"Die Hyades",r:[306,10,352,38],walk:[330,108],face:"back"},
+  {id:"riemen",n:"Riemen",r:[30,104,74,126],walk:[52,118],face:"front",when:()=>!ST.flags.kvRiemen},{id:"glocke",n:"Glocke",r:[215,90,229,106],walk:[222,108],face:"back",when:()=>ST.flags.kvBoot&&!ST.flags.kvGlockeHab},
+  {id:"soazig",n:"Strandgängerin",actor:"soazig",walk:[292,110],face:"right"}],
+ enter:async()=>{ const F=ST.flags; if(F.kvStrand) return; F.kvStrand=1; await narr("Der Strand unter dem Dorf. Das Meer bringt in Raten zurück, was es heute Nacht genommen hat, und jemand hat angefangen, es zu sortieren."); await narr("Draußen auf dem Riff liegt die Hyades auf der Seite wie ein Tier, das schläft."); }};
+ACT.kv_strand={
+ "look:treppe":()=>say(ME(),"Stufen im Fels, hinauf zu den Häusern."),"use:treppe":()=>kvWege(),
+ "look:kisten":()=>say(ME(),"Vier Kisten, nass und voller Tang, jede mit einer Nummer in Schablonenschrift. Eins bis vier. Jemand hat sie ordentlich nebeneinandergestellt."),"open:kisten":()=>say(ME(),"Zugenagelt und mit Bandeisen verschlossen. Und es sind nicht meine."),"use:kisten":()=>say(ME(),"Zugenagelt und mit Bandeisen verschlossen. Und es sind nicht meine."),
+ "look:fuenfte":async()=>{ const F=ST.flags; await say(ME(),"Die fünfte steht eine Handbreit abseits, als hätten die anderen Platz gemacht. Älteres Holz, dunkler. Keine Nummer."); if(!F.kvKiste5){ F.kvKiste5=1; await narr("Es regnet seit Stunden. Auf dem Deckel steht kein Tropfen."); } },
+ "use:fuenfte":async()=>{ const F=ST.flags; if(F.kvKisteAn) return say(ME(),"Einmal genügt."); F.kvKisteAn=1; await narr("Ich lege die Hand auf den Deckel. Das Holz ist trocken. Und warm, wie etwas, das den ganzen Tag in der Sonne gestanden hat."); await say(ME(),"Ich nehme die Hand wieder weg und wische sie am Mantel ab, ohne zu wissen, warum."); note("Am Strand von Kervys stehen fünf Kisten von der Hyades. Vier tragen Nummern. Die fünfte hat keine, und sie ist trocken und warm, obwohl es seit Stunden regnet."); },
+ "open:fuenfte":()=>say(ME(),"Nein. Nicht hier, nicht allein und nicht bei Nacht."),"use:fuenfte:riemen":()=>say(ME(),"Ich will sie nicht aufbrechen. Ich will nicht einmal wissen, ob es ginge."),
+ "look:boot":()=>say(ME(),ST.flags.kvBoot?"Boot Nummer zwei. Es liegt wieder still, und darunter ist nur noch Sand.":"Boot Nummer zwei von der Hyades, kieloben. In dem hat niemand gesessen. Es ist von allein gekommen."),
+ "use:boot":async()=>{ const F=ST.flags; if(F.kvBoot) return say(ME(),"Darunter ist nichts mehr."); F.kvBootKlopf=1; await narr("Ich bekomme die Finger unter den Rand, aber nicht das Boot hoch. Darunter schlägt etwas gegen die Planken, jedes Mal, wenn eine Welle den Kies erreicht."); sfx("glocke"); await say(ME(),"Kurz. Kurz. Lang. Dann nichts, bis zur nächsten Welle. Mit den Händen geht das nicht. Ich brauche einen Hebel."); },
+ "open:boot":()=>ACT.kv_strand["use:boot"](),
+ "use:boot:riemen":async()=>{ const F=ST.flags; if(F.kvBoot) return say(ME(),"Darunter ist nichts mehr."); await narr("Ich schiebe das Blatt des Riemens unter den Rand und lege mich mit dem ganzen Gewicht auf den Griff."); sfx("knarr"); await narr("Das Boot kommt hoch, steht einen Augenblick auf der Kante und fällt zurück. Der Riemen bricht dabei in der Mitte durch."); removeItem("riemen"); F.kvBoot=1; await say(ME(),"Im Sand liegt eine kleine Glocke aus Messing. Jetzt, wo sie frei ist, ist sie still."); },
+ "look:ring":()=>say(ME(),"Ein Rettungsring aus Kork. Der Name des Schiffs steht darauf, und jemand hat ihn heute Nacht nicht gebraucht."),"take:ring":()=>say(ME(),"Der gehört der Reederei. Und ich möchte heute nichts mehr anfassen, auf dem dieser Name steht."),
+ "look:stuhl":()=>say(ME(),"Ein Liegestuhl vom Promenadendeck. Gestern Nachmittag hat darin jemand Tee getrunken."),"use:stuhl":()=>say(ME(),"Zwei Beine fehlen. Und zum Sitzen ist mir nicht."),
+ "look:wrack":()=>say(ME(),"Die Hyades auf dem Riff. Kein Licht an Bord. Bei jeder großen Welle bewegt sie sich ein wenig, als wollte sie sich bequemer hinlegen."),
+ "look:riemen":()=>say(ME(),"Ein Riemen aus einem der Boote. Zwei Meter Eschenholz, angespült und liegen gelassen."),"take:riemen":async()=>{ ST.flags.kvRiemen=1; addItem("riemen"); await say(ME(),"Schwerer, als er aussieht. Gut so."); },"use:riemen":()=>ACT.kv_strand["take:riemen"](),
+ "look:glocke":()=>say(ME(),"Eine Schiffsglocke, nicht größer als zwei Fäuste. Die hing am Bootsdeck neben den Davits."),"take:glocke":async()=>{ ST.flags.kvGlockeHab=1; addItem("kvglocke"); await say(ME(),"Ich halte den Klöppel fest, während ich sie aufhebe. Ich möchte nicht hören, was sie von allein sagt."); },"use:glocke":()=>ACT.kv_strand["take:glocke"](),
+ "look:soazig":()=>say(ME(),"Eine drahtige alte Frau mit weißer Haube, einem Tau über der Schulter und einer Sturmlaterne. Sie sieht mich an wie etwas, das auch angespült wurde."),
+ "talk:soazig":()=>kvSoazig(),"give:soazig:kvglocke":()=>kvSoazig("glocke"),"use:soazig:kvglocke":()=>kvSoazig("glocke"),"give:soazig:riemen":()=>say("soazig","„Behalten Sie ihn. Holz habe ich genug.“")};
+async function kvSoazig(direkt){ const F=ST.flags; ST._ticked=1;
+ const glocke=async()=>{ await say("soazig","Sie hebt die Laterne und sieht die Glocke lange an. „Die ist nicht für mich und nicht für Sie. Von einem Schiff, das alle wieder hergegeben hat, gehört so etwas in die Kapelle der Heimkehr. Bringen Sie sie dem Abbé.“"); F.kvGlTipp=1; note("Soazig: Die Glocke der Hyades gehört in die Kapelle der Heimkehr, zum Abbé."); };
+ if(!F.kvSoa){ F.kvSoa=1; const a=actors.soazig; if(a) a.name="Soazig"; const h=ROOMS.kv_strand.hot.find(h=>h.id==="soazig"); if(h) h.n="Soazig"; await say("soazig","„Soazig“, sagt sie, bevor ich frage. „Ich lese auf, was es zurückgibt. Seit vierzig Jahren. Irgendwer muss es zählen, sonst glaubt es, wir merken nichts.“"); }
+ if(direkt==="glocke") return glocke();
+ for(;;){ const o=[{t:"Was hat es heute Nacht zurückgegeben?",k:"was"}]; if(F.kvKiste5) o.push({t:"Auf der fünften Kiste steht kein Regen.",k:"k5"}); if(F.kvBootKlopf&&!F.kvBoot) o.push({t:"Unter dem Boot klopft etwas.",k:"boot"}); if(ST.inv.includes("kvglocke")) o.push({t:"Die hier lag unter dem Boot.",k:"glocke"}); o.push({t:"Ich lasse Sie zählen.",k:"bye",keep:1});
+  const k=await choose(o); if(k==="bye") return;
+  if(k==="was") await say("soazig","„Stühle. Ein Klavierdeckel. Elf Schuhe, keiner passt zum andern. Und fünf Kisten, die lagen beieinander wie Schafe, als ich kam. Die vier mit den Nummern habe ich zurechtgerückt. Die andere nicht.“");
+  else if(k==="k5"){ await say("soazig","„Ich weiß. Der Hund vom Anker ist bis zu den Stufen mitgekommen und keinen Schritt weiter.“ Sie stellt sich so, dass die Laterne zwischen ihr und der Kiste ist. „Morgen holt das der Zoll. Dann ist es dem Zoll sein Ding.“"); }
+  else if(k==="boot"){ await say("soazig","„Seit der Flut. Ich hebe so ein Boot nicht allein, und die Männer sind draußen oder in der Kapelle.“ Sie zeigt mit dem Kinn zu den Stufen. „Da vorn liegt ein Riemen. Setzen Sie ihn unter den Rand.“"); }
+  else if(k==="glocke") await glocke(); } }
+
+ROOMS.kv_friedhof={bg:"kv_friedhof",music:"kervys",musvol:0.3,name:"Kervys · Friedhof über der Klippe",w:400,
+ walk:[[4,143],[396,143],[396,100],[300,97],[100,97],[44,96],[8,99]],scale:[96,0.68,144,1.08],
+ under(now){ if(ST.flags.kvGrab){ prop("pr_kvflamme",276,88,{s:0.5}); ambDraw(KV_GRABLICHT,now); } },
+ props(now){ return [{y:900,f:()=>kvRegen(now)}]; },
+ hot:[{id:"tor",n:"Friedhofstor",r:[30,46,76,94],walk:[44,99],face:"left",exit:true},{id:"graeber",n:"Alte Gräber",r:[100,44,166,84],walk:[134,100],face:"back"},{id:"kreuz",n:"Kalvarienkreuz",r:[168,0,214,84],walk:[192,100],face:"back"},{id:"graeber2",n:"Alte Gräber",r:[216,44,264,84],walk:[238,100],face:"back"},
+  {id:"stein",n:"Heller Stein",r:[267,62,287,74],walk:[276,99],face:"back"},{id:"laterne",n:"Grablaterne",r:[270,74,283,90],walk:[276,99],face:"back"},{id:"baum",n:"Weißdorn",r:[297,0,392,78],walk:[350,102],face:"back"},{id:"meer",n:"Meer",r:[80,32,166,44],walk:[124,100],face:"back"},{id:"turm",n:"Leuchtturm",r:[46,14,64,28],walk:[60,101],face:"back"}],
+ enter:async()=>{ const F=ST.flags; if(F.kvFried) return; F.kvFried=1; await narr("Der Friedhof liegt hinter der Kapelle, so nah an der Kante, wie man Tote legen kann, ohne sie dem Meer gleich mitzugeben."); }};
+ACT.kv_friedhof={
+ "look:tor":()=>say(ME(),"Ein Eisentor, das nicht mehr schließt. Hier will keiner hinaus, und hinein kommt jeder früh genug."),"use:tor":()=>kvWege(),
+ "look:graeber":()=>say(ME(),"Le Bihan, Mevel, Kerdrel, und wieder von vorn. Ein Dorf mit sechs Namen. Bei vielen steht kein Todestag, nur zwei Worte: „auf See“."),"look:graeber2":()=>ACT.kv_friedhof["look:graeber"](),
+ "look:kreuz":()=>say(ME(),"Ein Kalvarienkreuz aus Granit, vom Wind rund geschliffen. Am Sockel liegen Muscheln, wie anderswo Blumen liegen."),"use:kreuz":()=>say(ME(),"Ich lege die Hand an den Stein. Er ist kalt und nass, wie es sich gehört."),
+ "look:stein":async()=>{ const F=ST.flags; F.kvSteinSeh=1; await say(ME(),"Der einzige helle Stein hier. „Hélène“, kein Nachname. Darunter ein Geburtsjahr und ein Strich, und hinter dem Strich ist der Stein glatt."); await say(ME(),F.kvHel?"Nanig hat ihn setzen lassen, als ihr die Kerze ausging. Sie hat kein Datum, also hat sie keines hineinschlagen lassen.":"Jemand hat hier ein Grab für einen Menschen gemacht, von dem er nicht weiß, wann er gestorben ist. Oder ob."); },
+ "look:laterne":async()=>{ const F=ST.flags; if(F.kvGrab) return say(ME(),"Die Flamme steht gerade. Ringsum biegt der Wind das Gras flach, und die Flamme steht gerade."); F.kvLatTipp=1; await say(ME(),"Eine Grablaterne aus Eisen. Das Glas ist geputzt, der Teller darin sauber. Jemand kommt jeden Abend her. Nur heute Nacht brennt sie nicht."); await say(ME(),"Heute Nacht geht in Kervys niemand auf die Klippe. In der Kapelle brennen Kerzen für die, die draußen sind."); },
+ "use:laterne":async()=>{ const F=ST.flags; if(F.kvGrab) return say(ME(),"Sie brennt. Mehr kann ich nicht tun."); if(ST.inv.includes("kvkerze")) return ACT.kv_friedhof["use:laterne:kvkerze"](); F.kvLatTipp=1; await say(ME(),"Leer. Ich habe kein Licht, das ich hierlassen könnte. In der Kapelle brennen Kerzen für die, die draußen sind."); },"open:laterne":()=>ACT.kv_friedhof["use:laterne"](),
+ "use:laterne:kvkerze":async()=>{ const F=ST.flags; removeItem("kvkerze"); await narr("Ich stelle die Kerze auf den Teller, reiße ein Streichholz an und schließe das Glas."); F.kvGrab=1; sfx("ok"); await narr("Die Flamme steht gerade. Zum ersten Mal in dieser Nacht neigt sich etwas nicht zur See."); await narr("Der Wind setzt einen Atemzug lang aus. In der Stille kommt von unten, aus dem Watt, eine Frauenstimme mit einem Kinderlied. Sie bricht vor der letzten Zeile ab."); await say(ME(),"Wer hier liegen soll, liegt nicht hier. Aber jetzt brennt wenigstens etwas für sie, das niemand ausmachen wollte."); staHeal(2); erkenntnis("kvGrab"); toastTxt=bwGib(1,"Ein Licht für Hélène"); toastUntil=performance.now()+3200; note("Auf dem Friedhof von Kervys steht ein Stein für Hélène, ohne Todestag. Ich habe in der Grablaterne eine Kerze angezündet. Aus dem Watt sang eine Stimme ein Kinderlied und brach vor der letzten Zeile ab."); },
+ "look:baum":()=>say(ME(),"Ein Weißdorn, vom Wind so gebogen, dass er aussieht, als liefe er landeinwärts davon."),"look:meer":()=>say(ME(),"Schwarz, mit weißen Rändern. Von hier oben hört man es erst einen Herzschlag, nachdem man die Welle brechen sieht."),
+ "look:turm":()=>say(ME(),ST.flags.kvLicht?"Kurz, kurz, lang.":"Der Leuchtturm, drüben auf der Landzunge. Ein Strich, der dunkler ist als die Nacht dahinter.")};
+
+/* Kapelle: Kerze mitnehmen, Glocke abgeben */
+{ const A=ACT.kv_kapelle, u0=A["use:kerzen"];
+  A["take:kerzen"]=async()=>{ const F=ST.flags; if(F.kvKerzeHab) return say(ME(),F.kvGrab?"Eine habe ich schon hinausgetragen.":"Eine genügt."); if(!F.kvLatTipp) return say(ME(),"Die brennen für die, die draußen sind. Ich wüsste nicht, wohin damit."); F.kvKerzeHab=1; addItem("kvkerze"); await say(ME(),"Ich nehme eine der beiden langen vom Ständer und blase sie aus. Der Abbé sieht es und sagt nichts. Sie ist für jemanden, der auch draußen ist."); };
+  A["use:kerzen"]=async()=>{ const F=ST.flags; if(F.kvLatTipp&&!F.kvKerzeHab) return A["take:kerzen"](); return u0(); };
+  const gl=async()=>{ const F=ST.flags; ST._ticked=1; await say("kerdrel","Der Abbé nimmt die Glocke in beide Hände. „Vom Bootsdeck. Ich habe sie heute Nacht gehört, bevor das Schiff aufgelaufen ist, und gedacht, es sei meine.“"); await say("kerdrel","„Fünf Schiffe hängen hier, vier Gräber und ein Dank. Für die Hyades ist kein Schiff da. Aber alle sind heimgekommen, und eine Glocke kann auch danken.“"); await narr("Er hängt sie an den Haken neben der Tür, an dem sonst der Schlüssel zum Glockenseil hängt."); removeItem("kvglocke"); F.kvGlockeDa=1; await say("kerdrel","„Läuten Sie. Einmal für jeden, den Sie heute Nacht nicht verloren haben.“"); sfx("glocke"); await narr("Ich läute, bis mir die Namen ausgehen. Es sind mehr, als ich gedacht hätte."); staHeal(3); erkenntnis("kvGlocke"); toastTxt=bwGib(1,"Die Glocke der Hyades"); toastUntil=performance.now()+3200; note("Die Glocke vom Bootsdeck der Hyades hängt jetzt in der Kapelle der Heimkehr. Abbé Kerdrel ließ mich läuten."); };
+  A["give:kerdrel:kvglocke"]=gl; A["use:kerdrel:kvglocke"]=gl;
+  const k0=kvKerdrel; kvKerdrel=async function(){ if(ST.inv.includes("kvglocke")){ const k=await choose([{t:"Diese Glocke lag am Strand unter einem Boot.",k:"g"},{t:"(etwas anderes fragen)",k:"x",silent:1,keep:1}]); if(k==="g") return gl(); } return k0.apply(this,arguments); };
+  const R=ROOMS.kv_kapelle, e0=R.enter; R.enter=async function(){ const neu=!ST.flags.kvKap; const r=await e0.apply(this,arguments); if(neu&&!ST.flags.kvEnde) await narr("Hinter der Kapelle, zur Klippe hin, liegt der Friedhof. Das Tor steht offen."); return r; };
+  const p0=R.props; R.props=function(now){ const L=p0?p0.call(this,now):[]; if(ST.flags.kvGlockeDa) L.push({y:60,f:()=>prop("pr_kvglocke",50,66)}); return L; }; }
+/* Yann schickt zum Strand; Karte */
+{ const y0=kvYann; kvYann=async function(){ const F=ST.flags; if(!F.kvStrandAuf){ F.kvStrandAuf=1; ST._ticked=1; await say("yann","„Wenn Sie etwas vom Schiff vermissen: Unten am Strand liest die alte Soazig auf, was angetrieben wird. Die Stufen hinter dem letzten Haus.“"); toastTxt="Neuer Ort in Kervys: Strand"; toastUntil=performance.now()+3200; } return y0.apply(this,arguments); };
+  const A=ACT.kv_hafen, m0=A["look:mole"]; A["look:mole"]=async()=>{ await m0(); const F=ST.flags; if(!F.kvStrandAuf){ F.kvStrandAuf=1; await say(ME(),"Links davon, unter den Häusern, treibt es Holz an den Strand. Dort geht jemand mit einer Laterne."); toastTxt="Neuer Ort in Kervys: Strand"; toastUntil=performance.now()+3200; } }; }
+KV_ORTE.push({id:"kv_friedhof",n:"Friedhof",r:[82,26,118,46],p:[52,104],f:"right",wenn:F=>F.kvKap},{id:"kv_strand",n:"Strand",r:[122,148,166,170],p:[70,100],f:"right",wenn:F=>F.kvStrandAuf});
+/* Vor dem Anzünden nachfragen, wenn im Dorf noch etwas offen ist */
+{ const k0=kvKurbel; kvKurbel=async function(){ const F=ST.flags; if(F.kvOel&&F.kvPrisma&&F.kvKennung){ const offen=[]; if(ST.inv.includes("kvglocke")||(F.kvBootKlopf&&!F.kvGlockeDa)) offen.push("die Glocke vom Strand"); if(ST.inv.includes("kvkerze")||(F.kvLatTipp&&!F.kvGrab)) offen.push("die dunkle Laterne auf dem Friedhof");
+   if(offen.length){ await say(ME(),"Wenn das Feuer brennt, ist diese Nacht in Kervys vorbei. Offen ist noch: "+offen.join(" und ")+"."); const k=await choose([{t:"Erst das zu Ende bringen.",k:"n"},{t:"Das Feuer geht vor. Jetzt anzünden.",k:"j"}]); if(k==="n") return; } } return k0.apply(this,arguments); }; }
+{ const F=()=>ST.flags, KV=()=>inR("kv_hafen","kv_gasthof","kv_kapelle","kv_haus","kv_klippe","kv_lampe","kv_watt","kv_strand","kv_friedhof")&&!F().kvLicht;
+  HINTS.push({id:"kvs1",t:"Kervys: Was unter dem Boot klopft",a:()=>KV()&&F().kvStrandAuf&&!F().kvGlockeDa,h:["Am Strand liegt ein Rettungsboot kieloben. Versuch, es anzuheben, und sprich mit der Frau mit der Laterne.","Bei den Stufen liegt ein Riemen im Sand. Benutze ihn mit dem Boot und heb auf, was darunter liegt.","Bring die Glocke in die Kapelle und gib sie Abbé Kerdrel. Das ist freiwillig und bringt Stabilität und einen Bonuswürfel."]},
+   {id:"kvs2",t:"Kervys: Die dunkle Grablaterne",a:()=>KV()&&F().kvFried&&!F().kvGrab,h:["Auf dem Friedhof hinter der Kapelle steht ein heller Stein mit einer Laterne, die nicht brennt.","Sieh dir die Laterne an. Danach kannst du in der Kapelle eine der Opferkerzen mitnehmen.","Benutze die Opferkerze mit der Grablaterne. Das ist freiwillig und bringt Stabilität und einen Bonuswürfel."]}); }
+NEU.unshift(["Kervys: Strand und Friedhof","Zwei neue Orte. Riemen, Boot, Glocke für den Abbé; Kerze aus der Kapelle für Hélènes Grablaterne",async()=>{ await neuBase(0); ST.time=null; Object.assign(ST.flags,{kvHafen:1,kvKap:1,kvStrandAuf:1,kvHel:1,kennt:ST.flags.kennt||{}}); await neuGo("kv_strand",[90,110],"right"); }]);
+
+/* Beenden im Menü (Max, 1.1.2027: „im Vollbild gibt es keinen Beenden-Button“). In der EXE schließt es das Fenster, im Browser verlässt es das Vollbild. */
+{ const _mi=menuItems; menuItems=function(){ const it=_mi(), exe=location.protocol==="salon:", voll=!!document.fullscreenElement;
+  if(exe) it.push(["✕  Spiel beenden","",()=>{ MENU=false; try{ if(ST&&mode==="play"&&!TEST) save(); }catch(e){} try{ (window.top||window).close(); }catch(e){ window.close(); } }]);
+  else if(voll) it.push(["✕  Vollbild verlassen","",()=>{ MENU=false; try{ document.exitFullscreen(); }catch(e){} }]); return it; }; }
+
+/* Ruheposen für Figuren, die bisher still standen (Max, 1.1.2027: „ob alle neuen Figuren Idle-Posen haben“) */
+Object.assign(IDLE_ANIM,{brisset:[["buch",5200],[null,2600]],dutilleul:[[null,3800],["laterne",3400]],faehrmann:[[null,5200],["hand",2600]],gaudry:[[null,4600],["zeigt",2400]],lenoir:[["hoerer",5600],[null,2800]],mabel:[["maske",5200],[null,2800]],menard:[["wein",4200],[null,3200]],odile:[["malt",6200],[null,2400]],solange:[[null,4200],["flakon",3000]],tom:[["lampe",4800],[null,3000]],tubbs:[["becher",4400],[null,3000]],wirtin:[["glas",4600],[null,3000]],soazig:[["laterne",5600],[null,2600]]});
+for(const [k,sq] of Object.entries(IDLE_ANIM)) IDLE_T[k]=sq.reduce((a,b)=>a+b[1],0);
 
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);

@@ -317,3 +317,11 @@ Nicht geprüft: Ton; Laufbilder der neuen Figuren (stehen nur); echte Abläufe �
 3. Finale: je Spielfigur eine eigene kurze Szene (zweiter Durchgang lohnt sich).
 Begleiter (die anderen vier Ermittler an Treffpunkten): Max hat nach der Idee gefragt, Claudes Entwurf steht im Thread (13:01). NICHT beauftragt, auf Max' Ja warten.
 Bedienelemente aus Canva (Max 12:54 „alles von Canva bitte“): erledigt sind ui_nadel_*, ui_scheibe, ui_rahmen, ui_pfeil (Commit 57ec8923). Offen: gemalte Teile in Rätselbildern (bombePuz, sicherungPuz, tresorPuz, souffleurPuz, wandtresorPuz, loeschPuz, uhrNoten, koffer), Menü- und Hinweisflächen (drawMenu, drawHints, btn), drawRain, drawSign, drawBogen. Vor dem Ersetzen prüfen, ob die Fassung noch aktiv ist (viel toter Code).
+
+[1.1.2027, 13:45] Kervys-Zusatzorte, Sprechtext, Portraits, Beenden
+- Neue Räume kv_strand (Soazig, Riemen, Boot, Glocke kvglocke für Kerdrel) und kv_friedhof (Hélènes Stein, Grablaterne, Opferkerze kvkerze aus der Kapelle). Karte: KV_ORTE mit Feld wenn (kvStrandAuf über Yann oder Mole, kvKap). kvKurbel fragt nach, wenn etwas offen ist. Wahnfassungen Canva MAHfZBvfLB0 / MAHfZFmCsjE. Soazig: Standblatt Canva MAHfZBUgEr0, kein Laufblatt (steht, Ruhepose Laterne).
+- Falle: Canva-Upscale machte aus weißem Blattgrund schwarzen Grund mit Lichthof (items.jpg). Zuschnitt dann über Kanten (Sobel) statt Weiß.
+- Sprechtext (Max): redeTeile() trennt bei Nebenfiguren Gesprochenes („…“) von Erzähltem; Anführungszeichen werden nicht mehr gezeigt, Gesprochenes in Figurenfarbe, Erzähltes #e8e0c8, Mund nur bei Gesprochenem. Spielfigur unverändert.
+- 17 Portraits hatten kein echtes Mund-offen-Bild; neu aus Canva mit dem Portrait als Vorlage (tools/ref/mund/), danach kopf_ruhig2. Offen: fremder (ohne Gesicht).
+- Menü: „Spiel beenden“ nur in der EXE (location.protocol salon:), „Vollbild verlassen“ im Browser-Vollbild. In der EXE ungeprüft.
+- Ruheposen ergänzt (IDLE_ANIM) für brisset, dutilleul, faehrmann, gaudry, lenoir, mabel, menard, odile, solange, tom, tubbs, wirtin, soazig. Ohne zweite Pose und daher weiter still: etienne, koenig, helene (1925), fremder, pass_pelz/Mrs. Alcott.
