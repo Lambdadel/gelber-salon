@@ -10867,6 +10867,9 @@ NEU.unshift(["Paris: neuer Stadtplan mit Reiselinie","Alle Orte sind freigeschal
 /* Größen angleichen (Max 1.1.2027, 07:08: Février wirkte neben der Spielfigur zu klein) */
 Object.assign(window.SPR_K=window.SPR_K||{},{fevrier:1.08,lavergne:1.05,gaspard:1.05,anselme:1.04,boissard:1.04,picard:1.04});
 
+/* Hélènes Lied darf nur im Zwischenspiel laufen (Max 1.1.2027, 07:14: lief nach dem Verlassen des Tests weiter) */
+setInterval(()=>{ try{ if(!H22AU||!(H22_LZ>0)) return; const drin=ST&&ST.flags&&ST.flags.h22===1&&/^(helene22|h22|og_helene)/.test(ST.room||"")&&!["title","neu","select","chap","slots"].includes(mode); if(!drin) h22Lied(false); }catch(_){ } },400);
+
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }
