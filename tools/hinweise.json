@@ -1127,5 +1127,14 @@
    "Im Park: Sieh dir die Wäscheleine an und frag den Mann nach den Kostümen und den sieben Klammerpaaren. Er gibt dir seinen Bootshaken.",
    "Benutze den Bootshaken mit dem Teich vor der Mauer. Das Kleid kannst du Basile bringen (Bonuswürfel) oder dem Teich zurückgeben. Alles freiwillig."
   ]
+ },
+ {
+  "id": "fin_eigen",
+  "t": "Schlussakt: Mein eigener Ort",
+  "h": [
+   "Das ist nicht wirklich. Das Tor zeigt dir, was du am liebsten noch einmal anders gemacht hättest.",
+   "Sieh dir an, was dir angeboten wird, und benutze es. Du kannst annehmen, ablehnen oder genauer hinsehen.",
+   "Dein eigener Gegenstand zeigt, woraus das Trugbild gemacht ist. Benutze ihn mit dem, was dir angeboten wird."
+  ]
  }
 ]

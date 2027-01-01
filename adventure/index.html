@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022580"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022620"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -2966,12 +2966,12 @@ async function k6Start(){ const F=ST.flags; ST.tmax=300; ST.play=0; busy=true;
  if(unten){ await gotoRoom(ST.room,[actors.me?actors.me.x:160,actors.me?actors.me.y:130],"front"); await narr("Über mir klappen Sessel, dann wird es still. Durch die Ritzen der Falltür fällt gelbes Licht. Der Vorhang hebt sich – ohne mich."); F.vorhangAuf=1; F.ohneMich=1; busy=false; return; }
  window.VORAB=()=>mkActor("diener",{spr:"diener",x:240,y:102,face:"left",name:"Diener",col:"#7efbb0"}); await gotoRoom("theatergang",[212,112],"right");
  if(!actors.diener) mkActor("diener",{spr:"diener",x:240,y:102,face:"left",name:"Diener",col:"#7efbb0"});
- await narr("Vor der Theatertür steht ein Diener und reicht jedem Gast, der hineingeht, eine weiße Halbmaske. Auf der Stirn jeder Maske: ein kleines gelbes Zeichen, eine verschlungene Spirale.");
+ await narr("Vor der Theatertür steht ein Diener und reicht jedem Gast, der hineingeht, eine weiße Halbmaske. Auf der Stirn jeder Maske: ein kleines gelbes Zeichen, ein Stab mit zwei Haken und einem Bogen.");
  await say("diener","„Monsieur Vautrin bittet darum, dass Sie sie tragen.“",{voice:"diener_masken"});
  if(!ST.inv.includes("halbmaske")) addItem("halbmaske");
  const k=await choose([{t:"(Maske aufsetzen)",k:"auf",silent:1},{t:"(Maske untersuchen)",k:"u",silent:1},{t:"Nein danke.",k:"nein"}]);
  if(k==="auf"){ F.maskeAuf=1; await say(ME(),"Sie liegt sofort warm an. Ich bin jetzt einer von vierzig."); }
- else if(k==="u"){ await say(ME(),"Innen, im Leinen, ganz fein mit Bleistift: dieselbe Spirale wie auf dem Plakat im Gang. Und meine Sitznummer."); note("In jeder Halbmaske ist das Gelbe Zeichen eingezeichnet."); await sanity(1); }
+ else if(k==="u"){ await say(ME(),"Innen, im Leinen, ganz fein mit Bleistift: dasselbe Zeichen wie auf dem Plakat im Gang. Und meine Sitznummer."); note("In jeder Halbmaske ist das Gelbe Zeichen eingezeichnet."); await sanity(1); }
  else { await say("diener","„Monsieur Vautrin bittet sehr darum.“"); await narr("Ich gebe ihm die Maske zurück. Er nimmt sie, als hätte ich ihn geschlagen."); removeItem("halbmaske"); attention(1,"Vautrin sieht dich aus der Loge an"); }
  await walkTo(278,100); await fadeOut(); delete actors.diener;
  await gotoRoom("vtheater",[241,130],"back");
@@ -3009,7 +3009,7 @@ async function explosion(){ const r=ST.room, sicher=["weinkeller"].includes(r)||
 async function buehneSehen(){ const s=STUFE(), F=ST.flags;
  if(F.dunkel) return say(ME(),"Schwarz. Nur Stimmen, Stolpern, ein Kind, das nach seiner Mutter ruft – aber hier ist kein Kind.");
  if(!F.vorhangAuf) return say(ME(),"Der gelbe Vorhang. Er bewegt sich leicht, als atmete etwas dahinter.");
- if(s===1) return say(ME(),"Der Hof von Carcosa. Ein leerer Thron mit einer Spirale darauf. In der Bühnenmitte, kaum zu sehen: die Fugen einer Falltür.");
+ if(s===1) return say(ME(),"Der Hof von Carcosa. Ein leerer Thron mit dem Zeichen darauf. In der Bühnenmitte, kaum zu sehen: die Fugen einer Falltür.");
  if(s===2){ if(blind()) return say(ME(),"Ich sehe nicht hin. Ich höre Wellen."); await say(ME(),"Der See. Die Sonnen. Die Türme, die zu hoch sind, um zu stehen."); if(erstmals("seeLook")) await sanity(1); return; }
  return fremderSehen(); }
 async function fremderSehen(){ if(blind()) return say(ME(),"Ich sehe ihn nicht. Ich spüre, wo er steht, wie man in einem dunklen Zimmer eine offene Tür spürt.");
@@ -3501,7 +3501,7 @@ Object.assign(ITEMS,{
  empfehlung:{n:"Barlows Empfehlung",icon:"brief",look:"„An Inspecteur Lavergne, Sûreté, Paris. Die Überbringer haben meine volle Unterstützung. – D. I. Barlow, Scotland Yard.“"},
  lupe:{n:"Lupe",icon:"bleistift",look:"Dr. Ainsworths Lupe, Messing, schwer. Ich habe sie ausgeliehen. Ohne zu fragen."},
  seiten:{n:"Halb verbrannte Seiten",icon:"abschrift",look:"Pembrokes Handschrift: eine Abschrift von Henrys Übersetzung. Am Rand, zittrig: „Cassilda – wer singt da?“ Er hat es gelesen."},
- knopf:{n:"Manschettenknopf",icon:"ehering",look:"Ein Manschettenknopf aus mattem Silber. Eingraviert: eine Spirale, die nirgends endet. Er lag dort, wo der Mann in Grau gestanden hat."}});
+ knopf:{n:"Manschettenknopf",icon:"ehering",look:"Ein Manschettenknopf aus mattem Silber. Eingraviert: das Zeichen, ein Stab mit zwei Haken und einem Bogen, der nirgends endet. Er lag dort, wo der Mann in Grau gestanden hat."}});
 
 /* ---------- Scotland Yard ---------- */
 ROOMS.yard={bg:"yard",music:"london",musvol:0.6,name:"Scotland Yard · Whitehall",
@@ -12289,6 +12289,82 @@ async function parkKleidGib(){ const F=ST.flags; ST._ticked=1; await say("basile
 HINTS.push({id:"park1",t:"Saint-Cloud: Der Park bei Tag",a:()=>inR("stcloud","park_tag","seineufer")&&ST.flags.stcIntro&&!ST.flags.pkKleid&&!ST.flags.k6,h:["Hinter der Parkmauer arbeitet bei Tag jemand. Hinein kommst du, wenn der Gärtner beim Mittagessen ist (zweimal mit ihm reden) oder wenn er dir gewogen ist (Charme, dann nach dem Park fragen).","Im Park: Sieh dir die Wäscheleine an und frag den Mann nach den Kostümen und den sieben Klammerpaaren. Er gibt dir seinen Bootshaken.","Benutze den Bootshaken mit dem Teich vor der Mauer. Das Kleid kannst du Basile bringen (Bonuswürfel) oder dem Teich zurückgeben. Alles freiwillig."]});
 NEU.unshift(["Saint-Cloud: Der Park bei Tag","Über die Mauer in den Park: Basile, Wäscheleine, Sonnenuhr. Haken holen, draußen am Teich benutzen, Kleid zurückbringen",async()=>{ await neuBase(3); ST.time=null; Object.assign(ST.flags,{stcIntro:1,gaertnerWeg:1}); await neuGo("stcloud",[360,80],"left"); }]);
 
+
+/* ================= Finale: je Spielfigur eine eigene Szene (Max 1.1.2027) =================
+   Wenn der Fremde die Maske abnimmt, zeigt das Tor jeder Figur ihren eigenen Ort (die Wahnfassung ihrer Erinnerung) und bietet an, was dort offen blieb.
+   Ohne Zeitkosten, ohne Sackgasse: Man kommt immer zurück in den Saal. Der eigene Gegenstand ist der saubere Weg hinaus. */
+const FE={
+ hale:{bg:"rf_hale_w",n:"Charing Cross Road · kurz vor Ladenschluss",walk:[[4,143],[316,143],[316,104],[4,104]],scale:[104,0.86,144,1.1],pos:[60,116],face:"right",
+  hot:{id:"ding",n:"Lesepult",r:[254,50,316,98],walk:[258,110],face:"right"},
+  ein:["Kein Saal mehr. Regen an einer Ladenscheibe, Gaslicht, der Geruch von Leim und altem Papier. Charing Cross Road. Ich bin zweiunddreißig.","Auf dem Pult liegt der gelbe Band. Er ist aufgeschlagen, dort, wo ich damals zugeklappt habe. Hinten klappert jemand mit Teetassen und kommt nicht."],
+  look:"Der zweite Akt. Die Seite liegt ganz ruhig da. Vierzehn Jahre lang habe ich jedes Buch über dieses Stück gelesen, nur um diese eine Seite nicht lesen zu müssen.",
+  ja:"(Den zweiten Akt lesen)",nein:"(Das Buch zuklappen, wie damals)",mit:"(Die Lupe über die Seite halten)",
+  tJa:["Ich lese. Es ist genau so schön, wie ich befürchtet habe. Jede Zeile kenne ich schon, und bei jeder weiß ich, von wem ich sie kenne.","Als ich aufsehe, steht kein Laden mehr um das Pult. Ich stehe im Mittelgang, und meine Lippen bewegen sich noch."],
+  tNein:["Ich lege die Hand auf den Deckel. Sie zittert. Damals hat sie nicht gezittert.","Der Deckel fällt zu. Es klingt wie eine Tür im Saal."],
+  tMit:["Ich halte das Glas über die Zeile. Vergrößert ist es keine Schrift. Es ist Leimfarbe, mit einem breiten Pinsel aufgetragen, und darunter sieht man die Fäden der Leinwand.","Kulisse. Ein gemaltes Buch auf einem gemalten Pult. Ich habe mein Leben lang Fälschungen erkannt. Diese hier ist nicht einmal gut.","Ich stecke die Lupe ein. Der Laden hängt schief, wie ein Prospekt an einem gerissenen Zug."],
+  end:"Thomas Hale hat den zweiten Akt bis heute nicht gelesen. Er sagt, er habe ihn unter dem Glas gesehen, und es sei nur Farbe gewesen."},
+ marchand:{bg:"rf_marchand_w",n:"Montmartre · Garderobe im „Grelot“",walk:[[4,143],[316,143],[316,106],[52,104],[4,108]],scale:[104,0.86,144,1.1],pos:[90,118],face:"right",akt:["solange",206,108,"left","Solange","#6af183"],
+  hot:{id:"ding",n:"Solange",r:[194,58,220,110],walk:[176,112],face:"right"},
+  ein:["Kein Saal mehr. Glühbirnen um einen Spiegel, Puder, kalter Rauch. Die Garderobe im Grelot, und es ist mein erster Abend.","Am Kleiderständer steht Solange, das Fläschchen in der Hand. Sie ist im Winter darauf gestorben. Sie dreht sich um und hält mir die andere Hand hin."],
+  look:"Solange, wie ich sie zuletzt gesehen habe, bevor sie krank wurde. Sie lächelt. Im Spiegel neben ihr steht niemand.",
+  ja:"(Mit ihr hinausgehen und singen)",nein:"„Du bist tot, Solange.“",mit:"(Das Riechfläschchen öffnen)",
+  tJa:["Ich nehme ihre Hand. Sie ist warm. Wir gehen hinaus, und im Saal sitzt in der neunten Reihe ein Herr, der nicht klatscht.","Ich singe die erste Zeile. Es ist nicht mein Lied. Dann stehe ich wieder im Theater von Saint-Cloud, und meine Hand ist nass."],
+  tNein:["Sie lächelt weiter. „Das macht doch nichts, Chérie. Hier nicht.“","Ich gehe rückwärts zur Tür, ohne sie aus den Augen zu lassen. Die Tür ist der Mittelgang."],
+  tMit:["Ich habe es seit jenem Abend nie geöffnet. Ammoniak und Lavendel, so scharf, dass mir die Augen überlaufen.","Durch die Tränen sehe ich, was dort am Ständer steht. Ein Kostüm auf einem Bügel. Gelb. Niemand steckt darin.","„Danke, Solange“, sage ich trotzdem. Es war ihr Fläschchen. Es hat getan, wofür sie es mir gegeben hat."],
+  end:"Vivienne Marchand singt wieder im Grelot. Vor jedem Auftritt stellt sie ein leeres Fläschchen auf den Schminktisch und grüßt den Stuhl daneben."},
+ morrow:{bg:"rf_morrow_w",n:"Flandern · Straße nach Poperinge",walk:[[4,143],[316,143],[316,108],[4,108]],scale:[108,0.8,144,1.05],pos:[150,120],face:"right",
+  hot:{id:"ding",n:"Ambulanz",r:[206,42,312,104],walk:[200,114],face:"right"},
+  ein:["Kein Saal mehr. Schlamm, ein Himmel ohne Farbe, und der Motor läuft. Die Straße nach Poperinge.","Hinten im Wagen summt einer. Vier Töne. Der Junge. Er lebt, und diesmal ist die Straße frei bis zum Horizont."],
+  look:"Mein Wagen. Hinten liegen vier, und alle vier atmen. So war es nie. Der Junge hat es nicht geschafft.",
+  ja:"(Einsteigen und losfahren)",nein:"(Den Motor abstellen)",mit:"(Das Messer in die Plane stoßen)",
+  tJa:["Ich steige ein. Der Gang geht rein wie Butter. Ich fahre, und die Straße nimmt kein Ende, und hinten summen sie jetzt zu viert.","Irgendwann merke ich, dass ich selbst summe. Da stehe ich im Saal, die Hände vor mir, als hielte ich ein Lenkrad."],
+  tNein:["Ich greife durchs Fenster und drehe den Schlüssel. Es wird still. Dann summt es hinten weiter, ohne Motor.","Ich gehe zu Fuß zurück. Es ist weit. Es ist genau so weit wie ein Mittelgang."],
+  tMit:["Die Spitze ist seit dem Tag ab. Der Dorn reicht. Ich stoße ihn in die Plane mit dem roten Kreuz und reiße nach unten.","Kein Wagen dahinter. Latten, Leinwand, ein Seilzug. Es riecht nach Farbe und nicht nach Karbol.","Der Junge ist tot, seit acht Jahren. Das hier darf ihn nicht haben. Ich klappe das Messer zu."],
+  end:"Jack Morrow fährt wieder, einen Lieferwagen in Kent. Pfeifen hört man ihn nur noch Tipperary."},
+ albers:{bg:"rf_albers_w",n:"Charenton · Saal 4, Nachtwache",walk:[[4,143],[316,143],[316,102],[4,102]],scale:[102,0.82,144,1.08],pos:[60,114],face:"right",
+  hot:{id:"ding",n:"Bett drei",r:[196,62,250,96],walk:[222,104],face:"back"},
+  ein:["Kein Saal mehr. Gitter vor den Fenstern, drei Betten, eine Lampe am Tisch. Charenton, Saal 4, und ich habe Nachtwache.","In Bett drei sitzt jemand aufrecht unter dem Laken und summt. „Setzen Sie sich zu mir, Frau Doktor. Sie sind die Einzige, die zuhört.“"],
+  look:"Bett drei. Das Laken ist bis über den Kopf gezogen, und darunter sitzt etwas sehr gerade. Ich habe diese Stimme zwei Jahre lang jede Nacht gehört.",
+  ja:"(Sich auf die Bettkante setzen)",nein:"„Die Visite ist beendet.“",mit:"(Das Stethoskop ansetzen)",
+  tJa:["Ich setze mich. Die Matratze gibt nicht nach. Die Stimme erzählt vom See, ruhig und vernünftig, und ich nicke, wie ich es gelernt habe.","Ich höre mich sagen: „Und wie fühlen Sie sich dabei?“ Da stehe ich im Saal, und vor mir steht niemand."],
+  tNein:["„Die Visite ist beendet.“ Mein Dienstton. Er hat noch jeden Saal zum Schweigen gebracht.","Das Summen bricht nicht ab. Aber ich gehe, mit geradem Rücken, durch die Tür zum Gang. Der Gang ist der Mittelgang."],
+  tMit:["Ich setze die Membran auf das Laken, wo ein Herz sein müsste. Ich zähle bis dreißig.","Nichts. Kein Schlag, kein Atem, kein Rauschen. Unter dem Laken ist ein Drahtgestell, wie es Schneider benutzen.","„Sie sind kein Patient“, sage ich. „Sie sind ein Requisit.“ Ich hänge mir das Stethoskop um den Hals."],
+  end:"Margarethe Albers hat Charenton verlassen. In ihrer neuen Praxis hört sie jeden Patienten ab, auch die, die nur reden wollen."},
+ ashby:{bg:"rf_ashby_w",n:"Chelsea · Atelier unter dem Dach",walk:[[60,143],[316,143],[316,106],[62,106]],scale:[106,0.84,144,1.08],pos:[90,120],face:"right",
+  hot:{id:"ding",n:"Mittlere Leinwand",r:[140,40,170,98],walk:[156,108],face:"back"},
+  ein:["Kein Saal mehr. Terpentin, ein schräges Fenster, drei Staffeleien. Mein Atelier in Chelsea, am Morgen nach der Nacht, an die ich mich nicht erinnere.","Die mittlere Leinwand ist fast fertig. Türme an einem See. Es fehlt nur der Himmel, und auf der Palette liegt eine Farbe, die ich nie gekauft habe."],
+  look:"Mein Strich. Meine Art, Wasser zu malen. Ich habe das in einer Nacht gemacht und weiß nichts davon. Der Pinsel liegt bereit, noch feucht.",
+  ja:"(Den Himmel zu Ende malen)",nein:"(Die Leinwand zur Wand drehen)",mit:"(Ins Skizzenbuch zeichnen, was wirklich da ist)",
+  tJa:["Ich nehme den Pinsel. Die Farbe deckt beim ersten Strich. Zwei Sonnen, dann die Wolken dazwischen. Es ist das Beste, was ich je gemalt habe.","Als ich zurücktrete, um es anzusehen, trete ich in den Mittelgang. An meinen Fingern ist Gelb, und es geht nicht ab."],
+  tNein:["Ich fasse den Keilrahmen an. Er ist warm wie ein Ofen. Ich drehe ihn trotzdem um.","Auf der Rückseite steht, in meiner Schrift, eine Sitznummer. Dann ist da kein Atelier mehr."],
+  tMit:["Ich sehe nicht auf die Leinwand. Ich zeichne, was davor ist. Dielen. Eine Rampe. Einen Kasten im Boden, aus dem zwei Hände ragen.","Das Buch ist fast voll. Auf der letzten freien Seite steht jetzt die Bühne von Saint-Cloud, so wie sie ist: Holz, Seile, ein schlecht grundierter Prospekt.","Ich klappe das Buch zu. Die weißen Stellen sind weg."],
+  end:"Julian Ashby hat das Skizzenbuch voll. Er hat ein neues angefangen und zeichnet darin nur, was er dabei ansieht."}};
+ERK.finEigen="Im Finale dem eigenen Trugbild mit dem eigenen Gegenstand begegnet";
+const INFE=()=>!!ST&&/^fe_/.test(ST.room||"");
+{ const k0=k6Filter; k6Filter=function(){ if(INFE()) return; return k0(); }; }
+{ const t0=tick; tick=async function(m){ if(INFE()) return; return t0(m); }; }
+{ const _c=clockTxt; clockTxt=function(){ return INFE()?"Das Tor":_c(); }; }
+for(const c in FE){ const D=FE[c], r="fe_"+c; img(D.bg);
+ ROOMS[r]={bg:D.bg,music:"fremd",musvol:0.5,name:D.n,w:320,walk:D.walk,scale:D.scale,hot:[D.hot],
+  prep(){ if(D.akt&&!ST.flags.feFertig){ const a=D.akt; mkActor(a[0],{spr:a[0],x:a[1],y:a[2],face:a[3],name:a[4],col:a[5]}); } },
+  enter:async()=>{ const F=ST.flags; if(D.akt&&!actors[D.akt[0]]) ROOMS[r].prep(); if(F.feDa) return; F.feDa=1; for(const t of D.ein) await narr(t); }};
+ ACT[r]={"look:ding":()=>say(ME(),D.look),"use:ding":()=>feWahl(),"talk:ding":()=>feWahl(),"open:ding":()=>feWahl(),"take:ding":()=>feWahl(),["use:ding:"+SIG[c].it]:()=>feWahl("mit")}; }
+async function feWahl(vor){ const c=ST.char, D=FE[c], F=ST.flags; if(!D||F.feFertig) return; ST._ticked=1;
+ const o=[]; if(ST.inv.includes(SIG[c].it)) o.push({t:D.mit,k:"mit",silent:1}); o.push({t:D.nein,k:"nein",silent:D.nein[0]==="("?1:0},{t:D.ja,k:"ja",silent:1});
+ const k=vor||await choose(o); F.feFertig=1;
+ if(k==="mit"){ for(const t of D.tMit) await narr(t); F.feGut=1; erkenntnis("finEigen"); staHeal(3); toastTxt=bwGib(1,"Es war nur Kulisse"); toastUntil=performance.now()+3000; note("Das Tor hat mir meinen eigenen Ort gezeigt. Ich habe gesehen, woraus er gemacht ist: Leinwand, Latten, Farbe."); }
+ else if(k==="nein"){ for(const t of D.tNein) await narr(t); if(await skill("Stabilität",ST.sta)){ staHeal(1); } else await sanity(roll(1,3)); note("Das Tor hat mir meinen eigenen Ort gezeigt. Ich bin gegangen."); }
+ else { for(const t of D.tJa) await narr(t); F.feNach=1; await sanity(roll(1,6)); note("Das Tor hat mir meinen eigenen Ort gezeigt, und ich habe genommen, was es mir hinhielt."); }
+ return feZurueck(); }
+async function feZurueck(){ const F=ST.flags, p=F.fePos||[241,128]; delete F.fePos; await fadeOut(); await gotoRoom("vtheater",p,"back");
+ if(ST.sta<=0) return torEnde(true);
+ await say(ME(),F.feGut?"Ich stehe wieder im Saal. Das Wasser ist noch da, und der Fremde auch. Aber ich weiß jetzt, woraus das alles gemacht ist.":"Ich stehe wieder im Saal. Ich weiß nicht, wie lange ich fort war. Niemand hat sich umgedreht."); }
+async function finEigen(){ const F=ST.flags, c=ST.char; if(!FE[c]||F.feDa||F.spielEnde||ST.room!=="vtheater"||blind()) return; const m=actors.me; F.fePos=m?[Math.round(m.x),Math.round(m.y)]:[241,128];
+ await narr("Das, was unter der Maske ist, sieht nicht den Saal an. Es sieht mich an. Und hinter den Rampenlichtern liegt auf einmal kein See mehr, sondern etwas, das ich kenne."); await fadeOut(); window.VORAB=()=>ROOMS["fe_"+c].prep(); await gotoRoom("fe_"+c,FE[c].pos,FE[c].face); }
+{ const d0=schlussakt; demaskierung=schlussakt=async function(){ const r=await d0.apply(this,arguments); try{ if(r!==true&&ST&&ST.flags&&ST.flags.schluss&&!ST.flags.spielEnde&&ST.sta>0) await finEigen(); }catch(e){ console.error(e); } return r; }; }
+{ const e0=ending; ending=async function(n,x){ try{ const F=ST&&ST.flags||{}; if(F.feGut&&FE[ST.char]&&[1,3,5,7,8].includes(n)) x=(x||ENDINGS[n].x)+"\n\n"+FE[ST.char].end; }catch(e){} return e0(n,x); }; }
+HINTS.push({id:"fin_eigen",t:"Schlussakt: Mein eigener Ort",a:()=>INFE()&&!ST.flags.feFertig,h:["Das ist nicht wirklich. Das Tor zeigt dir, was du am liebsten noch einmal anders gemacht hättest.","Sieh dir an, was dir angeboten wird, und benutze es. Du kannst annehmen, ablehnen oder genauer hinsehen.","Dein eigener Gegenstand zeigt, woraus das Trugbild gemacht ist. Benutze ihn mit dem, was dir angeboten wird."]});
+NEU.unshift(["Finale: Der eigene Ort","Schlussakt im Theater: Das Tor zeigt der Figur ihren eigenen Ort (je Spielfigur ein anderer). Das Angebot ansehen, dann benutzen: annehmen, ablehnen oder den eigenen Gegenstand einsetzen",async()=>{ await neuFinale({t:240,p:70,f:{stufe2:1,stufe3:1,warn1:1,schluss:1}}); await finEigen(); }]);
 
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
