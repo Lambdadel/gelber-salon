@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701020100"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701020200"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -8828,7 +8828,7 @@ NEU.unshift(["Paris: Passanten ohne Zittern","Passanten gehen mit vier klar vers
    Auslöser: Hélènes Tagebuch dabei und der Spiegel in ihrem Zimmer ist aufgedeckt. Übergang = zwei Canva-Nahaufnahmen des Spiegels
    (h22_spiegel_a/b), die überblendet und vergrößert werden. Man spielt Hélène (spr_helene22) durch fünf Räume der Villa von 1922
    (og_helene22, og_flur22, halle22, bibliothek22, wintergarten22). Ihr Wahn = zweite Canva-Fassung je Raum (…_w), die übergeblendet wird. */
-["h22_spiegel_a","h22_spiegel_b","og_helene22","og_helene22_w","og_flur22","og_flur22_w","halle22","halle22_w","bibliothek22","bibliothek22_w","wintergarten22","wintergarten22_w"].forEach(n=>img(n));
+["h22_spiegel_a","h22_spiegel_b","og_helene22","og_helene22_w","og_flur22","og_flur22_w","halle22","halle22_w","bibliothek22","bibliothek22_w","wintergarten22","wintergarten22_w","h22_teich","speise22","speise22_w","galerie22","galerie22_w"].forEach(n=>img(n));
 let SPG=null, H22AU=null, H22_ST=0, H22_ST0=0;
 const H22_CAM=20, IN22=()=>!!ST&&/^(helene22|h22)/.test(ST.room||"");
 { const tb=traumBlit; traumBlit=function(now,ox){ if(!SPG) return tb(now,ox);
@@ -8837,6 +8837,7 @@ const H22_CAM=20, IN22=()=>!!ST&&/^(helene22|h22)/.test(ST.room||"");
    if(ia.complete&&ia.width) g.drawImage(ia,px(dx),px(dy),px(320*z),px(180*z));
    if(SPG.a>0&&ib.complete&&ib.width){ g.globalAlpha=SPG.a; g.drawImage(ib,px(dx),px(dy),px(320*z),px(180*z)); g.globalAlpha=1; }
    if(SPG.raum>0&&rm.complete&&rm.width){ g.globalAlpha=SPG.raum; g.drawImage(rm,H22_CAM,0,W,SCN_H,0,0,px(W),px(SCN_H)); g.globalAlpha=1; }
+   if(SPG.teich>0){ const it=img("h22_teich"), tz=SPG.tz||1; if(it.complete&&it.width){ g.globalAlpha=SPG.teich; g.drawImage(it,px(160-160*tz),px(72-90*tz),px(320*tz),px(180*tz)); g.globalAlpha=1; } }
    if(SPG.dark>0){ g.fillStyle=`rgba(0,0,0,${SPG.dark})`; g.fillRect(0,0,px(W),px(SCN_H)); }
    g.restore(); return true; }; }
 function spgTw(to,ms){ const a=Object.assign({},SPG), t0=performance.now(); return new Promise(r=>{ (function st(){ if(!SPG) return r(); const k=Math.min(1,(performance.now()-t0)/ms), e=k*k*(3-2*k); for(const q in to) SPG[q]=a[q]+(to[q]-a[q])*e; if(k<1) setTimeout(st,30); else r(); })(); }); }
@@ -8850,6 +8851,7 @@ function h22Wahn(now){ const R=ROOMS[ST.room]; if(!R||!R.wb) return; const im=im
  let k=w<=0?0:w>=1?1:w*(0.5+0.5*(0.5+0.5*Math.sin(now/1900)))+(Math.sin(now/410+Math.sin(now/1300)*3)>0.985?0.3:0);
  if(now<H22_ST){ const u=(now-H22_ST0)/(H22_ST-H22_ST0); k=Math.max(k,u<0.15?u/0.15:u>0.6?(1-u)/0.4:1); }
  k=Math.max(0,Math.min(1,k)); if(k<=0.01) return; g.save(); g.globalAlpha=k; g.drawImage(im,0,0); g.restore(); }
+async function h22Raus(){ H22_ST0=performance.now(); H22_ST=H22_ST0+1500; await sleep(650); await fadeOut(); }
 function h22Prep(){ const m=actors.me; if(m){ m.spr="helene22"; m.col="#f6e7a4"; } h22Lied(!!H22().brief); }
 Object.assign(ITEMS,{
  h22nadel:{n:"Haarnadeln",icon:"haarnadel",look:"Meine Haarnadeln mit den Margeriten aus Emaille. Lang, dünn, biegsam."},
@@ -8957,7 +8959,7 @@ async function h22Tuer(){ const S=H22(), L=h22Offen(); await walkTo(412,100); se
  if(L.length) return say(ME(),"Noch nicht. Wenn ich jetzt hinuntergehe, komme ich nicht mehr herauf, und hier ist noch nichts getan.");
  if(!S.zu) return say(ME(),"Erst der Spiegel. Ich will nicht, dass es mir aus dem Glas nachsieht.");
  if(!S.buch) return say(ME(),"Das Buch liegt noch unter dem Kissen. Ich lasse es nicht hier.");
- await say(ME(),"Ich sehe mich nicht um. Wenn ich mich umsehe, bleibe ich."); await fadeOut(); await gotoRoom("h22flur",[110,104],"front");
+ if(!S.flurIntro) await say(ME(),"Ich sehe mich nicht um. Wenn ich mich umsehe, bleibe ich."); await h22Raus(); await gotoRoom("h22flur",[110,104],"front");
  if(!S.flurIntro){ S.flurIntro=1; await narr("Der Flur. Die Wandlampen brennen, der Läufer ist frisch gebürstet. Es ist mein Haus. Seit einundzwanzig Jahren ist es mein Haus."); await say(ME(),"Die Treppe zur Halle ist links, am Geländer. Dreiundzwanzig Schritte. Ich habe sie oft gezählt, in letzter Zeit."); } }
 ACT.helene22={
  "look:spiegel":()=>say(ME(),H22().zu?"Ein Laken, mit Haarnadeln festgesteckt. So macht man es bei Toten. Ich bin gründlich.":"Ich sehe müde aus. Hinter mir, im Glas, steht das Fenster offen. Ich habe es nicht geöffnet. Ich drehe mich nicht um."),
@@ -9005,9 +9007,9 @@ ROOMS.h22flur={bg:"og_flur22",wb:"og_flur22_w",music:"winter",musvol:0.1,name:"G
  under(now){ h22Wahn(now); const f=actors.fremd, m=actors.me, S=H22(); if(f&&m&&m.x<150&&!S.fremdWeg){ S.fremdWeg=1; delete actors.fremd; h22Stoss(1800); } },
  props(){ return []; }};
 async function h22Treppe(){ const S=H22(); await walkTo(52,122); setFace("me","left");
- if(S.anker){ await say(ME(),"Dreiundzwanzig Schritte. Diesmal zähle ich laut."); await fadeOut(); await gotoRoom("h22halle",[158,112],"front");
+ if(S.anker){ if(!S.halleIntro) await say(ME(),"Dreiundzwanzig Schritte. Diesmal zähle ich laut."); await h22Raus(); await gotoRoom("h22halle",[158,112],"front");
   if(!S.halleIntro){ S.halleIntro=1; await narr("Die Halle. Das letzte Abendlicht fällt durch das Bleiglas auf die Stufen. Die Standuhr tickt, und Riedel steht am Bogengang, wie er seit zwanzig Jahren dort steht."); } return; }
- S.schleife=(S.schleife||0)+1; S.fremdWeg=0; await fadeOut(); S.w=Math.min(0.75,0.45+0.15*S.schleife); await gotoRoom("h22flur",[300,116],"left"); h22Stoss(2600);
+ S.schleife=(S.schleife||0)+1; S.fremdWeg=0; await h22Raus(); S.w=Math.min(0.75,0.45+0.15*S.schleife); await gotoRoom("h22flur",[300,116],"left"); h22Stoss(2600);
  if(S.schleife===1){ await narr("Ich bin die Treppe hinuntergegangen. Ich weiß es, meine Hand lag auf dem Geländer. Ich stehe im Flur."); await say(ME(),"Am anderen Ende. Neben den Blumen. Das ist nicht möglich."); return say(ME(),"Und am Geländer steht jemand."); }
  if(S.schleife===2){ await narr("Wieder der Flur. Die Türen stehen einen Spalt offen, alle, und dahinter ist es gelb."); return say(ME(),"Der Flur hat heute kein Ende, nur eine Mitte. Ich brauche etwas, das sicher wahr ist. Etwas mit einem Datum."); }
  await narr("Wieder der Flur."); return say(ME(),"Etwas, das sicher wahr ist. Ein Tag, an dem ich wusste, wer ich bin. Er hängt hier an der Wand."); }
@@ -9022,7 +9024,7 @@ ACT.h22flur={
  "look:t1":()=>say(ME(),"Sébastiens Schlafzimmer. Sein Bett ist seit drei Nächten unberührt. Er schläft unten im Sessel, seit ich nicht mehr schlafe."),
  "open:t1":()=>say(ME(),"Es riecht nach seinem Rasierwasser. Auf dem Nachttisch mein Bild. Ich mache die Tür wieder zu, leise, als läge er darin."),
  "use:t1":()=>ACT.h22flur["open:t1"](),
- "look:t2":()=>say(ME(),"Mein Zimmer. Der Spiegel ist verhängt."),"open:t2":()=>say(ME(),"Nein. Ich gehe nicht zurück."),"use:t2":()=>ACT.h22flur["open:t2"](),
+ "look:t2":()=>say(ME(),"Mein Zimmer. Der Spiegel ist verhängt."),"open:t2":async()=>{ const S=H22(); if(!S.anker) return say(ME(),"Nein. Wenn ich jetzt zurückgehe, bleibe ich dort. Erst will ich wissen, dass die Treppe mich trägt."); await walkTo(110,104); await h22Raus(); await gotoRoom("helene22",[400,100],"left"); if(!S.zurueck){ S.zurueck=1; await say(ME(),"Mein Zimmer. Es riecht schon nach jemandem, der fort ist."); } },"use:t2":()=>ACT.h22flur["open:t2"](),
  "look:t3":()=>say(ME(),"Das Gästezimmer. Im Juni hat Madame Duclos hier gewohnt. Sie hat mir beim Abschied die Hand zu lange gehalten."),
  "open:t3":()=>say(ME(),"Leer, gelüftet, die Betten abgezogen. Auf dem Fensterbrett welken Blumen zum Fenster hin. Das Mädchen muss sie vergessen haben."),"use:t3":()=>ACT.h22flur["open:t3"](),
  "look:t4":()=>say(ME(),"Das Bad."),
@@ -9049,7 +9051,7 @@ ROOMS.h22halle={bg:"halle22",wb:"halle22_w",w:480,music:"winter",musvol:0.1,name
   {id:"fenster",n:"Bleiglasfenster",r:[143,10,177,46],walk:[158,110],face:"back"},
   {id:"treppe",n:"Treppe",r:[118,50,202,100],walk:[158,110],face:"back"},
   {id:"salon",n:"Tür zum Salon",r:[238,24,278,100],walk:[258,106],face:"back"},
-  {id:"gang",n:"Schmale Tür",r:[294,42,312,100],walk:[302,108],face:"back"},
+  {id:"gang",n:"Anrichtetür zum Speisesaal",r:[294,42,312,100],walk:[302,108],face:"back"},
   {id:"hut",n:"Garderobenständer",r:[338,38,354,104],walk:[346,112],face:"back"},
   {id:"uhr",n:"Standuhr",r:[370,22,394,104],walk:[382,110],face:"back"},
   {id:"buste",n:"Büste",r:[408,46,426,106],walk:[416,112],face:"back"},
@@ -9076,12 +9078,11 @@ async function h22Uhr(it){ const S=H22(); await walkTo(382,110); setFace("me","b
  await say(ME(),"Und der Schlüssel? Riedel darf ihn nicht zurückbekommen, sonst findet er die Seite am Sonntag. Er muss dorthin, wo nur sucht, wer gießt. Die Palme im Salon."); }
 async function h22Salon(){ const S=H22(); await walkTo(258,106); setFace("me","back");
  if(S.uhr&&!S.schlWeg){ S.schlWeg=1; removeItem("h22uhrschl"); await fadeOut(); await narr("Im Salon brennt kein Licht. Ich brauche keines. Ich drücke das Schlüsselchen mit zwei Fingern tief in die Erde der Kentiapalme und streiche sie glatt."); await fadeIn(); return say(ME(),"Wer die Uhr wieder öffnen will, muss erst Blumen gießen. Sébastien hat in seinem Leben keine Blume gegossen."); }
- const L=[]; if(!S.uhr) L.push("die Notenseite"); if(!S.tbLiegt) L.push("das Tagebuch"); if(!S.seb) L.push("Sébastien");
- if(L.length) return say(ME(),"Durch den Salon geht es zum Wintergarten. Noch nicht. Vorher "+h22Fehlt(L)+".");
- const k=await choose([{t:"(Durch den Salon zum Wintergarten gehen)",k:"ja",silent:1,keep:1},{t:"(Noch bleiben)",k:"nein",silent:1,keep:1}]); if(k!=="ja") return;
- await fadeOut(); S.w=Math.max(S.w||0,0.5); await gotoRoom("h22wg",[20,128],"right");
- await narr("Der Wintergarten. Die Laternen brennen zwischen den Palmen, wie ich es Riedel gesagt habe. Der Teich liegt still.");
- await say(ME(),"Zwei Sonnen im Wasser. Am Himmel keine."); return say(ME(),"Und auf der anderen Seite wartet jemand."); }
+ if(!S.salonGang){ S.salonGang=1; await say(ME(),"Der Salon ist dunkel. Ich mache kein Licht. Auf dem Tisch am Flügel hat das Buch gelegen, und ich gehe an der Wand entlang daran vorbei."); }
+ await h22Raus(); S.w=Math.max(S.w||0,0.5); await gotoRoom("h22wg",[20,128],"right");
+ if(!S.wgIntro){ S.wgIntro=1; await narr("Der Wintergarten. Die Laternen brennen zwischen den Palmen, wie ich es Riedel gesagt habe. Der Teich liegt still.");
+  await say(ME(),"Zwei Sonnen im Wasser. Am Himmel keine."); await say(ME(),"Und auf der anderen Seite wartet jemand."); } }
+function h22Rest(){ const S=H22(), L=[]; if(!S.uhr) L.push("die Notenseite in der Standuhr"); else if(!S.schlWeg) L.push("der Uhrenschlüssel, der noch verschwinden muss"); if(!S.tbLiegt) L.push("das Tagebuch auf seinem Tisch"); if(!S.seb) L.push("Sébastien"); return L; }
 ACT.h22halle={
  "look:konsole":async()=>{ await walkTo(40,118); if((H22().w||0)>0.3) h22Stoss(1400); await say(ME(),"Der Spiegel über der Konsole. Ich gehe schnell daran vorbei. Im Vorbeigehen ist mein Haar nass."); },
  "look:kueche":()=>say(ME(),"Der Wirtschaftsflügel. Die Köchin summt beim Abwaschen. Ich bleibe stehen, bis ich sicher bin, dass es nicht mein Lied ist."),
@@ -9090,11 +9091,11 @@ ACT.h22halle={
  "take:vase":()=>say(ME(),"Zu schwer und zu viele. Ich brauche nur eine."),
  "look:fenster":()=>say(ME(),(H22().w||0)>0.3?"Das Bleiglas. Ich habe es tausendmal gesehen, es zeigt Lilien. Heute zeigt es einen See und zwei Sonnen, sooft ich nicht genau hinsehe.":"Das Bleiglasfenster über der Treppe. Abends legt es Farben auf die Stufen."),
  "look:treppe":()=>say(ME(),"Die große Treppe. Am ersten Abend hat er mich hinaufgetragen und sich dabei den Rücken verrenkt."),
- "use:treppe":()=>say(ME(),"Nicht wieder hinauf."),
+ "use:treppe":async()=>{ await walkTo(158,110); await h22Raus(); await gotoRoom("h22flur",[60,122],"right"); },"open:treppe":()=>ACT.h22halle["use:treppe"](),
  "look:salon":()=>say(ME(),"Der Salon, dunkel. Der Flügel, die Kentiapalme im Kübel aus Sèvres. Dahinter der Wintergarten."),
  "use:salon":()=>h22Salon(),"open:salon":()=>h22Salon(),"use:salon:h22uhrschl":()=>h22Salon(),"use:h22uhrschl:salon":()=>h22Salon(),
- "look:gang":()=>say(ME(),"Dahinter liegt der alte Gartensaal. Leer, seit ich hier wohne. Sébastien sagt manchmal, man müsste etwas daraus machen."),
- "open:gang":()=>say(ME(),"Abgeschlossen, wie immer. Es zieht kalt unter der Tür durch, auch im August."),"use:gang":()=>ACT.h22halle["open:gang"](),
+ "look:gang":()=>say(ME(),"Die Anrichtetür zum Speisesaal. Dahinter, am Ende des Dienergangs, liegt der alte Gartensaal, leer, seit ich hier wohne. Sébastien sagt manchmal, man müsste etwas daraus machen."),
+ "open:gang":async()=>{ const S=H22(); await walkTo(302,108); await h22Raus(); await gotoRoom("h22speise",[258,112],"front"); if(!S.spIntro){ S.spIntro=1; await narr("Der Speisesaal. Die lange Tafel ist weiß gedeckt, und an ihrem Ende stehen zwei Gedecke. Die Kerzen brennen schon."); await say(ME(),"Riedel deckt jeden Abend für zwei. Seit Sonntag räumt er meines unberührt wieder ab und sagt nichts."); } },"use:gang":()=>ACT.h22halle["open:gang"](),
  "look:hut":()=>say(ME(),"Sein Hut, sein Stock, mein Sommermantel. Ich lasse ihn hängen. Ich brauche keinen Mantel."),
  "look:uhr":()=>say(ME(),H22().uhr?"Sie tickt. Hinter dem Pendel steckt das Ende meines Lieds.":"Die Standuhr. Sie ist älter als das Haus. Eben hat sie zehn geschlagen, und meine kleine Uhr oben sagt halb eins."),
  "use:uhr":()=>h22Uhr(),"open:uhr":()=>h22Uhr(),"use:uhr:h22uhrschl":()=>h22Uhr(),"use:h22uhrschl:uhr":()=>h22Uhr(),"use:uhr:h22seite":()=>h22Uhr(),"use:h22seite:uhr":()=>h22Uhr(),
@@ -9103,8 +9104,7 @@ ACT.h22halle={
  "talk:riedel":()=>h22Riedel(),"use:riedel":()=>h22Riedel(),
  "give:riedel:h22uhrschl":()=>say(ME(),"Nein. Wenn er ihn zurückhat, öffnet er am Sonntag die Uhr."),
  "look:bogen":()=>say(ME(),"Der Bogengang. Dahinter brennt Licht in der Bibliothek."),
- "use:bogen":async()=>{ const S=H22(); await walkTo(462,112); await fadeOut(); await gotoRoom("h22bib",[240,138],"back");
-   if(!S.bibIntro){ S.bibIntro=1; await narr("Die Bibliothek. Seine Lampe brennt, sein Wein steht da, das Buch liegt aufgeschlagen. Sébastien steht am Fenster, mit dem Rücken zu mir, und sieht zum Wasser."); await say(ME(),"Er hört zu. Ich weiß, wem."); } },
+ "use:bogen":async()=>{ const S=H22(); await walkTo(462,112); await h22Raus(); await gotoRoom("h22bib",[240,138],"back"); await h22BibIntro(); },
  "open:bogen":()=>ACT.h22halle["use:bogen"](),
  "look:portal":()=>say(ME(),"Das Portal. Die Auffahrt, das Tor, die Straße nach Saint-Cloud."),
  "use:portal":async()=>{ await walkTo(200,141); if((H22().w||0)>0.2) h22Stoss(1500); await say(ME(),"Ich habe es vorgestern versucht. Ich bin die Auffahrt hinuntergegangen bis ans Tor. Hinter dem Tor lag der Teich."); },
@@ -9127,7 +9127,8 @@ ROOMS.h22bib={bg:"bibliothek22",wb:"bibliothek22_w",w:432,music:"winter",musvol:
   {id:"kaminuhr",n:"Kaminuhr",r:[382,2,399,28],walk:[360,118],face:"right"},
   {id:"rosen",n:"Rosen",r:[400,0,424,28],walk:[360,118],face:"right"},
   {id:"kamin",n:"Kamin",r:[352,28,432,128],walk:[344,118],face:"right"},
-  {id:"halle",n:"Zur Halle",r:[100,138,380,144],walk:[240,141],face:"front"}],
+  {id:"halle",n:"Zur Halle",r:[100,138,380,144],walk:[240,141],face:"front"},
+  {id:"galerie",n:"Zur Galerie",r:[424,128,432,144],walk:[426,138],face:"right"}],
  prep(){ h22Prep(); mkActor("seb",{spr:"vautrin",x:66,y:106,face:"left",name:"Sébastien",col:"#e8c44a"}); },
  under(now){ h22Wahn(now); },
  props(){ const S=H22(); return S.tbLiegt?[{y:99,f:()=>prop("it_tagebuch",205,86,{s:0.36})}]:[]; }};
@@ -9147,7 +9148,7 @@ async function h22Seb(){ const S=H22(); await walkTo(92,110); setFace("me","left
 async function h22TbHin(){ const S=H22(); await walkTo(200,116); setFace("me","back");
  if(S.tbLiegt) return say(ME(),"Es liegt da, die Rose darauf. Er wird es aufschlagen. Irgendwann.");
  if(!ST.inv.includes("h22tb")) return say(ME(),"Sein Tisch. Die Lampe, der Wein, ein aufgeschlagenes Buch über Orchideen, das er meinetwegen liest.");
- if(!S.rose) return say(ME(),"Wenn ich es einfach hinlege, räumt Riedel es morgen ins Regal. Es muss aussehen wie ein Geschenk. Etwas muss darauf liegen.");
+ if(!S.rose) return say(ME(),"Wenn ich es einfach hinlege, räumt Riedel es morgen ins Regal. Es muss aussehen wie ein Geschenk. Etwas muss darauf liegen. Auf dem Kaminsims stehen Rosen.");
  S.tbLiegt=1; removeItem("h22tb"); sfx("ok"); await narr("Ich lege das Tagebuch neben die Lampe und die Rose darauf, quer, wie ein Lesezeichen.");
  return say(ME(),"Lies es, bevor du das andere Buch findest. Bitte."); }
 ACT.h22bib={
@@ -9177,8 +9178,10 @@ ACT.h22bib={
  "look:kamin":()=>say(ME(),"Kalt und gefegt, es ist August. Im Winter haben wir hier Kastanien geröstet und uns die Finger verbrannt."),
  "use:kamin:h22buch":()=>say(ME(),"Verbrennen. Ich habe es vorgestern versucht, im Herd. Es lag am Morgen wieder unter meinem Kissen, und die Küche roch nach Teichwasser."),
  "use:h22buch:kamin":()=>ACT.h22bib["use:kamin:h22buch"](),
- "use:halle":async()=>{ await walkTo(240,141); await fadeOut(); await gotoRoom("h22halle",[458,112],"left"); },
- "look:halle":()=>say(ME(),"Zurück in die Halle.")};
+ "use:halle":async()=>{ await walkTo(240,141); await h22Raus(); await gotoRoom("h22halle",[458,112],"left"); },
+ "look:halle":()=>say(ME(),"Zurück in die Halle."),
+ "look:galerie":()=>say(ME(),"Die Galerie. Dort steht, was Monsieur Armand von mir angefangen hat."),
+ "use:galerie":async()=>{ await walkTo(426,138); await h22Raus(); await gotoRoom("h22gal",[12,134],"right"); await h22GalIntro(); }};
 async function h22NadelLade(){ const S=H22(); await walkTo(200,116); setFace("me","back"); if(S.nadelLade) return say(ME(),"Sie liegt schon darin."); S.nadelLade=1; removeItem("h22nadel"); sfx("klack");
  await say(ME(),"Die letzte Nadel mit der Margerite. Ich lege sie in die Schublade. Mein Haar brauche ich nicht mehr aufzustecken."); return say(ME(),"Vielleicht findet sie jemand, der sie brauchen kann."); }
 
@@ -9198,6 +9201,7 @@ ROOMS.h22wg={bg:"wintergarten22",wb:"wintergarten22_w",music:"winter",musvol:0.0
  prep(){ h22Prep(); mkActor("fremd",{spr:"fremder",x:270,y:108,face:"left",name:"",col:"#d8d0a0"}); },
  under(now){ h22Wahn(now); }, props(){ return []; }};
 async function h22Wasser(){ const S=H22(); await walkTo(160,124); setFace("me","back");
+ { const L=h22Rest(); if(L.length) return say(ME(),"Noch nicht. Es wartet, es hat Zeit. Vorher "+h22Fehlt(L)+"."); }
  const k=await choose([{t:"(Ins Wasser gehen)",k:"ja",silent:1,keep:1},{t:"(Noch einen Augenblick)",k:"nein",silent:1,keep:1}]);
  if(k!=="ja") return say(ME(),"Einen Augenblick noch. Es riecht nach Erde und Orchideen. Das will ich behalten.");
  S.w=1; await narr("Hinter dem Glas ist kein Park mehr. Ein See, weit, und am anderen Ufer die Türme. Zwei Sonnen, und Sterne, die schwarz sind.");
@@ -9205,8 +9209,15 @@ async function h22Wasser(){ const S=H22(); await walkTo(160,124); setFace("me","
  await say(ME(),"Das Buch halte ich mit beiden Armen. Wo ich hingehe, liest es niemand mehr.");
  await narr("Es singt jetzt ganz nah, mit meiner Stimme. An der letzten Zeile wartet es. Es wartet darauf, dass ich sie ihm vorsinge.");
  await say(ME(),"Die bekommst du nicht.");
+ await fadeOut(); SPG={a:1,pan:1,zoom:2.6,raum:0,dark:1,teich:1,tz:1}; fade=0; fadeTarget=0; await spgTw({dark:0},1000);
  await narr("Der Rand ist kalt unter den Händen. Das Wasser ist warm. Es ist nicht tief.");
- await fadeOut(); h22Lied(false); await sleep(900); await narr("Es ist sehr tief."); await sleep(700);
+ await spgTw({tz:2.4},3200); h22Lied(false);
+ await narr("Es ist sehr tief.");
+ await spgTw({dark:1},1300); SPG.teich=0; await sleep(500); await spgTw({dark:0},1200);
+ await narr("Unter dem Wasser ist Glas. Ich lege die Hand dagegen. Auf der anderen Seite liegt ein kaltes blaues Zimmer, und jemand sieht mich an.");
+ await spgTw({zoom:1},2400); await spgTw({a:0},2600);
+ await narr("Die Hand, die von innen an der Scheibe lag, ist fort. Es ist wieder nur mein eigenes Gesicht.");
+ await spgTw({dark:1},1000);
  return h22Ende(); }
 ACT.h22wg={
  "look:bank":()=>say(ME(),"Die Steinbank. Hier hat er mich gefragt, im Januar 1901, zwischen Palmen, die mir damals bis zur Schulter gingen."),
@@ -9225,10 +9236,10 @@ ACT.h22wg={
  "talk:fremd":async()=>{ await say(ME(),"Bin ich zu spät?"); await narr("Er antwortet nicht. Er sieht nur auf das Buch in meinem Arm, höflich, wie ein Gast auf sein Gepäck."); },
  "give:fremd:h22buch":()=>say(ME(),"Ihm? Es gehört ihm ja schon. Darum bringe ich es fort."),
  "look:salon":()=>say(ME(),"Das Haus. Hinter drei Türen steht Sébastien am Fenster und hört mich singen."),
- "use:salon":()=>say(ME(),"Nein. Ich bin angekommen.")};
+ "use:salon":async()=>{ await walkTo(8,130); await h22Raus(); await gotoRoom("h22halle",[258,108],"front"); },"open:salon":()=>ACT.h22wg["use:salon"]()};
 
 async function h22Ende(){ const F=ST.flags; ST.inv=(F.h22inv||[]).slice(); delete F.h22inv; if(F.h22t!=null){ ST.time=F.h22t; delete F.h22t; } F.h22=2; F.spiegelAuf=0; h22Lied(false); H22_ST=0;
- F.o3Intro=1; await gotoRoom("og_helene",[180,96],"back"); { const m=actors.me; if(m){ m.x=180; m.y=96; m.face="back"; } } musVol(ROOMS.og_helene.musvol??0.5);
+ F.o3Intro=1; await gotoRoom("og_helene",[180,96],"back"); SPG=null; { const m=actors.me; if(m){ m.x=180; m.y=96; m.face="back"; } } musVol(ROOMS.og_helene.musvol??0.5);
  await narr("1925. Das Zimmer ist blau und kalt, und das Laken hängt wieder über dem Spiegel. Ich habe es nicht aufgehängt. Meine Schuhe sind trocken.");
  if(!ST.inv.includes("haarnadel")){ addItem("haarnadel"); F.bibLade=1; await say(ME(),"In meiner Hand liegt eine Haarnadel mit einer Margerite aus Emaille. Sie ist warm, als hätte sie eben noch jemand getragen."); }
  else await say(ME(),"Die Haarnadel mit der Margerite liegt in meiner Hand. Ich hatte sie in der Tasche. Jetzt ist sie warm.");
@@ -9241,12 +9252,104 @@ async function h22Ende(){ const F=ST.flags; ST.inv=(F.h22inv||[]).slice(); delet
    await narr("Ich weiß, wo das Brettchen sitzt. Die Haarnadel fährt in den Spalt, und es springt hoch. Darunter ein vertrockneter Veilchenstrauß und ein Briefbogen, blassblau, mit einem Wasserfleck.");
    await say("helene","„Wenn Du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“",{voice:"helene_brief"});
    note("Hélènes Brief (5. August 1922): „Wenn Du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“ – ein Hebel gegen Vautrin."); await tick(2); }; }
+/* ---------- Speisesaal und Galerie 1922: frei begehbar, nichts davon ist Pflicht ---------- */
+ROOMS.h22speise={bg:"speise22",wb:"speise22_w",w:480,music:"winter",musvol:0.1,name:"Speisesaal · 1922",
+ walk:[[2,144],[478,144],[478,108],[440,108],[438,116],[398,116],[396,108],[2,108]], scale:[108,0.8,144,1.14],
+ hot:[
+  {id:"fenster",n:"Fenster zum Park",r:[0,0,58,60],walk:[40,112],face:"back"},
+  {id:"anrichte",n:"Anrichte",r:[0,62,40,96],walk:[36,114],face:"left"},
+  {id:"bild",n:"Gemälde",r:[100,0,208,55],walk:[154,112],face:"back"},
+  {id:"rosen",n:"Gelbe Rosen",r:[133,58,160,76],walk:[146,112],face:"back"},
+  {id:"leuchter",n:"Leuchter",r:[242,54,256,72],walk:[250,112],face:"back"},
+  {id:"gedeck",n:"Zwei Gedecke",r:[226,72,270,80],walk:[250,112],face:"back"},
+  {id:"tafel",n:"Tafel",r:[28,76,286,106],walk:[160,112],face:"back"},
+  {id:"tuer",n:"Tür zur Halle",r:[250,14,290,72],walk:[300,112],face:"left"},
+  {id:"spiegel",n:"Spiegel",r:[360,2,392,26],walk:[368,112],face:"back"},
+  {id:"blumen",n:"Sommerblumen",r:[354,26,380,66],walk:[368,112],face:"back"},
+  {id:"buffet",n:"Buffet",r:[330,66,408,100],walk:[368,112],face:"back"},
+  {id:"wagen",n:"Likörwagen",r:[402,78,440,114],walk:[418,120],face:"back"},
+  {id:"kueche",n:"Tür zum Wirtschaftsflügel",r:[452,16,480,106],walk:[464,112],face:"right"},
+  {id:"galerie",n:"Zur Galerie",r:[0,104,8,144],walk:[6,126],face:"left"}],
+ prep(){ h22Prep(); }, under(now){ h22Wahn(now); }, props(){ return []; }};
+ACT.h22speise={
+ "look:fenster":()=>say(ME(),"Der Park im Abendlicht. Von diesem Fenster sieht man den Wintergarten nicht. Darum sitze ich seit einer Woche am liebsten hier."),
+ "look:anrichte":()=>say(ME(),"Das Silber von Sébastiens Mutter. Es wird jeden Freitag geputzt, ob Gäste kommen oder nicht."),
+ "open:anrichte":()=>say(ME(),"Tischtücher, Servietten, die Menükarten vom Frühjahr. Nichts davon brauche ich heute."),
+ "look:bild":async()=>{ await walkTo(154,112); setFace("me","back"); if((H22().w||0)>0.3){ h22Stoss(1800); await say(ME(),"Die Seine bei Les Andelys, sein Geschenk zum zehnten Hochzeitstag. Heute liegt ein See darauf, und am anderen Ufer stehen Türme."); return say(ME(),"Ich sehe weg und wieder hin. Die Seine. Eine Sonne. Ich zähle sie zweimal."); } await say(ME(),"Die Seine bei Les Andelys im Abendlicht, sein Geschenk zum zehnten Hochzeitstag. Eine Sonne. Ich zähle in letzter Zeit alles nach."); },
+ "look:rosen":()=>say(ME(),"Gelbe Rosen. Ich habe Riedel um rote gebeten. Er sagt, im Garten blühen seit Juli nur noch gelbe, Madame, er könne es sich nicht erklären."),
+ "take:rosen":()=>say(ME(),"Nein. Die hier habe ich nicht geschnitten, und ich fasse sie nicht an."),
+ "look:leuchter":()=>say(ME(),"Die Kerzen brennen gerade herunter. Kein Luftzug. Im Haus ist es so still, dass man das Wachs hört."),
+ "look:gedeck":()=>say(ME(),H22().glas?"Sein Gedeck, und meines mit dem umgedrehten Glas.":"Zwei Gedecke am Ende einer Tafel für vierzehn. Seit Sonntag trägt Riedel meines unberührt wieder hinaus und sagt nichts."),
+ "use:gedeck":async()=>{ const S=H22(); await walkTo(250,112); setFace("me","back"); if(S.glas) return say(ME(),"Es steht schon auf dem Kopf."); S.glas=1; sfx("klack"); await say(ME(),"Ich drehe mein Glas um und stelle es auf den Teller."); await say(ME(),"Riedel wird es verstehen. Ab morgen deckt er für einen."); },
+ "take:gedeck":()=>ACT.h22speise["use:gedeck"](),
+ "look:tafel":()=>say(ME(),"Vierzehn Stühle. Zu Silvester stand der Tisch an der Wand, und wir haben hier getanzt, bis Sébastien die Schuhe auszog."),
+ "use:tafel":()=>say(ME(),"Ich setze mich nicht. Wenn ich sitze, fange ich an zu summen, und ich höre es erst, wenn jemand herübersieht."),
+ "look:spiegel":async()=>{ await walkTo(368,112); setFace("me","back"); h22Stoss(1600); await say(ME(),"Im Spiegel über dem Buffet sind alle vierzehn Stühle besetzt."); await say(ME(),"Ich sehe nicht hin, von wem."); },
+ "look:blumen":()=>say(ME(),"Rittersporn, Löwenmaul, Phlox. Die habe ich am Montag noch selbst gesteckt. Am Montag wusste ich noch, welcher Tag ist."),
+ "look:buffet":()=>say(ME(),"Das Buffet. In der mittleren Lade liegt das Tranchierbesteck. Ich habe vorgestern lange davorgestanden und bin dann wieder gegangen."),
+ "open:buffet":()=>say(ME(),"Nein. Dieser Weg wäre schneller, aber dann bliebe das Buch im Haus."),
+ "look:wagen":()=>say(ME(),"Der Likörwagen. Sein Cognac ist halb leer, mein Cassis seit Sonntag unberührt. Man kann an diesem Wagen ablesen, wie es uns geht."),
+ "use:wagen":()=>say(ME(),"Ich will nüchtern sein, wenn ich gehe. Es soll niemand sagen können, es sei der Wein gewesen."),
+ "look:kueche":()=>say(ME(),"Die Tür zum Wirtschaftsflügel. Um diese Stunde ist dort nur noch die Köchin."),
+ "open:kueche":()=>say(ME(),"Ich will heute niemandem begegnen, der mich fragt, ob ich etwas brauche."),"use:kueche":()=>ACT.h22speise["open:kueche"](),
+ "look:tuer":()=>say(ME(),"Zurück in die Halle."),
+ "use:tuer":async()=>{ await walkTo(300,112); await h22Raus(); await gotoRoom("h22halle",[302,110],"front"); },"open:tuer":()=>ACT.h22speise["use:tuer"](),
+ "look:galerie":()=>say(ME(),"Der Durchgang zur Galerie."),
+ "use:galerie":async()=>{ await walkTo(6,126); await h22Raus(); await gotoRoom("h22gal",[308,132],"left"); await h22GalIntro(); }};
+async function h22GalIntro(){ const S=H22(); if(S.galIntro) return; S.galIntro=1; await narr("Die Galerie. Acht Staffeleien im letzten Licht: Landschaften, Bildnisse, und ganz rechts das eine Bild, das nicht fertig wird."); }
+ROOMS.h22gal={bg:"galerie22",wb:"galerie22_w",music:"winter",musvol:0.1,name:"Galerie · 1922",
+ walk:[[2,144],[318,144],[318,122],[284,122],[280,126],[250,126],[244,114],[38,114],[34,122],[2,124]], scale:[112,0.84,144,1.14],
+ hot:[
+  {id:"farben",n:"Maltisch",r:[0,68,34,112],walk:[40,122],face:"left"},
+  {id:"b1",n:"Landschaft",r:[38,50,62,84],walk:[50,118],face:"back"},
+  {id:"b2",n:"Seestück",r:[67,52,91,84],walk:[79,118],face:"back"},
+  {id:"b3",n:"Dame mit Hut",r:[98,52,122,84],walk:[110,118],face:"back"},
+  {id:"b4",n:"Der Teich",r:[128,52,157,84],walk:[142,118],face:"back"},
+  {id:"b5",n:"Familienbild",r:[163,52,187,84],walk:[175,118],face:"back"},
+  {id:"b6",n:"Lavendelfeld",r:[193,52,217,84],walk:[205,118],face:"back"},
+  {id:"b7",n:"Segelboot",r:[222,52,244,84],walk:[233,118],face:"back"},
+  {id:"portraet",n:"Unfertiges Porträt",r:[250,44,278,120],walk:[264,128],face:"back"},
+  {id:"sessel",n:"Sessel",r:[288,70,320,118],walk:[296,126],face:"right"},
+  {id:"fenster",n:"Fenster",r:[95,0,125,48],walk:[110,118],face:"back"},
+  {id:"fenster2",n:"Fenster",r:[195,0,225,48],walk:[205,118],face:"back"},
+  {id:"speise",n:"Zum Speisesaal",r:[312,122,320,144],walk:[314,134],face:"right"},
+  {id:"biblio",n:"Zur Bibliothek",r:[0,124,8,144],walk:[6,134],face:"left"}],
+ prep(){ h22Prep(); }, under(now){ h22Wahn(now); }, props(){ return []; }};
+ACT.h22gal={
+ "look:farben":()=>say(ME(),"Monsieur Armands Farben und Pinsel. Er kam donnerstags aus Rouen und malte, was man ihm hinsetzte. Ich habe ihm geschrieben, er möge nicht mehr kommen."),
+ "take:farben":()=>say(ME(),"Was sollte ich malen? Alles, was ich anfange, bekommt am Ende Türme."),
+ "look:b1":()=>say(ME(),"Die Felsen bei Les Andelys. Sébastien kauft nur Bilder von Malern, die noch leben. Den toten, sagt er, hilft es nicht mehr."),
+ "look:b2":()=>say(ME(),"Das Meer bei Dieppe. Unsere Hochzeitsreise, drei Wochen. Es hat jeden Tag geregnet, und wir haben es nicht bemerkt."),
+ "look:b3":()=>say(ME(),"Ich, mit dem Florentinerhut, im Sommer 1903. Das Kleid erkenne ich. Das Gesicht kommt mir vor wie das einer Cousine, die ich lange nicht gesehen habe."),
+ "look:b4":async()=>{ await walkTo(142,118); setFace("me","back"); if((H22().w||0)>0.25) h22Stoss(1700); await say(ME(),"Unser Teich im Wintergarten, mit einer kleinen Brücke, die es nie gegeben hat. Der Maler fand, ein Teich brauche eine Brücke."); await say(ME(),"Es ist das einzige Wasser im Haus, das nicht singt. Ich bleibe einen Augenblick davor stehen."); },
+ "look:b5":()=>say(ME(),"Sébastiens Eltern, und er dazwischen im Matrosenanzug. Er steht schon als Kind so da, als gehöre ihm der Boden unter den Füßen."),
+ "look:b6":()=>say(ME(),"Lavendel bei Grasse. Ich war nie dort. Ich habe jedes Jahr gesagt: nächstes Jahr."),
+ "look:b7":()=>say(ME(),"Ein Segler vor Honfleur. Das hat er gekauft, weil ich davor stehen geblieben bin. So hat er es immer gemacht."),
+ "look:portraet":async()=>{ await walkTo(264,128); setFace("me","back"); await say(ME(),"Mein Porträt, im Juni angefangen. Das gelbe Kleid ist fertig. Das Gesicht ist nur angelegt, ein paar Striche Ocker."); await say(ME(),"Ich konnte nicht mehr stillsitzen, ohne zu summen. Beim dritten Mal hat Monsieur Armand den Pinsel hingelegt und mich angesehen."); },
+ "use:portraet":async()=>{ const S=H22(); await walkTo(264,128); setFace("me","back"); h22Stoss(2200); if(S.bildNass) return say(ME(),"Ich fasse es nicht noch einmal an."); S.bildNass=1; await say(ME(),"Ich lege die Fingerspitzen an die Leinwand. Sie ist feucht."); await say(ME(),"Hier hat seit drei Wochen niemand gemalt."); await say(ME(),"Das Gesicht lasse ich leer. Es soll sich keines aussuchen dürfen."); },
+ "take:portraet":()=>say(ME(),"Es bleibt hier. Sébastien wird ein Tuch darüberhängen, wie ich ihn kenne, und es nie wieder abnehmen."),
+ "look:sessel":()=>say(ME(),"Der Sessel, in dem ich Modell gesessen habe. Die Decke liegt noch so, wie ich aufgestanden bin."),
+ "use:sessel":()=>say(ME(),"Nein. Wer dort sitzt, wird gemalt."),
+ "look:fenster":()=>say(ME(),"Die Abendsonne über dem Park. Eine. Ich zähle sie jeden Abend, und jeden Abend bin ich erleichtert."),
+ "look:fenster2":()=>ACT.h22gal["look:fenster"](),
+ "look:speise":()=>say(ME(),"Zum Speisesaal."),
+ "use:speise":async()=>{ await walkTo(314,134); await h22Raus(); await gotoRoom("h22speise",[14,126],"right"); },
+ "look:biblio":()=>say(ME(),"Zur Bibliothek. Dort brennt Licht."),
+ "use:biblio":async()=>{ const S=H22(); await walkTo(6,134); await h22Raus(); await gotoRoom("h22bib",[420,138],"left"); await h22BibIntro(); }};
+async function h22BibIntro(){ const S=H22(); if(S.bibIntro) return; S.bibIntro=1; await narr("Die Bibliothek. Seine Lampe brennt, sein Wein steht da, das Buch liegt aufgeschlagen. Sébastien steht am Fenster, mit dem Rücken zu mir, und sieht zum Wasser."); await say(ME(),"Er hört zu. Ich weiß, wem."); }
+{ const R=r=>ST.room===r, S=()=>H22(), U=()=>IN22()&&!!S().anker;
+ HINTS.push({id:"h22a",t:"Hélènes Abend: ihr Zimmer",a:()=>R("helene22")&&!S().flurIntro,h:["Hélène sagt am Anfang, was sie vorhat: aufschreiben, warnen, dem Lied sein Ende nehmen, den Spiegel verhängen.","Frisiertisch benutzen (Tagebuch, Brief). Die Schublade klemmt: Haarnadeln nehmen und damit öffnen, Brief hinein. Am Klavier das Notenheft benutzen.","Danach: Spiegel benutzen, Buch vom Bett nehmen, Tür benutzen."]});
+ HINTS.push({id:"h22b",t:"Hélènes Abend: der Flur",a:()=>R("h22flur")&&!S().anker,h:["Die Treppe führt heute nicht hinunter. Hélène braucht etwas, das sicher wahr ist.","Etwas mit einem Datum hängt an der Wand.","Das Hochzeitsfoto ansehen (zwischen Bad und Wäschekammer), dann die Treppe benutzen."]});
+ HINTS.push({id:"h22c",t:"Hélènes Abend: die Standuhr",a:()=>U()&&!S().schlWeg,h:["Das Haus steht jetzt offen, man kann überall hin. Die Notenseite soll hinter das Pendel der Standuhr in der Halle. Die Uhr ist abgeschlossen.","Riedel in der Halle trägt das Schlüsselchen an der Uhrkette: mit ihm reden. Dann die Standuhr benutzen.","Zuletzt die Salontür benutzen: Der Schlüssel kommt in die Palme."]});
+ HINTS.push({id:"h22d",t:"Hélènes Abend: Sébastien und das Tagebuch",a:()=>U()&&!(S().tbLiegt&&S().seb),h:["In der Bibliothek (Bogengang rechts in der Halle) steht Sébastien, und das Tagebuch soll auf seinen Tisch.","Mit Sébastien reden, bis sie ihm die Hand auf die Schulter legt. Das Tagebuch braucht etwas, das darauf liegt.","Rose vom Kaminsims nehmen, dann den Beistelltisch benutzen."]});
+ HINTS.push({id:"h22e",t:"Hélènes Abend: der Teich",a:()=>U()&&S().schlWeg&&S().tbLiegt&&S().seb,h:["Alles ist getan. Man kann sich noch im Haus umsehen, es läuft nichts weg.","In der Halle die Salontür benutzen: Dahinter liegt der Wintergarten.","Im Wintergarten den Teich benutzen."]}); }
 function h22Test(S,inv){ const F=ST.flags; F.h22=1; F.h22t=ST.time; F.h22inv=ST.inv.slice(); ST.inv=inv; F.h22s=Object.assign({intro:1,tb:1,brief:1,versteckt:1,boden:1,seite:1,nadel:1,zu:1,buch:1,w:0.4},S); }
 NEU.unshift(["Hélènes Abend: durch den Spiegel ins Jahr 1922","Hélènes Zimmer mit Tagebuch im Gepäck: Spiegel benutzen, näher treten. Als Hélène: Tisch benutzen (Tagebuch, Brief), Haarnadeln nehmen, Schublade öffnen, Brief hinein, Notenheft, Spiegel benutzen, Buch vom Bett nehmen, Tür",async()=>{ await neuBase(4); if(!ST.inv.includes("tagebuch")) ST.inv.push("tagebuch"); const R=ROOMS.og_helene, e=R.enter; R.enter=null; await neuGo("og_helene",[200,104],"left"); R.enter=e; }]);
 NEU.unshift(["Hélènes Abend: Flur ohne Ende","Als Hélène im Flur von 1922: Treppe benutzen führt zweimal zurück in den Flur, der Wahn wächst. Hochzeitsfoto ansehen, dann trägt die Treppe",async()=>{ await neuBase(4); h22Test({},["h22nadel","h22seite","h22tb","h22buch"]); await neuGo("h22flur",[110,104],"front"); }]);
 NEU.unshift(["Hélènes Abend: Halle, Riedel und die Standuhr","Als Hélène in der Halle: mit Riedel reden (Uhrenschlüssel), Standuhr benutzen, Salontür benutzen. Bogengang führt zur Bibliothek",async()=>{ await neuBase(4); h22Test({anker:1,schleife:2,w:0.2,flurIntro:1,halleIntro:1},["h22nadel","h22seite","h22tb","h22buch"]); await neuGo("h22halle",[158,112],"front"); }]);
 NEU.unshift(["Hélènes Abend: Sébastien in der Bibliothek","Als Hélène: mit Sébastien reden (was sie sagen will, kommt als Zeile des Stücks heraus), Rose vom Kamin nehmen, Tagebuch auf den Beistelltisch legen",async()=>{ await neuBase(4); h22Test({anker:1,schleife:2,w:0.35,flurIntro:1,halleIntro:1,bibIntro:1,uhr:1,uhrAuf:1,uhrschl:1,schlWeg:1,riedel:1},["h22nadel","h22tb","h22buch"]); await neuGo("h22bib",[240,138],"back"); }]);
 NEU.unshift(["Hélènes Abend: der Teich","Als Hélène im Wintergarten von 1922: umsehen, den Fremden ansehen, Teich benutzen. Danach zurück im Jahr 1925 vor dem verhängten Spiegel",async()=>{ await neuBase(4); h22Test({anker:1,schleife:2,w:0.5,uhr:1,schlWeg:1,tbLiegt:1,seb:1,rose:1},["h22nadel","h22buch"]); await neuGo("h22wg",[20,128],"right"); }]);
+NEU.unshift(["Hélènes Abend: frei durchs Haus","Als Hélène in der Halle von 1922, die Treppe trägt schon: Anrichtetür führt in den Speisesaal (Glas umdrehen), von dort in die Galerie (Porträt berühren), weiter in die Bibliothek und zurück in die Halle. Treppe führt hinauf, Salontür zum Wintergarten und zurück. Der Teich sagt, was noch fehlt",async()=>{ await neuBase(4); h22Test({anker:1,schleife:2,w:0.35,flurIntro:1,halleIntro:1},["h22nadel","h22seite","h22tb","h22buch"]); await neuGo("h22halle",[300,112],"front"); }]);
 /* ================= Das Stück liest mit (Wunsch Max, 31.12.) =================
    Je mehr man vom Stück gelesen hat (Abschrift, abgeschriebene Seiten, die sieben losen Blätter), desto öfter liegt in den Räumen
    etwas Gelbes, das nicht dorthin gehört (vier Canva-Bilder gelb_*), und desto öfter rutscht Figuren eine Zeile des Stücks heraus.
