@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701020300"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701020500"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -9694,6 +9694,282 @@ Object.keys(ACT).forEach(r=>{ if(r==="rotonde"||r==="all"||r==="vtheater") retur
 HINTS.push({id:"fgast",t:"Die Gäste",a:()=>VILLA()&&ST.flags.dinerEnde&&!ST.flags.k6&&!ST.flags.fgWeg,h:["Nach dem Diner haben Brun (Wintergarten), Orlow (Galerie) und Rivière (Halle) mehr zu sagen: drei Fragen, warnen, zur Rede stellen. Das kostet keine Zeit.","Einer der drei sagt etwas, das nicht stimmen kann, über Madame Vautrin oder über das Diner. Stell ihn mit genau diesem Satz zur Rede.","Warnen braucht ein Beweisstück: Brun den Ehering, das Tagebuch oder Hélènes Brief, Rivière Telegramm, Probenplan, Sicherungsplan oder Durchreibung, Orlow Totenschein, Brief oder Tagebuch."]});
 NEU.unshift(["Der falsche Gast und das Warnen","Wintergarten nach dem Diner, mit Ehering. Brun ansprechen: drei Fragen, warnen, zur Rede stellen. In diesem Testfeld ist Brun der falsche Gast; die Antwort über Madame Vautrin kann nicht stimmen",async()=>{ await neuBase(4); const F=ST.flags; F.brunDone=F.riviereDone=F.orlowDone=1; F.dinerEnde=1; F.fg="brun"; F.fgQ=0; ["ehering","telegramm","totenschein"].forEach(x=>{ if(!ST.inv.includes(x)) ST.inv.push(x); }); await neuGo("wintergarten",[200,128],"right"); }]);
 NEU.unshift(["Gäste warnen: ein echter Gast geht","Wie oben, aber Rivière ist die Falsche. Brun mit dem Ehering warnen: Er geht, sein Platz im Theater bleibt leer",async()=>{ await neuBase(4); const F=ST.flags; F.brunDone=F.riviereDone=F.orlowDone=1; F.dinerEnde=1; F.fg="riviere"; F.fgQ=1; ["ehering","telegramm","totenschein"].forEach(x=>{ if(!ST.inv.includes(x)) ST.inv.push(x); }); await neuGo("wintergarten",[200,128],"right"); }]);
+/* ================= Paris: Eiffelturm, Notre-Dame, Katakomben, Louvre (1.1.2027) ================= */
+RG.paris.push("eiffel","notredame","kat_gang","kat_saal","louvre"); ["eiffel","notredame","kat_gang","kat_saal","louvre"].forEach(b=>WAHN[b]=b+"_w");
+PARISORTE_ALL.push({k:"eiffel",n:"Eiffelturm",x:64,y:86,pos:[296,128],face:"left"},{k:"notredame",n:"Notre-Dame",x:172,y:82,pos:[44,124],face:"right"},
+ {k:"kat_gang",n:"Katakomben",x:150,y:160,pos:[60,122],face:"right"},{k:"louvre",n:"Louvre",x:138,y:68,pos:[60,128],face:"right"});
+ITEMS.katlaterne={n:"Dutilleuls Laterne",icon:"sturmlampe",look:"Eine Blendlaterne der Steinbruchaufsicht. Auf dem Boden ist eine Nummer eingeschlagen, damit man weiß, wer nicht wieder heraufkam."};
+ITEMS.liedzeile={n:"Schmaler Papierstreifen",icon:"zettel",look:"Ein Streifen gelbes Papier, schmal wie eine Zeile und sauber ausgeschnitten. Eine einzige Liedzeile steht darauf. Sie endet auf ein anderes Wort als alle Strophen davor."};
+ERK.eiffelFunk="Den Sender auf Welle 1925 gefunden und angepeilt"; ERK.ndSechste="Der sechsten Chimäre die fehlende Zeile abgenommen"; ERK.katSaal="Den Saal der Truppe von 1895 unter Paris gefunden"; ERK.louvreBild="Von Odile gelernt, wie man das Bild ansieht";
+/* ---------- Eiffelturm ---------- */
+ROOMS.eiffel={bg:"eiffel",music:"paris",musvol:0.3,name:"Eiffelturm · Zweite Plattform",w:320,
+ walk:[[2,144],[318,144],[318,116],[2,116]], scale:[114,0.54,144,0.74],
+ actors:{lenoir:{spr:"lenoir",x:96,y:120,face:"right",name:"Funker Lenoir",col:"#c8d4e0"}},
+ hot:[
+  {id:"abstieg",n:"Zum Aufzug",r:[308,30,320,142],walk:[304,128],face:"right",exit:true},
+  {id:"huette",n:"Funkbude",r:[8,40,54,110],walk:[60,120],face:"left"},
+  {id:"tuer",n:"Tür der Funkbude",r:[56,62,72,108],walk:[66,118],face:"back"},
+  {id:"gelaender",n:"Geländer",r:[88,80,226,108],walk:[160,118],face:"back"},
+  {id:"fernrohr",n:"Fernrohr",r:[228,64,250,110],walk:[238,118],face:"back"},
+  {id:"otisch",n:"Orientierungstisch",r:[262,82,292,110],walk:[276,118],face:"back"},
+  {id:"lenoir",n:"Funker",actor:"lenoir",walk:[120,124],face:"left"}],
+ enter:async()=>{ const F=ST.flags; if(!F.eifIntro){ F.eifIntro=1; await narr("Die zweite Plattform, hundertfünfzehn Meter über der Stadt. Der Regen kommt hier von der Seite. Unten liegt Paris als ein Feld aus nassen Lichtern, und das Eisen summt im Wind wie eine sehr tiefe Saite."); } }};
+async function eifLenoir(){ const F=ST.flags, a=actors.lenoir;
+ if(!F.eifLenoir){ F.eifLenoir=1; if(ROOMS.eiffel.hot) ROOMS.eiffel.hot.find(h=>h.id==="lenoir").n="Funker Lenoir"; await say("lenoir","„Caporal Lenoir, Funkstation des Heeres. Die Plattform ist für Besucher offen, die Bude nicht.“ Er schiebt den Kopfhörer in den Nacken. „Sie sehen aus wie jemand, der zuhören kann. Das ist selten hier oben.“"); }
+ while(true){ const o=[{t:"Was senden Sie von hier?",k:"was",keep:1}];
+  if(!F.eifStoer) o.push({t:"Sie sehen müde aus, Caporal.",k:"stoer"}); else if(!F.eifPeil) o.push({t:"Lassen Sie mich den Sender suchen.",k:"funk",keep:1});
+  if(F.eifPeil&&!F.eifOrt) o.push({t:"255 Grad. Was liegt dort?",k:"grad",keep:1});
+  if(F.eifOrt) o.push({t:"Was schreiben Sie ins Protokoll?",k:"prot"});
+  o.push({t:"Guten Abend, Caporal.",k:"bye"}); const k=await choose(o);
+  if(k==="bye") return;
+  if(k==="was"){ ST._ticked=1; await say("lenoir","„Das Zeitzeichen. Jede Nacht, auf die Sekunde, für jedes Schiff zwischen hier und Dakar. Paris sagt der Welt, wie spät es ist.“ Er lächelt schief. „Es ist der einzige Satz, den alle verstehen.“"); }
+  else if(k==="stoer"){ F.eifStoer=1; await say("lenoir","„Seit vier Nächten sitzt jemand auf meinem Band. Kein Morsen, keine Sprache. Es kommt kurz vor dem Zeitzeichen und hört auf, wenn ich es melde.“"); await say("lenoir","„Jede Nacht auf einer anderen Welle. Ich schreibe sie auf, und am nächsten Abend ist er fort. Der Leutnant sagt, es ist das Wetter. Das Wetter wandert nicht in gleichen Schritten.“"); note("Eiffelturm: Funker Lenoir hört seit vier Nächten einen fremden Sender, jede Nacht auf einer anderen Welle."); }
+  else if(k==="funk"){ await eifFunk(); if(F.eifPeil) continue; }
+  else if(k==="grad"){ ST._ticked=1; await say("lenoir","„Ich höre, ich sehe nicht. Dort vorn steht der Orientierungstisch für die Ausflügler. Die Gradzahlen sind in den Rand geschlagen.“"); }
+  else if(k==="prot"){ ST._ticked=1; await say("lenoir","„‚Atmosphärische Störung.‘ Was sonst.“ Er sieht zum Westen hinüber. „Wenn Sie in dieses Haus gehen, Monsieur: Dort zählt jemand. Ich will nicht wissen, was er zählt.“"); } } }
+async function eifFunk(){ const F=ST.flags, a=actors.lenoir; if(F.eifPeil) return say(ME(),"Der Sender ist gefunden. Ich muss das nicht noch einmal hören.");
+ if(!F.eifStoer) return say(ME(),"Die Funkbude des Heeres. Ohne den Funker habe ich darin nichts verloren.");
+ let w=F.eifWelle||1750, gehoert=0, buch=0;
+ const ok=await new Promise(res=>{ openPuz({msg:"Lenoirs Empfänger. Das Protokoll liegt links.",
+  draw(now){ puzFrame(); pimg("puz_funk",0,0,320,180); txt("Welle "+w+" m",161,4,"#f0d890","center",8,true); puzFoot(); },
+  click(x,y){ if(y>=182&&x>=270){ closePuz(false); res(false); return; }
+   if(x<112&&y>128){ buch=1; sfx("klick"); PUZ.msg="Protokoll: vor drei Nächten Welle 1850. Vorgestern 1875. Gestern 1900. Heute noch kein Eintrag."; return; }
+   if(Math.hypot(x-100,y-97)<16){ w=Math.max(1700,w-25); sfx("tick"); PUZ.msg="Linker Knopf: die Welle wird kürzer. Jetzt "+w+" Meter."; return; }
+   if(Math.hypot(x-215,y-95)<16){ w=Math.min(2100,w+25); sfx("tick"); PUZ.msg="Rechter Knopf: die Welle wird länger. Jetzt "+w+" Meter."; return; }
+   if(Math.hypot(x-161,y-88)<32){ PUZ.msg="Die große Skala. Sie folgt den beiden Knöpfen links und rechts."; return; }
+   if(x>236&&y>120){ F.eifWelle=w; if(w===1925){ closePuz(true); res(true); return; } sfx("nein"); gehoert++; PUZ.msg=w===1900?"Auf 1900 nur Rauschen. Hier war er gestern. Heute ist er weitergezogen.":w<1925?"Rauschen, und darin fern ein Klopfen. Es liegt weiter oben auf dem Band.":"Rauschen. Ich bin zu weit gegangen, das Klopfen liegt hinter mir."; return; }
+   if(x>150&&x<236&&y>130){ PUZ.msg="Die Morsetaste. Ich will zuhören, nicht antworten."; return; }
+   PUZ.msg="Knöpfe links und rechts stellen die Welle. Der Kopfhörer rechts unten: hineinhören."; } }); });
+ F.eifWelle=w; if(!ok) return;
+ if(a){ a.pose="hoerer"; a.poseFlip=false; }
+ await narr("Auf 1925 Metern ist das Rauschen fort. An seiner Stelle liegt ein Saal: Husten, das Knarren von Klappsitzen, ein Orchester, das stimmt. Dann eine Stimme, ruhig wie ein Platzanweiser. Sie zählt."); KV_MEL.forEach((n,i)=>setTimeout(()=>kvTon(n),i*420+(i>2?260:0)+(i>5?260:0)));
+ await narr("„… quatre-vingt-dix-huit. Quatre-vingt-dix-neuf.“ Eine Pause, lang genug für einen Atemzug. „Et un.“ Danach nichts mehr, nur die Melodie, die ich kenne.");
+ await sanity(1,"Er ist jede Nacht fünfundzwanzig Meter gewandert. Heute steht er auf 1925. Das ist keine Wellenlänge mehr. Das ist eine Jahreszahl, und sie ist erreicht.");
+ await say("lenoir","Lenoir dreht die Rahmenantenne, bis der Ton in sich zusammenfällt. „Da. Zweihundertfünfundfünfzig Grad, knapp westlich. Keine zehn Kilometer. Das ist kein Schiff und kein Wetter, Monsieur. Das ist ein Haus.“"); if(a) a.pose=null;
+ F.eifPeil=1; note("Eiffelturm: Der fremde Sender steht heute auf Welle 1925. Eine Stimme zählt Zuschauer bis neunundneunzig, „und einer“. Peilung 255 Grad, keine zehn Kilometer."); }
+async function eifTisch(){ const F=ST.flags; await say(ME(),"Eine Scheibe aus Emaille, rundum die Namen der Orte am Horizont, jeder mit seiner Gradzahl im Rand.");
+ if(!F.eifPeil) return say(ME(),"Montmartre im Norden, Vincennes im Osten. Ich weiß nicht, wonach ich suchen sollte.");
+ if(F.eifOrt) return say(ME(),"255 Grad: Saint-Cloud. Ich brauche den Tisch nicht mehr.");
+ const k=await choose([{t:"215 Grad: Meudon",k:"meudon",silent:1},{t:"235 Grad: Versailles",k:"versailles",silent:1},{t:"255 Grad: Saint-Cloud",k:"stcloud",silent:1},{t:"280 Grad: Mont Valérien",k:"valerien",silent:1}]);
+ if(k!=="stcloud"){ ST._ticked=1; return say(ME(),"Nein. Lenoir sagte zweihundertfünfundfünfzig. Ich lese den Rand noch einmal."); }
+ F.eifOrt=1; erkenntnis("eiffelFunk"); await say(ME(),"Zweihundertfünfundfünfzig Grad. Der Finger landet auf einem Hügel über der Seine: Saint-Cloud."); await say(ME(),"Dort draußen steht ein Haus, das jede Nacht sendet und die Plätze in einem Saal zählt. Neunundneunzig, und einer.");
+ note("Eiffelturm: Die Peilung trifft Saint-Cloud. Das Haus sendet jede Nacht, als liefe die Vorstellung schon."); const m=bwGib(1,"Den Sender gefunden"); toastTxt=m; toastUntil=performance.now()+2600; }
+ACT.eiffel={
+ "use:abstieg":()=>stadtplan(), "look:abstieg":()=>say(ME(),"Der Aufzug nach unten. Er fährt schräg, wie alles an diesem Turm."),
+ "look:huette":()=>say(ME(),"Eine Bude aus Brettern und Teerpappe, zwischen das Eisen geklemmt. Drähte laufen von ihr aus den Pfeiler hinauf. Im Fenster brennt Licht."),
+ "look:tuer":()=>say(ME(),"„Poste militaire. Entrée interdite.“ Dahinter knistert etwas, gleichmäßig wie Regen auf Blech."),
+ "open:tuer":()=>eifFunk(), "use:tuer":()=>eifFunk(), "use:huette":()=>eifFunk(),
+ "look:gelaender":()=>say(ME(),ST.flags.eifOrt?"Im Westen, hinter der Schleife der Seine, liegt der Hügel von Saint-Cloud. Kein Licht dort ist heller als die anderen. Ich weiß trotzdem, welches es ist.":"Die ganze Stadt, bis an den Rand des Regens. Von hier oben sieht sie aus, als hätte jemand sie für einen einzigen Abend aufgebaut."),
+ "use:gelaender":()=>say(ME(),"Ich halte mich fest. Das Eisen ist kalt und zittert ganz leicht, wie ein Tier, das schläft."),
+ "look:fernrohr":()=>say(ME(),"Ein Fernrohr auf einem Dreibein, für zehn Centimes die Minute. Der Münzschlitz ist verklebt. Es sieht auch so."),
+ "use:fernrohr":async()=>{ const F=ST.flags; if(!F.eifOrt) return say(ME(),"Dächer, Schornsteine, die beiden Türme von Notre-Dame im Dunst. Auf der Galerie dort oben hocken die steinernen Ungeheuer und sehen zurück."); if(F.eifRohr) return say(ME(),"Ich sehe nicht noch einmal hinüber."); F.eifRohr=1; await say(ME(),"Ich drehe das Rohr auf 255 Grad. Ein Park, eine Mauer, ein langes Haus mit einem Glasdach an der Seite. In einem Fenster im ersten Stock steht jemand."); await sanity(1,"Er hebt die Hand. Nicht zum Gruß. Er zählt mich mit."); },
+ "look:otisch":()=>eifTisch(), "use:otisch":()=>eifTisch(),
+ "look:lenoir":()=>say(ME(),"Ein junger Unteroffizier in Horizontblau, den Kopfhörer um den Hals. Er hat die Augen eines Mannes, der seit Nächten auf etwas horcht."),
+ "talk:lenoir":()=>eifLenoir()};
+addAmb("eiffel",[{t:"glow",x:298,y:22,r:12},{t:"glow",x:32,y:70,r:10,c:"255,200,110"}]);
+/* ---------- Notre-Dame ---------- */
+const ND_G=[[52,42,78,80],[108,42,134,80],[163,44,190,80],[222,44,250,80],[280,44,306,80]];
+ROOMS.notredame={bg:"notredame",music:"paris",musvol:0.25,name:"Notre-Dame · Galerie der Chimären",w:320,
+ walk:[[2,144],[318,144],[318,112],[2,112]], scale:[110,0.66,144,0.88],
+ actors:{gaudry:{spr:"gaudry",x:84,y:118,face:"right",name:"Türmer",col:"#d8ccb0"}},
+ under(now){ const n=ST.flags.nd||0; if(n<2){ const v=pimgL(n===0?"notredame_a":"notredame_b"); if(v) g.drawImage(v,0,0); } },
+ hot:[
+  {id:"turm",n:"Turmtür",r:[14,50,30,108],walk:[30,116],face:"left",exit:true},
+  ...ND_G.map((r,i)=>({id:"c"+(i+1),n:"Chimäre",r,walk:[Math.min(300,r[0]+13),116],face:"back",when:()=>!(i===4&&(ST.flags.nd||0)===1)})),
+  {id:"sechste",n:"Figur mit Maske",r:[138,46,160,80],walk:[149,116],face:"back",when:()=>(ST.flags.nd||0)===0},
+  {id:"sechste2",n:"Figur mit Maske",r:[282,44,308,80],walk:[294,116],face:"back",when:()=>(ST.flags.nd||0)===1},
+  {id:"bruestung",n:"Brüstung",r:[40,82,320,108],walk:[200,116],face:"back"},
+  {id:"gaudry",n:"Türmer",actor:"gaudry",walk:[110,120],face:"left"}],
+ enter:async()=>{ const F=ST.flags; if(!F.ndIntro){ F.ndIntro=1; await narr("Dreihundertsiebenundachtzig Stufen, dann die Galerie zwischen den Türmen. Die Chimären hocken auf der Brüstung und sehen auf die Stadt hinunter, geduldig wie Zuschauer vor dem Vorhang."); } }};
+async function ndGaudry(){ const F=ST.flags;
+ if(!F.ndGaudry){ F.ndGaudry=1; ROOMS.notredame.hot.find(h=>h.id==="gaudry").n="Türmer Gaudry"; await say("gaudry","„Gaudry. Ich schließe hier oben auf und zu, seit einunddreißig Jahren.“ Er zeigt mit dem Kinn auf die Brüstung. „Zählen Sie sie. Tun Sie mir den Gefallen. Ich traue meinen Augen nur noch bis vier.“"); }
+ while(true){ const n=F.nd||0, o=[{t:"Wie viele Chimären sitzen auf dieser Seite?",k:"zahl",keep:1}];
+  if(F.ndGesehen&&n===0) o.push({t:"Die mit der Maske. Seit wann sitzt sie da?",k:"maske",keep:1});
+  if(n===1&&!ST.inv.includes("liedzeile")) o.push({t:"Sie hat etwas im Maul.",k:"maul",keep:1});
+  if(n===2) o.push({t:"Es sind wieder fünf.",k:"fuenf"});
+  o.push({t:"Danke, Monsieur Gaudry.",k:"bye"}); const k=await choose(o);
+  if(k==="bye") return;
+  if(k==="zahl"){ ST._ticked=1; await say("gaudry",n===2?"„Fünf. Fünf wie im Jahr, als sie aufgestellt wurden.“":"„Fünf. Viollet-le-Duc hat fünf auf diese Seite gesetzt, ich habe die Pläne gesehen. Seit dem Herbst zähle ich abends sechs. Morgens fünf. Der Küster sagt, ich soll weniger trinken. Ich trinke nicht.“"); }
+  else if(k==="maske"){ await say("gaudry","„Seit vier Nächten. Solange ich hinsehe, ist sie Stein. Aber ich kann nicht die ganze Nacht hinsehen.“ Er senkt die Stimme. „Drehen Sie ihr den Rücken zu, Monsieur. Reden Sie mit mir. Dann werden Sie es sehen.“");
+   await say(ME(),"Ich drehe mich zu ihm. Hinter mir knirscht etwas, leise, wie ein Stuhl, der gerückt wird."); await fadeOut(); F.nd=1; sfx("knarr"); await sleep(500); await fadeIn(); setFace("me","right");
+   await sanity(1,"Sie sitzt jetzt ganz außen. Dort saß vorhin eine andere. Es sind wieder fünf, und eine davon ist die falsche.");
+   await say("gaudry","„Sehen Sie. Sie nimmt sich einen Platz. Sie kommt nicht dazu, sie ersetzt.“ Er bekreuzigt sich nicht. Er hat es wohl aufgegeben."); note("Notre-Dame: Auf der Galerie sitzt eine Chimäre mit Maske, die nur den Platz wechselt, wenn niemand hinsieht. Sie ersetzt eine der echten."); return; }
+  else if(k==="maul"){ ST._ticked=1; await say("gaudry","„Dann will sie es loswerden. Aber sie gibt nichts her, solange man sie ansieht. So ist es mit allem hier oben.“"); F.ndTipp=1; }
+  else if(k==="fuenf"){ ST._ticked=1; await say("gaudry","„Fünf.“ Er zählt noch einmal nach, mit dem Finger. „Ich werde heute Nacht schlafen, Monsieur. Das erste Mal seit Sonntag.“"); } } }
+async function ndSechste(){ const F=ST.flags, n=F.nd||0;
+ if(n===0){ F.ndGesehen=1; await say(ME(),"Zwischen der zweiten und der dritten hockt eine, die kleiner ist als die anderen. Sie hat kein Gesicht aus Stein. Sie trägt eine Maske, bleich und glatt."); return say(ME(),"Die anderen sind rau vom Wetter von sechzig Jahren. Diese ist trocken. Im Regen."); }
+ await say(ME(),"Sie hockt am Ende der Reihe, wo vorhin die fünfte saß. Zwischen den Zähnen der Maske steckt etwas Gelbes, schmal wie ein Streifen Papier."); }
+async function ndNimm(){ const F=ST.flags, n=F.nd||0;
+ if(n===0) return say(ME(),"Kalter Stein, und glatt wie ein Gesicht. Ich ziehe die Hand zurück.");
+ const k=await choose([{t:"(Hinsehen und zugreifen)",k:"sehen",silent:1},{t:"(Die Augen schließen und zugreifen)",k:"blind",silent:1},{t:"(Lieber nicht)",k:"nein",silent:1}]);
+ if(k==="nein") return;
+ if(k==="sehen"){ ST._ticked=1; return say(ME(),"Meine Finger finden nur Stein. Der Mund ist zu, als wäre er nie offen gewesen. Solange ich hinsehe, ist sie eine Figur."); }
+ await say(ME(),"Ich schließe die Augen und strecke die Hand aus. Etwas Kühles legt mir ein Stück Papier zwischen die Finger, sehr höflich, wie man ein Billett reicht."); await fadeOut(); F.nd=2; addItem("liedzeile"); sfx("knarr"); await sleep(400); await fadeIn();
+ await sanity(1,"Als ich die Augen öffne, sitzen fünf Chimären auf der Brüstung. Keine trägt eine Maske. Ich halte einen gelben Streifen in der Hand.");
+ erkenntnis("ndSechste"); note("Notre-Dame: Die sechste Chimäre gab mir einen Papierstreifen: die letzte Zeile des Liedes, aus dem Blatt geschnitten. Sie endet auf ein anderes Wort als die Strophen davor."); const m=bwGib(1,"Die fehlende Zeile"); toastTxt=m; toastUntil=performance.now()+2600; }
+ACT.notredame={
+ "use:turm":()=>stadtplan(), "look:turm":()=>say(ME(),"Die Tür zur Wendeltreppe des Nordturms. Hinunter geht es schneller als herauf, sagt man."),
+ "look:bruestung":()=>say(ME(),"Vierpässe aus Stein, schwarz vom Regen. Dahinter die Seine, die Île Saint-Louis, und weit im Westen der Turm aus Eisen."),
+ "look:sechste":()=>ndSechste(), "look:sechste2":()=>ndSechste(), "use:sechste":()=>ndNimm(), "take:sechste":()=>ndNimm(), "use:sechste2":()=>ndNimm(), "take:sechste2":()=>ndNimm(), "open:sechste2":()=>ndNimm(),
+ "talk:sechste":()=>say(ME(),"Ich sage nichts. Ich habe das Gefühl, dass sie auf ein Stichwort wartet."), "talk:sechste2":()=>say(ME(),"Ich sage nichts. Ich habe das Gefühl, dass sie auf ein Stichwort wartet."),
+ "look:gaudry":()=>say(ME(),"Ein alter Mann im Wachstuchmantel, den Schlüsselring am Gürtel. Er steht so, dass er die Brüstung im Auge behält."),
+ "talk:gaudry":()=>ndGaudry(),
+ "use:liedzeile":()=>say(ME(),"Ich lese die Zeile mit den Augen. Nicht mit dem Mund.")};
+["Ein Hund mit Flügeln, das Maul offen, als wollte er die Stadt anbellen.","Sie stützt das Kinn in die Hände und sieht gelangweilt auf Paris hinunter. Seit 1850.","Ein Vogel mit dem Kopf eines alten Mannes. Das Wasser läuft ihm aus dem Schnabel.","Hörner, Flügel, ein Grinsen. Viollet-le-Duc hatte Humor oder schlechte Träume.","Die letzte in der Reihe. Sie sieht nicht auf die Stadt. Sie sieht die Reihe entlang, zu den anderen."].forEach((t,i)=>{ ACT.notredame["look:c"+(i+1)]=()=>say(ME(),t); ACT.notredame["use:c"+(i+1)]=()=>say(ME(),"Rauer, nasser Kalkstein. Diese hier ist echt."); });
+/* ---------- Katakomben ---------- */
+function katS(){ return ST.flags.katSt||0; }
+ROOMS.kat_gang={bg:"kat_gang",music:"paris",musvol:0.12,name:"Katakomben · Unter der Place Denfert-Rochereau",w:480,
+ walk:[[2,144],[478,144],[478,106],[66,106],[60,112],[2,114]], scale:[104,0.80,144,1.06],
+ prep(){ if(katS()===0) mkActor("dutilleul",{spr:"dutilleul",x:152,y:110,face:"front",name:ST.flags.katDut?"Aufseher Dutilleul":"Aufseher",col:"#d0c8b8"}); },
+ hot:[
+  {id:"treppe",n:"Treppe nach oben",r:[0,10,66,100],walk:[58,118],face:"left",exit:true},
+  {id:"tisch",n:"Tisch mit Besucherbuch",r:[80,58,132,104],walk:[108,110],face:"back"},
+  {id:"schaedel",n:"Wand aus Gebeinen",r:[134,10,214,98],walk:[176,108],face:"back"},
+  {id:"tafel",n:"Steintafel",r:[220,36,248,62],walk:[234,108],face:"back"},
+  {id:"g1",n:"Linker Gang",r:[290,28,334,98],walk:[312,108],face:"back"},
+  {id:"g2",n:"Mittlerer Gang",r:[362,30,400,98],walk:[381,108],face:"back"},
+  {id:"g3",n:"Rechter Gang",r:[426,30,474,98],walk:[450,108],face:"back"},
+  {id:"dutilleul",n:"Aufseher",actor:"dutilleul",walk:[184,114],face:"left",when:()=>katS()===0}],
+ enter:async()=>{ const F=ST.flags; if(!F.katIntro){ F.katIntro=1; await narr("Hundertdreißig Stufen hinunter, und Paris ist fort. Es riecht nach Kalk und nach Wasser, das nie Licht gesehen hat. Die Wände sind aus Menschen gebaut, sauber geschichtet, Schenkel an Schenkel, Schädel in Reihen."); } }};
+async function katDut(){ const F=ST.flags, a=actors.dutilleul;
+ if(!F.katDut){ F.katDut=1; if(a) a.name="Aufseher Dutilleul"; ROOMS.kat_gang.hot.find(h=>h.id==="dutilleul").n="Aufseher Dutilleul"; await say("dutilleul","„Dutilleul, Inspection des Carrières. Führungen am ersten und dritten Samstag. Heute ist keiner von beiden.“ Er sieht mich lange an. „Aber Sie sind nicht wegen der Führung hier.“"); }
+ while(true){ const o=[{t:"Wie weit reichen die Gänge?",k:"weit",keep:1}];
+  if(!F.katTruppe) o.push({t:"War hier unten je eine Theatertruppe?",k:"truppe"});
+  if(F.katTruppe&&!ST.inv.includes("katlaterne")&&!F.katFertig) o.push({t:"Lassen Sie mich hineingehen.",k:"rein"});
+  if(F.katTruppe) o.push({t:"Wie finde ich den Weg?",k:"weg",keep:1});
+  if(F.katFertig) o.push({t:"Ich habe den Saal gefunden.",k:"saal"});
+  o.push({t:"Ich will Sie nicht aufhalten.",k:"bye"}); const k=await choose(o);
+  if(k==="bye") return;
+  if(k==="weit"){ ST._ticked=1; await say("dutilleul","„Dreihundert Kilometer, sagt die Karte. Die Karte lügt nicht, sie hört nur früher auf als die Gänge. Sechs Millionen Pariser liegen hier. Mehr als oben wohnen.“"); }
+  else if(k==="truppe"){ F.katTruppe=1; await say("dutilleul","„Im Winter fünfundneunzig. Mein Vater hatte Dienst. Neun Leute mit Körben und einem Vorhang, mitten in der Nacht, und ein Erlaubnisschein, den keiner ausgestellt hatte.“"); await say("dutilleul","„Sie haben einen Saal gefunden, den wir nicht auf der Karte haben. Heraufgekommen sind acht. Mein Vater hat dreimal gezählt.“"); note("Katakomben: Im Winter 1895 stieg eine Truppe mit Vorhang hinunter, neun Leute. Heraufgekommen sind acht."); }
+  else if(k==="rein"){ if(a){ a.pose="laterne"; a.poseFlip=false; } await say("dutilleul","Er holt eine zweite Laterne unter dem Tisch hervor und zündet sie an. „Tragen Sie sich ins Buch ein. Name und Uhrzeit. Wer nicht im Buch steht, den suche ich nicht.“"); await say(ME(),"Ich schreibe meinen Namen unter die anderen. Die Tinte ist dünn und gelblich."); addItem("katlaterne"); if(a) a.pose=null; F.katBuch=1; }
+  else if(k==="weg"){ ST._ticked=1; await say("dutilleul","„Folgen Sie dem schwarzen Strich an der Decke, solange es einen gibt. Die alten Führer haben ihn mit Ruß gezogen.“"); await say("dutilleul","„Wo er aufhört, gehen Sie dorthin, wo keiner Sie ansieht. Und danach dorthin, wo es still ist. Mein Vater hat es mir so gesagt. Wenn Sie Musik hören, kehren Sie um.“"); F.katWeg=1; note("Katakomben, Dutilleuls Weg: dem schwarzen Strich folgen. Wo er aufhört, dorthin, wo keiner einen ansieht. Danach dorthin, wo es still ist."); }
+  else if(k==="saal"){ ST._ticked=1; await say("dutilleul","„Dann gibt es ihn.“ Er klappt das Buch zu. „Ich zeichne ihn nicht in die Karte ein, Monsieur. Manche Räume findet man besser nur einmal.“"); } } }
+const KAT_T=[
+ ["An der Decke läuft ein schwarzer Strich aus Ruß. Vor dem linken Gang biegt er nicht ab.","Der schwarze Strich an der Decke läuft geradewegs hier hinein.","Kein Strich an der Decke. Nur Kalk und Tropfen."],
+ ["Die Schädel links und rechts des Eingangs haben die Augenhöhlen zum Gang gedreht. Sie sehen jedem nach, der hineingeht.","Hier stehen sie in einem Bogen, alle mit dem Gesicht nach vorn. Ein Spalier.","Die Schädel an diesem Eingang sind zur Wand gedreht. Alle. Ich sehe nur Hinterköpfe."],
+ ["Ich halte den Atem an. Aus diesem Gang kommt nichts. Nicht einmal Tropfen.","Wasser. Ein Tropfen, eine lange Pause, wieder ein Tropfen.","Von sehr weit her Musik. Ein Walzer, gedämpft, als spielte jemand hinter sechs Millionen Leuten."]];
+const KAT_OK=[1,2,0];
+async function katLook(i){ await say(ME(),KAT_T[katS()][i]); }
+async function katGeh(i){ const F=ST.flags, s=katS();
+ if(F.katFertig) return say(ME(),"Ich war dort. Ein zweites Mal gehe ich nicht ohne Not in diesen Saal.");
+ if(!ST.inv.includes("katlaterne")) return say(ME(),"Drei Gänge, und nach zehn Schritten ist es in jedem vollkommen schwarz. Ohne Licht und ohne Erlaubnis gehe ich da nicht hinein.");
+ await walkTo([312,381,450][i],107); await fadeOut(); sfx("knarr");
+ if(i!==KAT_OK[s]){ F.katSt=0; await gotoRoom("kat_gang",[300,120],"left"); ST._ticked=1; await say(ME(),s===2&&i===2?"Der Walzer wird lauter, dann bricht er ab, mitten im Takt. Der Gang macht eine Biegung, und ich stehe wieder vor Dutilleuls Tisch.":"Der Gang macht eine lange Biegung, und ich stehe wieder an der ersten Kreuzung. Dutilleul sieht nicht einmal auf."); return; }
+ if(s<2){ F.katSt=s+1; await gotoRoom("kat_gang",[90,122],"right");
+  if(s===0){ await narr("Nach zweihundert Schritten hört der Strich an der Decke auf, mitten im Gang, wie ein Satz ohne Ende. Dahinter öffnet sich eine Kreuzung."); await say(ME(),"Derselbe Tisch. Dieselbe Laterne darauf, dasselbe Buch. Nur sitzt niemand dort."); }
+  else { await narr("Wieder eine Kreuzung. Wieder der Tisch. Die Kerze in der Laterne darauf ist weiter heruntergebrannt als meine."); const T="Im Buch auf dem Tisch steht mein Name. Dreimal untereinander, jedes Mal in meiner Schrift, jedes Mal mit einer späteren Uhrzeit."; if(!F.katName){ F.katName=1; await sanity(1,T); } else await say(ME(),T); }
+  return; }
+ F.katSt=0; await gotoRoom("kat_saal",[440,128],"left"); }
+ACT.kat_gang={
+ "use:treppe":async()=>{ const F=ST.flags; if(katS()>0){ F.katSt=0; await fadeOut(); await gotoRoom("kat_gang",[60,122],"right"); ST._ticked=1; return say(ME(),"Die Treppe führt eine Windung hinauf und eine hinunter, und ich stehe wieder bei Dutilleul. Er nickt, als wäre das der übliche Weg."); }
+  if(ST.inv.includes("katlaterne")){ removeItem("katlaterne"); await say("dutilleul","„Die Laterne bleibt hier, Monsieur. Und ich trage Sie aus.“ Er streicht meinen Namen durch. Nur einmal."); } return stadtplan(); },
+ "look:treppe":()=>say(ME(),katS()>0?"Eine Wendeltreppe. Ich bin sie nicht heruntergekommen, und doch ist es dieselbe.":"Die Wendeltreppe hinauf zur Place Denfert-Rochereau. Ein Eisengitter, das Dutilleul hinter mir angelehnt hat."),
+ "look:tisch":()=>say(ME(),katS()===0?"Ein Klapptisch, eine Laterne, das Besucherbuch der Inspection des Carrières. Die letzten Namen sind Wochen alt.":katS()===1?"Dutilleuls Tisch, ohne Dutilleul. Das Buch ist aufgeschlagen. Die Seite ist leer.":"Mein Name, dreimal. Ich sehe nicht nach, ob es inzwischen vier sind."),
+ "use:tisch":()=>say(ME(),ST.flags.katBuch?"Ich stehe schon im Buch. Einmal muss genügen.":"Das Besucherbuch. Ohne den Aufseher trage ich mich nicht ein."),
+ "look:schaedel":()=>say(ME(),"Schenkelknochen als Mauerwerk, Schädel als Fries. Jemand hat sich große Mühe gegeben, damit der Tod ordentlich aussieht."),
+ "use:schaedel":()=>say(ME(),"Nein. Ich fasse niemanden an, der sich nicht wehren kann."),
+ "look:tafel":()=>say(ME(),"In den Pfeiler gelassen: „Arrête! C'est ici l'empire de la Mort.“ Darunter hat jemand mit dem Fingernagel etwas in den Kalk geritzt: „… et de son public.“"),
+ "look:g1":()=>katLook(0), "look:g2":()=>katLook(1), "look:g3":()=>katLook(2), "use:g1":()=>katGeh(0), "use:g2":()=>katGeh(1), "use:g3":()=>katGeh(2),
+ "look:dutilleul":()=>say(ME(),"Ein grauer Mann in einem grauen Kittel, die Mütze der Steinbruchaufsicht auf dem Kopf. Er sitzt hier unten, als wäre oben nie etwas Wichtiges gewesen."),
+ "talk:dutilleul":()=>katDut(),
+ "use:katlaterne":()=>say(ME(),"Sie brennt ruhig. Hier unten gibt es keinen Wind, der sie stören könnte.")};
+ROOMS.kat_saal={bg:"kat_saal",music:"paris",musvol:0.06,name:"Katakomben · Der Saal ohne Karte",w:480,
+ walk:[[2,144],[478,144],[478,120],[310,118],[170,118],[150,126],[2,128]], scale:[118,0.84,144,1.06],
+ hot:[
+  {id:"buehne",n:"Bühne",r:[0,4,140,120],walk:[150,130],face:"left"},
+  {id:"stuehle",n:"Stuhlreihen",r:[178,64,306,116],walk:[320,124],face:"left"},
+  {id:"maske",n:"Maske an der Wand",r:[394,26,416,52],walk:[405,122],face:"back"},
+  {id:"ritz",n:"Geritzte Wand",r:[424,20,448,84],walk:[436,122],face:"back"},
+  {id:"zurueck",n:"Gang zurück",r:[458,20,480,118],walk:[468,126],face:"right",exit:true}],
+ enter:async()=>{ const F=ST.flags; if(!F.katSaalIntro){ F.katSaalIntro=1; await narr("Der Gang öffnet sich in ein Gewölbe, und es ist nicht dunkel. Auf einer Bühne aus Brettern brennen Kerzen vor einem zerschlissenen gelben Vorhang. Davor stehen Stühle in zwei Reihen, ausgerichtet wie mit der Schnur."); await say(ME(),"Die Stühle sind leer. Die Kerzen sind frisch. Eines von beidem dürfte nicht sein."); } }};
+async function katRitz(){ const F=ST.flags; await say(ME(),"Namen, mit einem Nagel in den Kalk geritzt, jeder in einer anderen Hand. Darüber: „Le Roi en Jaune. Acte II. Pour eux seuls.“ Für sie allein.");
+ if(F.katFertig) return say(ME(),"Acht Namen und eine ausgekratzte Stelle. Ich lese sie nicht noch einmal.");
+ if(!ST.inv.includes("katlaterne")) return say(ME(),"Unter dem achten Namen ist der Stein rau. Ohne Licht von der Seite erkenne ich nichts.");
+ await say(ME(),"Ich zähle acht Namen. Unter dem achten ist der Stein tief ausgekratzt, als hätten es mehrere versucht, einer nach dem anderen. Ich halte die Laterne schräg an die Wand.");
+ await narr("Im Streiflicht steht die Zeile wieder da, flach wie ein Wasserzeichen: „9. lui-même.“ Er selbst.");
+ await sanity(1,"Sie haben den zweiten Akt also doch gespielt. Hier unten, einmal, für sich allein. Acht Stühle für acht Schauspieler. Sie saßen im Saal, und auf der Bühne stand der Neunte.");
+ await say(ME(),"Ganz unten, kleiner, zwei Zeilen für die, die nicht auf der Bühne standen: „A. Roche, régie. S. Vautrin, accessoires.“ Vautrin war hier. Er weiß, wie ein Saal aussehen muss, damit das Stück zu Ende geht.");
+ F.katFertig=1; erkenntnis("katSaal"); note("Katakomben: Die Truppe von 1895 hat den zweiten Akt in einem Saal unter Paris gespielt, für sich allein: acht Stühle, acht Namen, der neunte ausgekratzt: „lui-même“. Darunter: Roche, Regie. Vautrin, Requisite."); const m=bwGib(1,"Der Saal ohne Karte"); toastTxt=m; toastUntil=performance.now()+2600; }
+ACT.kat_saal={
+ "use:zurueck":async()=>{ await fadeOut(); ST.flags.katSt=0; await gotoRoom("kat_gang",[330,120],"left"); ST._ticked=1; await say(ME(),"Der Rückweg ist kurz. Viel kürzer als der Hinweg. Ich beschließe, nicht darüber nachzudenken."); },
+ "look:zurueck":()=>say(ME(),"Der Gang, durch den ich gekommen bin. Hoffe ich."),
+ "look:buehne":()=>say(ME(),"Bretter auf Böcken, ein Vorhang aus gelbem Tuch, in Streifen gerissen, und Kerzen. Die Kerzen sind frisch. Dutilleul sagt, hier unten war seit dreißig Jahren niemand."),
+ "use:buehne":()=>say(ME(),"Ich steige nicht hinauf. Ich habe das deutliche Gefühl, dass dann jemand klatschen würde."),
+ "open:buehne":()=>say(ME(),"Den Vorhang ziehe ich nicht auf. Dahinter ist Fels. Ich möchte, dass dahinter Fels ist."),
+ "look:stuehle":async()=>{ await say(ME(),"Zwei Reihen, acht Stühle mit Binsensitz. Auf sieben liegt der Staub von dreißig Jahren."); await say(ME(),"Der Stuhl ganz außen in der hinteren Reihe ist sauber. Das Geflecht ist eingedrückt, wie bei einem Platz, der regelmäßig besetzt wird."); },
+ "use:stuehle":()=>say(ME(),"Ich setze mich nicht. Nicht auf diesen Platz."),
+ "look:maske":()=>say(ME(),"Eine Maske aus Gips, bleich, mit geschlossenem Mund. Sie hängt an einem Nagel wie ein Hut, den jemand abgelegt hat, weil er gleich wiederkommt."),
+ "take:maske":()=>say(ME(),"Nein. Wer sie aufgehängt hat, weiß, wo sie hängt."), "use:maske":()=>say(ME(),"Nein. Wer sie aufgehängt hat, weiß, wo sie hängt."),
+ "look:ritz":()=>katRitz(), "use:ritz":()=>katRitz(), "use:katlaterne:ritz":()=>katRitz(), "use:ritz:katlaterne":()=>katRitz()};
+addAmb("kat_gang",[{t:"glow",x:104,y:66,r:12,c:"255,190,100"}]); addAmb("kat_saal",[{t:"glow",x:56,y:86,r:10,c:"255,200,110"}]);
+/* ---------- Louvre ---------- */
+ROOMS.louvre={bg:"louvre",music:"paris",musvol:0.3,name:"Louvre · Grande Galerie",w:480,
+ walk:[[2,144],[478,144],[478,124],[380,122],[290,120],[180,120],[60,116],[2,118]], scale:[116,0.84,144,1.06],
+ actors:{odile:{spr:"odile",x:376,y:124,face:"right",name:"Kopistin",col:"#e0c8c0"}},
+ prep(){ const a=actors.odile; if(a){ a.pose="malt"; a.poseFlip=true; } },
+ hot:[
+  {id:"ausgang",n:"Zum Ausgang",r:[12,20,62,112],walk:[40,122],face:"left",exit:true},
+  {id:"b1",n:"Gemälde",r:[98,28,140,84],walk:[120,122],face:"back"},{id:"b2",n:"Großes Gemälde",r:[152,36,228,84],walk:[190,122],face:"back"},
+  {id:"b3",n:"Gemälde",r:[248,28,290,84],walk:[270,122],face:"back"},{id:"b4",n:"Großes Gemälde",r:[312,34,384,84],walk:[340,124],face:"back"},
+  {id:"bank",n:"Bank",r:[186,94,280,116],walk:[232,124],face:"back"},
+  {id:"staffelei",n:"Staffelei",r:[398,64,426,118],walk:[430,130],face:"left"},
+  {id:"kasten",n:"Malkasten",r:[428,108,458,120],walk:[444,128],face:"back"},
+  {id:"odile",n:"Kopistin",actor:"odile",walk:[344,130],face:"right"}],
+ enter:async()=>{ const F=ST.flags; if(!F.louIntro){ F.louIntro=1; await narr("Die Grande Galerie, kurz vor der Schließung. Rote Wände, goldene Rahmen, das Parkett knarrt unter jedem Schritt. Am Ende des Saals sitzt eine Frau vor einer Staffelei und malt ab, was an der Wand hängt. Oder etwas anderes."); } }};
+async function louOdile(){ const F=ST.flags, a=actors.odile; if(a) a.pose=null;
+ try{
+ if(!F.louOdile){ F.louOdile=1; if(a) a.name="Odile Marchais"; ROOMS.louvre.hot.find(h=>h.id==="odile").n="Odile Marchais"; await say("odile","„Odile Marchais, Kopistin, Erlaubnisschein Nummer 212. Ich darf alles abmalen, solange es kleiner wird als das Original.“ Sie wischt den Pinsel ab. „Sie sehen nicht auf die Wand. Sie sehen auf meine Staffelei. Das tun sonst nur die Wärter.“"); }
+ while(true){ const o=[{t:"Was malen Sie da?",k:"was",keep:1}];
+  if(F.louWas&&!F.louSchueler) o.push({t:"Wer hat dieses Bild bei Ihnen bestellt?",k:"schueler"});
+  if(F.louSchueler&&!F.louBild) o.push({t:"Zeigen Sie mir, was er verlangt hat.",k:"bild",keep:1});
+  if(F.louBild) o.push({t:"Wie sieht man so ein Bild an?",k:"wie",keep:1});
+  o.push({t:"Ich störe Sie nicht länger.",k:"bye"}); const k=await choose(o);
+  if(k==="bye") return;
+  if(k==="was"){ ST._ticked=1; F.louWas=1; await say("odile","„Das dort an der Wand ist ein Claude Lorrain, ein Hafen bei Sonnenuntergang. Das hier sollte er werden.“ Sie dreht die Staffelei nicht zu mir. „Er wird es nicht. Seit drei Jahren wird er jedes Mal dasselbe andere Bild.“"); }
+  else if(k==="schueler"){ F.louSchueler=1; await say("odile","„Niemand hat es bestellt. Ich habe es unterrichtet. Im Winter zweiundzwanzig kam ein Herr aus Saint-Cloud, jeden Dienstag, Trauerflor am Ärmel. Monsieur Vautrin. Er wollte nicht malen lernen. Er wollte ein einziges Bild malen lernen.“");
+   await say("odile","„Ich habe ihm die Vorzeichnung gemacht, nach seiner Beschreibung. Türme an einem See. Gemalt hat er es selbst, in seinem Haus, ich habe es nie fertig gesehen.“ Sie sieht auf ihre Hände. „Aber die Vorzeichnung ist in mir geblieben. Sie kommt durch jede Grundierung.“");
+   note("Louvre: Die Kopistin Odile Marchais hat Vautrin im Winter 1922 die Vorzeichnung für ein Bild gemacht: Türme an einem See. Seither malt sie es gegen ihren Willen immer wieder."); }
+  else if(k==="bild"){ await louBild(); if(F.louBild) continue; }
+  else if(k==="wie"){ ST._ticked=1; await say("odile","„Auf das Boot sehen. Nur auf das Boot. Das Boot ist das Einzige darauf, das ein Mensch gemalt hat.“"); } }
+ } finally { if(actors.odile){ actors.odile.pose="malt"; actors.odile.poseFlip=true; } } }
+async function louBild(){ const F=ST.flags; if(F.louBild) return say(ME(),"Ich habe es gesehen. Das Boot, die zweite Sonne, das Zeichen. Es genügt.");
+ if(!F.louSchueler) return say(ME(),"Die Staffelei steht so, dass nur sie die Leinwand sieht. Es wäre unhöflich, einfach herumzugehen.");
+ await say("odile","„Drei Dinge hat er verlangt, die ich nicht zeichnen wollte. Finden Sie sie selbst. Ich sage Ihnen dann, was er dazu gesagt hat.“");
+ const G=F.louG=F.louG||{}; const P=[["boot",92,118,22,"Das Boot"],["sonne",128,32,14,"Die zweite Sonne"],["zeichen",252,131,16,"Das Zeichen"]];
+ const ok=await new Promise(res=>{ openPuz({msg:"Odiles Leinwand. Was gehört nicht in einen Hafen von Lorrain?",
+  draw(now){ puzFrame(); pimg("puz_odile",0,0,320,180); puzFoot(); },
+  click(x,y){ if(y>=182&&x>=270){ closePuz(false); res(false); return; }
+   const p=P.find(p=>Math.hypot(x-p[1],y-p[2])<p[3]);
+   if(!p){ PUZ.msg=Math.hypot(x-215,y-81)<20?"Die große Sonne geht unter, wie auf dem Original. Die hat sie gewollt.":y<110&&x>60&&x<270?"Türme, zu hoch und zu viele. Aber die hat er beschrieben, die waren der Auftrag.":"Rohe Leinwand, ein roter Saal, ein Goldrahmen. Das ist der Louvre, nicht das Bild."; return; }
+   G[p[0]]=1; sfx("klick");
+   PUZ.msg=p[0]==="boot"?"Ein leeres Boot. Odile: „Er sagte: Es ist nicht leer. Sie ist nur schon ausgestiegen.“":p[0]==="sonne"?"Eine zweite, bleiche Sonne. Odile: „Ich habe sie dreimal übermalt. Am Morgen war sie wieder da.“":"Ein gelbes Zeichen in der Ecke. Odile: „Das hat er mit dem Finger gesetzt. Ich kratze es ab, es kommt durch.“";
+   if(G.boot&&G.sonne&&G.zeichen) setTimeout(()=>{ if(PUZ){ closePuz(true); res(true); } },2600); } }); });
+ if(!ok) return;
+ F.louBild=1; await say("odile","„Jetzt haben Sie es gesehen, und es hat Sie gesehen. Hören Sie mir zu, Monsieur, das ist das Einzige, was ich darüber gelernt habe.“");
+ await say("odile","„Wenn Sie je vor dem fertigen stehen: Sehen Sie nicht auf die Sonnen. Man fängt an zu zählen, und es werden mehr. Sehen Sie auf das Boot. Das Boot habe ich gezeichnet. Das Boot ist von hier.“");
+ erkenntnis("louvreBild"); note("Louvre: Odiles Rat für Vautrins Bild: nicht auf die Sonnen sehen, sondern auf das Boot. Das Boot ist das Einzige darauf, das ein Mensch gezeichnet hat."); await say(ME(),"Trauerflor, Winter zweiundzwanzig. „Sie ist nur schon ausgestiegen.“ Wer immer sie war: Er hat kein Bild gemalt. Er hat gemalt, wohin sie gegangen ist."); const m=bwGib(1,"Odiles Rat"); toastTxt=m; toastUntil=performance.now()+2600; }
+ACT.louvre={
+ "use:ausgang":()=>stadtplan(), "look:ausgang":()=>say(ME(),"Der Durchgang zum Salon Carré und zur Treppe. Ein Wärter klimpert dort schon mit den Schlüsseln."),
+ "look:b1":()=>say(ME(),"Ein Herr in Schwarz mit weißem Kragen. Er sieht an mir vorbei, mit der Geduld von dreihundert Jahren."),
+ "look:b2":()=>say(ME(),"Eine Hochzeit mit hundert Gästen an langen Tafeln. Ich ertappe mich dabei, dass ich sie zähle. Ich höre auf damit."),
+ "look:b3":()=>say(ME(),"Eine Dame mit Perlen. Der Firnis ist gesprungen, und durch die Risse sieht sie aus, als trüge sie ein zweites Gesicht darunter."),
+ "look:b4":()=>say(ME(),"Ein Hafen im Abendlicht, Säulen, Schiffe, eine einzige Sonne. Claude Lorrain. So soll es aussehen, wenn die Welt in Ordnung ist."),
+ "look:bank":()=>say(ME(),"Eine Samtbank für müde Kunstfreunde. Der Samt ist in der Mitte durchgesessen."), "use:bank":()=>say(ME(),"Ich setze mich einen Augenblick. Von hier aus sieht man alle Bilder und keines richtig."),
+ "look:staffelei":()=>louBild(), "use:staffelei":()=>louBild(),
+ "look:kasten":()=>say(ME(),"Tuben, Lappen, Spachtel. Die Tube Neapelgelb ist leer gedrückt bis zum Falz. Drei neue liegen daneben."), "take:kasten":()=>say(ME(),"Das ist ihr Handwerkszeug. Und von dem Gelb möchte ich nichts an den Fingern haben."),
+ "look:odile":()=>say(ME(),"Eine Frau um die vierzig im fleckigen Malkittel, das Haar unter einem Tuch. Sie malt schnell und sieht dabei kaum hin, wie jemand, der ein Gedicht aufsagt."),
+ "talk:odile":()=>louOdile()};
+{ const _z=zweiSonnen; zweiSonnen=async function(){ const F=ST.flags; if(!F.louvreRat&&F.louBild&&!F.f6){ F.louvreRat=1; const s0=ST.sta; const r=await _z(); await say(ME(),"Odiles Bild. Fertig, und größer. Ich sehe nicht auf die Sonnen. Ich suche das Boot und halte mich daran fest, bis das Zählen aufhört."); if(ST.sta<s0){ const d=s0-ST.sta; ST.sta=s0; toastTxt="Odiles Rat: Stabilität +"+d+" (jetzt "+ST.sta+")"; toastUntil=performance.now()+2600; } return r; } return _z(); }; }
+/* ---------- Hinweise und Testfelder ---------- */
+HINTS.push({id:"eiffel",t:"Eiffelturm: der fremde Sender",a:()=>inR("eiffel")&&!ST.flags.eifOrt,h:["Der Funker hat ein Problem, das er niemandem melden kann. Frag ihn, warum er müde ist.","Im Protokoll links auf dem Tisch stehen die Wellen der letzten Nächte: 1850, 1875, 1900. Der Sender wandert in gleichen Schritten.","Welle auf 1925 stellen (rechter Knopf), dann in den Kopfhörer rechts unten hören. Danach am Orientierungstisch 255 Grad wählen: Saint-Cloud."]},
+ {id:"notredame",t:"Notre-Dame: eine Chimäre zu viel",a:()=>inR("notredame")&&(ST.flags.nd||0)<2,h:["Der Türmer zählt fünf Figuren. Zähl selbst nach und sieh dir die kleine zwischen der zweiten und dritten an.","Sie bewegt sich nur, wenn niemand hinsieht. Sprich den Türmer auf die Maske an und dreh ihr dabei den Rücken zu.","Danach sitzt sie ganz rechts und hat etwas im Maul. Nimm es mit geschlossenen Augen."]},
+ {id:"katakomben",t:"Katakomben: der Weg zum Saal",a:()=>inR("kat_gang","kat_saal")&&!ST.flags.katFertig,h:["Frag den Aufseher nach der Theatertruppe, dann nach dem Weg, und lass dir eine Laterne geben.","Sieh dir an jeder Kreuzung alle drei Gänge an. Erst dem Strich folgen, dann dorthin, wo keiner dich ansieht, dann dorthin, wo es still ist. Ein falscher Gang führt nur zurück.","Mitte, dann rechts, dann links. Im Saal die geritzte Wand rechts mit der Laterne ansehen."]},
+ {id:"louvre",t:"Louvre: die Kopistin",a:()=>inR("louvre")&&!ST.flags.louBild,h:["Die Frau an der Staffelei malt nicht das Bild von der Wand. Frag sie, was sie malt und für wen.","Lass dir die Leinwand zeigen. Drei Dinge darauf gehören nicht in einen Hafen von Lorrain.","Das leere Boot links unten, die bleiche zweite Sonne oben links, das gelbe Zeichen unten rechts anklicken. Ihr Rat hilft später in der Galerie der Villa."]});
+NEU.unshift(["Paris: Louvre, die Kopistin","Odile an der Staffelei ansprechen (was, für wen, zeigen). Auf der Leinwand Boot, zweite Sonne und Zeichen anklicken. Ihr Rat schützt später vor dem Bild in der Galerie",async()=>{ await neuBase(3); await neuGo("louvre",[60,128],"right"); }]);
+NEU.unshift(["Paris: Katakomben, der Saal ohne Karte","Aufseher nach Truppe und Weg fragen, Laterne geben lassen. Gänge ansehen: Mitte, rechts, links. Falsch führt nur zurück. Im Saal die geritzte Wand mit der Laterne ansehen",async()=>{ await neuBase(3); await neuGo("kat_gang",[60,122],"right"); }]);
+NEU.unshift(["Paris: Notre-Dame, eine Chimäre zu viel","Figur mit Maske ansehen, den Türmer darauf ansprechen (sie wechselt den Platz), danach mit geschlossenen Augen nehmen, was sie im Maul hat",async()=>{ await neuBase(3); await neuGo("notredame",[44,124],"right"); }]);
+NEU.unshift(["Paris: Eiffelturm, der fremde Sender","Funker ansprechen (müde), Sender suchen: Protokoll lesen, Welle 1925 stellen, Kopfhörer. Danach am Orientierungstisch 255 Grad wählen",async()=>{ await neuBase(3); await neuGo("eiffel",[296,128],"left"); }]);
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }

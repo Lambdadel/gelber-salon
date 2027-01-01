@@ -199,3 +199,9 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 - Neue Pflichtkette vor dem Teich: S.wgZu. Schlüsselbrett (S.brett), Lade zu (S.ladeZu, erst dann gibt die Weste das Schlüsselchen h22ladeschl), Lade auf (h22wgschl, h22quittung), h22WgZu im Wintergarten. Quittung im Herd verbrennen ist frei (S.quittWeg). Lore: Sébastien hat das Buch im April bei Léotard, Rue Mouffetard, für Hélène gekauft und es vergessen.
 - Flügel: Wiegenlied setzt S.ruhe (90 Sekunden kein Wahn, Lied aus).
 - Mit der Maus gespielt: ganze Kette bis zur Frage am Teich, Flügel, Palme, Gartensaal. Nicht gespielt: Speichern und Laden in den neuen Räumen.
+
+[1.1., 04:30] Paris: vier neue Orte live (Max 02:13/02:18: ausarbeiten, dann bauen). Räume eiffel, notredame, kat_gang, kat_saal, louvre (je mit _w), Figuren lenoir (Pose hoerer), gaudry (zeigt, ungenutzt), dutilleul (laterne), odile (malt). Pins von Anfang an auf dem Stadtplan.
+- Eiffelturm: eifFunk (puz_funk, Welle 1925, F.eifPeil), eifTisch (F.eifOrt). Notre-Dame: F.nd 0/1/2, Varianten notredame_a/_b werden in under() über das Grundbild gelegt, Item liedzeile. Katakomben: F.katSt 0..2 (Mitte, rechts, links; KAT_OK), Item katlaterne (bleibt beim Hinaufgehen unten), katRitz (F.katFertig). Louvre: louBild (puz_odile, F.louBild), zweiSonnen-Wrapper gibt den Verlust vor Vautrins Bild zurück (F.louvreRat).
+- Alles optional, keine Kosten außer je 1 Stabilität an den Schreckstellen. Hinweise eiffel, notredame, katakomben, louvre. Vier Testfelder "Paris: ...".
+- Mit der Maus gespielt: alle vier Orte bis zum Ertrag, Stadtplan, Rückgabe der Laterne, Galerie mit Odiles Rat. Nicht gespielt: Speichern und Laden in den neuen Räumen, Ton (Melodie am Funkgerät).
+- Rätselbilder dürfen nicht nach fadeOut geöffnet werden (Bild bleibt schwarz).
