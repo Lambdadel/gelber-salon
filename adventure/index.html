@@ -6339,7 +6339,7 @@ function drawSlots(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); slo
  txt(SLOT_MODE==="save"?"Spielstand speichern":"Spielstand laden",160,8,"#e8c44a","center",11,true);
  txt(SLOT_MODE==="save"?"Wähle einen Platz. Ein belegter Platz wird erst nach Bestätigung überschrieben.":"Wähle einen Spielstand.",160,24,"#887","center",6,false);
  for(let i=0;i<SLOT_N;i++){ const d=slotGet(i), y=38+i*42, hl=mouse.x>=40&&mouse.x<280&&mouse.y>=y&&mouse.y<y+36, dis=SLOT_MODE==="load"&&!d;
-  px1(40,y,240,36,hl&&!dis?"rgba(232,196,74,.16)":"rgba(255,255,255,.05)"); px1(40,y,240,1,"#6a5a30"); px1(40,y+35,240,1,"#6a5a30"); px1(40,y,1,36,"#6a5a30"); px1(279,y,1,36,"#6a5a30");
+  uiKnopf(40,y,240,36,hl&&!dis);
   txt("Platz "+(i+1),48,y+4,dis?"#555":"#e8c44a","left",8,true);
   if(d){ const L=slotInfo(d); txt(L[0],108,y+4,"#e8e0c8","left",7,false); txt(L[1],108,y+15,"#a89a80","left",6,false); txt(L[2],108,y+25,"#776","left",6,false); }
   else txt("– leer –",108,y+14,"#555","left",7,false);
@@ -6970,8 +6970,8 @@ NEU.unshift(
  const TUER=[[157.3,30.8,0,"auffahrt","halle"],[131.7,53.8,1,"halle","theatergang"],[66.7,53.8,1,"theatergang","vtheater"],[80.2,70.4,0,"theatergang","garderobe"],[183.3,53.8,1,"halle","kueche"],[237.5,53.8,1,"kueche","garage"],[143.8,79.8,0,"halle","salon"],[185.4,104.8,1,"salon","speise"],[227.1,79.8,0,"kueche","speise"],[134.6,104.8,1,"salon","wintergarten"],[169.8,130.8,0,"salon","galerie"],[211.5,130.8,0,"speise","galerie"],[237.9,148.5,1,"galerie","bibliothek"],[252.1,130.4,0,"arbeitszimmer","bibliothek"]];
  const TAB=[["eg","Erdgeschoss"],["og","Obergeschoss"],["kg","Keller"]], tabR=i=>[8,158+i*13,58,11];
  const hl=b=>mouse.x>=b[0]&&mouse.x<b[0]+b[2]&&mouse.y>=b[1]&&mouse.y<b[1]+b[3], ZU=[262,184,50,11];
- const plate=(t,x,y,col,s)=>{ g.font=`${s*S}px Px, monospace`; const w=g.measureText(t).width/S+5; g.fillStyle="rgba(10,7,4,.82)"; g.fillRect(px(x-w/2),px(y-1.5),px(w),px(s+3)); g.strokeStyle="#7a5a26"; g.lineWidth=Math.max(1,S*.35); g.strokeRect(px(x-w/2),px(y-1.5),px(w),px(s+3)); txt(t,x,y,col,"center",s,false); };
- const btn=(b,t,on)=>{ g.fillStyle=on?"#5a3a12":"rgba(14,10,6,.88)"; g.fillRect(px(b[0]),px(b[1]),px(b[2]),px(b[3])); g.strokeStyle=on||hl(b)?"#e8c44a":"#7a5a26"; g.lineWidth=Math.max(1,S*.4); g.strokeRect(px(b[0]),px(b[1]),px(b[2]),px(b[3])); txt(t,b[0]+b[2]/2,b[1]+2.5,on||hl(b)?"#ffe8a0":"#c8b48a","center",6,false); };
+ const plate=(t,x,y,col,s)=>{ g.font=`${s*S}px Px, monospace`; const w=g.measureText(t).width/S+5; uiKnopf(x-w/2-1,y-1.5,w+2,s+3,false); txt(t,x,y,col,"center",s,false); };
+ const btn=(b,t,on)=>{ uiKnopf(b[0],b[1],b[2],b[3],on||hl(b)); txt(t,b[0]+b[2]/2,b[1]+2.5,on||hl(b)?"#ffe8a0":"#c8b48a","center",6,false); };
  ["eg","og","kg"].forEach(k=>{ VKARTE[k].bild="karte_"+k; });
  drawKarte=function(now){ g.fillStyle="#0a0806"; g.fillRect(0,0,px(W),px(H)); const im=img("karte_"+karteEtage), seen=ST.seen||{}, E=VKARTE[karteEtage].rooms, KE=KR[karteEtage];
   if(im.complete&&im.width){ g.save(); g.imageSmoothingEnabled=false; g.drawImage(im,0,0,px(W),px(H)); g.restore(); }
@@ -10272,8 +10272,8 @@ let SIGPICK=0;
   const et22=r=>{ r=ALIAS[r]||r; return K22.eg22.r[r]?"eg22":K22.og22.r[r]?"og22":null; };
   const v0=vEtage; vEtage=function(r){ return v0(r)||et22(r); };
   const hl=b=>mouse.x>=b[0]&&mouse.x<b[0]+b[2]&&mouse.y>=b[1]&&mouse.y<b[1]+b[3], ZU=[262,184,50,11], tabR=i=>[8,171+i*13,58,11], TAB=["eg22","og22"];
-  const plate=(t,x,y,col,s)=>{ g.font=`${s*S}px Px, monospace`; const w=g.measureText(t).width/S+5; g.fillStyle="rgba(10,7,4,.82)"; g.fillRect(px(x-w/2),px(y-1.5),px(w),px(s+3)); g.strokeStyle="#7a5a26"; g.lineWidth=Math.max(1,S*.35); g.strokeRect(px(x-w/2),px(y-1.5),px(w),px(s+3)); txt(t,x,y,col,"center",s,false); };
-  const btn=(b,t,on)=>{ g.fillStyle=on?"#5a3a12":"rgba(14,10,6,.88)"; g.fillRect(px(b[0]),px(b[1]),px(b[2]),px(b[3])); g.strokeStyle=on||hl(b)?"#e8c44a":"#7a5a26"; g.lineWidth=Math.max(1,S*.4); g.strokeRect(px(b[0]),px(b[1]),px(b[2]),px(b[3])); txt(t,b[0]+b[2]/2,b[1]+2.5,on||hl(b)?"#ffe8a0":"#c8b48a","center",6,false); };
+  const plate=(t,x,y,col,s)=>{ g.font=`${s*S}px Px, monospace`; const w=g.measureText(t).width/S+5; uiKnopf(x-w/2-1,y-1.5,w+2,s+3,false); txt(t,x,y,col,"center",s,false); };
+  const btn=(b,t,on)=>{ uiKnopf(b[0],b[1],b[2],b[3],on||hl(b)); txt(t,b[0]+b[2]/2,b[1]+2.5,on||hl(b)?"#ffe8a0":"#c8b48a","center",6,false); };
   const d0=drawKarte; drawKarte=function(now){ const E=K22[karteEtage]; if(!E) return d0(now);
    g.fillStyle="#0a0806"; g.fillRect(0,0,px(W),px(H)); const im=img(E.bild); if(im.complete&&im.width){ g.save(); g.imageSmoothingEnabled=false; if(E.bild==="karte_og") g.filter="brightness(1.55) saturate(0.9)"; g.drawImage(im,0,0,px(W),px(H)); g.restore(); }
    const cur=wo(); for(const r in E.r){ const b=ab(E.von,E.r[r][0]); if(!b) continue; const cx=(b[0]+b[2])/2, w=b[2]-b[0], hier=cur===r;
@@ -12511,6 +12511,7 @@ NEU.unshift(["Kapitelwahl mit Pfeilen","Öffnet die Kapitelwahl mit allen zwölf
    Hinweismappe: Blatt = puz_papier. Nur vorhandene Canva-Bilder, gestreckt und abgedunkelt. */
 { const mitBild=(fn,opt)=>function(now){ const f0=g.fillRect, s0=g.strokeRect, voll=px(W)*px(H)*0.9; let erst=true;
     g.fillRect=function(x,y,w,h){ if(w*h>=voll){ f0.call(g,x,y,w,h); if(erst){ erst=false; const bg=img("menu_kapitel"); if(bg.complete&&bg.width){ const o=g.imageSmoothingEnabled; g.imageSmoothingEnabled=false; g.drawImage(bg,0,0,px(W),px(H)); g.imageSmoothingEnabled=o; if(opt&&opt.dunkel){ const fs=g.fillStyle; g.fillStyle="rgba(6,5,10,"+opt.dunkel+")"; f0.call(g,0,0,px(W),px(H)); g.fillStyle=fs; } } } return; }
+      if(opt&&opt.papier&&w>=px(200)&&h>=px(8)&&h<=px(20)) return;
       if(opt&&opt.papier&&w>=px(200)&&h>=px(100)){ uiZettel(x/S,y/S,w/S,h/S); return; }
       if(opt&&opt.kasten&&w>=px(opt.kasten[0])&&h>=px(opt.kasten[1])&&h<=px(opt.kasten[2])){ const kn=img("ui_knopf"); if(kn.complete&&kn.width){ g.save(); g.imageSmoothingEnabled=false; g.globalAlpha=0.9; g.drawImage(kn,x,y,w,h); g.restore(); return; } }
       return f0.call(g,x,y,w,h); };
