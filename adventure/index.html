@@ -10844,20 +10844,47 @@ function reiseLinie(pts,f,gelb){ if(f<=0||pts.length<2) return; const seg=[]; le
  zug("rgba(20,8,4,.75)",3.2,[]); zug(gelb?"#e8c44a":"#c8281c",1.8,[4,2.5]); g.setLineDash([]);
  g.fillStyle="#1a0a06"; g.beginPath(); g.arc(px(kx),px(ky),px(3),0,7); g.fill(); g.fillStyle=gelb?"#ffe060":"#ff4030"; g.beginPath(); g.arc(px(kx),px(ky),px(2),0,7); g.fill(); g.restore(); }
 const PLAN_W=["Komm.","Es ist nicht mehr weit.","Hier auch.","Sie singt schon.","Du warst schon hier."];
-stadtplanPuz=function(){ PARISORTE.length=0; PARISORTE_ALL.forEach(o=>{ if(!o.when||o.when()) PARISORTE.push(o); }); let R=null; const von=()=>PARISORTE.find(o=>o.k===ST.room)||PARISORTE.find(o=>o.k===ST.flags.planVon)||null;
- return openPuz({msg:"Wohin? Klick auf einen Ort.",
- draw(now){ const st=wahnStufe(); puzFrame(); pimg("puz_stadtplan2",0,0,320,180);
+/* Pariser Stadtplan zum Umblättern (Max 1.1.2027, 10:52): drei Blätter „Spuren“, „Die Stadt“, „Abgehakt“. Sehenswürdigkeiten tauchen nach und nach auf, Erledigtes wandert auf das dritte Blatt und bleibt dort erreichbar. Namen stehen nur am eigenen Ort und am berührten Pin */
+const PLAN_SEH=["eiffel","notredame","kat_gang","louvre","opera","lachaise","sc_platz"], PLAN_BL=["Spuren","Die Stadt","Abgehakt"];
+const planHat=id=>ST.inv.includes(id)||!!(ST.flags.hatte&&ST.flags.hatte[id]);
+const PLAN_FERTIG={eiffel:F=>F.eifOrt,notredame:F=>planHat("liedzeile"),kat_gang:F=>F.katFertig,louvre:F=>F.louvreRat,opera:F=>F.opSeeOk||planHat("stimmgabel"),lachaise:F=>F.plGrabOk||planHat("abreibung"),sc_platz:F=>F.scFertig,
+ lutetia:F=>planHat("filmdose")&&planHat("seidentuch"),prefecture:F=>planHat("bauakte"),bn:F=>F.charentonAdr,charenton:F=>F.ansGesagt,rotonde:F=>F.gaiteAdr&&planHat("serviette"),stcloud:F=>F.schuppenLeer};
+const planFertig=o=>{ try{ return !!(PLAN_FERTIG[o.k]&&PLAN_FERTIG[o.k](ST.flags)); }catch(e){ return false; } };
+const planBlatt=o=>o.k==="_villa"?0:planFertig(o)?2:PLAN_SEH.includes(o.k)?1:0;
+function planSeh(){ const F=ST.flags; if(!F.planSeh){ F.planSeh={}; if(F.planVon||F.parisFrei) PLAN_SEH.forEach(k=>F.planSeh[k]=1); } PLAN_SEH.forEach(k=>{ if(ST.room===k||(k==="kat_gang"&&ST.room==="kat_saal")||(k==="opera"&&ST.room==="opera_see")) F.planSeh[k]=1; }); return F.planSeh; }
+function planEntdecke(von){ const S=planSeh(); let b=null, bd=1e9; PARISORTE_ALL.forEach(o=>{ if(!PLAN_SEH.includes(o.k)||S[o.k]||(o.when&&!o.when())) return; const d=Math.hypot(o.x-von.x,o.y-von.y); if(d<bd){ bd=d; b=o; } }); if(b){ S[b.k]=1; ST.flags.planNeu=b.n; } }
+stadtplanPuz=function(){ const SH=planSeh(); PARISORTE.length=0; PARISORTE_ALL.forEach(o=>{ if((!o.when||o.when())&&(!PLAN_SEH.includes(o.k)||SH[o.k])) PARISORTE.push(o); });
+ let R=null, SEL=null, HV=null, HVT=0, FL=null; const War=ST.flags.planWar=ST.flags.planWar||{}; if(ST.room) War[ST.room]=1;
+ const hier=PARISORTE.find(o=>o.k===ST.room); let BL=hier?planBlatt(hier):(window._planBL||0); const auf=b=>PARISORTE.filter(o=>planBlatt(o)===b); if(!auf(BL).length) BL=0;
+ const TABS=()=>{ let x=12; return [0,1,2].map(b=>{ const n=auf(b).filter(o=>o.k!=="_villa").length, t=PLAN_BL[b]+" "+n; g.font=`${6*S}px Px, monospace`; const w=g.measureText(t).width/S+8; const r={b,n,t,x,w}; x+=w+2; return r; }).filter(r=>r.n||r.b===0); };
+ const schild=(o,col)=>{ const n=o.n.replace(/ · beendet Paris/,"")+(planFertig(o)?" ✓":""); g.font=`${6*S}px Px, monospace`; const w=g.measureText(n).width/S+6; let x=Math.max(8+w/2,Math.min(312-w/2,o.x)), y=o.y-22; if(y<22) y=o.y+3; g.fillStyle="rgba(20,8,4,.88)"; g.fillRect(px(x-w/2),px(y),px(w),px(10)); g.fillStyle=col; g.fillRect(px(x-w/2),px(y+9),px(w),px(1)); txt(n,x,y+2,col,"center",6,false); };
+ const von=()=>PARISORTE.find(o=>o.k===ST.room)||PARISORTE.find(o=>o.k===ST.flags.planVon)||null;
+ const neu=ST.flags.planNeu; ST.flags.planNeu=null;
+ return openPuz({msg:neu?"Neu auf dem Blatt „Die Stadt“: "+neu+".":"Wohin? Ort antippen zeigt den Namen, noch einmal tippen fährt hin.",
+ draw(now){ const st=wahnStufe(); puzFrame(); let sx=1;
+  if(FL){ const f=(now-FL.t0)/360; if(f>=1){ FL=null; } else { if(f>=0.5&&BL!==FL.to){ BL=FL.to; window._planBL=BL; } sx=Math.max(0.02,Math.abs(Math.cos(f*Math.PI))); } }
+  g.save(); if(sx<1){ g.translate(px(160),0); g.scale(sx,1); g.translate(-px(160),0); }
+  pimg("puz_stadtplan2",0,0,320,180);
   if(st>=1){ const a=st>=2?0.68+0.27*Math.sin(now/1700):Math.max(0,Math.sin(now/2600))**6*0.6; if(a>0.01){ g.save(); g.globalAlpha=a; pimg("puz_stadtplan2_w",0,0,320,180); g.restore(); } }
-  const kipp=st>=2?Math.floor(now/2300):-1;
-  PARISORTE.forEach((o,i)=>{ const hl=!R&&Math.hypot(mouse.x-o.x,mouse.y-o.y)<10, here=ST.room===o.k, p=(Math.sin(now/300)+1)/2, ziel=R&&R.o===o;
+  const kipp=st>=2?Math.floor(now/2300):-1, V=auf(BL), ab=BL===2; let hvNeu=null;
+  V.forEach((o,i)=>{ const hl=!R&&(SEL===o||Math.hypot(mouse.x-o.x,mouse.y-o.y)<10), here=ST.room===o.k, war=!here&&War[o.k], p=(Math.sin(now/300)+1)/2, ziel=R&&R.o===o; if(!R&&SEL!==o&&hl&&!hvNeu) hvNeu=o;
    g.fillStyle="rgba(20,8,4,.8)"; g.beginPath(); g.arc(px(o.x),px(o.y-6),px(here?5+p:4.5),0,7); g.fill(); g.fillRect(px(o.x-1),px(o.y-4),px(2),px(5));
-   g.fillStyle=here?"#e8c44a":(hl||ziel)?"#ffe060":"#c8281c"; g.beginPath(); g.arc(px(o.x),px(o.y-6),px(here?4+p:3.5),0,7); g.fill(); g.fillRect(px(o.x-0.5),px(o.y-4),px(1),px(5));
-   let n=(o.arrow||"")+o.n; if(kipp>=0&&!hl&&(kipp*7+3)%PARISORTE.length===i&&(now%2300)<900) n=PLAN_W[kipp%PLAN_W.length];
-   txt(n,o.x+(o.lx||0),o.y+2+(o.ly||0),(hl||ziel)?"#ffe060":here?"#e8c44a":"#fff3d0",o.la||"center",6,true); });
-  if(R){ const f=(now-R.t0)/R.d; reiseLinie(R.p,f,st>=2); if(f>=1.25){ const o=R.o; R=null; closePuz(o); return; } }
+   g.fillStyle=here?"#e8c44a":(hl||ziel)?"#ffe060":ab?"#6a6450":war?"#7a2a20":"#d8281c"; g.beginPath(); g.arc(px(o.x),px(o.y-6),px(here?4+p:3.5),0,7); g.fill(); g.fillRect(px(o.x-0.5),px(o.y-4),px(1),px(5));
+   if(ab&&!here) txt("✓",o.x,o.y-10,"#e8e0c0","center",6,false);
+   if(kipp>=0&&!hl&&(kipp*7+3)%V.length===i&&(now%2300)<900) txt(PLAN_W[kipp%PLAN_W.length],o.x,o.y+2,"#fff3d0","center",6,true);
+   else if(o.k==="_villa"&&!hl) txt("Zur Villa",o.x,o.y+2,"#fff3d0","center",6,true); });
+  if(hvNeu!==HV){ HV=hvNeu; HVT=now; }
+  V.forEach(o=>{ const hl=!R&&(SEL===o||HV===o); if(ST.room===o.k&&!hl) schild(o,"#e8c44a"); });
+  V.forEach(o=>{ if((!R&&(SEL===o||HV===o))||(R&&R.o===o)) schild(o,"#ffe060"); });
+  if(R){ const f=(now-R.t0)/R.d; reiseLinie(R.p,f,st>=2); if(f>=1.25){ const o=R.o; R=null; g.restore(); closePuz(o); return; } }
+  g.restore();
+  TABS().forEach(r=>{ const an=r.b===BL, hl=!an&&mouse.y>=7&&mouse.y<19&&mouse.x>=r.x&&mouse.x<r.x+r.w; g.fillStyle=an?"rgba(232,196,74,.95)":"rgba(20,8,4,.85)"; g.fillRect(px(r.x),px(8),px(r.w),px(11)); if(!an){ g.fillStyle=hl?"#ffe060":"#8a6a3a"; g.fillRect(px(r.x),px(18),px(r.w),px(1)); } txt(r.t,r.x+r.w/2,10.5,an?"#2a1408":hl?"#ffe060":"#e8d8a8","center",6,false); });
   puzFoot(); },
- click(x,y){ if(R){ R.t0=-1e9; return; } if(puzBack(x,y)) return; const o=PARISORTE.find(o=>Math.hypot(x-o.x,y-o.y)<11); if(!o) return; if(o.k===ST.room){ PUZ.msg="Hier bin ich schon."; return; }
-  const a=von(); if(o.k!=="_villa") ST.flags.planVon=o.k; if(!a||a===o){ closePuz(o); return; } { const p=wegPfad('paris',[a.x,a.y-6],[o.x,o.y-6]); let L=0; for(let i=1;i<p.length;i++) L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]); R={a,o,p,t0:performance.now(),d:Math.max(600,Math.min(1900,L*9))}; } PUZ.msg="Unterwegs: "+o.n.replace(/ · .*/,""); } }); };
+ click(x,y){ if(R){ R.t0=-1e9; return; } if(FL) return; if(puzBack(x,y)) return;
+  if(y>=6&&y<20){ const r=TABS().find(r=>x>=r.x&&x<r.x+r.w); if(r){ if(r.b!==BL){ FL={t0:performance.now(),to:r.b}; SEL=null; sfx("knarr"); PUZ.msg=r.b===2?"Abgehakt: Hier ist alles Wichtige getan. Hinfahren geht weiterhin.":r.b===1?"Die Stadt: Orte abseits der Spur. Nichts davon ist Pflicht.":"Spuren: Orte, die mit dem Fall zu tun haben."; } return; } }
+  const o=auf(BL).find(o=>Math.hypot(x-o.x,y-o.y)<11); if(!o){ SEL=null; PUZ.msg="Wohin? Ort antippen zeigt den Namen, noch einmal tippen fährt hin."; return; } if(o.k===ST.room){ SEL=o; PUZ.msg="Hier bin ich schon."; return; }
+  if(SEL!==o&&!(HV===o&&performance.now()-HVT>250)){ SEL=o; PUZ.msg=o.n.replace(/ · beendet Paris/,"")+(planFertig(o)?" (abgehakt)":War[o.k]?" (schon besucht)":"")+": noch einmal tippen."; sfx("tick"); return; }
+  if(o.k!=="_villa"){ if(!War[o.k]) planEntdecke(o); War[o.k]=1; } const a=von(); if(o.k!=="_villa") ST.flags.planVon=o.k; if(!a||a===o||planBlatt(a)!==BL){ closePuz(o); return; } { const p=wegPfad('paris',[a.x,a.y-6],[o.x,o.y-6]); let L=0; for(let i=1;i<p.length;i++) L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]); R={a,o,p,t0:performance.now(),d:Math.max(600,Math.min(1900,L*9))}; } PUZ.msg="Unterwegs: "+o.n.replace(/ · .*/,""); } }); };
 /* ================= Überfahrt, zweiter Teil: Funkraum, Maschinenraum, achterer Frachtraum (Max 1.1.2027, 07:26) ================= */
 RG.zug.push("sf_funk","sf_masch","sf_fracht");
 Object.assign(ITEMS,{
@@ -11348,7 +11375,7 @@ ACT.lachaise={
  "look:kreuz":()=>say(ME(),"Ein Kreuz, das der Hang langsam umlegt. In hundert Jahren liegt es. Es hat Zeit."),
  "look:engel":()=>say(ME(),"Ein Engel mit gesenktem Kopf, die Hände gefaltet. Er trauert um jemand anderen und sieht trotzdem zu diesem Grab herüber."),
  "look:gardien":()=>say(ME(),"Ein alter Mann in einem Umhang, grauer Schnurrbart, ein Schlüsselring wie für eine Festung. Er hält Abstand zu dem Grab, das er bewacht."),"talk:gardien":()=>plLantier()};
-PARISORTE_ALL.push({k:"opera",n:"Opéra",x:112,y:34,pos:[40,118],face:"right",la:"right",lx:-6,ly:-10},{k:"lachaise",n:"Père Lachaise",x:262,y:74,pos:[60,120],face:"right",la:"center",lx:0,ly:0});
+PARISORTE_ALL.push({k:"opera",n:"Opéra",x:112,y:34,pos:[40,118],face:"right"},{k:"lachaise",n:"Père Lachaise",x:262,y:74,pos:[60,120],face:"right",la:"center",lx:0,ly:0});
 /* ---------- London: Sphinx Theatre ---------- */
 const SPX={a:0,ziel:0,t:0};
 ROOMS.sphinx={bg:"sphinx",music:"london",musvol:0.25,name:"Lambeth · Sphinx Theatre, geschlossen seit 1895",
@@ -11555,7 +11582,7 @@ function wurfDraw(now){ const Wf=WURF; if(!Wf||Wf.nur) return; const d=now-Wf.t,
 { const l0=loop; loop=function(now){ l0(now); if(WURF&&!WURF.nur){ try{ wurfDraw(now); drawCursor(); }catch(e){} } };
   const c0=click; click=function(r){ if(WURF){ wurfWeiter(); return; } return c0(r); };
   addEventListener("keydown",e=>{ if(WURF&&(e.key===" "||e.key==="Enter")){ e.preventDefault(); e.stopImmediatePropagation(); wurfWeiter(); } },true); }
-NEU.unshift(["Bonuswürfel unter dem Menü","Drei Bonuswürfel im Vorrat. Esc, L (Hinweise) oder ein Rätselbild öffnen: Das Würfelsymbol unten verschwindet, solange etwas darüber liegt",async()=>{ await neuBase(4); ST.flags.bw=3; await neuGo("salon",[160,130],"front"); }],["Selbst würfeln","Zwei Proben hintereinander, die zweite mit Bonuswürfel: Klick würfelt, die Würfel rollen über das Brett. Das Ergebnis bleibt stehen, wenn die Textgeschwindigkeit auf „nur per Klick“ steht. In den Optionen lässt sich das Würfeln abschalten",async()=>{ await neuBase(4); await neuGo("salon",[160,130],"front"); await skill("Überreden",45); ST.flags.bw=2; await skill("Psychologie",60); }],
+NEU.unshift(["Paris: Stadtplan zum Umblättern","Oben die Blätter Spuren, Die Stadt und Abgehakt anklicken: die Karte klappt um. Ort antippen zeigt den Namen, noch einmal fährt hin. Louvre und Lutetia gelten hier als erledigt und stehen auf dem dritten Blatt",async()=>{ await neuBase(5); PARISORTE_ALL.forEach(o=>{ if(o.k!=="_villa") o.when=null; }); Object.assign(ST.flags,{planVon:"quai",louvreRat:1,hatte:{filmdose:1,seidentuch:1}}); await neuGo("quai"); stadtplan(); }],["Paris: Orte tauchen nach und nach auf","Neues Spiel in Paris: Das Blatt „Die Stadt“ ist anfangs leer. Jede Fahrt zu einem neuen Ort bringt die nächstgelegene Sehenswürdigkeit auf die Karte",async()=>{ await neuBase(5); await neuGo("gare"); stadtplan(); }],["Bonuswürfel unter dem Menü","Drei Bonuswürfel im Vorrat. Esc, L (Hinweise) oder ein Rätselbild öffnen: Das Würfelsymbol unten verschwindet, solange etwas darüber liegt",async()=>{ await neuBase(4); ST.flags.bw=3; await neuGo("salon",[160,130],"front"); }],["Selbst würfeln","Zwei Proben hintereinander, die zweite mit Bonuswürfel: Klick würfelt, die Würfel rollen über das Brett. Das Ergebnis bleibt stehen, wenn die Textgeschwindigkeit auf „nur per Klick“ steht. In den Optionen lässt sich das Würfeln abschalten",async()=>{ await neuBase(4); await neuGo("salon",[160,130],"front"); await skill("Überreden",45); ST.flags.bw=2; await skill("Psychologie",60); }],
  ["Mappe: zur letzten Seite","Mappe mit N öffnen: Unten springen die Doppelpfeile zur ersten und zur letzten Seite",async()=>{ await neuBase(4); for(let i=1;i<=60;i++) note("Testhinweis Nummer "+i+": nur damit die Mappe mehrere Seiten hat."); await neuGo("salon",[160,130],"front"); mode="mappe"; mappeSeite=0; }]);
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
