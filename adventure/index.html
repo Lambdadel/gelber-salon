@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701021810"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701021820"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -215,7 +215,7 @@ const ROOMS={};
 ROOMS.club={bg:"club",music:"london",musvol:1,name:"Reform Club · Lesezimmer",
  walk:[[2,144],[318,144],[318,108],[262,104],[240,104],[238,112],[188,112],[186,104],[142,104],[140,113],[106,113],[104,112],[68,112],[66,104],[40,104],[2,110]],
  scale:[104,0.8,144,1.0],
- actors:{pembroke:{spr:"pembroke",x:224,y:114,face:"left",name:"Pembroke",col:"#d8c8a8"}},
+ actors:{pembroke:{spr:"pembroke",x:224,y:114,face:"left",name:"Pembroke",col:"#f8c969"}},
  hot:[
   {id:"kamin",n:"Kamin",r:[122,50,194,100],walk:[160,110],face:"back"},
   {id:"bild",n:"Porträt",r:[138,2,178,42],walk:[160,110],face:"back"},
@@ -242,7 +242,7 @@ ROOMS.club={bg:"club",music:"london",musvol:1,name:"Reform Club · Lesezimmer",
 ROOMS.ashcombe={bg:"ashcombe",music:"london",musvol:0.6,name:"Henry Ashcombes Arbeitszimmer",
  walk:[[2,144],[318,144],[318,114],[262,114],[226,114],[224,113],[104,113],[90,121],[34,122],[20,118],[2,120]],
  scale:[112,0.95,144,1.05],
- actors:{hobbs:{spr:"hobbs",x:268,y:126,face:"front",name:"Mrs. Hobbs",col:"#e0c8b0"}},
+ actors:{hobbs:{spr:"hobbs",x:268,y:126,face:"front",name:"Mrs. Hobbs",col:"#ffb972"}},
  hot:[
   {id:"brief",n:"Brief aus Paris",r:[174,64,194,77],walk:[176,114],face:"back",when:()=>!ST.inv.includes("brief")},
   {id:"loesch",n:"Löschpapier",r:[128,66,162,74],walk:[150,114],face:"back"},
@@ -492,15 +492,15 @@ async function leaveAsh(){
 ROOMS.speise={bg:"speise",music:"diner",musvol:0.8,name:"Speisesaal",w:480,get seated(){ return !(ST&&ST.flags.k4); },get extras(){ return ST&&ST.flags.k4?null:"speise"; },amb:()=>!ST.flags.k4,
  walk:[[2,144],[478,144],[478,108],[440,108],[438,115],[398,115],[396,108],[2,108]], scale:[108,0.7,144,1.0],
  actors:{
-  vautrin:{spr:"vautrin",x:156,y:93,sc:0.52,clip:73,face:"front",name:"Vautrin",col:"#e8c44a"},
-  castel:{spr:"castel",x:120,y:93,sc:0.52,clip:73,face:"front",name:"Minister",col:"#c8c8e8"},
-  duclos:{spr:"duclos",x:192,y:93,sc:0.52,clip:73,face:"front",name:"Madame Duclos",col:"#d0b0e8"},
-  adler:{spr:"adler",x:227,y:93,sc:0.52,clip:73,face:"front",name:"Adler",col:"#e0d0a0"},
-  oberle:{spr:"oberle",x:245,y:93,sc:0.52,clip:73,face:"front",name:"Oberle",col:"#d8c8a0"},
-  brun:{spr:"brun",x:84,y:93,sc:0.52,clip:73,face:"front",name:"Anatole Brun",col:"#ff9a80"},
-  riviere:{spr:"riviere",x:102,y:93,sc:0.52,clip:73,face:"front",name:"Marthe Rivière",col:"#a8e0a0"},
-  orlow:{spr:"orlow",x:174,y:93,sc:0.52,clip:73,face:"front",name:"Fürst Orlow",col:"#d8c0a0"},
-  colette:{spr:"colette",x:20,y:128,face:"right",name:"Kellnerin",col:"#f0a0a0"}},
+  vautrin:{spr:"vautrin",x:156,y:93,sc:0.52,clip:73,face:"front",name:"Vautrin",col:"#ffda5c"},
+  castel:{spr:"castel",x:120,y:93,sc:0.52,clip:73,face:"front",name:"Minister",col:"#9393fe"},
+  duclos:{spr:"duclos",x:192,y:93,sc:0.52,clip:73,face:"front",name:"Madame Duclos",col:"#c67aff"},
+  adler:{spr:"adler",x:227,y:93,sc:0.52,clip:73,face:"front",name:"Adler",col:"#ffd862"},
+  oberle:{spr:"oberle",x:245,y:93,sc:0.52,clip:73,face:"front",name:"Oberle",col:"#ffd05c"},
+  brun:{spr:"brun",x:84,y:93,sc:0.52,clip:73,face:"front",name:"Anatole Brun",col:"#ff8261"},
+  riviere:{spr:"riviere",x:102,y:93,sc:0.52,clip:73,face:"front",name:"Marthe Rivière",col:"#76ff62"},
+  orlow:{spr:"orlow",x:174,y:93,sc:0.52,clip:73,face:"front",name:"Fürst Orlow",col:"#ffb95c"},
+  colette:{spr:"colette",x:20,y:128,face:"right",name:"Kellnerin",col:"#ff7272"}},
  hot:[
   {id:"programm",n:"Programmheft",r:[164,74,186,80]},
   {id:"bild",n:"Gemälde",r:[120,0,200,48]},
@@ -601,10 +601,10 @@ async function dinerEnde(){ colRun++; await narr("Viertel vor zehn. Stühle rüc
 ROOMS.halle={bg:"halle",music:"halle",musvol:1,name:"Eingangshalle",w:480,idleTurn:true,amb:()=>!ST.flags.k4&&(ST.time||0)<60,
  walk:[[2,144],[478,144],[478,108],[440,106],[400,108],[330,110],[312,106],[290,104],[210,102],[110,102],[86,102],[40,112],[2,122]],
  scale:[100,0.56,144,1.0],
- actors:{diener:{spr:"diener",x:46,y:120,face:"front",name:"Diener",col:"#b8e0c8"},leib:{spr:"leib",x:128,y:106,face:"front",name:"Leibwächter",col:"#c8c8d8",noTurn:1},leib2:{spr:"leib",x:192,y:106,face:"front",name:"Leibwächter",col:"#c8c8d8",noTurn:1},
-  vautrin:{spr:"vautrin",x:160,y:106,face:"front",name:"Vautrin",col:"#e8c44a"},castel:{spr:"castel",x:92,y:118,face:"right",name:"Minister",col:"#c8c8e8"},duclos:{spr:"duclos",x:262,y:116,face:"left",name:"Madame Duclos",col:"#d0b0e8"},
-  brun:{spr:"brun",x:114,y:124,face:"front",name:"Anatole Brun",col:"#ff9a80"},riviere:{spr:"riviere",x:222,y:126,face:"left",name:"Marthe Rivière",col:"#a8e0a0"},
-  orlow:{spr:"orlow",x:62,y:130,face:"right",name:"Fürst Orlow",col:"#d8c0a0"},ellery:{spr:"ellery",x:288,y:132,face:"left",name:"Ruth Ellery",col:"#e0e0ff"}},
+ actors:{diener:{spr:"diener",x:46,y:120,face:"front",name:"Diener",col:"#7efbb0"},leib:{spr:"leib",x:128,y:106,face:"front",name:"Leibwächter",col:"#9292ef",noTurn:1},leib2:{spr:"leib",x:192,y:106,face:"front",name:"Leibwächter",col:"#9292ef",noTurn:1},
+  vautrin:{spr:"vautrin",x:160,y:106,face:"front",name:"Vautrin",col:"#ffda5c"},castel:{spr:"castel",x:92,y:118,face:"right",name:"Minister",col:"#9393fe"},duclos:{spr:"duclos",x:262,y:116,face:"left",name:"Madame Duclos",col:"#c67aff"},
+  brun:{spr:"brun",x:114,y:124,face:"front",name:"Anatole Brun",col:"#ff8261"},riviere:{spr:"riviere",x:222,y:126,face:"left",name:"Marthe Rivière",col:"#76ff62"},
+  orlow:{spr:"orlow",x:62,y:130,face:"right",name:"Fürst Orlow",col:"#ffb95c"},ellery:{spr:"ellery",x:288,y:132,face:"left",name:"Ruth Ellery",col:"#9999ff"}},
  extras:"empfang",
  hot:[
   {id:"buch",n:"Gästebuch",r:[4,74,30,84],walk:[30,122],face:"left"},
@@ -633,7 +633,7 @@ ROOMS.halle={bg:"halle",music:"halle",musvol:1,name:"Eingangshalle",w:480,idleTu
  enter:async()=>{
   if(ST.time==null) ST.time=0;
   if(actors.vautrin){ if(ST.flags.vautrinOben) delete actors.vautrin; else if(!ST.flags.salonIntro){ Object.assign(actors.vautrin,{x:160,y:54,face:"front",stairs:1,alpha:0}); } }
-  if(ST.flags.adlerDa){ mkActor("adler",{spr:"adler",x:212,y:130,face:"left",name:"Adler",col:"#e0d0a0"}); mkActor("oberle",{spr:"oberle",x:226,y:134,face:"left",name:"Oberle",col:"#d8c8a0"}); }
+  if(ST.flags.adlerDa){ mkActor("adler",{spr:"adler",x:212,y:130,face:"left",name:"Adler",col:"#ffd862"}); mkActor("oberle",{spr:"oberle",x:226,y:134,face:"left",name:"Oberle",col:"#ffd05c"}); }
   if(ST.flags.elleryGeht) delete actors.ellery;
   if(!ST.flags.halleIntro){ ST.flags.halleIntro=1;
    await narr(ST.flags.kueche?"Durch die Küche, vorbei an einer Köchin, die nicht aufsieht, und durch den leeren Speisesaal: die Eingangshalle.":"Die Eingangshalle. Schwarzer und weißer Marmor wie ein Schachbrett.");
@@ -922,7 +922,7 @@ async function talkDuclos(){
  else { await say("duclos","„Den zweiten Akt.“ Sie lächelt. „Man kann ihn nicht vergessen, wenn man ihn einmal gehört hat. Seht ihr sie nicht? Seht ihr nicht die beiden Sonnen?“"); await sanity(1); }
  await tick(5); }
 async function adlerKommt(){ if(ST.flags.adlerDa) return; ST.flags.adlerDa=1;
- mkActor("adler",{spr:"adler",x:160,y:143,face:"back",name:"Adler",col:"#e0d0a0"}); mkActor("oberle",{spr:"oberle",x:176,y:144,face:"back",name:"Oberle",col:"#d8c8a0"});
+ mkActor("adler",{spr:"adler",x:160,y:143,face:"back",name:"Adler",col:"#ffd862"}); mkActor("oberle",{spr:"oberle",x:176,y:144,face:"back",name:"Oberle",col:"#ffd05c"});
  await narr("Viertel vor neun. Das Portal öffnet sich, ein Moment Stille, dann höfliches Klatschen: Konrad Adler aus Berlin, hinter ihm ein Mann mit Kamerakoffer.");
  const wo=walkActor("oberle",226,134,"left"); await walkActor("adler",212,130,"left"); await wo; }
 async function talkAdler(withTel){
@@ -973,10 +973,10 @@ ACT.halle["look:speise"]=()=>say(ME(),ST.flags.k4?"Die Tür zum Speisesaal. Dahi
 /* V2 Salon nach dem Diner */
 const _salonEnter=ROOMS.salon.enter;
 ROOMS.salon.enter=async()=>{ if(!ST.flags.k4) return _salonEnter();
- mkActor("vautrin",{spr:"vautrin",x:146,y:124,face:"front",name:"Vautrin",col:"#e8c44a"});
- mkActor("castel",{spr:"castel",x:100,y:130,face:"right",name:"Minister",col:"#c8c8e8"});
- if(!ST.flags.k5) mkActor("duclos",{spr:"duclos",x:186,y:132,face:"left",name:"Madame Duclos",col:"#d0b0e8"});
- if(ST.flags.adlerDa&&!ST.flags.k5) mkActor("adler",{spr:"adler",x:40,y:136,face:"right",name:"Adler",col:"#e0d0a0"});
+ mkActor("vautrin",{spr:"vautrin",x:146,y:124,face:"front",name:"Vautrin",col:"#ffda5c"});
+ mkActor("castel",{spr:"castel",x:100,y:130,face:"right",name:"Minister",col:"#9393fe"});
+ if(!ST.flags.k5) mkActor("duclos",{spr:"duclos",x:186,y:132,face:"left",name:"Madame Duclos",col:"#c67aff"});
+ if(ST.flags.adlerDa&&!ST.flags.k5) mkActor("adler",{spr:"adler",x:40,y:136,face:"right",name:"Adler",col:"#ffd862"});
  if(ST.flags.k5) delete actors.vautrin;
  if(ST.flags.rede) return;
  if(!ST.flags.k4Salon){ ST.flags.k4Salon=1; await narr("Der Salon füllt sich wieder. Vautrin steht vor dem Kamin, als warte er auf ein Stichwort."); }
@@ -987,7 +987,7 @@ ACT.salon["open:wgarten"]=ACT.salon["use:wgarten"]=async()=>{ if(!ST.flags.k4) r
 /* V4 Galerie */
 ROOMS.galerie={bg:"galerie",music:"erkunden",musvol:1,name:"Galerie",
  walk:[[2,144],[318,144],[318,120],[288,114],[284,122],[246,122],[244,114],[34,114],[2,120]], scale:[112,0.74,144,1.0],
- actors:{orlow:{spr:"orlow",x:64,y:120,face:"front",name:"Fürst Orlow",col:"#d8c0a0"}},
+ actors:{orlow:{spr:"orlow",x:64,y:120,face:"front",name:"Fürst Orlow",col:"#ffb95c"}},
  hot:[
   {id:"ikone",n:"Ikone der Muttergottes",r:[37,46,60,82],walk:[50,118],face:"back"},
   {id:"landschaft",n:"Birkenlandschaft",r:[67,52,90,80],walk:[78,118],face:"back"},
@@ -1192,7 +1192,7 @@ async function platteSpielen(){ if(ST.flags.platteGespielt) return say(ME(),"Ein
 /* V7 Wintergarten */
 ROOMS.wintergarten={bg:"wintergarten",music:"erkunden",musvol:0.7,name:"Wintergarten",
  walk:[[2,144],[318,144],[318,104],[250,102],[238,120],[80,120],[56,108],[2,112]], scale:[104,0.64,144,1.0],
- actors:{brun:{spr:"brun",x:286,y:116,face:"front",name:"Anatole Brun",col:"#ff9a80"}},
+ actors:{brun:{spr:"brun",x:286,y:116,face:"front",name:"Anatole Brun",col:"#ff8261"}},
  hot:[
   {id:"teich",n:"Teich",r:[84,80,234,116],walk:[160,124],face:"back"},
   {id:"orchideen",n:"Orchideen",r:[74,56,132,92],walk:[86,122],face:"back"},
@@ -1350,12 +1350,12 @@ async function zugWeiter(){ if(!ST.inv.includes("zugkarte")) return say(ME(),"Er
 /* ---------------- Figuren vor dem ersten Bild richtig aufstellen ---------------- */
 ROOMS.halle.prep=()=>{ if(ST.flags.k4){ Object.keys(actors).forEach(k=>{ if(!["me","diener","leib"].includes(k)) delete actors[k]; }); return; }
  if(actors.vautrin){ if(ST.flags.vautrinOben) delete actors.vautrin; else if(!ST.flags.salonIntro) Object.assign(actors.vautrin,{x:160,y:54,face:"front",stairs:1,alpha:0}); }
- if(ST.flags.adlerDa){ mkActor("adler",{spr:"adler",x:212,y:130,face:"left",name:"Adler",col:"#e0d0a0"}); mkActor("oberle",{spr:"oberle",x:226,y:134,face:"left",name:"Oberle",col:"#d8c8a0"}); }
+ if(ST.flags.adlerDa){ mkActor("adler",{spr:"adler",x:212,y:130,face:"left",name:"Adler",col:"#ffd862"}); mkActor("oberle",{spr:"oberle",x:226,y:134,face:"left",name:"Oberle",col:"#ffd05c"}); }
  if(ST.flags.elleryGeht) delete actors.ellery; };
 ROOMS.salon.prep=()=>{ if(!ST.flags.k4) return;
- mkActor("vautrin",{spr:"vautrin",x:146,y:124,face:"front",name:"Vautrin",col:"#e8c44a"}); mkActor("castel",{spr:"castel",x:100,y:130,face:"right",name:"Minister",col:"#c8c8e8"});
- if(!ST.flags.k5) mkActor("duclos",{spr:"duclos",x:186,y:132,face:"left",name:"Madame Duclos",col:"#d0b0e8"}); if(ST.flags.adlerDa&&!ST.flags.k5) mkActor("adler",{spr:"adler",x:40,y:136,face:"right",name:"Adler",col:"#e0d0a0"}); if(ST.flags.k5) delete actors.vautrin; };
-ROOMS.speise.prep=()=>{ if(ST.flags.k4){ Object.keys(actors).forEach(k=>{ if(k!=="me") delete actors[k]; }); mkActor("diener",{spr:"diener",x:70,y:116,face:"back",name:"Diener",col:"#b8e0c8"}); return; }
+ mkActor("vautrin",{spr:"vautrin",x:146,y:124,face:"front",name:"Vautrin",col:"#ffda5c"}); mkActor("castel",{spr:"castel",x:100,y:130,face:"right",name:"Minister",col:"#9393fe"});
+ if(!ST.flags.k5) mkActor("duclos",{spr:"duclos",x:186,y:132,face:"left",name:"Madame Duclos",col:"#c67aff"}); if(ST.flags.adlerDa&&!ST.flags.k5) mkActor("adler",{spr:"adler",x:40,y:136,face:"right",name:"Adler",col:"#ffd862"}); if(ST.flags.k5) delete actors.vautrin; };
+ROOMS.speise.prep=()=>{ if(ST.flags.k4){ Object.keys(actors).forEach(k=>{ if(k!=="me") delete actors[k]; }); mkActor("diener",{spr:"diener",x:70,y:116,face:"back",name:"Diener",col:"#7efbb0"}); return; }
  Object.assign(actors.me,{face:"back"}); if(!ST.flags.adlerDa){ delete actors.adler; delete actors.oberle; } if(ST.flags.elleryGeht) delete actors.orlow; };
 ROOMS.galerie.prep=()=>{ if(ST.flags.ikoneOrlow) delete actors.orlow; };
 ROOMS.zug.prep=()=>{ if(ST.flags.chartres) delete actors.summer; };
@@ -2167,7 +2167,7 @@ if(ROOMS.wintergarten) ROOMS.wintergarten.music="winter";
 /* ---------- Räume ---------- */
 ROOMS.mouffetard={get bg(){ return ST&&ST.flags.ladenOffen?"mouffetard_offen":"mouffetard"; },music:"paris",musvol:0.9,name:"Rue Mouffetard",w:480,
  walk:[[4,143],[476,143],[476,118],[4,117]], scale:[117,0.68,144,0.82],
- actors:{picard:{spr:"picard",x:60,y:123,face:"front",name:"Madame Picard",col:"#f0c8a0"}},
+ actors:{picard:{spr:"picard",x:60,y:123,face:"front",name:"Madame Picard",col:"#ffb972"}},
  hot:[
   {id:"katze",n:"Schwarze Katze",r:[219,82,238,99],walk:[206,121],face:"right",when:()=>!ST.flags.katzeWeg},
   {id:"topf",n:"Blumentopf",r:[203,80,223,110],walk:[212,120],face:"back"},
@@ -2416,7 +2416,7 @@ async function parisEnde(){ if(ST.flags.parisEnde) return; ST.flags.parisEnde=1;
 
 ROOMS.keller={bg:"keller",music:"keller",musvol:1,name:"Keller unter dem Laden",
  walk:[[58,143],[300,143],[292,120],[70,120]], scale:[120,0.86,144,1.0],
- actors:{fevrier:{spr:"fevrier",x:178,y:122,face:"front",name:"Février",col:"#e0d8c0"}},
+ actors:{fevrier:{spr:"fevrier",x:178,y:122,face:"front",name:"Février",col:"#f4da8e"}},
  hot:[
   {id:"treppe",n:"Treppe nach oben",r:[4,4,62,126],walk:[66,128],face:"left",exit:true},
   {id:"lampe",n:"Öllampe",r:[60,58,74,84],walk:[78,124],face:"back"},
@@ -2506,7 +2506,7 @@ Object.assign(ITEMS,{ matin:{n:"Le Matin",icon:"zeitung",look:"Le Matin, Samstag
 
 ROOMS.gare={bg:"gare",music:"paris",musvol:0.8,name:"Gare Montparnasse · Vorplatz",
  obj:[{p:[[297,12],[309,12],[309,113],[297,113]],y:113}], walk:[[4,143],[316,143],[316,104],[4,104]], scale:[104,0.6,144,0.84],
- actors:{junge:{spr:"junge",x:124,y:118,face:"front",name:"Zeitungsjunge",col:"#f0e0a0"}},
+ actors:{junge:{spr:"junge",x:124,y:118,face:"front",name:"Zeitungsjunge",col:"#ffe372"}},
  hot:[
   {id:"tauben",n:"Tauben",r:[150,110,200,128],walk:[160,130],face:"right",when:()=>ST.flags.tauben1!==1},
   {id:"plan",n:"Plan de Paris",r:[66,54,104,102],walk:[86,110],face:"back"},
@@ -2545,7 +2545,7 @@ async function talkJunge(){ const F=ST.flags;
 
 ROOMS.quai={bg:"quai",music:"paris",musvol:0.8,name:"Quai des Grands-Augustins",
  obj:[{p:[[292,8],[310,8],[307,116],[294,116]],y:116}], walk:[[4,143],[316,143],[316,108],[4,108]], scale:[108,0.62,144,0.84],
- actors:{gaspard:{spr:"gaspard",x:160,y:114,face:"front",name:"Bouquinist",col:"#d8c8a0"}},
+ actors:{gaspard:{spr:"gaspard",x:160,y:114,face:"front",name:"Bouquinist",col:"#ffd05c"}},
  hot:[
   {id:"tauben",n:"Tauben",r:[214,116,262,134],walk:[226,134],face:"right",when:()=>ST.flags.tauben2!==1},
   {id:"kisten",n:"Bücherstand",r:[70,48,150,104],walk:[110,112],face:"back"},
@@ -2587,7 +2587,7 @@ async function talkGaspard(){ const F=ST.flags;
 
 ROOMS.theater={bg:"theater",music:"laden",musvol:0.6,name:"Vor dem Théâtre de l'Œuvre",
  walk:[[4,143],[316,143],[316,108],[4,108]], scale:[108,0.62,144,0.84],
- actors:{portier:{spr:"portier",x:240,y:112,face:"front",name:"Portier",col:"#c0d0f0"}},
+ actors:{portier:{spr:"portier",x:240,y:112,face:"front",name:"Portier",col:"#92b7ff"}},
  hot:[
   {id:"saeule",n:"Litfaßsäule",r:[14,6,48,112],walk:[56,116],face:"left"},
   {id:"eingang",n:"Theatereingang",r:[100,26,168,104],walk:[134,112],face:"back"},
@@ -2701,9 +2701,9 @@ async function k5Start(){ ST.flags.k5=1; ST.time=160; ST.tmax=180; busy=true;
  await chapterCard("Kapitel 10","Der Wintergarten");
  await playCine("schrei",[{t0:0.4,t1:5.2,text:"Ein Schrei aus dem Wintergarten.",y:178,size:8,col:"#e8c44a"}],6,null);
  const _k5cast=()=>{ Object.keys(actors).forEach(k=>{ if(k!=="me") delete actors[k]; });
-  mkActor("duclos",{spr:"duclos",x:160,y:104,face:"front",name:"Madame Duclos",col:"#d0b0e8",clip:91});
-  mkActor("vautrin",{spr:"vautrin",x:270,y:126,face:"left",name:"Vautrin",col:"#e8c44a"});
-  mkActor("diener",{spr:"diener",x:316,y:132,face:"left",name:"Diener",col:"#b8e0c8"}); };
+  mkActor("duclos",{spr:"duclos",x:160,y:104,face:"front",name:"Madame Duclos",col:"#c67aff",clip:91});
+  mkActor("vautrin",{spr:"vautrin",x:270,y:126,face:"left",name:"Vautrin",col:"#ffda5c"});
+  mkActor("diener",{spr:"diener",x:316,y:132,face:"left",name:"Diener",col:"#7efbb0"}); };
  window._k5Sz=1; window.VORAB=_k5cast; try{ await gotoRoom("wintergarten",[60,124],"right"); } finally{ window._k5Sz=0; }
  if(!actors.vautrin) _k5cast();
  await narr("Ein Schrei aus dem Wintergarten. Als ich ankomme, steht Madame Duclos knietief im Teich, ihr Abendkleid schwarz vom Wasser.");
@@ -2713,7 +2713,7 @@ async function k5Start(){ ST.flags.k5=1; ST.time=160; ST.tmax=180; busy=true;
  await say("vautrin","Vautrin ist neben mich getreten. Ganz ruhig: „Sie hat es nie abwarten können.“");
  await say("vautrin","„In zwanzig Minuten öffnet das Theater. Der Gang hinter der Halle ist jetzt frei, falls Sie sich vorher frisch machen möchten.“");
  await walkActor("vautrin",10,130); delete actors.vautrin;
- if(ST.flags.adlerDa){ mkActor("adler",{spr:"adler",x:316,y:128,face:"left",name:"Adler",col:"#e0d0a0"}); await walkActor("adler",238,122,"left"); await adlerWG(); }
+ if(ST.flags.adlerDa){ mkActor("adler",{spr:"adler",x:316,y:128,face:"left",name:"Adler",col:"#ffd862"}); await walkActor("adler",238,122,"left"); await adlerWG(); }
  note("22:45 – Madame Duclos im Teich: „Seht ihr nicht die beiden Sonnen?“");
  busy=false; }
 async function adlerWG(){ const F=ST.flags; if(F.adlerWG) return; F.adlerWG=1;
@@ -2727,7 +2727,7 @@ async function adlerWG(){ const F=ST.flags; if(F.adlerWG) return; F.adlerWG=1;
 // Wintergarten in Kapitel 5
 { const R=ROOMS.wintergarten, _enter=R.enter;
   R.enter=async()=>{ if(!ST.flags.k5) return _enter(); if(window._k5Sz) return;
-   if(!ST.flags.k6){ mkActor("duclos",{spr:"duclos",x:44,y:118,face:"right",name:"Madame Duclos",col:"#d0b0e8"}); mkActor("diener",{spr:"diener",x:80,y:124,face:"left",name:"Diener",col:"#b8e0c8"}); }
+   if(!ST.flags.k6){ mkActor("duclos",{spr:"duclos",x:44,y:118,face:"right",name:"Madame Duclos",col:"#c67aff"}); mkActor("diener",{spr:"diener",x:80,y:124,face:"left",name:"Diener",col:"#7efbb0"}); }
    await k5Raum(); };
   R.hot.push({id:"duclos",n:"Madame Duclos",actor:"duclos",walk:[70,126],face:"left"},{id:"diener",n:"Diener",actor:"diener",walk:[100,128],face:"left"},{id:"adler",n:"Adler",actor:"adler",walk:[220,124],face:"right"}); }
 Object.assign(ACT.wintergarten,{
@@ -2760,7 +2760,7 @@ async function untersuchDuclos(){ const F=ST.flags; if(F.duclosMed) return say(M
 /* ---------- Theatergang (V9) ---------- */
 ROOMS.theatergang={bg:"theatergang",music:"gang",musvol:0.7,name:"Theatergang",
  walk:[[2,93],[318,93],[318,143],[2,143]], scale:[93,0.75,144,1.0],
- prep(){ if(!ST.flags.k6) mkActor("henri",{spr:"leib",x:286,y:100,face:"front",name:"Henri",col:"#c8c8d8",noTurn:1}); },
+ prep(){ if(!ST.flags.k6) mkActor("henri",{spr:"leib",x:286,y:100,face:"front",name:"Henri",col:"#9292ef",noTurn:1}); },
  hot:[
   {id:"garderobe",n:"Garderobe",r:[18,0,64,92],walk:[42,98],face:"back"},
   {id:"tuer",n:"Theatertür",def:"open",r:[244,0,318,88],walk:[278,100],face:"back"},
@@ -2831,7 +2831,7 @@ ACT.all["use:halbmaske"]=async()=>{ ST.flags.maskeAuf=!ST.flags.maskeAuf; await 
 /* ---------- Unterbühne (K4) mit Sicherungen (K5) ---------- */
 ROOMS.unterbuehne={get bg(){ return ST.flags.dunkel?"unterbuehne_dunkel":"unterbuehne"; }, get music(){ return "unter"; }, musvol:0.8, name:"Unterbühne",
  walk:[[2,108],[318,108],[318,143],[2,143]], scale:[108,0.8,144,1.02],
- prep(){ if(ST.flags.louisDa&&!ST.flags.louisWeg&&!ST.flags.bombeAus) mkActor("louis",{spr:"louis",x:122,y:118,face:"left",name:"Petit Louis",col:"#f0c890"}); },
+ prep(){ if(ST.flags.louisDa&&!ST.flags.louisWeg&&!ST.flags.bombeAus) mkActor("louis",{spr:"louis",x:122,y:118,face:"left",name:"Petit Louis",col:"#ffbe62"}); },
  hot:[
   {id:"kasten",n:"Sicherungskasten",r:[0,20,44,84],walk:[30,114],face:"left"},
   {id:"kiste",n:"Kiste „DÉCORS“",r:[88,73,140,112],walk:[110,116],face:"back"},
@@ -2863,7 +2863,7 @@ ACT.unterbuehne={
  "look:louis":()=>say(ME(),"Ein Junge, kaum zwanzig, mit Schiebermütze und einer Öllampe. Er sitzt auf der Kiste, als könnte er sie mit seinem Gewicht festhalten."),
  "talk:louis":()=>talkLouis()};
 async function colUnten(){ const F=ST.flags; F.colUnten=1;
- mkActor("colette",{spr:"colette",x:120,y:116,face:"front",name:"Colette",col:"#f0b0b0",pose:"knie"}); holdPose("colette","knie",actors.me&&actors.me.x<120);
+ mkActor("colette",{spr:"colette",x:120,y:116,face:"front",name:"Colette",col:"#ff8282",pose:"knie"}); holdPose("colette","knie",actors.me&&actors.me.x<120);
  await narr("Vor der Kiste kniet die Kellnerin aus dem Speisesaal."); await coletteZieht(); await narr("Sie fährt herum, ein kleiner Revolver in der Hand.");
  coletteZittert(); await say("colette","„Sie.“ Sie lässt die Waffe sinken, aber nicht ganz. „Ich habe Ihnen gesagt: halb zwölf. Was tun Sie hier unten?“");
  while(true){ const o=[{t:"Was ist in der Kiste?",k:"kiste"},{t:"Warum tun Sie das?",k:"warum"}]; if(F.febColette) o.push({t:"Février schickt mich nicht – aber er hat von Ihnen gesprochen.",k:"feb"}); o.push({t:"Ich halte mich raus. Versprochen.",k:"ok"});
@@ -2873,7 +2873,7 @@ async function colUnten(){ const F=ST.flags; F.colUnten=1;
   else if(k==="feb"){ colettePose("w5"); await say("colette","„Mon oncle.“ Zum ersten Mal sieht sie unsicher aus. „Er hat das hier gebaut. Er schämt sich. Er schämt sich für alles.“"); F.colVertraut=1; }
   else { F.colTrust=1; await coletteSteckt(); await say("colette","„Gut.“ Sie steckt den Revolver in die Schürze. „Petit Louis kommt um Viertel nach elf und passt auf. Ich warte am Pont de Sèvres. Wenn Sie lebend herauskommen – nehme ich Sie mit.“"); note("Colette wartet nach der Aufführung am Pont de Sèvres. Petit Louis bewacht ab 23:15 die Kiste."); break; } }
  holdPose("colette",null); await walkActor("colette",290,112); delete actors.colette; await tick(3); }
-async function louisKommt(){ ST.flags.louisGesehen=1; if(!actors.louis) mkActor("louis",{spr:"louis",x:122,y:118,face:"left",name:"Petit Louis",col:"#f0c890"});
+async function louisKommt(){ ST.flags.louisGesehen=1; if(!actors.louis) mkActor("louis",{spr:"louis",x:122,y:118,face:"left",name:"Petit Louis",col:"#ffbe62"});
  await narr("Auf der Kiste sitzt jetzt ein Junge mit Schiebermütze, eine Öllampe zwischen den Knien. Als er mich sieht, zieht er ein Messer."); await say("louis","„Bleiben Sie weg! Weg von der Kiste!“"); }
 async function talkLouis(){ const F=ST.flags; if(F.louisWeg) return;
  const o=[{t:"Du hast Angst. Ich auch.",k:"angst"}]; if(F.colDone||F.febColette||F.colUnten) o.push({t:"Colette will nicht, dass du hier stirbst. Geh.",k:"col"});
@@ -2938,11 +2938,11 @@ ROOMS.vtheater={ name:"Theater",
  get music(){ const s=STUFE(); return ST.flags.dunkel||ST.flags.spielEnde?"unter":s>=3?"fremd":s===2?"akt2":ST.flags.vorhangAuf?"akt1":"gang"; }, musvol:0.8,
  walk:[[128,124],[256,124],[318,128],[318,143],[140,143]], scale:[96,0.52,144,1.0],
  prep(){ const F=ST.flags, s=STUFE();
-  mkActor("oberle",{spr:"oberle",x:300,y:96,face:"left",name:"Oberle",col:"#d8c8a0"});
-  if(F.vorhangAuf&&!F.dunkel&&!F.spielEnde){ mkActor("cassilda",{spr:"cassilda",x:150,y:92,face:"front",name:"Cassilda",col:"#ffe68a"});
+  mkActor("oberle",{spr:"oberle",x:300,y:96,face:"left",name:"Oberle",col:"#ffd05c"});
+  if(F.vorhangAuf&&!F.dunkel&&!F.spielEnde){ mkActor("cassilda",{spr:"cassilda",x:150,y:92,face:"front",name:"Cassilda",col:"#ffdf6b"});
    mkActor("blasser",{spr:"blasser",x:118,y:91,face:"front",name:"Ein Blasser",col:"#f0f0f0"}); mkActor("blasser2",{spr:"blasser",x:198,y:91,face:"front",name:"Ein Blasser",col:"#f0f0f0"});
-   if(!F.souffleurUnten) mkActor("souff",{spr:"souffleur",x:162,y:118,sc:0.5,clip:92,face:"front",name:"Souffleur",col:"#e8e0d0",noTurn:1});
-   if(s>=3) mkActor("fremder",{spr:"fremder",x:172,y:92,face:"front",name:"Der Fremde",col:"#fff2b0"}); } },
+   if(!F.souffleurUnten) mkActor("souff",{spr:"souffleur",x:162,y:118,sc:0.5,clip:92,face:"front",name:"Souffleur",col:"#f6daa2",noTurn:1});
+   if(s>=3) mkActor("fremder",{spr:"fremder",x:172,y:92,face:"front",name:"Der Fremde",col:"#ffed91"}); } },
  hot:[
   {id:"buehne",n:"Bühne",r:STAGE_RECT,walk:[190,126],face:"back"},
   {id:"souffleur",n:"Souffleurkasten",r:[148,89,176,104],walk:[162,126],face:"back"},
@@ -2984,8 +2984,8 @@ async function k6Start(){ const F=ST.flags; ST.tmax=300; ST.play=0; busy=true;
  const unten=["unterbuehne","weinkeller","kellergang","sicherungen","probebuehne","kulissenlager"].includes(ST.room);
  await fadeOut(); F.k6=1; await chapterCard("Kapitel 11","Die Aufführung");
  if(unten){ await gotoRoom(ST.room,[actors.me?actors.me.x:160,actors.me?actors.me.y:130],"front"); await narr("Über mir klappen Sessel, dann wird es still. Durch die Ritzen der Falltür fällt gelbes Licht. Der Vorhang hebt sich – ohne mich."); F.vorhangAuf=1; F.ohneMich=1; busy=false; return; }
- window.VORAB=()=>mkActor("diener",{spr:"diener",x:240,y:102,face:"left",name:"Diener",col:"#b8e0c8"}); await gotoRoom("theatergang",[212,112],"right");
- if(!actors.diener) mkActor("diener",{spr:"diener",x:240,y:102,face:"left",name:"Diener",col:"#b8e0c8"});
+ window.VORAB=()=>mkActor("diener",{spr:"diener",x:240,y:102,face:"left",name:"Diener",col:"#7efbb0"}); await gotoRoom("theatergang",[212,112],"right");
+ if(!actors.diener) mkActor("diener",{spr:"diener",x:240,y:102,face:"left",name:"Diener",col:"#7efbb0"});
  await narr("Vor der Theatertür steht ein Diener und reicht jedem Gast, der hineingeht, eine weiße Halbmaske. Auf der Stirn jeder Maske: ein kleines gelbes Zeichen, eine verschlungene Spirale.");
  await say("diener","„Monsieur Vautrin bittet darum, dass Sie sie tragen.“",{voice:"diener_masken"});
  if(!ST.inv.includes("halbmaske")) addItem("halbmaske");
@@ -3104,7 +3104,7 @@ async function lichtAus(){ const F=ST.flags; F.dunkel=1; addItem("sicherung"); F
  await narr("Schritte. Jemand Schweres kommt die Leiter herunter, flucht auf Französisch und schlägt ein Streichholz an. Der Souffleur. Er sucht den Sicherungskasten.");
  const k=await choose([{t:"(Hinter die Kulissenwände)",k:"hide",silent:1},{t:"(Stehen bleiben)",k:"stay",silent:1}]);
  if(k==="hide"){ await walkTo(70,111); setFace("me","back"); ST.flags._versteckt=1; }
- mkActor("souffleur",{spr:"souffleur",x:154,y:52,face:"back",name:"Souffleur",col:"#e8e0d0",noTurn:1});
+ mkActor("souffleur",{spr:"souffleur",x:154,y:52,face:"back",name:"Souffleur",col:"#f6daa2",noTurn:1});
  await anim(1800,p=>{ const a=actors.souffleur; if(!a) return; a.y=52+60*p; a.x=154+Math.sin(p*18)*1.2; }); if(actors.souffleur){ actors.souffleur.y=112; actors.souffleur.face="front"; }
  if(k==="hide"){ await walkActor("souffleur",36,116,"left");
   await narr("Er tastet über die Sicherungen, zählt mit den Fingern, findet die leere Fassung – und brüllt. Die Sicherung liegt in meiner Tasche."); F.souffleurUnten=1; delete F._versteckt;
@@ -3527,7 +3527,7 @@ Object.assign(ITEMS,{
 /* ---------- Scotland Yard ---------- */
 ROOMS.yard={bg:"yard",music:"london",musvol:0.6,name:"Scotland Yard · Whitehall",
  walk:[[2,143],[318,143],[318,124],[280,122],[280,110],[204,108],[202,126],[84,126],[82,110],[54,110],[54,112],[2,114]], scale:[108,0.92,144,1.05],
- actors:{barlow:{spr:"barlow",x:236,y:118,face:"left",name:"Inspector Barlow",col:"#d8c8a0"}},
+ actors:{barlow:{spr:"barlow",x:236,y:118,face:"left",name:"Inspector Barlow",col:"#ffd05c"}},
  hot:[
   {id:"karte",n:"Stadtkarte",r:[50,0,130,50],walk:[90,116],face:"back"},
   {id:"ofen",n:"Kohleofen",r:[20,50,52,106],walk:[50,118],face:"left"},
@@ -3578,7 +3578,7 @@ async function barlowEmpfehlung(){ const F=ST.flags;
 /* ---------- St Pancras Mortuary ---------- */
 ROOMS.leichenhalle={bg:"leichenhalle",music:"keller",musvol:0.6,name:"St Pancras Mortuary",
  walk:[[2,121],[318,121],[318,143],[2,143]], scale:[120,0.86,144,1.0],
- prep(){ if(!ST.flags.ainsWeg) mkActor("ainsworth",{spr:"ainsworth",x:320,y:92,face:"left",name:"Dr. Ainsworth",col:"#d0e0e8"}); else mkActor("ainsworth",{spr:"ainsworth",x:384,y:82,face:"back",name:"Dr. Ainsworth",col:"#d0e0e8"}); },
+ prep(){ if(!ST.flags.ainsWeg) mkActor("ainsworth",{spr:"ainsworth",x:320,y:92,face:"left",name:"Dr. Ainsworth",col:"#a2daf6"}); else mkActor("ainsworth",{spr:"ainsworth",x:384,y:82,face:"back",name:"Dr. Ainsworth",col:"#a2daf6"}); },
  hot:[
   {id:"leiche",n:"Henry Ashcombe",r:[65,68,175,98],walk:[120,124],face:"back"},
   {id:"wagen",n:"Instrumentenwagen",r:[180,70,227,100],walk:[200,124],face:"back"},
@@ -3624,7 +3624,7 @@ async function talkAinsworth(){ const F=ST.flags;
 /* ---------- Oxford · Magdalen College ---------- */
 ROOMS.oxford={bg:"oxford",music:"biblio",musvol:0.6,name:"Magdalen College · Pembrokes Räume",
  walk:[[2,143],[234,143],[238,134],[234,102],[120,100],[118,119],[54,119],[52,122],[2,124]], scale:[100,0.9,144,1.06],
- actors:{pike:{spr:"pike",x:182,y:122,face:"left",name:"Mr. Pike",col:"#e0d8c8"}},
+ actors:{pike:{spr:"pike",x:182,y:122,face:"left",name:"Mr. Pike",col:"#f0d399"}},
  hot:[
   {id:"kamin",n:"Kamin",r:[0,60,50,112],walk:[46,120],face:"left"},
   {id:"glas",n:"Glas mit Füller",r:[8,22,28,40],walk:[40,118],face:"left"},
@@ -3666,7 +3666,7 @@ ACT.club["give:pembroke:seiten"]=()=>talkPembroke(); ACT.club["give:pembroke:pem
 /* ---------- Halloran & Price · Fleet Street ---------- */
 ROOMS.verlag={bg:"verlag",music:"london",musvol:0.5,name:"Halloran & Price · Fleet Street",
  obj:[{p:[[122,80],[150,73],[200,71],[242,76],[252,96],[254,142],[120,142],[118,100]],y:136}], walk:[[2,112],[110,112],[118,102],[252,100],[262,110],[318,110],[318,143],[254,143],[254,112],[244,108],[126,108],[118,116],[118,143],[2,143]], scale:[100,0.84,144,1.05],
- actors:{price:{spr:"price",x:84,y:124,face:"right",name:"Mr. Price",col:"#e8d8b0"}},
+ actors:{price:{spr:"price",x:84,y:124,face:"right",name:"Mr. Price",col:"#ffd97a"}},
  hot:[
   {id:"archiv",n:"Archivschrank",r:[5,15,60,112],walk:[40,122],face:"left"},
   {id:"fenster",n:"Schaufenster",r:[95,0,175,80],walk:[136,122],face:"back"},
@@ -3727,7 +3727,7 @@ async function bmZeitung(){ const F=ST.flags; if(F.bm1896) return say(ME(),"„�
 /* ---------- Highgate · Beerdigung (Mittwoch Vormittag) ---------- */
 ROOMS.highgate={bg:"highgate",music:"erkunden",musvol:0.6,name:"Highgate Cemetery",
  walk:[[2,112],[100,112],[104,121],[284,124],[290,112],[318,112],[318,143],[2,143]], scale:[100,0.66,144,1.0],
- prep(){ mkActor("pembroke",{spr:"pembroke",x:88,y:124,face:"right",name:"Pembroke",col:"#d8c8a8"}); mkActor("hobbs",{spr:"hobbs",x:228,y:126,face:"left",name:"Mrs. Hobbs",col:"#e0c8b0"});
+ prep(){ mkActor("pembroke",{spr:"pembroke",x:88,y:124,face:"right",name:"Pembroke",col:"#f8c969"}); mkActor("hobbs",{spr:"hobbs",x:228,y:126,face:"left",name:"Mrs. Hobbs",col:"#ffb972"});
   if(!ST.flags.grauWeg) mkActor("summer",{spr:"summer",x:252,y:78,sc:0.34,face:"front",name:"Mann in Grau",col:"#c0c0c8",noTurn:1}); },
  hot:[
   {id:"grab",n:"Offenes Grab",r:[95,95,205,118],walk:[150,124],face:"back"},
@@ -3796,7 +3796,7 @@ function kochDa(){ return (ST.time||0)<120&&!ST.flags.k5; }
 ROOMS.kueche={bg:"kueche",music:"erkunden",musvol:0.6,name:"Küche",
  walk:[[2,96],[138,96],[138,120],[250,120],[256,126],[318,126],[318,143],[2,143]], scale:[96,0.74,144,1.04],
  occ:[[140,80,250,119,119]],
- prep(){ if(kochDa()&&!ST.flags.k6) mkActor("koch",{spr:"koch",x:112,y:104,face:"right",name:"Koch",col:"#f0e0c0"}); },
+ prep(){ if(kochDa()&&!ST.flags.k6) mkActor("koch",{spr:"koch",x:112,y:104,face:"right",name:"Koch",col:"#ffdb92"}); },
  hot:[
   {id:"herd",n:"Herd",r:[96,14,150,78],walk:[118,100],face:"back"},
   {id:"toepfe",n:"Kupfertöpfe",r:[150,0,212,44]},
@@ -3871,7 +3871,7 @@ ACT.garage={
  "look:werkbank":()=>say(ME(),"Schraubenschlüssel, Zündkerzen, ein Kanister Benzin, Lappen. Alles ordentlich – bis auf eine aufgerissene Rolle Zündkabel."),
  "take:werkbank":()=>say(ME(),"Ich nehme nichts. Werkzeug fehlt hier sofort auf."),
  "look:karten":async()=>{ await say(ME(),"Eine Partie Belote, mitten im Spiel liegengelassen. Auf einem Bierdeckel hat jemand eine Uhr gekritzelt: 12:00 – und daneben „MOTEURS“.");
-  if(!ST.flags.chMotor){ ST.flags.chMotor=1; await narr("Vom Tor her Schritte. Die kleine Tür im Garagentor geht auf."); mkActor("chauffeur",{spr:"chauffeur",x:384,y:106,face:"front",name:"Chauffeur",col:"#c8b890",alpha:0}); await actorFade("chauffeur",1,500); await say("chauffeur","„Der Franzose hat gesagt, wir sollen um Mitternacht die Motoren laufen lassen.“ Er sieht mich, tippt an die Mütze und zieht die Tür wieder zu.",{voice:"chauffeur"}); await actorFade("chauffeur",0,500); delete actors.chauffeur; }
+  if(!ST.flags.chMotor){ ST.flags.chMotor=1; await narr("Vom Tor her Schritte. Die kleine Tür im Garagentor geht auf."); mkActor("chauffeur",{spr:"chauffeur",x:384,y:106,face:"front",name:"Chauffeur",col:"#efca6b",alpha:0}); await actorFade("chauffeur",1,500); await say("chauffeur","„Der Franzose hat gesagt, wir sollen um Mitternacht die Motoren laufen lassen.“ Er sieht mich, tippt an die Mütze und zieht die Tür wieder zu.",{voice:"chauffeur"}); await actorFade("chauffeur",0,500); delete actors.chauffeur; }
   note("Garage: Um Mitternacht sollen die Motoren laufen – jemand plant eine schnelle Abfahrt."); },
  "look:tor":()=>say(ME(),"Das Tor steht einen Spalt offen. Draußen glimmen drei Zigaretten in der Dunkelheit. Der Kies knirscht, wenn sie das Gewicht verlagern."),
  "use:tor":()=>say(ME(),"Da draußen stehen die Chauffeure. Ich gehe lieber zurück durchs Haus.")};
@@ -4247,7 +4247,7 @@ async function lichtAus(){ const F=ST.flags; F.dunkel=1; addItem("sicherung"); F
  await narr("Schritte im Kellergang. Jemand Schweres kommt, flucht auf Französisch und schlägt ein Streichholz an. Der Souffleur. Er sucht den Sicherungskasten.");
  const k=await choose([{t:"(Hinter die Kohlenkisten)",k:"hide",silent:1},{t:"(Stehen bleiben)",k:"stay",silent:1}]);
  if(k==="hide"){ await walkTo(40,131); setFace("me","back"); F._versteckt5=1; }
- mkActor("souffleur",{spr:"souffleur",x:72,y:110,face:"front",name:"Souffleur",col:"#e8e0d0",alpha:0});
+ mkActor("souffleur",{spr:"souffleur",x:72,y:110,face:"front",name:"Souffleur",col:"#f6daa2",alpha:0});
  await anim(700,p=>{ if(actors.souffleur) actors.souffleur.alpha=p; }); if(actors.souffleur) delete actors.souffleur.alpha;
  if(k==="hide"){ await walkActor("souffleur",166,118,"back");
   await narr("Er tastet über die Sicherungen, zählt mit den Fingern, findet die leere Fassung – und brüllt. Die Sicherung liegt in meiner Tasche."); F.souffleurUnten=1;
@@ -4321,14 +4321,14 @@ Object.assign(ROOMS.vtheater,{ w:480,
  walk:[[0,143],[0,97],[83,91],[87,99],[95,112],[150,122],[231,125],[233,91],[249,91],[251,125],[330,122],[386,112],[394,100],[402,101],[468,104],[480,104],[480,143]], scale:[84,0.52,144,0.98],
  nav:[[241,128],[241,95],[60,128],[420,128],[78,100],[400,108]],
  prep(){ const F=ST.flags, s=STUFE();
-  mkActor("oberle",{spr:"oberle",x:407,y:81,sc:0.52,face:"left",name:"Oberle",col:"#d8c8a0",noTurn:1});
+  mkActor("oberle",{spr:"oberle",x:407,y:81,sc:0.52,face:"left",name:"Oberle",col:"#ffd05c",noTurn:1});
   if(saalBesetzt()){
    Object.entries(SAAL_ECHT).forEach(([id,i])=>{ if(id==="duclos"&&F.duclosTot) return; const p0=saalSitz(i), p={...p0,sc:({0:0.455,1:0.54,2:0.62})[p0.r]*0.92}; const h=76*p.sc; mkActor(id,{spr:id,x:p.x,y:Math.round(p.top-h*0.27+h),sc:p.sc,clip:p.top+1,face:"back",name:({castel:"Castel",duclos:"Madame Duclos",brun:"Brun",riviere:"Rivière",orlow:"Orlow",ellery:"Ellery"})[id],col:"#e0d8c0",noTurn:1}); });
-   if(!F.vautrinUnten){ mkActor("vautrinL",{spr:"vautrin",x:48,y:60,sc:0.52,clip:31,face:"right",name:"Vautrin",col:"#e8d0ff",noTurn:1}); mkActor("adlerL",{spr:"adler",x:78,y:60,sc:0.52,clip:31,face:"right",name:"Adler",col:"#d0d8e0",noTurn:1}); } }
-  if(F.vorhangAuf&&!F.dunkel&&!F.spielEnde){ mkActor("cassilda",{spr:"cassilda",x:241,y:80,sc:0.42,face:"front",name:"Cassilda",col:"#ffe68a"});
+   if(!F.vautrinUnten){ mkActor("vautrinL",{spr:"vautrin",x:48,y:60,sc:0.52,clip:31,face:"right",name:"Vautrin",col:"#cd99ff",noTurn:1}); mkActor("adlerL",{spr:"adler",x:78,y:60,sc:0.52,clip:31,face:"right",name:"Adler",col:"#a0c9f1",noTurn:1}); } }
+  if(F.vorhangAuf&&!F.dunkel&&!F.spielEnde){ mkActor("cassilda",{spr:"cassilda",x:241,y:80,sc:0.42,face:"front",name:"Cassilda",col:"#ffdf6b"});
    mkActor("blasser",{spr:"blasser",x:198,y:79,sc:0.41,face:"front",name:"Ein Blasser",col:"#f0f0f0"}); mkActor("blasser2",{spr:"blasser",x:284,y:79,sc:0.41,face:"front",name:"Ein Blasser",col:"#f0f0f0"});
    /* Souffleur sitzt unsichtbar unter der Haube des Kastens */
-   if(s>=3) mkActor("fremder",{spr:"fremder",x:258,y:80,sc:0.43,face:"front",name:"Der Fremde",col:"#fff2b0"}); } },
+   if(s>=3) mkActor("fremder",{spr:"fremder",x:258,y:80,sc:0.43,face:"front",name:"Der Fremde",col:"#ffed91"}); } },
  hot:[
   {id:"buehne",n:"Bühne",r:STAGE_RECT,walk:[241,93],face:"back"},
   {id:"souffleur",n:"Souffleurkasten",r:[230,72,252,86],walk:[241,92],face:"back"},
@@ -4373,7 +4373,7 @@ PARISORTE.push({k:"rotonde",n:"Café La Rotonde",x:120,y:124,pos:[24,134],face:"
 
 ROOMS.rotonde={bg:"rotonde",music:"paris",musvol:0.7,name:"Café La Rotonde",w:480,
  walk:[[2,143],[478,143],[478,130],[330,128],[300,126],[200,126],[120,128],[48,130],[40,112],[2,112]], scale:[112,0.86,144,0.98],
- actors:{brun:{spr:"brun",x:118,y:128,face:"front",name:"Anatole Brun",col:"#ff9a80"}},
+ actors:{brun:{spr:"brun",x:118,y:128,face:"front",name:"Anatole Brun",col:"#ff8261"}},
  hot:[
   {id:"tuer",n:"Tür zum Boulevard",r:[0,0,44,130],walk:[24,134],face:"left",exit:true},
   {id:"fenster",n:"Fenster",r:[58,0,166,66],walk:[110,132],face:"back"},
@@ -4422,7 +4422,7 @@ async function talkBrunRot(){ const F=ST.flags;
 
 ROOMS.gaite={bg:"gaite2",music:"keller",musvol:0.45,name:"Rue de la Gaîté 14 · Dachgeschoss",w:432,
  walk:[[58,143],[430,143],[430,109],[60,109],[50,122]], scale:[106,0.74,144,1.0],
- actors:{boissard:{spr:"boissard",x:160,y:116,face:"front",name:"Madame Boissard",col:"#d8d0e0"}},
+ actors:{boissard:{spr:"boissard",x:160,y:116,face:"front",name:"Madame Boissard",col:"#c9a0f1"}},
  hot:[
   {id:"dachtreppe",n:"Stiege zum Dachboden",r:[62,0,110,104],walk:[88,112],face:"back"},
   {id:"treppe",n:"Treppenhaus hinunter",r:[0,50,54,144],walk:[60,126],face:"left",exit:true},
@@ -4752,7 +4752,7 @@ umbau("kueche",{bg:"kueche2",w:480,occ:null,
  hot:{herd:{r:[155,40,218,78],walk:[186,90]},toepfe:{r:[214,2,282,26]},tisch:{r:[204,56,330,100],walk:[266,106]},brett:{r:[70,26,98,52],walk:[84,88]},schrank:{r:[102,8,152,76],walk:[126,86]},
   fenster:{r:[302,2,368,38],walk:[334,106]},wendel:{r:[364,0,422,96],walk:[392,104],face:"back"},garage:{r:[26,12,64,82],walk:[44,88],face:"left"},halle:{r:[444,16,480,96],walk:[458,102],face:"right"},koch:{walk:[208,94]}},
  go:{"26,108":[46,90],"262,130":[392,106],"300,132":[456,104],"*":[456,104]}});
-ROOMS.kueche.prep=function(){ if(kochDa()&&!ST.flags.k6) mkActor("koch",{spr:"koch",x:186,y:86,face:"front",name:"Koch",col:"#f0e0c0"}); };
+ROOMS.kueche.prep=function(){ if(kochDa()&&!ST.flags.k6) mkActor("koch",{spr:"koch",x:186,y:86,face:"front",name:"Koch",col:"#ffdb92"}); };
 
 umbau("galerie",{bg:"galerie2",w:480,
  walk:[[2,144],[478,144],[478,104],[432,100],[404,88],[358,88],[356,96],[326,96],[324,88],[60,88],[50,100],[2,104]], scale:[88,0.6,144,0.88],
@@ -4864,7 +4864,7 @@ PARISORTE_ALL.push(
 let LUT_TUCH=null, LUT_PROJ=0;
 ROOMS.lutetia={bg:"lutetia",music:"paris",musvol:0.5,name:"Hotel Lutetia · Suite 412",w:480,
  walk:[[2,143],[478,143],[478,100],[458,96],[440,86],[392,84],[296,86],[256,86],[250,84],[172,86],[152,101],[30,103],[2,105]], scale:[80,0.74,144,1.0],
- actors:{adler:{spr:"adler",x:232,y:94,face:"front",name:"Konrad Adler",col:"#e0d0a0"}},
+ actors:{adler:{spr:"adler",x:232,y:94,face:"front",name:"Konrad Adler",col:"#ffd862"}},
  prep(){ if(ST.flags.lutAdlerWeg) delete actors.adler; },
  sprites:[
   {id:"projektor",img:"ob_projektor",x:337,y:23,base:83,when:()=>ST.flags.projOffen||LUT_TUCH,anim:()=>({img:ST.flags.filmGen?"ob_projektor_leer":"ob_projektor"})},
@@ -4943,7 +4943,7 @@ ACT.all["use:filmdose:feuerzeug"]=ACT.all["use:feuerzeug:filmdose"]=async()=>{ c
 /* ---------- Préfecture de Police ---------- */
 ROOMS.prefecture={bg:"prefecture",music:"paris",musvol:0.45,name:"Préfecture de Police · Büro Lavergne",w:480,
  walk:[[2,143],[478,143],[478,96],[452,92],[388,92],[386,104],[286,104],[284,92],[60,88],[50,86],[24,90],[2,92]], scale:[84,0.84,144,1.0],
- actors:{lavergne:{spr:"lavergne",x:404,y:100,face:"left",name:"Inspecteur Lavergne",col:"#c8d8f0"}},
+ actors:{lavergne:{spr:"lavergne",x:404,y:100,face:"left",name:"Inspecteur Lavergne",col:"#99c2ff"}},
  hot:[
   {id:"tuer",n:"Tür zum Gang",r:[8,0,50,86],walk:[30,98],face:"left",exit:true},
   {id:"steckbriefe",n:"Steckbriefe",r:[88,6,150,32],walk:[118,94],face:"back"},
@@ -5009,7 +5009,7 @@ async function talkLavergne(){ const F=ST.flags;
 /* ---------- Bibliothèque nationale ---------- */
 ROOMS.bn={bg:"bn",music:"paris",musvol:0.35,name:"Bibliothèque nationale · Salle Labrouste",w:480,
  walk:[[2,143],[478,143],[478,104],[452,100],[372,98],[302,92],[292,106],[96,107],[62,99],[2,101]], scale:[90,0.62,144,1.0],
- actors:{biblio:{spr:"bibliothekarin",x:420,y:101,face:"front",name:"Mademoiselle Dufresne",col:"#e0d8c8"}},
+ actors:{biblio:{spr:"bibliothekarin",x:420,y:101,face:"front",name:"Mademoiselle Dufresne",col:"#f0d399"}},
  hot:[
   {id:"tuer",n:"Ausgang",r:[0,0,62,98],walk:[30,112],face:"left",exit:true},
   {id:"kaefig",n:"Archivgitter",r:[302,8,368,90],walk:[334,98],face:"back"},
@@ -5066,7 +5066,7 @@ async function bnKaefig(){ const F=ST.flags;
 /* ---------- Asile de Charenton ---------- */
 ROOMS.charenton={bg:"charenton",music:"keller",musvol:0.35,name:"Asile de Charenton · Tagesraum",w:480,
  walk:[[2,143],[478,143],[478,82],[300,80],[240,80],[214,84],[130,84],[44,78],[2,80]], scale:[76,0.72,144,1.0],
- actors:{anselme:{spr:"anselme",x:312,y:88,face:"front",name:"Anselme Roche",col:"#f0f0e0"}},
+ actors:{anselme:{spr:"anselme",x:312,y:88,face:"front",name:"Anselme Roche",col:"#f7f7a1"}},
  hot:[
   {id:"tuer",n:"Tür",r:[4,0,42,76],walk:[24,88],face:"left",exit:true},
   {id:"klavier",n:"Klavier",r:[242,14,300,76],walk:[270,88],face:"back"},
@@ -5111,7 +5111,7 @@ async function ansWahrheit(){ const F=ST.flags; if(F.ansGesagt) return; F.ansGes
 /* ---------- Saint-Cloud bei Tag (Parkmauer der Villa) ---------- */
 ROOMS.stcloud={bg:"stcloud",music:"auffahrt",musvol:0.4,name:"Saint-Cloud · an der Parkmauer",w:480,
  walk:[[2,143],[478,143],[478,72],[424,68],[340,68],[334,84],[92,84],[86,72],[60,72],[30,76],[2,78]], scale:[70,0.38,144,0.95],
- actors:{gaertner:{spr:"gaertner",x:364,y:92,face:"left",name:"Der Gärtner",col:"#c8e0a0"}},
+ actors:{gaertner:{spr:"gaertner",x:364,y:92,face:"left",name:"Der Gärtner",col:"#c4ff62"}},
  prep(){ if(ST.flags.gaertnerWeg) delete actors.gaertner; },
  hot:[
   {id:"zurueck",n:"Zurück in die Stadt",r:[456,96,480,144],walk:[470,126],face:"right",exit:true},
@@ -6535,7 +6535,7 @@ const has=k=>ST.inv.includes(k);
 // Louis: sitzt neben der Kiste, springt auf, wenn man näher kommt
 { const R=ROOMS.unterbuehne, pp=R.prep; R.prep=function(){ pp&&pp.call(this); const lo=actors.louis; if(lo){ lo.x=78; lo.y=120; const F=ST.flags;
     if(F.louisHilft) holdPose("louis","lampe",false); else if(F.louisSteht) holdPose("louis","messer",false); else holdPose("louis","sit",false); } }; }
-louisKommt=async function(){ const F=ST.flags; F.louisGesehen=1; if(!actors.louis) mkActor("louis",{spr:"louis",x:78,y:120,face:"left",name:"Petit Louis",col:"#f0c890"});
+louisKommt=async function(){ const F=ST.flags; F.louisGesehen=1; if(!actors.louis) mkActor("louis",{spr:"louis",x:78,y:120,face:"left",name:"Petit Louis",col:"#ffbe62"});
  holdPose("louis","sit"); await narr("Auf einem umgedrehten Eimer neben der Kiste hockt jetzt ein Junge mit Schiebermütze, eine Öllampe zwischen den Stiefeln.");
  await sleep(300); holdPose("louis","messer",true); F.louisSteht=1; shake=performance.now();
  await say("louis","Er springt auf, ein Messer in der Faust. „Bleiben Sie weg! Weg von der Kiste!“"); };
@@ -6621,7 +6621,7 @@ lichtAus=async function(){ const F=ST.flags; F.dunkel=1; addItem("sicherung"); F
  await narr("Schritte im Kellergang. Jemand Schweres kommt, flucht auf Französisch und schlägt ein Streichholz an. Der Souffleur. Er sucht den Sicherungskasten.");
  const k=await choose([{t:"(Hinter die Kohlenkisten)",k:"hide",silent:1},{t:"(Stehen bleiben)",k:"stay",silent:1}]);
  if(k==="hide"){ await walkTo(40,131); setFace("me","back"); F._versteckt5=1; }
- mkActor("souffleur",{spr:"souffleur",x:72,y:110,face:"front",name:"Souffleur",col:"#e8e0d0",alpha:0});
+ mkActor("souffleur",{spr:"souffleur",x:72,y:110,face:"front",name:"Souffleur",col:"#f6daa2",alpha:0});
  await anim(700,p=>{ if(actors.souffleur) actors.souffleur.alpha=p; }); if(actors.souffleur) delete actors.souffleur.alpha;
  if(k==="hide"){ await walkActor("souffleur",166,118,"back"); holdPose("souffleur","streich");
   await narr("Er hält das Streichholz hoch an den Kasten, tastet über die Sicherungen, zählt mit den Fingern, findet die leere Fassung – und brüllt. Die Sicherung liegt in meiner Tasche."); F.souffleurUnten=1; shake=performance.now();
@@ -6644,7 +6644,7 @@ lichtAus=async function(){ const F=ST.flags; F.dunkel=1; addItem("sicherung"); F
   await say(ME(),"Jetzt. Die Falltür ist in der Unterbühne – und der Souffleurkasten oben ist leer."); return; }
  holdPose("souffleur","pack"); await narr("Er schleudert mich gegen die Wand. Als ich wieder sehen kann, ist er weg – mit dem Streichholz. Oben schreien sie immer noch."); await sanity(2); delete actors.souffleur;
  F.spielEnde=1; F.manuWeg=1; F.endeTyp=6; await narr("Das Stück ist vorbei. Im Dunkeln. Aber irgendwo da oben trägt jemand ein Buch in gelbem Leinen hinaus."); await fluchtWahl(); };
-{ const R=ROOMS.sicherungen, pp=R.prep; R.prep=function(){ pp&&pp.call(this); const F=ST.flags; if(F.souffleurUnten&&F.dunkel&&!F.manuWeg){ mkActor("souffleur",{spr:"souffleur",x:F.souffleurKO?96:240,y:F.souffleurKO?132:124,face:"right",name:"Souffleur",col:"#e8e0d0"}); holdPose("souffleur",F.souffleurKO?"liegt":"wuehl"); } }; }
+{ const R=ROOMS.sicherungen, pp=R.prep; R.prep=function(){ pp&&pp.call(this); const F=ST.flags; if(F.souffleurUnten&&F.dunkel&&!F.manuWeg){ mkActor("souffleur",{spr:"souffleur",x:F.souffleurKO?96:240,y:F.souffleurKO?132:124,face:"right",name:"Souffleur",col:"#f6daa2"}); holdPose("souffleur",F.souffleurKO?"liegt":"wuehl"); } }; }
 
 { const R=ROOMS.sicherungen, pu=R.under; R.under=function(now){ pu&&pu(now); const so=actors.souffleur; if(so&&ST.flags.dunkel){ const up=so.pose==="streich"; const cx=so.x+(up?10:-6), cy=so.y-(up?58:34); const a=0.24+0.1*Math.sin(now/40)+0.04*Math.sin(now/13);
   const gr=g.createRadialGradient(cx,cy,1,cx,cy,40); gr.addColorStop(0,`rgba(255,210,120,${a})`); gr.addColorStop(1,"rgba(255,210,120,0)"); g.fillStyle=gr; g.fillRect(cx-44,cy-44,88,88); } }; }
@@ -7000,7 +7000,7 @@ NEU.unshift(
 NEU.unshift(
  ["Theater: Publikum und Loge","12 verschiedene Rückenansichten, Stammgäste auf ihren Plätzen, Vautrin und Adler sitzen in der Loge. Jeder zweite Klick: Applaus",async()=>{ window._pubI=!window._pubI; await neuFinale({t:205,p:5,f:{}}); actors.me.x=window._pubI?120:241; if(!window._pubI) applaus(6000); }],
  ["Theater: Wahnsinnsbild","Der Saal mit geschlossenem Vorhang im Wahn, jetzt scharf",async()=>{ await neuBase(5); ST.sta=Math.round(CHARS[NEU_CH].sta*0.3); await neuGo("vtheater",[241,130],"back"); }],
- ["Orlow: neue Klatsch-Bilder","Salon: Orlow klatscht im neuen Stil",async()=>{ await neuBase(3); ST.flags.k5=0; await neuGo("salon"); mkActor("orlow",{spr:"orlow",x:190,y:134,face:"front",name:"Orlow",col:"#e0d8c0",noTurn:1}); actors.orlow.clap=true; }],
+ ["Orlow: neue Klatsch-Bilder","Salon: Orlow klatscht im neuen Stil",async()=>{ await neuBase(3); ST.flags.k5=0; await neuGo("salon"); mkActor("orlow",{spr:"orlow",x:190,y:134,face:"front",name:"Orlow",col:"#f4da8e",noTurn:1}); actors.orlow.clap=true; }],
  ["Villa-Karte: Grundriss","Neue Karte, alle Räume aufgedeckt. Unten links die Etage wählen (sonst Taste K)",async()=>{ await neuBase(5); ST.seen=ST.seen||{}; for(const k in VKARTE) for(const r in VKARTE[k].rooms) ST.seen[r]=1; await neuGo("halle"); karteOeffnen(); }]);
 NEU.unshift(
  ["Colette im Keller","Unterbühne, Kapitel 8: Colette kniet vor der Kiste, fährt herum und hält den Revolver",async()=>{ await neuBase(5); Object.assign(ST.flags,{ubIntro:1,colDone:1,colUnten:0}); await neuGo("unterbuehne",[14,128],"right"); }],
@@ -7094,7 +7094,7 @@ NEU.unshift(
  ["Paris: Mephisto und Ladentür","Kleine Katze auf dem Prellstein. Der Ladenschlüssel liegt schon im Inventar: Er schließt auch auf, wenn man direkt vor der Tür steht",async()=>{ await neuBase(2); await neuGo("mouffetard",[187,121],"back"); if(!ST.inv.includes("ladenschluessel")) addItem("ladenschluessel"); }],
  ["Stadtplan von Paris","Kein Pfeil mehr bei Saint-Cloud, der Plan hat einen Rand",async()=>{ await neuBase(2); ST.flags.gareIntro=1; ST.flags.geldInfo=1; if(ST.money==null){ ST.money=60; addItem("geld"); } await neuGo("gare",[300,132],"left"); stadtplan(); }],
  ["Zug: Halt in Chartres","Erst steigt der Mann aus, dann sieht man ihn auf dem Bahnsteig, dann ist er fort",async()=>{ await neuBase(1); ST.flags.summerTalk=1; await neuGo("zug",[118,134],"right"); await zugChartres(); }],
- ["Louis läuft","Petit Louis geht durch die Unterbühne: nach links, rechts, nach vorn und nach hinten",async()=>{ await neuBase(6); ST.flags.louisDa=1; ST.flags.louisGesehen=1; ST.flags.louisSteht=0; const _en=ROOMS.unterbuehne.enter; ROOMS.unterbuehne.enter=null; try{ await neuGo("unterbuehne",[200,132],"left"); }finally{ ROOMS.unterbuehne.enter=_en; } if(!actors.louis) mkActor("louis",{spr:"louis",x:78,y:120,face:"left",name:"Petit Louis",col:"#f0c890"}); holdPose("louis",null); for(let i=0;i<3&&ST.room==="unterbuehne"&&actors.louis;i++){ await walkActor("louis",270,120); if(!actors.louis) break; actors.louis.face="front"; await walkActor("louis",270,140); if(!actors.louis) break; await walkActor("louis",80,140); if(!actors.louis) break; await walkActor("louis",80,116); } }],
+ ["Louis läuft","Petit Louis geht durch die Unterbühne: nach links, rechts, nach vorn und nach hinten",async()=>{ await neuBase(6); ST.flags.louisDa=1; ST.flags.louisGesehen=1; ST.flags.louisSteht=0; const _en=ROOMS.unterbuehne.enter; ROOMS.unterbuehne.enter=null; try{ await neuGo("unterbuehne",[200,132],"left"); }finally{ ROOMS.unterbuehne.enter=_en; } if(!actors.louis) mkActor("louis",{spr:"louis",x:78,y:120,face:"left",name:"Petit Louis",col:"#ffbe62"}); holdPose("louis",null); for(let i=0;i<3&&ST.room==="unterbuehne"&&actors.louis;i++){ await walkActor("louis",270,120); if(!actors.louis) break; actors.louis.face="front"; await walkActor("louis",270,140); if(!actors.louis) break; await walkActor("louis",80,140); if(!actors.louis) break; await walkActor("louis",80,116); } }],
  ["Albers: Tasche links","Albers läuft hin und her und greift, die Tasche bleibt immer in der linken Hand",async()=>{ NEU_CH="albers"; await neuBase(4); await neuGo("salon",[120,130],"right"); const m=()=>actors.me; await walkTo(330,130); for(const f of ["right","left","front","back"]) for(const k of [0,1]){ setFace("me",f); m().act={k}; await sleep(800); m().act=null; await sleep(250); } await walkTo(120,130); }],
  ["Garderobe: der neunte Spiegel","Beim ersten Betreten schwenkt die Kamera zum dunklen Spiegel an der rechten Seitenwand",async()=>{ await neuBase(5); ST.flags.gardIntro=0; await neuGo("garderobe"); const e=ROOMS.garderobe.enter; if(!ST.flags.gardIntro) await e(); }],
  ["Hinweise in Pixeloptik","Briefe, Laterne und Würfel im groben Bildraster des Spiels",async()=>{ await neuBase(4); await neuGo("wintergarten"); ST.flags.bw=3; hintOpen(); }]);
@@ -7363,8 +7363,8 @@ Object.assign(SONGS,{
 /* ---------- Räume ---------- */
 ROOMS.sf_salon={bg:"sf_salon",music:"hyades",musvol:0.9,name:"S.S. Hyades · Rauchsalon",w:400,
  walk:[[4,143],[396,143],[396,101],[250,101],[246,103],[166,103],[160,101],[4,101]],scale:[99,0.88,144,1.14],
- actors:{alcott:{spr:"pass_pelz",x:322,y:108,face:"left",name:"Mrs. Alcott",col:"#e8c8f0"}},
- prep(){ if(!ST.flags.sfCollinsWeg) mkActor("collins",{spr:"collins",x:216,y:92,clip:58,sc:0.86,face:"front",name:"Collins",col:"#e8e8f8",pose:"theke",hold:1}); },
+ actors:{alcott:{spr:"pass_pelz",x:322,y:108,face:"left",name:"Mrs. Alcott",col:"#eb99ff"}},
+ prep(){ if(!ST.flags.sfCollinsWeg) mkActor("collins",{spr:"collins",x:216,y:92,clip:58,sc:0.86,face:"front",name:"Collins",col:"#9999ff",pose:"theke",hold:1}); },
  under(now){ ambDraw(AMBX.sf_salon,now); seegang(now,1); },
  hot:[{id:"tuer",n:"Tür zum Deck",r:[4,10,42,92],walk:[24,104],face:"back",exit:true},{id:"bullauge",n:"Bullauge",r:[76,12,110,46],walk:[92,104],face:"back"},{id:"bullauge2",n:"Bullauge",r:[334,12,368,46],walk:[350,106],face:"back"},
   {id:"bank",n:"Polsterbank",r:[48,52,116,92],walk:[100,106],face:"back"},{id:"klavier",n:"Klavier",r:[117,38,162,94],walk:[140,106],face:"back"},{id:"schiffchen",n:"Schiffsmodell",r:[132,28,148,40],walk:[140,106],face:"back"},
@@ -7380,7 +7380,7 @@ ROOMS.sf_salon={bg:"sf_salon",music:"hyades",musvol:0.9,name:"S.S. Hyades · Rau
   note("Überfahrt: Tief im Schiff zählt jemand bis neunundneunzig und fängt wieder von vorn an."); }};
 ROOMS.sf_deck={bg:"sf_deck",music:"hyades",musvol:0.35,name:"S.S. Hyades · Bootsdeck",w:400,
  walk:[[4,143],[396,143],[396,117],[360,115],[352,109],[112,109],[60,118],[6,121]],scale:[106,0.76,144,1.14],
- prep(){ mkActor("tom",{spr:"tom",x:228,y:114,face:"front",name:"Tom",col:"#a8d0f0"}); if(!ST.inv.includes("sturmlampe")&&!ST.flags.sfFinch) holdPose("tom","lampe"); },
+ prep(){ mkActor("tom",{spr:"tom",x:228,y:114,face:"front",name:"Tom",col:"#7ac4ff"}); if(!ST.inv.includes("sturmlampe")&&!ST.flags.sfFinch) holdPose("tom","lampe"); },
  under(now){ ambDraw(AMBX.sf_deck,now); seegang(now,1.4); },
  props(now){ return [{y:900,f:()=>{ sfRegen(now,400); sfBlitz(now); for(let i=0;i<26;i++){ const p=(now/900+i*0.31)%1, x=(i*61.7+Math.floor(now/900+i*0.31)*37)%400, y=112+((i*17.3)%31); g.fillStyle=`rgba(200,215,235,${0.35*(1-p)})`; g.fillRect(Math.round(x-p*2),Math.round(y),Math.max(1,Math.round(p*4)),1); } }}]; },
  hot:[{id:"tuer",n:"Tür zum Rauchsalon",r:[4,26,36,118],walk:[22,122],face:"back",exit:true},{id:"lampe",n:"Decklampe",r:[18,8,38,28]},{id:"stuehle",n:"Liegestühle",r:[46,68,100,116],walk:[78,118],face:"back"},
@@ -7398,7 +7398,7 @@ ROOMS.sf_kabine={bg:"sf_kabine",music:"hyades",musvol:0.5,name:"S.S. Hyades · K
   await narr("Kabine 9 riecht nach Gips und Leim. Die Koje ist unberührt. Über dem Waschbecken hängt ein Tuch, wo andere einen Spiegel haben."); }};
 ROOMS.sf_lade={bg:"sf_lade",music:"unter",musvol:0.7,name:"S.S. Hyades · Laderaum",w:400,
  walk:[[6,143],[396,143],[396,112],[346,110],[306,106],[288,101],[24,101],[10,110]],scale:[100,0.78,144,1.14],
- prep(){ const F=ST.flags; if(F.sfFrei&&!F.sfFinch) mkActor("finch",{spr:"finch",x:248,y:104,face:"front",name:"Arthur Finch",col:"#e8dcc0",pose:"hocken",hold:1}); },
+ prep(){ const F=ST.flags; if(F.sfFrei&&!F.sfFinch) mkActor("finch",{spr:"finch",x:248,y:104,face:"front",name:"Arthur Finch",col:"#ffdc8a",pose:"hocken",hold:1}); },
  under(now){ ambDraw(AMBX.sf_lade,now); seegang(now,1.5); },
  props(now){ return [{y:900,f:()=>{ const m=actors.me; if(!m||!ST.inv.includes("sturmlampe")) return; const fl=1+0.05*Math.sin(now/90); const gr=g.createRadialGradient(m.x,m.y-34,6,m.x,m.y-34,120*fl); gr.addColorStop(0,"rgba(255,190,110,.16)"); gr.addColorStop(0.5,"rgba(0,0,0,.02)"); gr.addColorStop(1,"rgba(0,0,0,.42)"); g.fillStyle=gr; g.fillRect(0,0,400,144); }}]; },
  hot:[{id:"treppe",n:"Stiege zum Deck",r:[0,0,62,102],walk:[24,108],face:"back",exit:true},{id:"faesser",n:"Fässer",r:[58,38,92,100],walk:[76,106],face:"back"},{id:"auto",n:"Automobil unter Plane",r:[94,42,196,100],walk:[146,106],face:"back"},
@@ -7488,7 +7488,7 @@ function schiffGlocke(){ if(!MUS.ctx||!FXAN()) return; const C=MUS.ctx; for(let 
 async function sfGlocke(){ const F=ST.flags; schiffGlocke(); await narr("Ich schlage die Glocke an. Dreimal. Der Ton bleibt in der Luft stehen, länger, als er dürfte.");
  if(!F.sfWeiss9||F.sfKab9||ST.inv.includes("kabschl")) return say("tom","„Nicht zum Spaß läuten!“ Tom ist kreidebleich. „Wenn man läutet, kommt jemand. Sagen die Alten.“");
  if(F.sfCollinsWeg) return say(ME(),"Collins ist schon hier oben."); F.sfCollinsWeg=1;
- mkActor("collins",{spr:"collins",x:22,y:122,face:"right",name:"Collins",col:"#e8e8f8"}); await walkActor("collins",176,122,"right"); await say("collins","„Wer hat geläutet? Mann über Bord?“ Er zählt die Rettungsringe. Es ist nur einer, aber er zählt ihn zweimal."); await say("tom","„Da draußen war wer“, sagt Tom, und er lügt nicht für mich. Er glaubt es."); note("Die Glocke hat Collins an Deck geholt. Das Schlüsselbrett im Salon ist unbewacht."); }
+ mkActor("collins",{spr:"collins",x:22,y:122,face:"right",name:"Collins",col:"#9999ff"}); await walkActor("collins",176,122,"right"); await say("collins","„Wer hat geläutet? Mann über Bord?“ Er zählt die Rettungsringe. Es ist nur einer, aber er zählt ihn zweimal."); await say("tom","„Da draußen war wer“, sagt Tom, und er lügt nicht für mich. Er glaubt es."); note("Die Glocke hat Collins an Deck geholt. Das Schlüsselbrett im Salon ist unbewacht."); }
 async function sfTom(){ const F=ST.flags; for(;;){ const o=[{t:"Haben Sie Mr. Finch gesehen?",k:"finch"},{t:"Wovor haben Sie Angst?",k:"angst"}]; if(!ST.inv.includes("sturmlampe")) o.push({t:"Ich brauche Ihre Laterne.",k:"lat",keep:1}); o.push({t:"Halten Sie sich fest, Tom.",k:"bye",keep:1});
   const k=await choose(o); if(k==="bye") return;
   if(k==="finch"){ F.sfWeiss9=1; await say("tom","„Der Barfüßige? Runter in den Laderaum. Ich hab gerufen. Er hat sich umgedreht, und … er hatte die Maske vor dem Gesicht. Ich hätte schwören können, die hat geblinzelt.“"); note("Tom: Finch ist in den Laderaum gestiegen."); }
@@ -7535,7 +7535,7 @@ async function sfFinchTalk(mit){ const F=ST.flags; if(!actors.finch) return; con
  await say(ME(),line({hale:"Für wen ist sie bestimmt?",marchand:"Für wen ist sie, Arthur?",morrow:"Und für wen ist das Ding?",albers:"Und für wen, glauben Sie, ist sie?",ashby:"Und für wen ist sie?"}));
  await say("finch","„Für den, der keine trägt.“ Er steht auf, zum ersten Mal ohne zu zählen. „Bringen Sie mich an die Luft. Bitte.“");
  note("Finch: Die hundertste Maske ist „für den, der keine trägt“. Die Form ist das Gesicht einer singenden Toten."); erkenntnis("finchRuhig"); F.sfFinch=1; await fadeOut(); await gotoRoom("sf_deck",[340,122],"left"); }
-async function sfSchluss(){ const F=ST.flags; F.sfEnde=1; F.sfCollinsWeg=1; mkActor("finch",{spr:"finch",x:308,y:122,face:"front",name:"Arthur Finch",col:"#e8dcc0",pose:"maske",hold:1}); mkActor("collins",{spr:"collins",x:150,y:122,face:"right",name:"Collins",col:"#e8e8f8"});
+async function sfSchluss(){ const F=ST.flags; F.sfEnde=1; F.sfCollinsWeg=1; mkActor("finch",{spr:"finch",x:308,y:122,face:"front",name:"Arthur Finch",col:"#ffdc8a",pose:"maske",hold:1}); mkActor("collins",{spr:"collins",x:150,y:122,face:"right",name:"Collins",col:"#9999ff"});
  await say("tom","„Kein Feuer!“ Tom schreit gegen den Wind. „Kervys müsste längst da sein! Wir sind viel zu nah unter Land!“"); await narr("Finch steht an der Reling. Die Maske in seinen Händen dreht sich langsam zu mir. Niemand hat sie gedreht."); await say("finch","„Ich kann sie nicht loslassen“, sagt er. „Sagen Sie mir, was ich tun soll.“");
  const k=await choose([{t:"Über Bord damit. Jetzt!",k:"bord"},{t:"Geben Sie sie mir. Ich sehe sie mir an.",k:"auf"},{t:"Behalten Sie sie. Vautrin soll sie selbst auspacken.",k:"nein"}]);
  if(k==="bord"){ await narr("Ich lege meine Hände über seine. Zusammen öffnen wir die Finger. Der Wind nimmt die Maske, trägt sie ein Stück weit aufrecht über die Wellen, als ginge dort jemand, und dann ist da nur noch Wasser."); holdPose("finch",null); actors.finch.pose=null; F.sfMaske="bord"; erkenntnis("maske100"); addItem("finchmaske"); await say("finch","„Neunundneunzig“, sagt er und lacht und weint. Dann gibt er mir etwas aus seinem Kittel. „Mein Probestück. Nach meinem eigenen Gesicht, nicht nach ihrem. Wenn Sie dort eine tragen müssen, tragen Sie die.“"); note("Finchs Probestück ist eine Halbmaske ohne das Zeichen. In Vautrins Theater kann ich sie statt der anderen tragen."); staHeal(2); }
@@ -7604,7 +7604,7 @@ function kvStrahl(now){ if(!ST.flags.kvLicht) return; const t=(now/1000)%8, an=(
 /* ---------- Räume ---------- */
 ROOMS.kv_hafen={bg:"kv_hafen",music:"kervys",musvol:0.6,name:"Kervys · Hafen",w:400,
  walk:[[4,143],[396,143],[396,121],[322,121],[314,113],[190,112],[122,112],[108,104],[64,104],[52,114],[4,106]],scale:[102,0.5,144,1.0],
- prep(){ const F=ST.flags; if(!F.kvEnde) mkActor("yann",{spr:"yann",x:246,y:120,face:"front",name:"Yann",col:"#a8d0f0"}); },
+ prep(){ const F=ST.flags; if(!F.kvEnde) mkActor("yann",{spr:"yann",x:246,y:120,face:"front",name:"Yann",col:"#7ac4ff"}); },
  under(now){ ambDraw(AMBX.kv_hafen,now); kvStrahl(now); },
  props(now){ return [{y:900,f:()=>kvRegen(now)}]; },
  hot:[{id:"weg",n:"Weg ins Hinterland",r:[0,40,40,104],walk:[16,112],face:"left",exit:true},{id:"laterne",n:"Straßenlaterne",r:[40,26,54,112]},{id:"fenster",n:"Erleuchtete Fenster",r:[60,26,112,56]},{id:"tuer",n:"Gasthof „Zum Anker“",r:[80,60,97,100],walk:[88,106],face:"back",exit:true},
@@ -7613,7 +7613,7 @@ ROOMS.kv_hafen={bg:"kv_hafen",music:"kervys",musvol:0.6,name:"Kervys · Hafen",w
  enter:async()=>{ const F=ST.flags; if(F.kvEnde) return; if(!F.kvHafen){ F.kvHafen=1; await narr("Kervys: elf Häuser, eine Mole, eine Kapelle. Und dort, wo das Feuer sein sollte, ein schwarzer Finger vor schwarzem Himmel."); } }};
 ROOMS.kv_gasthof={bg:"kv_gasthof",music:"kervys",musvol:0.7,name:"Kervys · Gasthof „Zum Anker“",w:400,
  walk:[[4,143],[396,143],[396,126],[372,120],[334,107],[300,99],[200,97],[100,97],[32,104],[6,112]],scale:[97,0.84,144,1.14],
- prep(){ const F=ST.flags; mkActor("rozenn",{spr:"rozenn",x:345,y:101,clip:51,sc:0.92,face:"front",name:"Rozenn",col:"#f0d0a8"}); mkActor("alcott",{spr:"pass_pelz",x:262,y:106,face:"left",name:"Mrs. Alcott",col:"#e8c8f0"}); mkActor("finch",{spr:"finch",x:196,y:104,face:"left",name:"Arthur Finch",col:"#e8dcc0"}); if(F.sfEnde&&F.sfMaske==="behalten") holdPose("finch","maske"); },
+ prep(){ const F=ST.flags; mkActor("rozenn",{spr:"rozenn",x:345,y:101,clip:51,sc:0.92,face:"front",name:"Rozenn",col:"#ffc47a"}); mkActor("alcott",{spr:"pass_pelz",x:262,y:106,face:"left",name:"Mrs. Alcott",col:"#eb99ff"}); mkActor("finch",{spr:"finch",x:196,y:104,face:"left",name:"Arthur Finch",col:"#ffdc8a"}); if(F.sfEnde&&F.sfMaske==="behalten") holdPose("finch","maske"); },
  under(now){ ambDraw(AMBX.kv_gasthof,now); },
  hot:[{id:"tuer",n:"Tür zum Hafen",r:[0,0,28,106],walk:[18,112],face:"back",exit:true},{id:"alkoven",n:"Schrankbett",r:[40,8,108,92],walk:[76,104],face:"back"},{id:"kamin",n:"Kamin",r:[112,20,194,92],walk:[152,104],face:"back"},{id:"bilder",n:"Alte Stiche",r:[200,0,242,54],walk:[222,104],face:"back"},
   {id:"truhe",n:"Seemannstruhe",r:[200,66,240,90],walk:[222,102],face:"back"},{id:"fenster",n:"Fenster",r:[254,0,302,54],walk:[280,106],face:"back"},{id:"tisch",n:"Tisch",r:[240,60,318,96],walk:[286,106],face:"back"},{id:"theke",n:"Theke",r:[318,48,390,112],walk:[330,112],face:"right"},{id:"faesser",n:"Weinfässer",r:[336,14,380,48],walk:[332,112],face:"right"},
@@ -7627,14 +7627,14 @@ ROOMS.kv_gasthof={bg:"kv_gasthof",music:"kervys",musvol:0.7,name:"Kervys · Gast
   note("Kervys: Der Leuchtturm ist dunkel, der Wärter Goulven seit Mittwoch verschwunden, der Turm verschlossen. Zwei Boote sind noch draußen. Ich muss das Feuer anzünden."); }};
 ROOMS.kv_kapelle={bg:"kv_kapelle",music:"kervys",musvol:0.4,name:"Kervys · Kapelle der Heimkehr",w:400,
  walk:[[4,143],[396,143],[396,112],[368,112],[300,116],[170,113],[60,112],[8,112]],scale:[111,0.88,144,1.14],
- actors:{kerdrel:{spr:"kerdrel",x:286,y:122,face:"right",name:"Abbé Kerdrel",col:"#d8d8f0"}},
+ actors:{kerdrel:{spr:"kerdrel",x:286,y:122,face:"right",name:"Abbé Kerdrel",col:"#9999ff"}},
  under(now){ ambDraw(AMBX.kv_kapelle,now); },
  hot:[{id:"tuer",n:"Kirchentür",r:[8,36,46,110],walk:[28,116],face:"back",exit:true},{id:"becken",n:"Weihwasserbecken",r:[54,68,74,100],walk:[64,116],face:"back"},{id:"tafel1",n:"Linke Gedenktafel",r:[77,60,91,90],walk:[86,116],face:"back"},{id:"tafel2",n:"Mittlere Gedenktafel",r:[91,54,109,90],walk:[100,116],face:"back"},{id:"tafel3",n:"Rechte Gedenktafel",r:[109,60,123,90],walk:[114,116],face:"back"},
   {id:"kerzen",n:"Opferkerzen",r:[128,68,164,112],walk:[146,118],face:"back"},{id:"schiffe",n:"Fünf Votivschiffe",r:[78,0,322,14],walk:[200,120],face:"back"},{id:"fenster",n:"Glasfenster",r:[188,20,216,66],walk:[202,118],face:"back"},{id:"baenke",n:"Kirchenbänke",r:[172,80,290,112],walk:[230,120],face:"back"},{id:"altar",n:"Altar",r:[302,38,356,112],walk:[326,120],face:"back"},{id:"sakristei",n:"Tür zur Sakristei",r:[370,48,394,108],walk:[382,116],face:"back"},{id:"kerdrel",n:"Abbé Kerdrel",actor:"kerdrel",walk:[262,126],face:"right"}],
  enter:async()=>{ const F=ST.flags; if(F.kvKap) return; F.kvKap=1; await narr("Eine Kapelle, in der das Meer mehr Platz hat als Gott. Von der Decke hängen fünf Modellschiffe. Der Zug aus der Tür lässt sie alle in dieselbe Richtung fahren."); }};
 ROOMS.kv_haus={bg:"kv_haus",music:"kervys",musvol:0.5,name:"Kervys · Nanigs Haus",w:400,
  walk:[[4,143],[396,143],[396,106],[300,98],[230,96],[44,96],[6,102]],scale:[95,0.88,144,1.16],
- prep(){ mkActor("nanig",{spr:"nanig",x:245,y:95,sc:0.9,face:"front",name:"Nanig",col:"#f0e0d0",pose:"sitz",hold:1}); },
+ prep(){ mkActor("nanig",{spr:"nanig",x:245,y:95,sc:0.9,face:"front",name:"Nanig",col:"#ffcc99",pose:"sitz",hold:1}); },
  under(now){ ambDraw(AMBX.kv_haus,now); },
  hot:[{id:"tuer",n:"Haustür",r:[8,14,38,96],walk:[24,102],face:"back",exit:true},{id:"fenster",n:"Kerze im Fenster",r:[56,8,92,52],walk:[74,100],face:"back"},{id:"truhe",n:"Truhe",r:[58,58,94,90],walk:[76,100],face:"back"},{id:"schrank",n:"Geschirrschrank",r:[100,10,152,90],walk:[126,100],face:"back"},{id:"dose",n:"Spieldose",r:[131,40,149,53],walk:[140,100],face:"back",when:()=>!ST.inv.includes("spieldose")},
   {id:"kamin",n:"Herdfeuer",r:[158,0,230,88],walk:[194,102],face:"back"},{id:"spinnrad",n:"Spinnrad",r:[266,38,306,92],walk:[284,102],face:"back"},{id:"bett",n:"Schrankbett",r:[310,0,398,98],walk:[340,108],face:"back"},{id:"nanig",n:"Nanig",actor:"nanig",walk:[216,102],face:"right"}],
@@ -7652,7 +7652,7 @@ ROOMS.kv_lampe={bg:"kv_lampe",music:"kervys",musvol:0.25,name:"Kervys · Laterne
  enter:async()=>{ const F=ST.flags; if(F.kvLampe) return; F.kvLampe=1; await narr("Einhundertvierzig Stufen. Oben steht eine Linse, größer als ich, und sieht blind aufs Meer."); }};
 ROOMS.kv_watt={bg:"kv_watt",music:"kervys",musvol:0.3,name:"Kervys · Watt",w:400,
  walk:[[8,143],[396,143],[396,98],[322,94],[180,94],[70,100],[20,104]],scale:[92,0.66,144,1.08],
- prep(){ if(ST.flags.kvStein&&!ST.flags.kvLicht) mkActor("goulven",{spr:"goulven",x:318,y:104,face:"left",name:"Goulven",col:"#d0e8d0",pose:ST.flags.kvGoulven?"knie":"linse",hold:1}); },
+ prep(){ if(ST.flags.kvStein&&!ST.flags.kvLicht) mkActor("goulven",{spr:"goulven",x:318,y:104,face:"left",name:"Goulven",col:"#a2f6a2",pose:ST.flags.kvGoulven?"knie":"linse",hold:1}); },
  under(now){ ambDraw(AMBX.kv_watt,now); },
  props(now){ return ST.flags.kvStein?[]:[{y:900,f:()=>{ for(let i=0;i<7;i++){ const x=300+((i*47+now*0.006*(1+i%3))%170)-40; const gr=g.createRadialGradient(x,82+(i%3)*8,4,x,82+(i%3)*8,46); gr.addColorStop(0,"rgba(120,128,140,.30)"); gr.addColorStop(1,"rgba(120,128,140,0)"); g.fillStyle=gr; g.fillRect(x-46,30,92,100); } }}]; },
  hot:[{id:"treppe",n:"Treppe zum Leuchtturm",r:[20,0,66,100],walk:[44,106],face:"back",exit:true},{id:"stadt",n:"Etwas am Horizont",r:[300,18,336,46],walk:[300,100],face:"back"},{id:"wrack",n:"Wrack",r:[330,54,398,92],walk:[344,102],face:"back"},
@@ -7793,7 +7793,7 @@ async function kvKurbel(){ const F=ST.flags; if(!F.kvOel||!F.kvPrisma||!F.kvKenn
  F.kvLicht=1; await narr("Ich drehe die Kurbel, bis meine Schultern brennen. Dann reiße ich ein Streichholz an."); await fadeOut();
  await playCine("leuchtfeuer",[{t0:0.8,t1:5.2,text:"Kurz. Kurz. Lang.",y:170,size:9,col:"#ffe6a0"},{t0:5.8,t1:10.4,text:"Zwei Boote drehen bei. Dahinter, für einen einzigen Umlauf, steht eine Stadt auf dem Wasser.",y:168,size:8},{t0:11,t1:15.4,text:"Beim nächsten Blitz ist da nur noch Meer.",y:170,size:8,col:"#e8c44a"}],16,"kervys");
  erkenntnis("leuchtfeuer"); note("Das Feuer von Kervys brennt wieder. Beide Boote sind heimgekommen."); return kvEnde(); }
-async function kvEnde(){ const F=ST.flags; F.kvEnde=1; fade=0; fadeTarget=0; const _kvCast=()=>{ Object.keys(actors).forEach(k=>{ if(k!=="me") delete actors[k]; }); mkActor("yann",{spr:"yann",x:236,y:122,face:"left",name:"Yann",col:"#a8d0f0"}); mkActor("nanig",{spr:"nanig",x:150,y:126,face:"right",name:"Nanig",col:"#f0e0d0",sc:null}); mkActor("rozenn",{spr:"rozenn",x:118,y:122,face:"right",name:"Rozenn",col:"#f0d0a8"}); mkActor("goulven",{spr:"goulven",x:280,y:126,face:"left",name:"Goulven",col:"#d0e8d0"}); delete actors.nanig.sc; }; window.VORAB=_kvCast; await gotoRoom("kv_hafen",[196,124],"right");
+async function kvEnde(){ const F=ST.flags; F.kvEnde=1; fade=0; fadeTarget=0; const _kvCast=()=>{ Object.keys(actors).forEach(k=>{ if(k!=="me") delete actors[k]; }); mkActor("yann",{spr:"yann",x:236,y:122,face:"left",name:"Yann",col:"#7ac4ff"}); mkActor("nanig",{spr:"nanig",x:150,y:126,face:"right",name:"Nanig",col:"#ffcc99",sc:null}); mkActor("rozenn",{spr:"rozenn",x:118,y:122,face:"right",name:"Rozenn",col:"#ffc47a"}); mkActor("goulven",{spr:"goulven",x:280,y:126,face:"left",name:"Goulven",col:"#a2f6a2"}); delete actors.nanig.sc; }; window.VORAB=_kvCast; await gotoRoom("kv_hafen",[196,124],"right");
  if(!actors.goulven) _kvCast();
  await narr("Bei Sonnenaufgang steht ganz Kervys an der Mole. Zwei Boote machen fest. Jemand lacht, jemand weint, und es ist dieselbe Person."); await say("yann","„Loïc sagt, er hat uns erst für eine andere Küste gehalten“, sagt Yann. „Weil es so hell war.“ Er drückt mir die Hand, sehr kurz und sehr fest."); await say("goulven","„Heute Nacht hat sie wieder gerufen“, sagt Goulven. „Ich hab die letzte Zeile zurückgesungen. Da war Ruhe.“");
  setFace("me","left"); addItem("wiegenlied"); addItem("spieldose"); await say("nanig","Nanig ist zum ersten Mal seit Jahren den Hügel heruntergekommen. Sie legt mir ein Notenblatt und die Spieldose in die Hände. „Da, wo Sie hinfahren, singen sie auch. Aber sie kennen nur den Anfang. Sie kennen jetzt das Ende.“"); note("Nanig gab mir das Wiegenlied und die Spieldose. „Sie kennen nur den Anfang. Sie kennen jetzt das Ende.“ Es könnte gegen Cassildas Lied helfen.");
@@ -8043,11 +8043,11 @@ AMBX.ca_palast=[{t:"glow",x:226,y:8,r:14,a:1.0},{t:"ripple",x:262,y:92,w:26},{t:
 Object.assign(window.SPR_K||(window.SPR_K={}),{faehrmann:1.02,koenig:1.12,helene:0.97});
 "faehrmann helene".split(" ").forEach(k=>HD_HAS.add(k));
 function caF(){ return ST.flags; }
-function caHelPrep(x,y,face){ if(caF().caHelene&&!caF().caHelFort) mkActor("helene",{spr:"helene",x,y,face:face||"front",name:"Hélène",col:"#f4ecd8"}); }
+function caHelPrep(x,y,face){ if(caF().caHelene&&!caF().caHelFort) mkActor("helene",{spr:"helene",x,y,face:face||"front",name:"Hélène",col:"#ffe299"}); }
 function caTanz(){ return [[52,118,1],[98,130,2],[143,117,3],[186,131,4],[232,118,5],[276,129,6]]; }
 ROOMS.ca_see={bg:"ca_see",music:"carcosa",musvol:0.45,name:"Carcosa · Ufer des Sees",
  walk:[[4,143],[316,143],[316,116],[286,112],[150,117],[4,120]],scale:[112,0.9,144,1.14],
- prep(){ mkActor("faehrmann",{spr:"faehrmann",x:64,y:121,face:"right",name:"Fährmann",col:"#c8c0a0"}); caHelPrep(250,124,"left"); },
+ prep(){ mkActor("faehrmann",{spr:"faehrmann",x:64,y:121,face:"right",name:"Fährmann",col:"#ebd270"}); caHelPrep(250,124,"left"); },
  under(now){ ambDraw(AMBX.ca_see,now); if(caF().caSignal){ const u=(now/1000)%5, an=(u>0.6&&u<1)||(u>1.5&&u<1.9)||(u>2.4&&u<3.4); if(an){ g.save(); const gr=g.createRadialGradient(110,53,0,110,53,34); gr.addColorStop(0,"rgba(255,240,180,.8)"); gr.addColorStop(1,"rgba(255,230,150,0)"); g.fillStyle=gr; g.fillRect(70,20,80,70); g.restore(); } } },
  hot:[{id:"laterne",n:"Laterne am Steg",r:[14,34,30,62],walk:[30,122],face:"back"},{id:"boot",n:"Boot",r:[60,74,108,98],walk:[96,121],face:"left"},{id:"lichter",n:"Zwei Lichter",r:[96,46,122,60],walk:[130,119],face:"back"},{id:"mond",n:"Mond",r:[162,0,210,44],walk:[190,119],face:"back"},{id:"stadt",n:"Türme",r:[126,14,160,60],walk:[170,119],face:"back"},{id:"stadt2",n:"Türme",r:[210,14,262,60],walk:[200,119],face:"back"},{id:"wasser",n:"See",r:[112,62,270,108],walk:[190,119],face:"back"},{id:"boden",n:"Uferkies",r:[110,124,270,143],walk:[190,132],face:"front"},
   {id:"treppe",n:"Treppe in die Stadt",r:[274,60,319,110],walk:[300,116],face:"back",exit:true},{id:"faehrmann",n:"Fährmann",actor:"faehrmann",walk:[92,123],face:"left"},{id:"helene",n:"Hélène",actor:"helene",walk:[228,126],face:"right",when:()=>!!actors.helene}],
@@ -8060,7 +8060,7 @@ ROOMS.ca_strasse={bg:"ca_strasse",music:"carcosa",musvol:0.55,name:"Carcosa · S
  enter:async()=>{ const F=caF(); if(F.caStr) return; F.caStr=1; await narr("Eine Straße, nass, obwohl es nicht regnet. Hinter jedem Fenster brennt Licht, hinter keinem bewegt sich etwas. Über allem schlägt eine Uhr, und nach jedem Schlag ist es früher."); } };
 ROOMS.ca_ball={bg:"ca_ball",music:"carcosa",musvol:0.8,name:"Carcosa · Ballsaal",
  walk:[[4,143],[316,143],[316,112],[4,112]],scale:[110,0.9,144,1.14],
- prep(){ const F=caF(); caTanz().forEach(([x,y,i])=>{ const h=this.hot.find(q=>q.id==="t"+i), w=[27,48,22,19,29,51][i-1]*1.12/2; if(h) h.r=[Math.round(x-w),y-74,Math.round(x+w),y]; }); if(F.caHelene&&!F.caHelFort){ const p=caTanz().find(q=>q[2]===F.caWer)||[150,120]; mkActor("helene",{spr:"helene",x:F.caBallWeg?40:p[0],y:F.caBallWeg?122:p[1],face:"front",name:"Hélène",col:"#f4ecd8"}); } },
+ prep(){ const F=caF(); caTanz().forEach(([x,y,i])=>{ const h=this.hot.find(q=>q.id==="t"+i), w=[27,48,22,19,29,51][i-1]*1.12/2; if(h) h.r=[Math.round(x-w),y-74,Math.round(x+w),y]; }); if(F.caHelene&&!F.caHelFort){ const p=caTanz().find(q=>q[2]===F.caWer)||[150,120]; mkActor("helene",{spr:"helene",x:F.caBallWeg?40:p[0],y:F.caBallWeg?122:p[1],face:"front",name:"Hélène",col:"#ffe299"}); } },
  under(now){ ambDraw(AMBX.ca_ball,now); },
  props(now){ const F=caF(), L=[], still=F.caHelene; caTanz().forEach(([x,y,i])=>{ if(F.caHelene&&i===F.caWer) return; const ph=now/900+i*1.7, dx=still?0:Math.round(Math.sin(ph)*3), dy=still?0:Math.round(Math.abs(Math.cos(ph))*-1.5);
    L.push({y:y,f:()=>{ if(i===F.caWer){ g.save(); g.fillStyle="rgba(0,0,0,.5)"; g.beginPath(); g.ellipse(x+dx+12,y+1,19,3.5,0,0,7); g.fill(); g.restore(); } prop("pr_hof"+i,x+dx,y+1+dy,{s:1.12,flip:!still&&Math.cos(ph)<0&&i%2===0}); }}); }); return L; },
@@ -8075,7 +8075,7 @@ ROOMS.ca_galerie={bg:"ca_galerie",music:"carcosa",musvol:0.35,name:"Carcosa · G
  enter:async()=>{ const F=caF(); if(F.caGal) return; F.caGal=1; await narr("Fünf Spiegel, so schwarz, als hätte man sie von hinten zugemauert. Zwischen ihnen brennen Kerzen, die nicht kürzer werden. Am Ende des Gangs steht Wasser auf dem Parkett."); } };
 ROOMS.ca_palast={bg:"ca_palast",music:"carcosa",musvol:0.3,name:"Carcosa · Thron des Königs",
  walk:[[4,143],[316,143],[316,112],[4,112]],scale:[110,0.9,144,1.14],
- prep(){ const F=caF(); mkActor("koenig",{spr:"koenig",x:160,y:91,sc:0.74,face:"front",name:"König in Gelb",col:"#e8c44a",pose:"sitz",hold:1,zy:100}); caHelPrep(116,122,"right"); },
+ prep(){ const F=caF(); mkActor("koenig",{spr:"koenig",x:160,y:91,sc:0.74,face:"front",name:"König in Gelb",col:"#ffda5c",pose:"sitz",hold:1,zy:100}); caHelPrep(116,122,"right"); },
  under(now){ ambDraw(AMBX.ca_palast,now); },
  hot:[{id:"weg",n:"Zurück in die Galerie",r:[0,40,22,112],walk:[12,118],face:"left",exit:true},{id:"vorhang",n:"Zerrissenes Banner",r:[36,0,88,92],walk:[62,116],face:"back"},{id:"rolle",n:"Umgestürzte Säulentrommel",r:[80,82,98,96],walk:[92,116],face:"back"},{id:"thron",n:"Thron",r:[138,24,182,98],walk:[160,118],face:"back"},{id:"mond",n:"Mond",r:[216,0,236,18],walk:[226,116],face:"back"},{id:"becken",n:"Schwarzes Becken",r:[214,80,319,106],walk:[262,116],face:"back"},{id:"koenig",n:"König in Gelb",actor:"koenig",walk:[160,122],face:"back"},{id:"helene",n:"Hélène",actor:"helene",walk:[140,124],face:"left",when:()=>!!actors.helene}],
  enter:async()=>{ const F=caF(); if(F.caDuell) return; await caDuell(); } };
@@ -8173,7 +8173,7 @@ async function caTaenzer(i,was){ const F=caF(); if(F.caHelene) return say(ME(),"
   else if(k==="wer"){ F.caTWer=1; await say("narr","„Der, für den wir tanzen. Er gibt jedem von uns eine Rolle, und wir sind dankbar. Ohne Rolle ist man hier nur nass.“"); }
   else if(k==="bild"){ F.caTBild=1; await narr("Ich halte ihr die Fotografie hin. Ein Mädchen auf einem Felsen, barfuß, den Mund weit offen."); await say("narr","Sie verliert den Takt. Zum ersten Mal steht in diesem Saal jemand still. „Das Kleid war blau“, sagt sie. „Auf dem Bild sieht man es nicht. Woher weiß ich das?“"); }
   else if(k==="lied"){ F.caTLied=1; await narr("Ich summe es. Drei Töne, dann drei, dann ein langer. Das Orchester auf dem Balkon kommt aus dem Tritt."); await say("narr","Ihre Lippen bewegen sich mit. An der letzten Zeile hält sie an. „Die hat immer gefehlt“, flüstert sie. „Ich habe damit bezahlt.“"); }
-  if(F.caTBild&&F.caTLied){ F.caHelene=1; const p=caTanz().find(q=>q[2]===F.caWer); mkActor("helene",{spr:"helene",x:p[0],y:p[1],face:"front",name:"Hélène",col:"#f4ecd8"}); sfx("klack"); musStop&&musStop();
+  if(F.caTBild&&F.caTLied){ F.caHelene=1; const p=caTanz().find(q=>q[2]===F.caWer); mkActor("helene",{spr:"helene",x:p[0],y:p[1],face:"front",name:"Hélène",col:"#ffe299"}); sfx("klack"); musStop&&musStop();
    await narr("Sie nimmt die Maske ab. Der Walzer bricht mitten im Takt ab. Fünf Tänzer bleiben stehen, wo sie stehen, und wenden uns die Gesichter zu, die sie nicht haben.");
    await say("helene","„Hélène Vautrin“, sagt sie, vorsichtig, wie man einen Fuß aufs Eis setzt. „Ich bin am fünften August ertrunken. Ich habe sein Buch mit ins Wasser genommen, damit es niemand mehr liest.“"); await say("helene","„Es hat mich stattdessen hierher gelesen.“");
    await say(ME(),"Der Fährmann fährt nur, was einen Schatten wirft. Sie haben noch einen."); await say("helene","„Dann hat drüben jemand nicht aufgehört, an mich zu denken.“ Sie sieht zur Tür. „Er lässt uns nicht gehen, wenn wir ihn nicht fragen. Kommen Sie. Durch die Galerie, die Tür mit der Krone. Ich kenne den Weg, ich bin ihn jeden Abend gegangen.“");
@@ -9026,7 +9026,7 @@ ROOMS.h22flur={bg:"og_flur22",wb:"og_flur22_w",music:"winter",musvol:0.1,name:"G
   {id:"blumen",n:"Blumen",r:[282,44,306,96],walk:[292,104],face:"back"},
   {id:"fremd",n:"Jemand am Geländer",actor:"fremd",walk:[130,120],face:"left"},
   {id:"treppe",n:"Treppe zur Halle",r:[0,60,44,128],walk:[52,122],face:"left"}],
- prep(){ h22Prep(); const S=H22(); if((S.schleife||0)>=1&&!S.anker&&!S.fremdWeg) mkActor("fremd",{spr:"fremder",x:54,y:120,face:"right",name:"",col:"#d8d0a0"}); },
+ prep(){ h22Prep(); const S=H22(); if((S.schleife||0)>=1&&!S.anker&&!S.fremdWeg) mkActor("fremd",{spr:"fremder",x:54,y:120,face:"right",name:"",col:"#ffe85c"}); },
  under(now){ h22Wahn(now); const f=actors.fremd, m=actors.me, S=H22(); if(f&&m&&m.x<150&&!S.fremdWeg){ S.fremdWeg=1; delete actors.fremd; h22Stoss(1800); } },
  props(){ return []; }};
 async function h22Treppe(){ const S=H22(); await walkTo(52,122); setFace("me","left");
@@ -9081,7 +9081,7 @@ ROOMS.h22halle={bg:"halle22",wb:"halle22_w",w:480,music:"winter",musvol:0.1,name
   {id:"riedel",n:"Riedel",actor:"riedel",walk:[424,126],face:"right"},
   {id:"bogen",n:"Bogengang zur Bibliothek",r:[446,0,480,104],walk:[462,112],face:"right"},
   {id:"portal",n:"Portal",r:[60,138,420,144],walk:[200,141],face:"front"}],
- prep(){ h22Prep(); mkActor("riedel",{spr:"riedel",x:450,y:124,face:"left",name:"Riedel",col:"#d8d0ff"}); },
+ prep(){ h22Prep(); mkActor("riedel",{spr:"riedel",x:450,y:124,face:"left",name:"Riedel",col:"#aa99ff"}); },
  under(now){ h22Wahn(now); }, props(){ return []; }};
 async function h22Riedel(){ const S=H22(); await walkTo(424,126); setFace("me","right");
  if(!S.riedel){ S.riedel=1; await say("riedel","„Madame.“ Er neigt den Kopf. „Monsieur ist in der Bibliothek. Soll ich das Licht im Wintergarten löschen?“"); await say(ME(),"Nein, Riedel. Lassen Sie es brennen."); }
@@ -9165,7 +9165,7 @@ ROOMS.h22bib={bg:"bibliothek22",wb:"bibliothek22_w",w:432,music:"winter",musvol:
   {id:"halle",n:"Zur Halle",r:[100,138,380,144],walk:[240,141],face:"front"},
   {id:"galerie",n:"Zur Galerie",r:[424,128,432,144],walk:[426,138],face:"right"},
   {id:"arbeit",n:"Zum Arbeitszimmer",r:[0,104,8,144],walk:[6,124],face:"left"}],
- prep(){ h22Prep(); mkActor("seb",{spr:"vautrin",x:66,y:106,face:"left",name:"Sébastien",col:"#e8c44a"}); },
+ prep(){ h22Prep(); mkActor("seb",{spr:"vautrin",x:66,y:106,face:"left",name:"Sébastien",col:"#ffda5c"}); },
  under(now){ h22Wahn(now); },
  props(){ const S=H22(); return S.tbLiegt?[{y:99,f:()=>prop("it_tagebuch",205,86,{s:0.36})}]:[]; }};
 async function h22Seb(){ const S=H22(); await walkTo(92,110); setFace("me","left");
@@ -9236,7 +9236,7 @@ ROOMS.h22wg={bg:"wintergarten22",wb:"wintergarten22_w",music:"winter",musvol:0.0
   {id:"garten",n:"Tür zum Park",r:[272,44,320,102],walk:[292,112],face:"back"},
   {id:"fremd",n:"Der Fremde",actor:"fremd",walk:[232,122],face:"right"},
   {id:"salon",n:"Zurück ins Haus",r:[0,48,14,144],walk:[8,130],face:"left"}],
- prep(){ h22Prep(); mkActor("fremd",{spr:"fremder",x:270,y:108,face:"left",name:"",col:"#d8d0a0"}); },
+ prep(){ h22Prep(); mkActor("fremd",{spr:"fremder",x:270,y:108,face:"left",name:"",col:"#ffe85c"}); },
  under(now){ h22Wahn(now); }, props(){ return []; }};
 async function h22Wasser(){ const S=H22(); await walkTo(160,124); setFace("me","back");
  { const L=h22Rest(); if(L.length) return say(ME(),"Noch nicht. Es wartet, es hat Zeit. Vorher "+h22Fehlt(L)+"."); }
@@ -9696,7 +9696,7 @@ Object.keys(ACT).forEach(r=>{ if(r==="rotonde"||r==="all"||r==="vtheater") retur
    const self=this, args=arguments; try{ return await fgMenu(g,()=>t0.apply(self,args)); } finally{ ST._ticked=1; } };
   G.ev.forEach(it=>{ [["give",g,it],["use",g,it],["use",it,g]].forEach(a=>{ const kk=a.join(":"); if(!ACT[r][kk]&&!ACT.all[kk]) ACT[r][kk]=async function(){ const F=ST.flags; if(!VILLA()||!F.dinerEnde||F.k6) return say(g,"„Später vielleicht.“"); try{ return await fgWarnen(g); } finally{ ST._ticked=1; } }; }); }); }); });
 /* Rivière bleibt nach dem Diner in der Halle erreichbar (vorher war sie bis zur Aufführung nirgends) */
-{ const R=ROOMS.halle, p0=R.prep; R.prep=function(){ if(p0) p0.apply(this,arguments); const F=ST.flags; if(F.k4&&F.dinerEnde&&!F.k6&&!actors.riviere&&!(F.gewarnt&&F.gewarnt.riviere)&&!(F.fgWeg&&F.fg==="riviere")) mkActor("riviere",{spr:"riviere",x:400,y:126,face:"left",name:"Marthe Rivière",col:"#a8e0a0"}); };
+{ const R=ROOMS.halle, p0=R.prep; R.prep=function(){ if(p0) p0.apply(this,arguments); const F=ST.flags; if(F.k4&&F.dinerEnde&&!F.k6&&!actors.riviere&&!(F.gewarnt&&F.gewarnt.riviere)&&!(F.fgWeg&&F.fg==="riviere")) mkActor("riviere",{spr:"riviere",x:400,y:126,face:"left",name:"Marthe Rivière",col:"#76ff62"}); };
   ACT.halle["look:riviere"]=(l0=>function(){ const F=ST.flags; if(F.k4&&F.dinerEnde) return say(ME(),"Die Journalistin steht neben der Standuhr und schreibt im Stehen. Sie hat den Mantel schon über dem Arm, geht aber nicht."); return l0&&l0.apply(this,arguments); })(ACT.halle["look:riviere"]); }
 /* Schluss: Wer nicht gestellt wurde, sitzt im Dunkeln auf der Leiter zum Souffleurkasten */
 { const s0=souffleurkasten; souffleurkasten=async function(nochmal){ const F=ST.flags;
@@ -9716,9 +9716,9 @@ NEU.unshift(["Der falsche Gast und das Warnen","Wintergarten nach dem Diner, mit
 NEU.unshift(["Gäste warnen: ein echter Gast geht","Wie oben, aber Rivière ist die Falsche. Brun mit dem Ehering warnen: Er geht, sein Platz im Theater bleibt leer",async()=>{ await neuBase(4); const F=ST.flags; F.brunDone=F.riviereDone=F.orlowDone=1; F.dinerEnde=1; F.fg="riviere"; F.fgQ=1; ["ehering","telegramm","totenschein"].forEach(x=>{ if(!ST.inv.includes(x)) ST.inv.push(x); }); await neuGo("wintergarten",[200,128],"right"); }]);
 /* ---------- Figuren stehen schon im Raum, bevor die Szene beginnt (Max 1.1.2027) ---------- */
 { const vor=(r,fn)=>{ const R=ROOMS[r]; if(!R) return; const p0=R.prep; R.prep=function(){ if(p0) p0.apply(this,arguments); try{ fn(ST.flags); }catch(_){} }; };
- vor("wintergarten",F=>{ if(F.k5&&!F.k6&&!window._k5Sz&&!F.h22){ if(!actors.duclos) mkActor("duclos",{spr:"duclos",x:44,y:118,face:"right",name:"Madame Duclos",col:"#d0b0e8"}); if(!actors.diener) mkActor("diener",{spr:"diener",x:80,y:124,face:"left",name:"Diener",col:"#b8e0c8"}); } });
- vor("unterbuehne",F=>{ if(F.k5&&!F.k6&&!F.colUnten&&F.colDone&&!actors.colette) mkActor("colette",{spr:"colette",x:120,y:116,face:"front",name:"Colette",col:"#f0b0b0",pose:"knie"}); });
- vor("sf_deck",F=>{ if(F.sfFinch&&!F.sfEnde){ mkActor("finch",{spr:"finch",x:308,y:122,face:"front",name:"Arthur Finch",col:"#e8dcc0",pose:"maske",hold:1}); mkActor("collins",{spr:"collins",x:150,y:122,face:"right",name:"Collins",col:"#e8e8f8"}); } });
+ vor("wintergarten",F=>{ if(F.k5&&!F.k6&&!window._k5Sz&&!F.h22){ if(!actors.duclos) mkActor("duclos",{spr:"duclos",x:44,y:118,face:"right",name:"Madame Duclos",col:"#c67aff"}); if(!actors.diener) mkActor("diener",{spr:"diener",x:80,y:124,face:"left",name:"Diener",col:"#7efbb0"}); } });
+ vor("unterbuehne",F=>{ if(F.k5&&!F.k6&&!F.colUnten&&F.colDone&&!actors.colette) mkActor("colette",{spr:"colette",x:120,y:116,face:"front",name:"Colette",col:"#ff8282",pose:"knie"}); });
+ vor("sf_deck",F=>{ if(F.sfFinch&&!F.sfEnde){ mkActor("finch",{spr:"finch",x:308,y:122,face:"front",name:"Arthur Finch",col:"#ffdc8a",pose:"maske",hold:1}); mkActor("collins",{spr:"collins",x:150,y:122,face:"right",name:"Collins",col:"#9999ff"}); } });
  vor("kulissenlager",F=>{ const J=F.jgKL; if(J&&J.an===3&&!actors.jaeger) mkActor("jaeger",{spr:"blasser",x:262,y:104,face:"front",name:"Théo Marchal",col:"#f0f0f0"}); }); }
 /* ================= Paris: Eiffelturm, Notre-Dame, Katakomben, Louvre (1.1.2027) ================= */
 RG.paris.push("eiffel","notredame","kat_gang","kat_saal","louvre"); ["eiffel","notredame","kat_gang","kat_saal","louvre"].forEach(b=>WAHN[b]=b+"_w");
@@ -9730,7 +9730,7 @@ ERK.eiffelFunk="Den Sender auf Welle 1925 gefunden und angepeilt"; ERK.ndSechste
 /* ---------- Eiffelturm ---------- */
 ROOMS.eiffel={bg:"eiffel",music:"paris",musvol:0.3,name:"Eiffelturm · Zweite Plattform",w:320,
  walk:[[2,144],[318,144],[318,116],[2,116]], scale:[114,0.54,144,0.74],
- actors:{lenoir:{spr:"lenoir",x:96,y:120,face:"right",name:"Funker Lenoir",col:"#c8d4e0"}},
+ actors:{lenoir:{spr:"lenoir",x:96,y:120,face:"right",name:"Funker Lenoir",col:"#99c5f0"}},
  hot:[
   {id:"abstieg",n:"Zum Aufzug",r:[308,30,320,142],walk:[304,128],face:"right",exit:true},
   {id:"huette",n:"Funkbude",r:[8,40,54,110],walk:[60,120],face:"left"},
@@ -9797,7 +9797,7 @@ addAmb("eiffel",[{t:"glow",x:298,y:22,r:12},{t:"glow",x:32,y:70,r:10,c:"255,200,
 const ND_G=[[52,42,78,80],[108,42,134,80],[163,44,190,80],[222,44,250,80],[280,44,306,80]];
 ROOMS.notredame={bg:"notredame",music:"paris",musvol:0.25,name:"Notre-Dame · Galerie der Chimären",w:320,
  walk:[[2,144],[318,144],[318,112],[2,112]], scale:[110,0.66,144,0.88],
- actors:{gaudry:{spr:"gaudry",x:84,y:118,face:"right",name:"Türmer",col:"#d8ccb0"}},
+ actors:{gaudry:{spr:"gaudry",x:84,y:118,face:"right",name:"Türmer",col:"#f1cd78"}},
  under(now){ const n=ST.flags.nd||0; if(n<2){ const v=pimgL(n===0?"notredame_a":"notredame_b"); if(v) g.drawImage(v,0,0); } },
  hot:[
   {id:"turm",n:"Turmtür",r:[14,50,30,108],walk:[30,116],face:"left",exit:true},
@@ -9846,7 +9846,7 @@ ACT.notredame={
 function katS(){ return ST.flags.katSt||0; }
 ROOMS.kat_gang={bg:"kat_gang",music:"paris",musvol:0.12,name:"Katakomben · Unter der Place Denfert-Rochereau",w:480,
  walk:[[2,144],[478,144],[478,106],[66,106],[60,112],[2,114]], scale:[104,0.80,144,1.06],
- prep(){ if(katS()===0) mkActor("dutilleul",{spr:"dutilleul",x:152,y:110,face:"front",name:ST.flags.katDut?"Aufseher Dutilleul":"Aufseher",col:"#d0c8b8"}); },
+ prep(){ if(katS()===0) mkActor("dutilleul",{spr:"dutilleul",x:152,y:110,face:"front",name:ST.flags.katDut?"Aufseher Dutilleul":"Aufseher",col:"#ecc77d"}); },
  hot:[
   {id:"treppe",n:"Treppe nach oben",r:[0,10,66,100],walk:[58,118],face:"left",exit:true},
   {id:"tisch",n:"Tisch mit Besucherbuch",r:[80,58,132,104],walk:[108,110],face:"back"},
@@ -9932,7 +9932,7 @@ addAmb("kat_gang",[{t:"glow",x:104,y:66,r:12,c:"255,190,100"}]); addAmb("kat_saa
 /* ---------- Louvre ---------- */
 ROOMS.louvre={bg:"louvre",music:"paris",musvol:0.3,name:"Louvre · Grande Galerie",w:480,
  walk:[[2,144],[478,144],[478,124],[380,122],[290,120],[180,120],[60,116],[2,118]], scale:[116,0.84,144,1.06],
- actors:{odile:{spr:"odile",x:376,y:124,face:"right",name:"Kopistin",col:"#e0c8c0"}},
+ actors:{odile:{spr:"odile",x:376,y:124,face:"right",name:"Kopistin",col:"#f4a78e"}},
  prep(){ const a=actors.odile; if(a){ a.pose="malt"; a.poseFlip=true; } },
  hot:[
   {id:"ausgang",n:"Zum Ausgang",r:[12,20,62,112],walk:[40,122],face:"left",exit:true},
@@ -10040,7 +10040,7 @@ ACT.rb_wg={
  "open:tuer":()=>say(ME(),"Nein. Erst muss ich zum Teich. Ich weiß es, und ich gehe trotzdem langsam."), "use:tuer":()=>say(ME(),"Nein. Erst muss ich zum Teich. Ich weiß es, und ich gehe trotzdem langsam.")};
 ROOMS.rb_louvre={bg:"louvre",music:"winter",musvol:0.08,name:"Louvre · Dezember 1922",w:480,
  walk:ROOMS.louvre.walk, scale:ROOMS.louvre.scale,
- prep(){ rbPrep(); mkActor("odile",{spr:"odile",x:376,y:124,face:"right",name:"Kopistin",col:"#e0c8c0",pose:"malt",poseFlip:true}); },
+ prep(){ rbPrep(); mkActor("odile",{spr:"odile",x:376,y:124,face:"right",name:"Kopistin",col:"#f4a78e",pose:"malt",poseFlip:true}); },
  hot:[{id:"ausgang",n:"Zum Ausgang",r:[12,20,62,112],walk:[40,122],face:"left"},{id:"b4",n:"Hafen von Lorrain",r:[312,34,384,84],walk:[340,124],face:"back"},
   {id:"staffelei",n:"Staffelei",r:[398,64,426,118],walk:[430,130],face:"left"},{id:"odile",n:"Kopistin",actor:"odile",walk:[344,130],face:"right"}],
  enter:async()=>{ const S=ST.flags.rbS; if(!S.lou){ S.lou=1; await narr("Vier Monate. Ich habe das Haus nicht verkauft und das Buch nicht verbrannt. Ich habe es gelesen, bis zum Ende, und seither weiß ich, wie das Ufer aussieht. Ich kann es nur nicht malen."); } }};
@@ -10144,9 +10144,9 @@ ACT.sc_platz={
 ROOMS.sc_wirt={bg:"sc_wirt",music:"auffahrt",musvol:0.12,name:"Saint-Cloud · Wirtshaus „Zur Kelle“",w:320,
  walk:[[2,144],[318,144],[318,108],[236,108],[232,114],[196,114],[192,106],[134,106],[130,112],[30,112],[2,114]], scale:[104,1.02,144,1.24],
  prep(){ const F=ST.flags;
-  mkActor("wirtin",{spr:"wirtin",x:96,y:100,face:"front",name:F.scWirtin?"Berthe Aubry":"Wirtin",col:"#d8c8b0",pose:"glas",sc:0.92});
-  mkActor("menard",{spr:"menard",x:150,y:112,face:"left",name:F.scMenard?"Polier Ménard":"Alter Maurer",col:"#c8b090",pose:"wein",sc:0.92});
-  mkActor("etienne",{spr:"etienne",x:243,y:106,face:"right",name:F.scEt?"Étienne":"Junger Mann",col:"#b8c0a8",pose:"sitzt"}); },
+  mkActor("wirtin",{spr:"wirtin",x:96,y:100,face:"front",name:F.scWirtin?"Berthe Aubry":"Wirtin",col:"#f1c178",pose:"glas",sc:0.92});
+  mkActor("menard",{spr:"menard",x:150,y:112,face:"left",name:F.scMenard?"Polier Ménard":"Alter Maurer",col:"#efb76b",pose:"wein",sc:0.92});
+  mkActor("etienne",{spr:"etienne",x:243,y:106,face:"right",name:F.scEt?"Étienne":"Junger Mann",col:"#c2eb70",pose:"sitzt"}); },
  under(now){ if(ST.flags.scKreide){ const v=pimgL("sc_wirt"); if(v) g.drawImage(v,166,54,8,4,176,54,8,4); } },
  props(now){ return [{y:102,f:()=>patch("sc_wirt",[36,61,98,42])}]; },
  hot:[
@@ -10296,7 +10296,7 @@ ITEMS.fahrkarte={n:"Nasse Fahrkarte",icon:"fahrkarte",look:"Waterloo nach Southa
 ERK.loSoho="In Soho gesehen, von wessen Gesicht die Masken genommen sind"; ERK.loThemse="In der Themse gesehen, was sich dort spiegelt";
 ROOMS.lo_soho={bg:"lo_soho",music:"london",musvol:0.35,name:"Soho · Finch & Sohn, Masken",w:320,
  walk:[[4,143],[316,143],[316,112],[244,112],[238,100],[12,100],[4,106]], scale:[100,0.84,144,1.08],
- prep(){ mkActor("mabel",{spr:"mabel",x:214,y:103,face:"front",name:ST.flags.loMabel?"Mabel Croft":"Gehilfin",col:"#d8b8a0",pose:"maske"}); },
+ prep(){ mkActor("mabel",{spr:"mabel",x:214,y:103,face:"front",name:ST.flags.loMabel?"Mabel Croft":"Gehilfin",col:"#ffa25c",pose:"maske"}); },
  hot:[
   {id:"tuer",n:"Ladentür",r:[0,8,22,96],walk:[22,106],face:"left",exit:true},
   {id:"fenster",n:"Schaufenster",r:[34,8,62,62],walk:[48,102],face:"back"},
@@ -10357,7 +10357,7 @@ ACT.lo_soho={
  "talk:mabel":()=>loMabel(), "look:mabel":()=>say(ME(),"Eine junge Frau mit Gips an den Unterarmen. Sie hält eine weiße Halbmaske in beiden Händen und sieht aus, als habe sie lange nicht geschlafen.")};
 ROOMS.lo_themse={bg:"lo_themse",music:"london",musvol:0.2,name:"Victoria Embankment · Nacht",w:320,
  walk:[[4,143],[316,143],[316,104],[60,104],[56,110],[4,110]], scale:[104,0.56,144,0.8],
- prep(){ mkActor("tubbs",{spr:"tubbs",x:50,y:108,face:"front",name:ST.flags.loTubbs?"Alf Tubbs":"Kaffeemann",col:"#e0c0a0",pose:"becher",sc:0.62}); },
+ prep(){ mkActor("tubbs",{spr:"tubbs",x:50,y:108,face:"front",name:ST.flags.loTubbs?"Alf Tubbs":"Kaffeemann",col:"#ffb162",pose:"becher",sc:0.62}); },
  hot:[
   {id:"zurueck",n:"Zurück in die Stadt",r:[0,112,8,144],walk:[8,126],face:"left",exit:true},
   {id:"stand",n:"Kaffeestand",r:[0,44,44,100],walk:[66,110],face:"left"},
@@ -10444,7 +10444,7 @@ ITEMS.platzbuch={n:"Platzbuch",icon:"platzbuch",look:"Ein schmales Kontobuch in 
 ERK.csBuch="Das Platzbuch des summenden Mannes aus der Gepäckaufbewahrung geholt";
 ROOMS.consigne={bg:"consigne",music:"paris",musvol:0.3,name:"Gare Montparnasse · Gepäckaufbewahrung",w:320,
  walk:[[4,143],[316,143],[316,136],[300,131],[236,102],[60,100],[54,104],[4,108]], scale:[100,0.8,144,1.1],
- prep(){ mkActor("brisset",{spr:"brisset",x:214,y:103,face:"front",name:ST.flags.csBrisset?"Brisset":"Gepäckwart",col:"#b8c8e8",pose:"buch"}); },
+ prep(){ mkActor("brisset",{spr:"brisset",x:214,y:103,face:"front",name:ST.flags.csBrisset?"Brisset":"Gepäckwart",col:"#82acff",pose:"buch"}); },
  hot:[
   {id:"ausgang",n:"Zum Vorplatz",r:[16,10,54,100],walk:[40,104],face:"back",exit:true},
   {id:"uhr",n:"Uhr",r:[70,14,90,36],walk:[82,102],face:"back"},
@@ -10564,7 +10564,7 @@ ACT.rf_hale={ "look:pult":()=>rfHalePult(), "use:pult":()=>rfHalePult(), "open:p
 /* ---- Marchand: die Garderobe ---- */
 ROOMS.rf_marchand={bg:"rf_marchand",music:"paris",musvol:0.25,name:"Montmartre · Garderobe im „Grelot“, 1921",w:320,
  walk:[[4,143],[316,143],[316,106],[52,104],[4,108]], scale:[104,0.86,144,1.1],
- prep(){ mkActor("solange",{spr:"solange",x:206,y:108,face:"left",name:"Solange",col:"#9fd0a8"}); },
+ prep(){ mkActor("solange",{spr:"solange",x:206,y:108,face:"left",name:"Solange",col:"#6af183"}); },
  hot:[{id:"paravent",n:"Paravent",r:[6,20,50,100],walk:[58,110],face:"left"},{id:"spiegel",n:"Spiegel",r:[102,10,150,56],walk:[124,108],face:"back"},{id:"tisch",n:"Schminktisch",r:[92,58,160,96],walk:[130,108],face:"back"},
   {id:"kostueme",n:"Kostüme",r:[170,28,238,96],walk:[180,110],face:"back"},{id:"buehne",n:"Zur Bühne",r:[272,8,320,104],walk:[284,110],face:"right"},{id:"solange",n:"Solange",actor:"solange"}],
  enter:async()=>{ const S=rfS(); if(S.da) return; S.da=1; await narr("Das Grelot am Montmartre. In zehn Minuten singe ich zum ersten Mal vor Leuten, die dafür bezahlt haben, und meine Hände wissen es schon."); await narr("Solange Vernet hat hier gesungen, als die Lampen noch mit Gas brannten. Heute Abend ist sie nur gekommen, um mir zuzusehen."); }};
@@ -10705,7 +10705,7 @@ HINTS.push({id:"morgen",t:"Der Morgen danach",a:()=>INMD(),h:["Das Spiel ist ent
 /* ---- Enden 1, 3, 6, 8: die Auffahrt im Morgengrauen ---- */
 ROOMS.ns_villa={bg:"ns_villa",music:"auffahrt",musvol:0.3,name:"Auffahrt der Villa Vautrin · am Morgen",w:480,
  walk:[[40,144],[440,144],[432,112],[420,94],[300,90],[180,89],[60,91],[52,112]], scale:[89,0.18,144,0.86],
- prep(){ mkActor("lavergne",{spr:"lavergne",x:300,y:104,face:"left",name:"Inspecteur",col:"#c8d8f0"}); if(mdN()===3||mdN()===8) mkActor("vautrin",{spr:"vautrin",x:204,y:96,face:"front",name:"Vautrin",col:"#e8c44a"}); },
+ prep(){ mkActor("lavergne",{spr:"lavergne",x:300,y:104,face:"left",name:"Inspecteur",col:"#99c2ff"}); if(mdN()===3||mdN()===8) mkActor("vautrin",{spr:"vautrin",x:204,y:96,face:"front",name:"Vautrin",col:"#ffda5c"}); },
  hot:[
   {id:"tuer",n:"Offene Haustür",r:[216,60,234,84],walk:[225,94],face:"back"},
   {id:"fenster",n:"Dunkle Fenster",r:[184,18,264,58],walk:[246,98],face:"back"},
@@ -10759,7 +10759,7 @@ ACT.ns_villa={"look:tuer":async()=>{ await say(ME(),"Die Tür steht offen. Über
 /* ---- Ende 5: Gare Montparnasse, drei Tage später ---- */
 ROOMS.ns_gare={bg:"gare",music:"paris",musvol:0.5,name:"Gare Montparnasse · drei Tage später",w:320,
  obj:[{p:[[297,12],[309,12],[309,113],[297,113]],y:113}], walk:[[4,143],[316,143],[316,104],[4,104]], scale:[104,0.6,144,0.84],
- prep(){ mkActor("junge",{spr:"junge",x:124,y:118,face:"front",name:"Zeitungsjunge",col:"#f0e0a0",pose:"ruf"}); },
+ prep(){ mkActor("junge",{spr:"junge",x:124,y:118,face:"front",name:"Zeitungsjunge",col:"#ffe372",pose:"ruf"}); },
  hot:[{id:"junge",n:"Zeitungsjunge",actor:"junge",walk:[150,122],face:"left"},{id:"bahnhof",n:"Bahnhofshalle",r:[130,30,250,100],walk:[190,106],face:"back",exit:true},{id:"strasse",n:"Boulevard",r:[0,104,14,143],walk:[8,126],face:"left"}],
  enter:async()=>{ const S=mdS(); if(S.intro) return; S.intro=1; await narr("Drei Tage. Ich habe in einem Hotel am Bahnhof gewohnt und die Vorhänge nicht aufgezogen. Heute geht mein Zug."); await say("junge","Le Matin! Brand in Saint-Cloud! Zwei Minister vermisst! Le Matin!"); }};
 async function mdJunge(){ const S=mdS(); ST._ticked=1;
@@ -10775,7 +10775,7 @@ ACT.ns_gare={"talk:junge":mdJunge,"look:junge":async()=>{ await say(ME(),"Er ruf
 /* ---- Ende 7: Reform Club ---- */
 ROOMS.ns_club={bg:"club",music:"london",musvol:0.5,name:"Reform Club · Lesezimmer",w:320,
  walk:[[2,144],[318,144],[318,108],[262,104],[240,104],[238,112],[188,112],[186,104],[142,104],[140,113],[106,113],[104,112],[68,112],[66,104],[40,104],[2,110]], scale:[104,0.8,144,1.0],
- prep(){ mkActor("pembroke",{spr:"pembroke",x:224,y:114,face:"left",name:"Pembroke",col:"#d8c8a8"}); },
+ prep(){ mkActor("pembroke",{spr:"pembroke",x:224,y:114,face:"left",name:"Pembroke",col:"#f8c969"}); },
  hot:[{id:"kamin",n:"Kamin",r:[122,50,194,100],walk:[160,110],face:"back"},{id:"pembroke",n:"Pembroke",actor:"pembroke",walk:[196,118],face:"right"},{id:"tuer",n:"Tür zur Halle",r:[276,44,312,104],walk:[294,110],face:"back",exit:true}],
  enter:async()=>{ const S=mdS(); if(S.intro) return; S.intro=1; await narr("Derselbe Sessel, dasselbe Feuer. Vor elf Tagen hat hier alles angefangen. Das Paket auf meinem Arm ist in gelbes Leinen gewickelt."); await say("pembroke","Da sind Sie ja. Setzen Sie sich nicht. Sie sehen aus, als wollten Sie es loswerden."); }};
 async function mdPembroke(){ const S=mdS(); ST._ticked=1;
