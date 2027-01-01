@@ -5844,7 +5844,7 @@ function erkN(){ return ST&&ST.flags&&ST.flags.erk?Object.keys(ST.flags.erk).len
   hook("kueche","give:koch:champagner","kochSekt");
   hook("og_helene","take:spiegel","spiegelMut",()=>ST.flags.spiegelAuf); hook("og_helene","open:spiegel","spiegelMut",()=>ST.flags.spiegelAuf);
   hook("og_helene","use:spiegel","spiegelMut",()=>ST.flags.spiegelAuf); hook("og_helene","pull:spiegel","spiegelMut",()=>ST.flags.spiegelAuf);
-  hook("wintergarten","use:teich:kerze_an","ringTeich",()=>ST.inv.includes("ehering"));
+  ["use:teich:kerze_an","use:teich","take:teich","open:teich"].forEach(k=>hook("wintergarten",k,"ringTeich",()=>ST.inv.includes("ehering")));
   hook("wintergarten","use:duclos","duclosMed",()=>ST.notes&&ST.notes.some(n=>/gelben Rand/.test(n)));
   hook("wintergarten","talk:duclos","duclosMed",()=>ST.notes&&ST.notes.some(n=>/gelben Rand/.test(n)));
   hook("arbeitszimmer","use:grammophon:platte2","platteGespielt",()=>ST.flags.nadelDrin);
@@ -10511,9 +10511,9 @@ async function csRegal(){ const F=ST.flags; ST._ticked=1;
    let k=null; if(x>252&&x<300&&y>102&&y<142) k="schachtel"; else if(x>250&&x<305&&y>=142&&y<170) k="pfuetze"; else if(x<24) k="haken"; else if(y<150&&x>30&&x<302) k="gepaeck"; else k="boden";
    sfx("klick");
    if(k==="schachtel"){ auf++; if(auf===1) PUZ.msg="Eine Hutschachtel, triefend nass. Der Zettel hat keine Nummer, nur ein Loch, gelocht wie meine Fahrkarte. (Noch einmal anklicken, um sie zu öffnen.)";
-    else { PUZ.msg="Ich hebe den Deckel. Keine Melone. Auf dem nassen Seidenfutter liegt ein schmales Buch in grauem Leinen, und es ist trocken."; if(!F.csBuch){ F.csBuch=1; addItem("platzbuch"); sfx("ok"); setTimeout(()=>{ if(PUZ){ closePuz(true); res(true); } },3800); } } }
+    else { PUZ.msg="Ich hebe den Deckel. Keine Melone. Auf dem nassen Seidenfutter liegt ein schmales Buch in grauem Leinen, und es ist trocken."; if(!F.csBuch){ F.csBuch=1; addItem("platzbuch"); sfx("ok"); const P0=PUZ; setTimeout(()=>{ if(PUZ&&PUZ===P0){ closePuz(true); res(true); } },3800); } } }
    else PUZ.msg={pfuetze:"Eine Pfütze auf den Dielen, und es tropft nach. Über dem Brett ist die Decke trocken.",haken:"Ein Bündel leerer Zettel am Haken. Der oberste ist schon gelocht.",gepaeck:"Trockenes Leder, Staub auf den Deckeln, ordentliche Nummern. "+["Die 41.","Die 17.","Die 63.","Die 8."][Math.floor((x+y)/37)%4]+" Das gehört alles jemandem.",boden:"Dielen, blank gelaufen."}[k]; } }); });
- if(!ok){ if(!F.csBuch) await say(ME(),"Ich trete zurück. Irgendetwas in diesem Regal ist nicht wie der Rest."); return; }
+ if(!ok&&!F.csBuch){ await say(ME(),"Ich trete zurück. Irgendetwas in diesem Regal ist nicht wie der Rest."); return; }
  await say(ME(),line({hale:"Ein Register. Er führt Buch über sein Publikum, so wie ich über Fußnoten. Und mein Name steht in der Mitte, nicht am Rand.",marchand:"Eine Besetzungsliste. Nur dass hier das Publikum besetzt wird, und ich stehe darauf wie alle anderen.",morrow:"Vierzig Namen, vierzig Haken, einer fehlt noch. Ich hab solche Listen geführt. Da ging es um Fracht.",albers:"Vierzig Namen, sorgfältig geführt. Wer so Buch führt, hat Zeit. Das beunruhigt mich mehr als die nasse Schachtel.",ashby:"Die Schrift ist schön. Das ist das Schlimmste daran. Jemand hat sich Mühe gegeben mit meinem Namen.",default:"Ein Buch voller Namen, und meiner steht darin."}));
  erkenntnis("csBuch"); note("Das Platzbuch: vierzig Gäste der Aufführung mit Reihe, Platz und Haken, darunter Brun, Rivière und Orlow. Hinter meinem Namen fehlt der Haken noch. Wer darin steht, sollte das sehen."); const m=bwGib(1,"Das Platzbuch gefunden"); toastTxt=m; toastUntil=performance.now()+2600; }
 ACT.consigne={
