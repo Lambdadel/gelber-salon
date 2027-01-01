@@ -260,3 +260,8 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 - Räume rf_hale (Antiquariat 1911), rf_marchand (Garderobe 1921, Figur solange mit Pose flakon, hd_solange), rf_morrow (Flandern 1917), rf_albers (Charenton 1923), rf_ashby (Atelier 1924). In der Szene öffnet der Gegenstand rfMenu mit dem, was dort zu tun ist.
 - Canva: Räume MAHfXSHql7c, MAHfXbL7Pr8, MAHfXbUxReM, MAHfXbzyXKM, MAHfXergNL0; Solange MAHfXbQrJ-w, Kopf MAHfXbpZchE.
 - Mit der Maus durchgespielt: alle fünf über das Testfeld, Einstieg aus Soho mit Hale. Ungeprüft: Rückkehr in Räume mit eigener Uhr (Villa), Speichern mitten in der Erinnerung, Ton. Die Figuren sehen in der Erinnerung aus wie 1925 (keine jüngeren Figurenblätter).
+
+== 1.1.2027, 08:35: Nachspiel „Der Morgen danach“ (Teil B, letzte Idee) ==
+- Äußerster Wrapper um ending(n,x): fragt vor dem Ende, ob man den Morgen danach erleben will (MD-Tabelle, ST.flags.mdPend=[n,x], mdDone). Ausgang des Ortes ruft mdSchluss (Rückfrage), danach läuft das normale Ende. tick, k6Filter und Rückblenden sind in ns_-Räumen stillgelegt, die Uhr zeigt Ort und Datum.
+- Räume: ns_villa (Enden 1, 3, 6, 8; neues Canva-Bild ns_villa als Morgenfassung der Auffahrt, Lavergne, bei 3 und 8 Vautrin), ns_gare (5, Zeitungsjunge, Gegenstand matin), ns_club (7, Pembroke nimmt das Manuskript), ns_ufer (4), ns_teich (9, Bild wg_morgen). Kein Nachspiel: Ende 2, Ende 1 mit scharfer Bombe, Ende 4 auf dem Weg nach Carcosa.
+- Mit der Maus geprüft: alle fünf Orte vom Testfeld bis zum Endbildschirm, Ende 3 mit Vautrin. Ungeprüft: Ende 6 und 8 einzeln, Einstieg aus einem echten Finale, Speichern im Nachspiel, Ton. Das Bild am Gare ist die Abendfassung.

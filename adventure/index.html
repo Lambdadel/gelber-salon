@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701021600"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701021700"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -10676,6 +10676,156 @@ HD_LIST.push("solange"); ["rf_hale","rf_marchand","rf_morrow","rf_albers","rf_as
 HINTS.push({id:"rueckblende",t:"Eine Erinnerung",a:()=>!!(ST&&SIG[ST.char]&&ST.inv.includes(SIG[ST.char].it)&&!ST.flags.rf),h:["Dein eigener Gegenstand hat eine Geschichte. Sie kostet keine Zeit und lässt sich fast überall ansehen.","Benutze den Gegenstand im Inventar und wähle „Mich erinnern, seit wann ich es habe“.","Die Erinnerung ist eine kurze eigene Szene. Am Ende gibt es Stabilität zurück und einen Bonuswürfel."]},
  {id:"rfdrin",t:"In der Erinnerung",a:()=>INRF(),h:["Sieh dich um. Die Szene endet von selbst, wenn das Wichtige getan ist.","Dein eigener Gegenstand wird gebraucht: im Inventar benutzen, dann bietet er an, was hier damit zu tun ist.","Hale: am Lesepult alle drei Bände ansehen, den gelben aufschlagen. Marchand: Solange ansprechen, in den Spiegel sehen, wieder Solange, dann zur Bühne. Morrow: Motor ansehen, Messer benutzen (Kontakte schaben), Ladefläche ansehen, Motor benutzen. Albers: mit dem Stethoskop alle drei Betten abhören, dann das Nachtpult. Ashby: alle drei Leinwände und den Farbentisch ansehen, die rechte Leinwand benutzen, dann das Skizzenbuch benutzen (abzeichnen)."]});
 ["hale","marchand","morrow","albers","ashby"].forEach(c=>NEU.unshift(["Rückblende: "+CHARS[c].n,"Startet gleich in der Erinnerung von "+CHARS[c].n+". Im Spiel: eigenen Gegenstand benutzen, „Mich erinnern“. Lösung steht in der Laterne",async()=>{ const alt=NEU_CH; NEU_CH=c; await neuBase(0); NEU_CH=alt; ST.lb=1; const R=ROOMS.club, e=R.enter; R.enter=null; await neuGo("club",[200,120],"front"); R.enter=e; await rfStart(); }]));
+
+/* ================= Nachspiel „Der Morgen danach“ (Max 1.1.2027, Teil B): ein kurzer spielbarer Morgen je nach Ende ================= */
+RG.paris.push("ns_villa","ns_gare","ns_club","ns_ufer","ns_teich");
+const MD={1:{room:"ns_villa",t:"Saint-Cloud, Sonntag, 18. Oktober 1925",pos:[70,132],face:"right"},3:{room:"ns_villa",t:"Saint-Cloud, Sonntag, 18. Oktober 1925",pos:[70,132],face:"right"},
+ 6:{room:"ns_villa",t:"Saint-Cloud, Sonntag, 18. Oktober 1925",pos:[70,132],face:"right"},8:{room:"ns_villa",t:"Saint-Cloud, Sonntag, 18. Oktober 1925",pos:[70,132],face:"right"},
+ 5:{room:"ns_gare",t:"Paris, Dienstag, 20. Oktober 1925",pos:[250,126],face:"left"},7:{room:"ns_club",t:"London, Donnerstag, 22. Oktober 1925",pos:[40,124],face:"right"},
+ 4:{room:"ns_ufer",t:"Seineufer, einige Tage später",pos:[300,112],face:"left"},9:{room:"ns_teich",t:"Villa Vautrin, im ersten Licht",pos:[160,126],face:"front"}};
+const INMD=()=>!!ST&&/^ns_/.test(ST.room||"");
+{ const t0=tick; tick=async function(m){ if(INMD()) return; return t0(m); }; }
+{ const _c=clockTxt; clockTxt=function(){ const P=ST&&ST.flags&&ST.flags.mdPend; return INMD()&&P&&MD[P[0]]?MD[P[0]].t:_c(); }; }
+{ const r0=rfKann; rfKann=function(){ return !INMD()&&r0(); }; }
+{ const k0=k6Filter; k6Filter=function(){ if(INMD()) return; return k0(); }; }
+const mdN=()=>{ const P=ST.flags.mdPend; return P?P[0]:0; };
+const mdS=()=>ST.flags.mdS||(ST.flags.mdS={});
+{ const e9=ending; ending=async function(n,x){ const F=ST&&ST.flags;
+   if(!F||F.mdDone||!MD[n]||(n===4&&F._caTor)||(n===1&&F.k5&&bombeScharf())) return e9.apply(this,arguments);
+   if(F.mdPend) return;
+   const k=await choose([{t:"(Den Morgen danach erleben. Das Ende folgt im Anschluss.)",k:"ja"},{t:"(Gleich zum Ende)",k:"nein"}]);
+   if(k!=="ja"){ F.mdDone=1; return e9.apply(this,arguments); }
+   F.mdPend=[n,x||null]; F.mdS={}; F.maskeAuf=0; F.livree=0; F.dunkel=0; const M=MD[n];
+   await fadeOut(); await chapterCard("Der Morgen danach",M.t); gotoRoom(M.room,M.pos,M.face); }; }
+async function mdSchluss(frage){ const F=ST.flags, P=F.mdPend; if(!P) return;
+ const k=await choose([{t:frage||"(Gehen. Damit endet die Geschichte.)",k:"ja"},{t:"(Noch bleiben)",k:"nein"}]); if(k!=="ja") return;
+ F.mdDone=1; delete F.mdPend; delete F.mdS; await fadeOut(); return ending(P[0],P[1]||undefined); }
+HINTS.push({id:"morgen",t:"Der Morgen danach",a:()=>INMD(),h:["Das Spiel ist entschieden. Hier kann nichts mehr schiefgehen und nichts mehr verloren gehen.","Sieh dich um und sprich mit allen, die da sind. Jeder Ort erzählt, was aus dieser Nacht geworden ist.","Der Ausgang des Ortes fragt nach und zeigt dann das Ende."]});
+
+/* ---- Enden 1, 3, 6, 8: die Auffahrt im Morgengrauen ---- */
+ROOMS.ns_villa={bg:"ns_villa",music:"auffahrt",musvol:0.3,name:"Auffahrt der Villa Vautrin · am Morgen",w:480,
+ walk:[[40,144],[440,144],[432,112],[420,94],[300,90],[180,89],[60,91],[52,112]], scale:[89,0.18,144,0.86],
+ prep(){ mkActor("lavergne",{spr:"lavergne",x:300,y:104,face:"left",name:"Inspecteur",col:"#c8d8f0"}); if(mdN()===3||mdN()===8) mkActor("vautrin",{spr:"vautrin",x:204,y:96,face:"front",name:"Vautrin",col:"#e8c44a"}); },
+ hot:[
+  {id:"tuer",n:"Offene Haustür",r:[216,60,234,84],walk:[225,94],face:"back"},
+  {id:"fenster",n:"Dunkle Fenster",r:[184,18,264,58],walk:[246,98],face:"back"},
+  {id:"kuppel",n:"Glaskuppel",r:[272,12,306,36],walk:[270,98],face:"back"},
+  {id:"theater",n:"Fensterloser Bau",r:[48,20,124,66],walk:[110,98],face:"back"},
+  {id:"gelbtuer",n:"Gelbe Tür",r:[86,66,98,88],walk:[110,98],face:"left"},
+  {id:"wagen",n:"Wagen der Polizei",r:[316,66,392,98],walk:[350,106],face:"back"},
+  {id:"pfuetze",n:"Pfütze",r:[170,104,290,136],walk:[200,128],face:"front"},
+  {id:"tor",n:"Tor",r:[0,56,52,144],walk:[52,134],face:"left",exit:true},
+  {id:"tor2",n:"Tor",r:[428,56,480,144],walk:[430,134],face:"right",exit:true},
+  {id:"vautrin",n:"Vautrin",actor:"vautrin",walk:[186,104],face:"right",when:()=>!!actors.vautrin},
+  {id:"lavergne",n:"Inspecteur",actor:"lavergne",walk:[276,110],face:"right"}],
+ enter:async()=>{ const S=mdS(); if(S.intro) return; S.intro=1; const n=mdN();
+  await narr("Kurz nach sieben. Der Regen ist in der Nacht noch einmal gekommen und wieder gegangen. Kein Fenster der Villa ist mehr hell.");
+  await say(ME(),line({hale:"Bei Tag ist es ein Haus. Ich hatte gehofft, das würde mich beruhigen.",marchand:"Bei Tag sieht es aus wie eine Kulisse, die man vergessen hat abzubauen.",morrow:"Bei Tag ist es bloß ein Haus. So ist das immer, am Morgen danach.",albers:"Bei Tag ist es ein Haus. Ich notiere mir das, damit ich es glaube.",ashby:"Das Licht ist gut heute Morgen. Ich würde es trotzdem nicht malen."}));
+  if(n===8||ST.flags.flucht) await say(ME(),"Ich bin zurückgekommen. Ich musste es einmal bei Tag sehen."); }};
+async function mdLavergne(){ const S=mdS(), n=mdN(), F=ST.flags; ST._ticked=1;
+ if(!S.lav){ S.lav=1; await say("lavergne","Lavergne, Sûreté. Sie waren gestern Abend unter den Gästen? Dann bleiben Sie bitte in der Nähe. Ich habe vierzig Aussagen, und keine zwei erzählen dasselbe Stück.");
+  const w=fgWegSet().map(g=>FG_G[g]&&FG_G[g].n).filter(Boolean);
+  if(w.length) await say("lavergne",w.join(" und ")+(w.length>1?" sind":" ist")+" vor dem Vorhang gefahren. "+(w.length>1?"Die Einzigen":"Der einzige Gast")+", mit "+(w.length>1?"denen":"dem")+" ich heute ein vernünftiges Wort reden konnte. Jemand muss "+(w.length>1?"sie":"ihn")+" gewarnt haben."); }
+ for(;;){ const o=[];
+  if(!S.l1) o.push({t:"Was ist mit den Schauspielern?",k:1}); if(!S.l2) o.push({t:"Und Monsieur Vautrin?",k:2}); if(!S.l3) o.push({t:"Was schreiben Sie in Ihren Bericht?",k:3}); o.push({t:"(Gespräch beenden)",k:0,silent:true});
+  const k=await choose(o); if(!k) return;
+  if(k===1){ S.l1=1; await say("lavergne",n===8?"Eine sitzt in meinem Wagen und trinkt Kaffee. Claire Aumont, aus Rouen. Sie hat nach ihrer Mutter gefragt. Die anderen stehen noch im Saal. Sie antworten nicht, aber sie sehen uns nach.":"Acht Leute in weißer Schminke. Sie stehen im Saal, wo sie gestanden haben, und keiner wischt sich das Gesicht ab. Der Arzt sagt, sie schlafen. Mit offenen Augen.");
+   await say(ME(),line({hale:"Es gibt in den Akten von 1895 einen Satz dazu. Ich hatte ihn für eine Übertreibung gehalten.",marchand:"Das ist keine Schminke mehr, Inspecteur. Fragen Sie mich nicht, woher ich das weiß.",morrow:"Ich habe Männer so stehen sehen. Das war nach drei Tagen Trommelfeuer.",albers:"Kein Schlaf. Ich kenne das Bild aus Charenton. Man nannte es dort anders.",ashby:"Ich habe sie gestern noch gezeichnet. Ich glaube, ich verbrenne das Blatt."})); }
+  if(k===2){ S.l2=1;
+   if(n===1) await say("lavergne","Liegt oben, im Bett seiner Frau. Der Arzt gibt ihm den Tag. Er hat einmal die Augen aufgemacht und gefragt, ob der Vorhang schon unten ist.");
+   else if(n===6) await say("lavergne","Das wüsste ich gern. Sein Wagen fehlt, der Tresor steht offen, und der Butler hat plötzlich nie für ihn gearbeitet.");
+   else await say("lavergne","Steht dort an der Treppe und rührt sich nicht. Er hat mir alles gesagt, ohne dass ich fragen musste. Ich habe selten jemanden so erleichtert gesehen, der so viel verloren hat."); }
+  if(k===3){ S.l3=1; await say("lavergne","Gasgeruch im Theatersaal. Eine Gesellschaft, die zu viel getrunken hat. So etwas lässt sich abheften."); await say("lavergne","Was ich wirklich gesehen habe, schreibe ich nirgends hin. Ich habe eine Frau und eine Pension."); if(ST.flags.colTrust&&!ST.flags.colVerrat) await say("lavergne","Gerufen hat uns übrigens eine Kellnerin. Sie hat ihren Namen nicht genannt und war fort, als wir kamen. Kluges Mädchen."); }
+ } }
+async function mdVautrin(){ const S=mdS(), n=mdN(); ST._ticked=1;
+ if(S.vau) return say("vautrin","Gehen Sie. Bitte. Ich möchte mit dem Haus noch einen Augenblick allein sein.");
+ S.vau=1; if(n===3){ await say("vautrin","Sie sind noch da. Ich dachte, Sie wären die Ersten, die gehen."); await say("vautrin","Ich habe sie heute Nacht nicht gehört. Zum ersten Mal seit drei Jahren war es im Wintergarten einfach still."); await say(ME(),"Was werden Sie jetzt tun?"); await say("vautrin","Das Haus verkaufen. Den Teich zuschütten lassen, ehe es jemand anders tut. Und dann lernen, wie man trauert, ohne etwas zu bauen."); }
+ else { await say("vautrin","Sie hat aufgehört zu singen, mitten im Vers. Und dann hat sie gesprochen, mit ihrer eigenen Stimme. Ich hatte vergessen, dass sie eine hat."); await say(ME(),"Sie heißt Claire Aumont."); await say("vautrin","Ich weiß. Ich habe es neun Wochen lang gewusst und jeden Abend wieder vergessen. Ich warte hier, bis sie mich abholen."); } }
+const mdTor=()=>mdSchluss("(Die Villa verlassen. Damit endet die Geschichte.)");
+ACT.ns_villa={"look:tuer":async()=>{ await say(ME(),"Die Tür steht offen. Über ihr stehen noch die drei Worte im Sandstein. Bei Tag sieht man, wie frisch der Meißel war."); },
+ "open:tuer":async()=>{ await say(ME(),"Ich gehe dort nicht wieder hinein. Nicht heute, und ich glaube, auch sonst nicht."); },"use:tuer":async()=>ACT.ns_villa["open:tuer"](),
+ "look:fenster":async()=>{ await say(ME(),"Gestern war jedes davon gelb. Jetzt spiegeln sie nur den Himmel."); },
+ "look:kuppel":async()=>{ await say(ME(),mdN()===3?"Der Wintergarten. Er sagt, es sei still dort gewesen heute Nacht.":"Der Wintergarten. Das Glas ist beschlagen, von innen."); },
+ "look:theater":async()=>{ await say(ME(),"Das kleine rote Theater. Von außen ist es ein Schuppen ohne Fenster. Ich weiß jetzt, warum es keine hat."); },
+ "look:gelbtuer":async()=>{ await say(ME(),"Die gelbe Tür. Jemand hat ein Siegel der Präfektur darüber geklebt. Das Papier wellt sich schon."); },
+ "open:gelbtuer":async()=>{ await say(ME(),"Versiegelt. Und ich bin der letzte Mensch, der dieses Siegel brechen möchte."); },
+ "look:wagen":async()=>{ await say(ME(),mdN()===8?"Ein Wagen der Polizei. Hinten sitzt eine junge Frau in einer Decke und hält einen Becher mit beiden Händen. Sie ist abgeschminkt.":"Ein Wagen der Polizei, die Türen hinten offen. Auf der Bank liegen Decken, die niemand genommen hat."); },
+ "look:pfuetze":async()=>{ await say(ME(),"Gestern stand in dieser Pfütze ein gelbes Fenster. Heute steht ein Streifen Morgen darin."); },
+ "look:lavergne":async()=>{ await say(ME(),"Ein Kriminalbeamter im Mantel, unrasiert, mit einem Notizbuch, in das er seit einer Weile nichts mehr schreibt."); },
+ "talk:lavergne":mdLavergne,"look:vautrin":async()=>{ await say(ME(),"Er trägt noch den Anzug von gestern. Er sieht zehn Jahre älter aus und zum ersten Mal wie jemand, den man ansprechen kann."); },"talk:vautrin":mdVautrin,
+ "use:tor":()=>mdTor(),"open:tor":()=>mdTor(),"use:tor2":()=>mdTor(),"open:tor2":()=>mdTor(),
+ "look:tor":async()=>{ await say(ME(),"Das Tor steht offen. Niemand hält mich auf."); },"look:tor2":async()=>{ await say(ME(),"Das Tor steht offen. Niemand hält mich auf."); }};
+
+/* ---- Ende 5: Gare Montparnasse, drei Tage später ---- */
+ROOMS.ns_gare={bg:"gare",music:"paris",musvol:0.5,name:"Gare Montparnasse · drei Tage später",w:320,
+ obj:[{p:[[297,12],[309,12],[309,113],[297,113]],y:113}], walk:[[4,143],[316,143],[316,104],[4,104]], scale:[104,0.6,144,0.84],
+ prep(){ mkActor("junge",{spr:"junge",x:124,y:118,face:"front",name:"Zeitungsjunge",col:"#f0e0a0",pose:"ruf"}); },
+ hot:[{id:"junge",n:"Zeitungsjunge",actor:"junge",walk:[150,122],face:"left"},{id:"bahnhof",n:"Bahnhofshalle",r:[130,30,250,100],walk:[190,106],face:"back",exit:true},{id:"strasse",n:"Boulevard",r:[0,104,14,143],walk:[8,126],face:"left"}],
+ enter:async()=>{ const S=mdS(); if(S.intro) return; S.intro=1; await narr("Drei Tage. Ich habe in einem Hotel am Bahnhof gewohnt und die Vorhänge nicht aufgezogen. Heute geht mein Zug."); await say("junge","Le Matin! Brand in Saint-Cloud! Zwei Minister vermisst! Le Matin!"); }};
+async function mdJunge(){ const S=mdS(); ST._ticked=1;
+ if(S.zeitung){ await say("junge","Die von gestern will keiner mehr, M’sieur. Die von heute schon gar nicht. Alle wollen wissen, was morgen drinsteht."); return; }
+ await say(ME(),"Eine Zeitung."); await say("junge","Zwanzig Centimes. Seite vier, M’sieur, da steht es. Mein Onkel wohnt in Saint-Cloud. Er sagt, es hat gar nicht gebrannt. Es war bloß die ganze Nacht gelb hinter den Bäumen.");
+ S.zeitung=1; addItem("matin"); await say(ME(),"Seite vier."); }
+ITEMS.matin={n:"Le Matin vom 20. Oktober",icon:"zeitung",get look(){ return "Le Matin, Dienstag, 20. Oktober 1925, Seite 4: „BRAND IN SAINT-CLOUD. Gesellschaft eines Kunstsammlers spurlos verschwunden. Unter den Vermissten zwei Minister.“ Darunter die Liste der Geladenen. Mein Name steht darin, zwischen einem Bankier und einer Sängerin. "+line({hale:"Vermisst. Es ist die erste Veröffentlichung, in der ich vorkomme und die ich nicht berichtigen werde.",marchand:"Vermisst. Die beste Kritik, die ich seit Jahren bekommen habe.",morrow:"Vermisst. Das war ich schon einmal, 1917. Damals hat es drei Wochen gedauert.",albers:"Vermisst. Die Diagnose stimmt, nur der Ort nicht.",ashby:"Vermisst. Meine Gläubiger werden es mit Fassung tragen."}); }};
+ACT.ns_gare={"talk:junge":mdJunge,"look:junge":async()=>{ await say(ME(),"Er ruft die Schlagzeile, als wäre sie gute Nachricht. Für ihn ist sie es."); },
+ "look:bahnhof":async()=>{ await say(ME(),"Die Halle. Mein Zug steht schon unter Dampf."); },
+ "use:bahnhof":async()=>{ if(!hasI("matin")){ const k=await choose([{t:"(Erst die Zeitung kaufen)",k:"z"},{t:"(Trotzdem gehen)",k:"g"}]); if(k==="z") return; } return mdSchluss("(Zum Zug gehen. Damit endet die Geschichte.)"); },
+ "look:strasse":async()=>{ await say(ME(),"Der Boulevard führt nach Westen. Irgendwo dahinter liegt Saint-Cloud. Ich sehe nicht hin."); }};
+
+/* ---- Ende 7: Reform Club ---- */
+ROOMS.ns_club={bg:"club",music:"london",musvol:0.5,name:"Reform Club · Lesezimmer",w:320,
+ walk:[[2,144],[318,144],[318,108],[262,104],[240,104],[238,112],[188,112],[186,104],[142,104],[140,113],[106,113],[104,112],[68,112],[66,104],[40,104],[2,110]], scale:[104,0.8,144,1.0],
+ prep(){ mkActor("pembroke",{spr:"pembroke",x:224,y:114,face:"left",name:"Pembroke",col:"#d8c8a8"}); },
+ hot:[{id:"kamin",n:"Kamin",r:[122,50,194,100],walk:[160,110],face:"back"},{id:"pembroke",n:"Pembroke",actor:"pembroke",walk:[196,118],face:"right"},{id:"tuer",n:"Tür zur Halle",r:[276,44,312,104],walk:[294,110],face:"back",exit:true}],
+ enter:async()=>{ const S=mdS(); if(S.intro) return; S.intro=1; await narr("Derselbe Sessel, dasselbe Feuer. Vor elf Tagen hat hier alles angefangen. Das Paket auf meinem Arm ist in gelbes Leinen gewickelt."); await say("pembroke","Da sind Sie ja. Setzen Sie sich nicht. Sie sehen aus, als wollten Sie es loswerden."); }};
+async function mdPembroke(){ const S=mdS(); ST._ticked=1;
+ if(S.gegeben){ await say("pembroke","Im Dezember, in Oxford. Eine kleine Lesung, nur unter Freunden. Sie kommen doch?"); return; }
+ for(;;){ const o=[]; if(!S.p1) o.push({t:"Wissen Sie, was in Saint-Cloud geschehen ist?",k:1}); if(!S.p2) o.push({t:"Was haben Sie damit vor?",k:2}); o.push({t:"(Ihm das Manuskript geben)",k:3}); o.push({t:"(Noch nicht)",k:0,silent:true});
+  const k=await choose(o); if(!k) return;
+  if(k===1){ S.p1=1; await say("pembroke","Ich lese Zeitungen. Ein Brand, heißt es. Sehr bedauerlich. Es ändert nichts am Wert des Textes, eher im Gegenteil."); }
+  if(k===2){ S.p2=1; await say("pembroke","Verwahren. Katalogisieren. Ein Buch, das man wegschließt, tut niemandem etwas."); await say(ME(),"Das hat Vautrin über sein Theater auch gesagt."); await say("pembroke","Vautrin war ein Amateur."); }
+  if(k===3){ S.gegeben=1; if(hasI("manuskript")) removeItem("manuskript"); await narr("Er nimmt das Paket mit beiden Händen. Seine Hände sind warm. Zu warm für einen Mann, der seit einer Stunde am Fenster steht."); await say("pembroke","Ich danke Ihnen. Sie ahnen nicht, wie lange ich darauf gewartet habe."); await say(ME(),line({hale:"Er hat nicht nachgesehen, ob es vollständig ist. Er wusste es.",marchand:"Er hält es wie ein Kind, das man ihm zurückgebracht hat.",morrow:"Ich habe den Auftrag erledigt. Warum fühlt es sich an wie eine Lieferung an die falsche Adresse?",albers:"Seine Pupillen. Ich hätte früher hinsehen sollen.",ashby:"Ich habe ihn nie gemalt. Jetzt weiß ich, welche Farbe mir gefehlt hätte."})); return; } } }
+ACT.ns_club={"talk:pembroke":mdPembroke,"give:pembroke:manuskript":mdPembroke,"use:pembroke:manuskript":mdPembroke,
+ "look:pembroke":async()=>{ await say(ME(),"Er steht, wo er vor elf Tagen stand. Nur sieht er mich diesmal nicht an, sondern das Paket."); },
+ "look:kamin":async()=>{ await say(ME(),mdS().gegeben?"Das Feuer brennt ruhig. Ich hätte es hineinwerfen können. Der Gedanke kommt eine Minute zu spät.":"Das Feuer brennt ruhig. Es wäre ein einziger Schritt."); },
+ "use:kamin:manuskript":async()=>{ await say(ME(),"Ich stehe vor dem Feuer und kann den Arm nicht heben. Es ist in Leinen gewickelt, und trotzdem weiß es, was ich vorhabe."); },
+ "look:tuer":async()=>{ await say(ME(),"Die Halle, die Garderobe, die Pall Mall. London ist noch da."); },
+ "use:tuer":async()=>{ if(!mdS().gegeben){ await say(ME(),"Mit dem Paket unter dem Arm gehe ich nicht wieder hinaus. Ich habe es elf Tage getragen."); return; } return mdSchluss("(Den Club verlassen. Damit endet die Geschichte.)"); }};
+
+/* ---- Ende 4: Seineufer ---- */
+ROOMS.ns_ufer={bg:"seineufer",music:"auffahrt",musvol:0.2,name:"Seineufer bei Saint-Cloud",w:480,
+ walk:[[150,143],[478,143],[478,96],[442,84],[420,79],[384,79],[340,86],[262,90],[202,104],[164,122],[142,136]], scale:[78,0.42,144,1.0],
+ hot:[{id:"weg",n:"Weg hinauf nach Saint-Cloud",r:[456,86,480,142],walk:[470,108],face:"right",exit:true},{id:"gitter",n:"Gitter",r:[386,32,418,76],walk:[402,82],face:"back"},{id:"boot",n:"Alter Kahn",r:[50,80,112,108],walk:[176,118],face:"left"},{id:"wasser",n:"Seine",r:[0,50,150,78],walk:[190,108],face:"left"},{id:"haende",n:"Meine Hände",r:[0,0,0,0],walk:null,when:()=>false}],
+ enter:async()=>{ const S=mdS(); if(S.intro) return; S.intro=1; await narr("Ich erwache am Ufer, nass bis auf die Haut. Es ist Morgen, aber ich weiß nicht, welcher."); await say(ME(),"Ich weiß nicht, wie ich hierhergekommen bin. Ich weiß nur, dass ich nicht allein gegangen bin."); await narr("Unter meinen Fingernägeln sitzt ein gelber Rand. Er geht nicht ab, als ich die Hände ins Wasser halte."); }};
+ACT.ns_ufer={"look:gitter":async()=>{ await say(ME(),"Das Gitter ist zu und überwachsen, als wäre es seit Jahren niemand durchgegangen. Ich bin dort herausgekommen. Glaube ich."); },
+ "open:gitter":async()=>{ await say(ME(),"Es rührt sich nicht. Und ich bin froh darüber."); },
+ "look:boot":async()=>{ await say(ME(),"Ein alter Kahn, halb voll Wasser. Im Wasser darin spiegelt sich ein Himmel mit zwei Sonnen. Ich sehe noch einmal hin, und es ist nur eine."); },
+ "look:wasser":async()=>{ mdS().lied=1; await say(ME(),"Die Seine ist ruhig. Und ganz leise, von weit draußen, kommt das Lied. Ich kenne jetzt jede Zeile."); },
+ "use:wasser":async()=>{ await say(ME(),"Ich wasche mir die Hände. Der gelbe Rand bleibt."); },
+ "look:weg":async()=>{ await say(ME(),"Der Weg hinauf. Oben liegt eine Stadt, in der heute ein gewöhnlicher Tag ist."); },
+ "use:weg":async()=>mdSchluss("(Hinaufgehen. Damit endet die Geschichte.)")};
+
+/* ---- Ende 9: am Teich ---- */
+ROOMS.ns_teich={bg:"wg_morgen",music:"winter",musvol:0.08,name:"Wintergarten · im ersten Licht",w:320,
+ walk:[[2,144],[318,144],[318,104],[250,102],[238,120],[80,120],[56,108],[2,112]], scale:[104,0.64,144,1],
+ hot:[{id:"bank",n:"Steinbank",r:[4,72,52,104],walk:[40,116],face:"left"},{id:"teich",n:"Teich",r:[84,80,236,116],walk:[160,124],face:"back"},{id:"rose",n:"Weiße Rose",r:[186,120,204,130],walk:[176,130],face:"right"},{id:"spuren",n:"Nasse Fußspuren",r:[236,118,300,140],walk:[232,128],face:"right"},{id:"tuer",n:"Tür zum Park",r:[268,40,300,98],walk:[286,106],face:"back",exit:true}],
+ enter:async()=>{ const S=mdS(); if(S.intro) return; S.intro=1; await narr("Ich liege am Rand des Teichs. Meine Kleider sind nass, meine Hände leer. Durch das Glas kommt das erste Licht."); await say(ME(),"Die Stadt. Der See. Der Palast. Ich war dort. Und ich bin nicht allein zurückgekommen."); }};
+ACT.ns_teich={"look:teich":async()=>{ await say(ME(),"Das Wasser ist schwarz und still. Es spiegelt das Glasdach und sonst nichts. Keine Türme. Ich sehe lange hin, um sicher zu sein."); },
+ "use:teich":async()=>{ await say(ME(),"Ich fasse das Wasser nicht noch einmal an."); },
+ "look:rose":async()=>{ await say(ME(),"Eine weiße Rose auf den Fliesen, frisch geschnitten. Gestern lag hier keine. Die Rosen an den Sträuchern sind alle noch dran."); },
+ "take:rose":async()=>{ await say(ME(),"Sie ist nicht für mich hingelegt worden."); },
+ "look:spuren":async()=>{ mdS().spur=1; await say(ME(),"Nasse Fußspuren, vom Teich zur Tür und hinaus in den Park. Barfuß, schmal, ohne Eile. Es sind nicht meine."); },
+ "look:bank":async()=>{ await say(ME(),"Die Steinbank. Mein Schatten liegt darauf, ehe ich dort bin. Er ist schmaler, als er sein sollte."); },
+ "look:tuer":async()=>{ await say(ME(),"Die Tür zum Park steht einen Spalt offen. Draußen singt ein Vogel, und mein Schatten neigt den Kopf."); },
+ "use:tuer":async()=>mdSchluss("(Den Spuren in den Park folgen. Damit endet die Geschichte.)"),"open:tuer":async()=>mdSchluss("(Den Spuren in den Park folgen. Damit endet die Geschichte.)")};
+
+{ const mk=(n,c,kap,pre)=>async()=>{ NEU_CH=c||NEU_CH; await neuBase(kap); ST.flags.k6=1; ST.flags.bombeAus=1; if(pre) pre(); await neuGo("auffahrt",[200,124],"front"); await ending(n); };
+ NEU.unshift(["Nachspiel: Am Teich (Ende 9)","Nach Carcosa. Die Rückfrage mit Ja beantworten, dann Rose, Fußspuren und Bank ansehen, zur Tür gehen",mk(9,null,5)]);
+ NEU.unshift(["Nachspiel: Seineufer (Ende 4)","Die Rückfrage mit Ja beantworten, Wasser, Kahn und Gitter ansehen, den Weg hinaufgehen",mk(4,null,5)]);
+ NEU.unshift(["Nachspiel: Reform Club (Ende 7)","Die Rückfrage mit Ja beantworten, mit Pembroke reden, das Manuskript geben, zur Tür gehen",mk(7,null,5,()=>{ if(!hasI("manuskript")) ST.inv.push("manuskript"); })]);
+ NEU.unshift(["Nachspiel: Gare Montparnasse (Ende 5)","Die Rückfrage mit Ja beantworten, beim Jungen die Zeitung kaufen, sie im Inventar ansehen, in die Bahnhofshalle gehen",mk(5,null,5)]);
+ NEU.unshift(["Nachspiel: Auffahrt am Morgen (Ende 3 und 8)","Die Rückfrage mit Ja beantworten, mit dem Inspecteur und mit Vautrin reden, am Tor nachfragen lassen. Zweimal starten: einmal kommt Ende 3, einmal Ende 8",async()=>{ const n=(window._mdT=(window._mdT||0)+1)%2?3:8; await neuBase(5); ST.flags.k6=1; ST.flags.bombeAus=1; ST.flags.gewarnt={brun:1}; await neuGo("auffahrt",[200,124],"front"); await ending(n); }]);
+ NEU.unshift(["Nachspiel: Auffahrt am Morgen (Ende 1)","Die Rückfrage mit Ja beantworten, alles ansehen, mit dem Inspecteur reden, durch das Tor gehen: das Ende erscheint",mk(1,null,5)]); }
 
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
