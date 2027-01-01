@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022230"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022300"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -7043,7 +7043,7 @@ function bwChance(v){ let n=0; for(let e=0;e<10;e++){ let gut=0; for(let z=0;z<1
    return s0(name,val); }; }
 // Anzeige: oben und im Charakterbogen
 function wuerfelBild(x,y,h){ const im=img("ui_wuerfel"); if(!im.complete||!im.width) return; g.drawImage(im,px(x),px(y),px(h*im.width/im.height),px(h)); }
-{ const d0=drawMenu; drawMenu=function(){ d0(); if(mode!=="play"||!ST||!bwN()) return; if(dlg||dlgActive) return; wuerfelBild(172,177,14); txt(""+bwN(),185,183,"#ffe060","right",7,true); }; }
+{ const d0=drawMenu; drawMenu=function(){ if(mode==="play"&&ST&&bwN()&&!dlg&&!dlgActive&&!MENU&&!PUZ&&!(typeof HINT_OPEN!=="undefined"&&HINT_OPEN)){ wuerfelBild(172,177,14); txt(""+bwN(),185,183,"#ffe060","right",7,true); } d0(); }; } /* Würfel liegt unter Menü und Hinweisbriefen (Max 1.1.) */
 { const d0=drawBogen; drawBogen=function(now){ d0(now); if(!(ST&&ST.char===BOGEN_CH&&ST.flags)) return; const n=bwN(); for(let i=0;i<BW_MAX;i++){ g.globalAlpha=i<n?1:0.18; wuerfelBild(92+i*15,177,14); } g.globalAlpha=1; }; }
 // Claire Aumont, die Darstellerin der Cassilda: drei Spuren im Haus
 { const A=ACT.garderobe, k0=A["look:kostueme"]; A["look:kostueme"]=async()=>{ await k0(); if(ST.flags.claire1) return; ST.flags.claire1=1;
@@ -11534,7 +11534,7 @@ NEU.unshift(["Villa: Die Rede wartet auf dich","Nach dem Diner durch viele Räum
 /* ===== Selbst würfeln: Würfelbrett und Zehnerwürfel aus Canva (Max 1.1.2027). Das Ergebnis bleibt stehen, wie es die Textoption vorgibt ===== */
 let WURF=null;
 function wurfKlick(){ return new Promise(res=>{ WURF={nur:1,res}; }); }
-function wurfZeig(name,val,r,r2,ok){ ["puz_wurf","fx_w10","fx_w10g"].forEach(n=>img(n)); return new Promise(res=>{ WURF={name,val,r,r1:r2?WURF_R1:r,r2:r2||0,ok,ph:0,t:performance.now(),res}; }); }
+function wurfZeig(name,val,r,r2,ok){ ["puz_wurf","fx_w10","fx_w10g","fx_w10s"].forEach(n=>img(n)); return new Promise(res=>{ WURF={name,val,r,r1:r2?WURF_R1:r,r2:r2||0,ok,ph:0,t:performance.now(),res}; }); }
 function wurfWeiter(){ const Wf=WURF; if(!Wf) return; const now=performance.now(); if(Wf.nur){ WURF=null; Wf.res(); return; }
  if(Wf.ph===0){ Wf.ph=1; Wf.t=now; Wf.kl=0; sfx("klack"); } else if(Wf.ph===2&&now-Wf.t>250){ WURF=null; Wf.res(); } }
 function wurfDraw(now){ const Wf=WURF; if(!Wf||Wf.nur) return; const d=now-Wf.t, auto=!OPT.klick;
@@ -11544,18 +11544,18 @@ function wurfDraw(now){ const Wf=WURF; if(!Wf||Wf.nur) return; const d=now-Wf.t,
  const zehn=v=>{ const t=Math.floor((v%100)/10)*10; return t===0?"00":String(t); }, eins=String(Wf.r%10);
  const L=Wf.r2?[[108,zehn(Wf.r1),0,Wf.r1!==Wf.r],[160,zehn(Wf.r2),1,Wf.r2!==Wf.r||Wf.r1===Wf.r],[212,eins,0,false]]:[[130,zehn(Wf.r),0,false],[190,eins,0,false]];
  if(Wf.r2&&Wf.r1===Wf.r2) L[1][3]=true;
- L.forEach((q,i)=>{ const sh=img(q[2]?"fx_w10g":"fx_w10"); if(!sh.complete||!sh.width) return; let fr=5, x=q[0], y=84, a=1;
-  if(Wf.ph===0){ fr=5; y=84+Math.round(Math.sin(now/300+i)*1.5); }
-  else if(Wf.ph===1){ const k=Math.min(1,(now-Wf.t)/1100), e=1-k; fr=k>=1?5:Math.floor(now/(60+k*120)+i*2)%5; x=q[0]-e*e*(70+i*12); y=84-Math.abs(Math.sin(k*9+i))*e*26; const kl=Math.floor(k*5); if(i===0&&kl!==Wf.kl&&k<0.9){ Wf.kl=kl; sfx("klick"); } }
+ L.forEach((q,i)=>{ const sh=img(q[2]?"fx_w10g":"fx_w10"); if(!sh.complete||!sh.width) return; let fr=8, x=q[0], y=82, a=1, hub=0; const scha=img("fx_w10s");
+  if(Wf.ph===0){ fr=8; hub=1.5+Math.sin(now/300+i)*1.5; y=82-Math.round(hub); }
+  else if(Wf.ph===1){ const k=Math.min(1,(now-Wf.t)/1100), e=1-k; fr=k>=1?8:Math.floor(now/(55+k*110)+i*3)%8; x=q[0]-e*e*(70+i*12); hub=Math.abs(Math.sin(k*9+i))*e*26; y=82-hub; const kl=Math.floor(k*5); if(i===0&&kl!==Wf.kl&&k<0.9){ Wf.kl=kl; sfx("klick"); } }
   else if(q[3]) a=0.4;
-  g.save(); g.globalAlpha=a; g.imageSmoothingEnabled=false; g.drawImage(sh,fr*26,0,26,26,px(x-20),px(y-20),px(40),px(40)); g.restore();
-  if(Wf.ph===2||(Wf.ph===1&&fr===5)) txt(q[1],x,y-5,q[3]?"#6a5a40":"#3a2410","center",9,false); else if(Wf.ph===0) txt("?",x,y-5,"#8a7450","center",9,false); });
+  g.save(); g.imageSmoothingEnabled=false; if(scha.complete&&scha.width){ const sw=44-Math.min(16,hub*0.6); g.globalAlpha=a*Math.max(0.35,1-hub/40); g.drawImage(scha,fr*48,0,48,48,px(x-sw/2+3),px(82+14),px(sw),px(12)); } g.globalAlpha=a; g.drawImage(sh,fr*48,0,48,48,px(x-22),px(y-22),px(44),px(44)); g.restore();
+  if(Wf.ph===2||(Wf.ph===1&&fr===8)){ txt(q[1],x+0.5,y-5.5,"rgba(255,244,210,.8)","center",11,false); txt(q[1],x,y-6,q[3]?"#6a5a40":"#3a1c08","center",11,false); } else if(Wf.ph===0) txt("?",x,y-6,"#8a7450","center",11,false); });
  if(Wf.ph===2){ txt((Wf.ok?"✓ Gelungen: ":"✗ Misslungen: ")+Wf.r+(Wf.r2?"  (der bessere von "+Wf.r1+" und "+Wf.r2+")":""),160,112,Wf.ok?"#a8f0a0":"#ff9a8a","center",8,true); if(!auto&&Math.floor(now/450)%2) txt("▼ Klick",160,124,"#f0d890","center",6,true); }
  else if(Wf.ph===0){ txt("Unter oder gleich "+Wf.val+" gelingt",160,112,"#d8cfa8","center",7,true); if(Math.floor(now/450)%2) txt("Klick: würfeln",160,124,"#ffe060","center",8,true); } }
 { const l0=loop; loop=function(now){ l0(now); if(WURF&&!WURF.nur){ try{ wurfDraw(now); drawCursor(); }catch(e){} } };
   const c0=click; click=function(r){ if(WURF){ wurfWeiter(); return; } return c0(r); };
   addEventListener("keydown",e=>{ if(WURF&&(e.key===" "||e.key==="Enter")){ e.preventDefault(); e.stopImmediatePropagation(); wurfWeiter(); } },true); }
-NEU.unshift(["Selbst würfeln","Zwei Proben hintereinander, die zweite mit Bonuswürfel: Klick würfelt, die Würfel rollen über das Brett. Das Ergebnis bleibt stehen, wenn die Textgeschwindigkeit auf „nur per Klick“ steht. In den Optionen lässt sich das Würfeln abschalten",async()=>{ await neuBase(4); await neuGo("salon",[160,130],"front"); await skill("Überreden",45); ST.flags.bw=2; await skill("Psychologie",60); }],
+NEU.unshift(["Bonuswürfel unter dem Menü","Drei Bonuswürfel im Vorrat. Esc, L (Hinweise) oder ein Rätselbild öffnen: Das Würfelsymbol unten verschwindet, solange etwas darüber liegt",async()=>{ await neuBase(4); ST.flags.bw=3; await neuGo("salon",[160,130],"front"); }],["Selbst würfeln","Zwei Proben hintereinander, die zweite mit Bonuswürfel: Klick würfelt, die Würfel rollen über das Brett. Das Ergebnis bleibt stehen, wenn die Textgeschwindigkeit auf „nur per Klick“ steht. In den Optionen lässt sich das Würfeln abschalten",async()=>{ await neuBase(4); await neuGo("salon",[160,130],"front"); await skill("Überreden",45); ST.flags.bw=2; await skill("Psychologie",60); }],
  ["Mappe: zur letzten Seite","Mappe mit N öffnen: Unten springen die Doppelpfeile zur ersten und zur letzten Seite",async()=>{ await neuBase(4); for(let i=1;i<=60;i++) note("Testhinweis Nummer "+i+": nur damit die Mappe mehrere Seiten hat."); await neuGo("salon",[160,130],"front"); mode="mappe"; mappeSeite=0; }]);
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
