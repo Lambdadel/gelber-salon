@@ -2443,7 +2443,7 @@ async function talkFevrier(){ const F=ST.flags;
  while(true){ const o=[{t:"Was ist mit Henry passiert?",k:"henry"},{t:"Was drucken Sie hier unten?",k:"druck"},{t:"Wer ist M. Lambert?",k:"lambert"},{t:"Wer ist der Mann, der summt?",k:"summ"}];
   if(!F.tresorOffen) o.push({t:"Wie öffne ich Ihren Tresor?",k:"tresor"}); o.push({t:"Wer war bei Vautrins Proben dabei?",k:"proben"},{t:"Gibt es in Paris einen Polizisten, dem man trauen kann?",k:"flic"},{t:"Was ist 1896 im Œuvre wirklich passiert?",k:"1896"}); o.push({t:"Kommen Sie mit nach oben.",k:"mit"},{t:"Ich lasse Sie jetzt.",k:"bye"});
   const k=await choose(o);
-  if(k==="henry"){ await say("fevrier","„Ich habe ihm eine Seite geschickt. Eine einzige. Aus dem ersten Akt – der erste ist harmlos, verstehen Sie, der erste ist schön.“ Er lacht, ohne Laut. „Aber Henry war Übersetzer. Er hat nachgeschlagen, was danach kommt.“"); }
+  if(k==="henry"){ await say("fevrier","„Ich habe ihm eine Seite geschickt. Eine einzige, aus dem zweiten Akt. Ich dachte, eine Seite kann nichts anrichten, bei einem Gelehrten, in London, bei Tag.“ Er lacht, ohne Laut. „Aber Henry war Übersetzer. Er hat sie nicht nur gelesen. Er hat jedes Wort gewogen.“"); }
   else if(k==="druck"){ await say("fevrier","„Ich drucke nicht. Es druckt sich.“ Er sieht auf seine schwarzen Hände. „Jede Nacht setze ich die Lettern zurück in den Kasten. Jeden Morgen steht der zweite Akt wieder in der Form.“"); await sanity(1); }
   else if(k==="lambert"){ await say("fevrier","„Ein Kunde. Er hat Vautrin das Manuskript verkauft – durch mich. Die Einladung kam für ihn, hierher, in meinen Laden.“ Er schluckt. „Lambert ist im März gestorben. Vautrin weiß es nicht. Oder es ist ihm gleich, wer kommt.“"); note("Février: Der echte M. Lambert ist im März gestorben; seine Einladung kam in Févriers Laden."); }
   else if(k==="summ"){ await say("fevrier","„Er steht vor Häusern, in denen jemand das Stück gelesen hat. Er wartet, bis der zweite Akt fertig ist.“ Er flüstert jetzt. „Im Zug war er auch? Dann wartet er auf Sie.“"); }
@@ -2564,7 +2564,7 @@ async function talkGaspard(){ const F=ST.flags;
   const k=await choose(o);
   if(k==="feb"){ await say("gaspard","„Février? Wir kaufen seit vierzig Jahren einander die Bücher weg. Ein Pedant. Alles muss bei ihm in Ordnung stehen – und seine Schlüssel versteckt er seit jeher bei Katzen. Unter, in, hinter Katzen.“"); note("Der Bouquinist Gaspard: Février versteckt seine Schlüssel „seit jeher bei Katzen“."); }
   else if(k==="roi"){ await say("gaspard","„Ein Drama in zwei Akten. Im März 1896 hatte es im Théâtre de l'Œuvre Premiere. Der erste Akt wurde gespielt, der zweite begann. Dann hat die Präfektur das Haus geräumt.“");
-   await say("gaspard","„Man sagt, der zweite Akt sei nie geprobt worden, nur gelesen. Von denen, die ihn gelesen haben, hat keiner geprobt. Und keiner ist geblieben, wer er war.“"); note("Gaspard: „Le Roi en Jaune“ – zwei Akte, verboten im März 1896, Théâtre de l'Œuvre."); }
+   await say("gaspard","„Man sagt, den zweiten Akt habe niemand zweimal gespielt. Und von denen, die ihn einmal gespielt haben, ist keiner geblieben, wer er war.“"); note("Gaspard: „Le Roi en Jaune“ – zwei Akte, verboten im März 1896, Théâtre de l'Œuvre."); }
   else if(k==="rat"){ await say("gaspard","„Ein Rat? Lesen Sie immer zuerst das Ende. Dann wissen Sie, ob sich der Anfang lohnt.“ Er lächelt nicht dabei."); }
   else return; } }
 
@@ -2585,7 +2585,7 @@ ACT.theater={
  "use:weiter":()=>stadtplan(),
  "look:saeule":()=>say(ME(),"Plakate über Plakaten. Ganz unten, halb abgerissen, eine alte Ecke in Gelb: „…EN JAUNE … 13 MARS 1896“."),
  "take:saeule":()=>say(ME(),"Ich ziehe an der gelben Ecke. Sie reißt ab, und darunter ist – noch mehr Gelb."),
- "look:eingang":()=>say(ME(),"Das Théâtre de l'Œuvre. Hier wollten sie das Stück spielen. Hier haben sie es verboten. Hinter dem Glas: Staub und ein leeres Foyer."),
+ "look:eingang":()=>say(ME(),"Das Théâtre de l'Œuvre. Hier haben sie das Stück gespielt, ein einziges Mal. Hier haben sie es verboten. Hinter dem Glas: Staub und ein leeres Foyer."),
  "open:eingang":()=>say(ME(),"Verschlossen. Natürlich."), "use:eingang":()=>say(ME(),"Verschlossen. Natürlich."),
  "look:buehnentuer":()=>say(ME(),"Der Bühneneingang. Im kleinen Fenster der Portiersloge brennt eine Lampe."),
  "open:buehnentuer":()=>say("portier","„Halt, halt! Heute keine Proben, keine Besucher, kein gar nichts.“"), "use:buehnentuer":()=>ACT.theater["open:buehnentuer"](),
