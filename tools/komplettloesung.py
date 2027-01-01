@@ -47,7 +47,7 @@ S.append(Paragraph('Komplettlösung zum Point-&amp;-Click-Adventure',ParagraphSt
 S.append(Spacer(1,14))
 if os.path.exists(tb): S.append(Image(tb,width=160*mm,height=100*mm))
 S.append(Spacer(1,14))
-S.append(Paragraph(f'Stand: {datetime.date.today().strftime("%d.%m.%Y")} · enthält alle elf Kapitel, Carcosa und alle Enden',ParagraphStyle('t3',parent=P,alignment=1)))
+S.append(Paragraph(f'Stand: {datetime.date.today().strftime("%d.%m.%Y")} · enthält alle 17 Kapitel, Carcosa und alle Enden',ParagraphStyle('t3',parent=P,alignment=1)))
 S.append(PageBreak())
 
 h1('Bedienung')
@@ -66,8 +66,9 @@ p('<b>Hinweis-Menü:</b> Wer feststeckt, öffnet oben rechts die kleine <b>Later
 p('<b>Erkenntnisse und Bonuswürfel:</b> Für clevere oder alternative Lösungen gibt es Erkenntnisse. Je drei bringen einen Bonuswürfel. Alle Fundorte stehen im Anhang <b>Bonuswürfel</b>.')
 p('<b>Wahnsinn:</b> Sinkt die Stabilität, verändern sich die Räume (vor der Villa nur kurz flackernd, in der Villa dauerhaft). Jede Figur kommentiert das auf ihre eigene Art. Bei starkem Verlust zeigt sich manchmal <b>der Fremde</b> kurz in einem Fenster oder Spiegel – anklicken lässt ihn verschwinden (einmalig −1 Stabilität). Für die Lösung ist er nicht nötig.')
 p('<b>Lesen als Versuchung:</b> Die halb verbrannten Seiten aus Oxford lassen sich <b>benutzen</b> (weiterlesen). Jede der drei Stellen kostet mehr Stabilität (1, 2, 3) – aber nur wer sie kennt, kann Vautrin im Salon mit dem Stück antworten.')
-h1('Kapitel 1 und 2 · London')
+h1('Kapitel 1 · London · Henrys Tod')
 n('<b>Kapitelwahl:</b> Das Spiel hat 17 Kapitel. London ist zweigeteilt (Kapitel 1 „Henrys Tod“, Montag und Dienstag; Kapitel 2 „Die Beerdigung“, Mittwoch und Donnerstag), Paris ebenso (Kapitel 7 bis zu Févriers Tresor, Kapitel 8 die freien Orte danach). Saint-Malo (5), der Schlussakt (15) und der Morgen danach (16) sind eigene Kapitel, Carcosa ist Kapitel 17. Ein Kapitel wird wählbar, sobald man es im Spiel erreicht hat.')
+p('Montag und Dienstag. Alle Londoner Orte stehen von Anfang an auf dem Stadtplan; die folgende Liste gilt für beide Londoner Kapitel, die Fristen stehen gelb unter den Orten.')
 h2('Reform Club')
 steps(['Mit <b>Pembroke</b> reden: „Wie ist er gestorben?“, „Woran hat Henry gearbeitet?“ und <b>„Was soll ich für Sie tun?“</b> – erst dann kann man gehen. Man bekommt den Schlüssel zu Henrys Wohnung.',
  'Optional: die Übersetzung lesen (Stabilität), Psychologie auf Pembroke (er gibt sich die Schuld).',
@@ -102,6 +103,8 @@ steps(['<b>Rätsel Zettelkatalog</b> (ohne Würfelwurf): Den Katalog benutzen. U
 h3('Highgate – Beerdigung (nur Mittwochvormittag)')
 steps(['Mrs. Hobbs ansprechen – sie summt die Melodie.','Den <b>Mann in Grau</b> anklicken: Er zieht den Hut und verschwindet.','Die Stelle, wo er stand, untersuchen: <b>Manschettenknopf</b>. Im Zug kann man ihn dem summenden Mann zeigen.'])
 
+h2('London: Zeit und Fristen')
+p('London hat sieben Tagesabschnitte bei Tageslicht und drei Abende. Nur der erste Besuch eines Ortes kostet einen Abschnitt, Oxford zwei. Reform Club, Gordon Square, Soho und das Embankment kosten nie etwas. Befristet sind drei Orte, das steht gelb auf dem Stadtplan: die Leichenhalle bis Dienstagnachmittag, die Beerdigung in Highgate nur am Mittwochvormittag, Oxford spätestens am Donnerstagvormittag. Vor dem Verpassen fragt das Spiel nach. Eine Reihenfolge, in der alles passt: Montag Scotland Yard, Dienstag Leichenhalle und Museum, Mittwoch Highgate und Verlag, Donnerstag Oxford. Scotland Yard ist auch abends offen. Abends beendet das Russell Hotel auf dem Stadtplan den Tag.')
 h2('Die Nächte im Russell Hotel und der Traum')
 p('Wechselt in London der Tag, landet man abends im <b>Russell Hotel, Zimmer 9</b>. Am Waschtisch gibt es einmal etwas Stabilität, am Schreibtisch liest man die Notizen, hinaus kommt man erst am Morgen. <b>Bett benutzen</b> = schlafen.')
 steps(['In der ersten Nacht träumt man: dasselbe Zimmer, zu lang, mit einem schwarzen See unter zwei Monden. Umsehen kostet nichts; nach der zweiten Handlung steigt das <b>Blätternde</b> aus dem Wasser und verfolgt dich von da an von selbst, auch wenn du nichts tust. Jede Handlung lässt es einen Satz nach vorn machen. Packt es dich, wachst du mit hohem Stabilitätsverlust auf. Ausweichen: unten am Bildrand an ihm vorbeilaufen.',
@@ -117,6 +120,22 @@ p('<b>Dritte Nacht: die Beisetzung.</b> Ein Friedhof mit Parkettreihen vor einem
 steps(['Von den <b>Parkettreihen</b> den Programmzettel nehmen: „Das Stück endet, wenn das Rampenlicht erlischt.“ (Hinweis, nicht zwingend.)',
  'Vom <b>offenen Grab</b> eine Handvoll Erde nehmen und mit dem <b>Rampenlicht aus Grablichtern</b> benutzen: Das Stück fällt aus, man wacht erholt auf.',
  'Freiwillig: Das <b>Klavier</b> spielen lässt die Trauernde einmal zwei Hände von der Schnur nehmen. Sie <b>ansprechen</b> und unter den Schleier sehen kostet 3 Stabilität und bringt einen Bonuswürfel.'])
+h1('Kapitel 2 · London · Die Beerdigung')
+p('Mittwoch und Donnerstag. Am <b>Mittwochvormittag</b> wird Henry in <b>Highgate</b> beerdigt (nur dann): mit Pembroke und Mrs. Hobbs reden, den Mann in Grau ansprechen, im Gras den <b>Manschettenknopf</b> nehmen. Wer nach <b>Oxford</b> will, fährt spätestens am Donnerstag früh, der Zug kostet den ganzen Tag. Am Donnerstagabend geht der Zug zur Fähre von selbst; vorher fragt das Spiel nach. Was an den Kernorten zu tun ist, steht in Kapitel 1 unter „Drei Tage in London“. Die folgenden Orte sind freiwillig und kosten keine Zeit.')
+h2('Optional: London, Soho und das Embankment')
+p('Zwei Orte auf dem Londoner Stadtplan, die keine Zeit kosten. Soho ist nur tagsüber offen, das Embankment nur an den Abenden.')
+steps(['<b>Soho, Maskenwerkstatt Finch.</b> Die Gehilfin fragen: „Was sind das für weiße Masken?“, dann „Nach welchem Gesicht sind sie gemacht?“. Danach die <b>Gipsabgüsse</b> auf dem Bord ansehen und am mittleren drei Dinge anklicken: das <b>Gesicht</b>, den <b>Anhänger</b>, das <b>Stroh</b> der Kiste. Ertrag: Erkenntnis, Eintrag in der Mappe, ein Bonuswürfel.',
+ 'Die Gehilfin noch einmal ansprechen: „Neunundneunzig. Stimmt die Zahl?“ Sie gibt den <b>Durchschlag des Frachtbriefs</b>. Wer ihn später auf dem Schiff Finch im Laderaum gibt, bekommt einen weiteren Bonuswürfel.',
+ '<b>Embankment bei Nacht.</b> Den Kaffeemann fragen: „Eine ruhige Nacht?“ und „Wo genau steht er?“. Dann die <b>Brüstung</b> ansehen und im Spiegelbild die <b>zwei Monde</b>, die <b>Türme</b> und die <b>Gestalt links</b> anklicken. Im <b>Hut</b> rechts steckt eine Fahrkarte. Ertrag: Erkenntnis, Eintrag, ein Bonuswürfel, und ein Nachsatz bei der Abfahrt in Waterloo.'])
+h2('Optional: London, Wapping, Somerset House und Bethlem')
+p('Drei weitere Orte ohne Zeitkosten. Sie erscheinen erst auf dem Stadtplan, wenn Mrs. Tilney im Sphinx Theatre davon erzählt.')
+steps(['<b>Sphinx Theatre.</b> Nach dem Lichtpult Mrs. Tilney fragen: „Auf dem Foto stehen fünf Kisten. Wo sind sie geblieben?“ (sie gibt den Lagerschein, Wapping erscheint) und „Wer stand damals an diesem Lichtpult?“ (Somerset House erscheint).',
+ '<b>Lagerhaus in Wapping.</b> Mit Mr. Pruett reden, dann das Lagerbuch öffnen und alle vier Zeilen zu den Kisten anklicken. Das gibt einen Bonuswürfel. In Bucht 5 liegt die Zollplombe. Sie erklärt später den Frachtraum der Hyades.',
+ '<b>Somerset House.</b> Mit Mr. Amory reden, dann am Pult den Kalender der Testamente öffnen. Richtig ist der dritte Eintrag: Ada Quill, Lower Marsh, Ehefrau des Albert Quill. Du bekommst die Abschrift, Bethlem erscheint.',
+ '<b>Bethlem Hospital.</b> Albert Quill schweigt, bis du das gelbe Glas bei ihm benutzt. Danach fragt er nach dem Lichtstand. Richtig: „Weiß aus, Gelb ganz, Blau halb, Rot aus.“ Das kostet einen Punkt Stabilität und gibt einen Bonuswürfel und eine Notiz, die in der Mappe den Schluss „Licht“ stützt.'])
+h2('London: Sphinx Theatre in Lambeth')
+bullets(['Nur bei Tag, kostet keine Zeit. Mrs. Tilney nach den Franzosen und der Probe fragen, dann um das Licht bitten.',
+ 'Der Lichtstand steht im Regiebuch auf dem Tisch: <b>Weiß aus, Gelb ganz, Blau halb, Rot aus</b>. Fund: Probenfoto und gelbes Glas.'])
 h1('Kapitel 3 · Die Überfahrt')
 p('Die Fähre S.S. Hyades gerät in einen Sturm. Schauplätze: Salon, Deck, Kabinengang, Laderaum.')
 steps(['Im Salon mit dem Steward <b>Collins</b> reden: „Wer zählt da unten?“. Erst wer nach dem Namen fragt, kann ihn überreden.',
@@ -124,6 +143,13 @@ steps(['Im Salon mit dem Steward <b>Collins</b> reden: „Wer zählt da unten?�
  'Collins nach etwas gegen den Seegang fragen: <b>Cognac</b>. Dem Schiffsjungen <b>Tom</b> den Cognac geben und seine <b>Sturmlaterne</b> nehmen.',
  'An Deck rechts die Stiege in den Laderaum. <b>Kistenwand benutzen</b>: die helle Kiste rechts hinausschieben. Nach dreißig Zügen kann man Tom rufen.',
  'Hinter den Kisten sitzt der Maskenbildner <b>Finch</b>. Ihm den Cognac geben, dann redet er.'])
+h2('Überfahrt: das übrige Schiff')
+bullets(['Im Rauchsalon führt der <b>Gang zu den Kabinen</b> weiter: hinauf zum Funkraum, hinunter zur Maschine.',
+ '<b>Funkraum:</b> Mit dem Funker reden, nach dem Störer fragen und es selbst versuchen. Kladde und Kalender ansehen. Grob auf <b>1900</b>, fein auf <b>25</b> stellen: Der Funker schreibt den Funkspruch mit.',
+ '<b>Maschinenraum:</b> Mit dem Maschinisten reden und Hilfe anbieten. Am Fahrstand die drei Zeiger ins Grüne bringen: <b>links, links, Mitte</b>. Danach ist das Schott nach achtern frei.',
+ '<b>Achterer Frachtraum:</b> Die fünfte Kiste zweimal ansehen. Das Zahlenschloss öffnet mit der Zahl, bei der Finch immer abbricht: <b>100</b>. Darin liegt ein Frachtzettel.',
+ '<b>Traum vom Kessel:</b> Im Rauchsalon die <b>Polsterbank benutzen</b> und die Augen schließen. Im Kesselraum die <b>Putzwolle</b> vom Kohlenhaufen nehmen und mit dem <b>Maschinentelegrafen</b> benutzen (STOP). Dann den <b>Ventilschlüssel</b> vom Haken links nehmen und mit dem <b>Schott</b> rechts benutzen. Dem Heizer ausweichen; die Putzwolle hält ihn einmal auf. Wer mit ihm redet und in die Glut sieht, verliert Stabilität, bekommt aber einen Bonuswürfel und einen Wink für das Schloss im Frachtraum.',
+ 'Sobald Finch beruhigt ist, endet die Überfahrt. Das Spiel fragt vorher nach und nennt, was noch offen ist.'])
 h1('Kapitel 4 · Kervys')
 p('Nach dem Schiffbruch strandet man im bretonischen Fischerdorf. Das Leuchtfeuer ist aus, zwei Boote sind noch draußen. Schauplätze: Gasthof, Hafen, Kapelle, Nanigs Haus, Leuchtturm, Laternenraum, Watt.')
 steps(['<b>Turmschlüssel:</b> In der Kapelle die drei Gedenktafeln lesen und mit Abbé Kerdrel oder der Wirtin Rozenn reden. Der Schlüssel liegt im <b>braunen Votivschiff ganz rechts</b> (Votivschiffe benutzen).',
@@ -131,6 +157,19 @@ steps(['<b>Turmschlüssel:</b> In der Kapelle die drei Gedenktafeln lesen und mi
  '<b>Das Lied der Steine:</b> Bei Nanig die Spieldose anhören. Im Watt die Steine in dieser Reihenfolge benutzen: größter, kleinster, schiefer Stein, dann beide Zwillinge; den glatten auslassen. Danach gibt Goulven das <b>Prisma</b> heraus.',
  '<b>Laternenraum:</b> Das Prisma in das Loch der großen Linse setzen. Blendenwerk: offen, zu, offen, zu, offen, offen, dann vier zu (jede Drehung davon gilt), dann „Probelauf“. Zum Schluss die Kurbel benutzen.',
  'Nanig gibt zum Abschied das <b>Wiegenlied</b>, die Spieldose und, wer ihr die Wahrheit sagt, ein <b>Kinderbild von Hélène</b>. Beides hilft im Theater und in Carcosa.'])
+h2('Optional: Kervys, Strand und Friedhof')
+p('Beide Orte sind freiwillig und kosten nichts. Sie stehen auf der Karte von Kervys, sobald man mit Yann gesprochen (Strand) und die Kapelle betreten hat (Friedhof). Vor dem Anzünden des Leuchtfeuers fragt das Spiel nach, wenn hier noch etwas offen ist.')
+steps(['<b>Strand.</b> Das <b>Rettungsboot</b> benutzen: Darunter klopft etwas, kurz, kurz, lang. Bei den Stufen den <b>Riemen</b> nehmen und mit dem Boot benutzen. Die <b>Glocke</b> aufheben.',
+ '<b>Kapelle.</b> Die Glocke <b>Abbé Kerdrel</b> geben. Er hängt sie auf und lässt läuten: 3 Stabilität, ein Bonuswürfel.',
+ '<b>Friedhof.</b> Den <b>hellen Stein</b> und die <b>Grablaterne</b> ansehen. Danach in der Kapelle eine <b>Opferkerze</b> nehmen und mit der Grablaterne benutzen: 2 Stabilität, ein Bonuswürfel, und ein Hinweis auf die Stimme im Watt.',
+ 'Die <b>fünfte Kiste</b> am Strand kann man ansehen und anfassen. Öffnen lässt sie sich nicht.'])
+h1('Kapitel 5 · Saint-Malo')
+p('Freitagabend, eine Stunde Aufenthalt vor dem Nachtzug. Alles hier ist freiwillig; das Tor rechts am Quai führt zum Zug und fragt vorher nach.')
+bullets(['<b>Quai:</b> Mit dem Zöllner Caradec reden. Links liegt das Hafenamt, rechts die Reederei, ganz rechts das Tor zum Zug.',
+ '<b>Hafenamt, Seekarte:</b> Feuer wählen und die Peilung setzen: <b>Moines 120°, Arche 235°, Kervys 355°</b>. Ergebnis ist das Blatt mit der Peilung.',
+ '<b>Reederei, Kartei:</b> Der Kette folgen: Lade <b>1925</b>, dann <b>1922</b>, dann <b>1895</b>. In der Lade 1895 unter <b>Aldebaran</b> nachsehen. Der Name steht erst zur Wahl, wenn man ihn gehört hat: Schiffsmodell ansehen, Hafenbuch 1895 im Hafenamt öffnen, Peilungen lösen oder Mlle Le Bihan fragen. Dann gibt es den Ladeschein.',
+ 'Den <b>Ladeschein</b> dem Zöllner geben: Er öffnet das Strandgut und gibt die Zollplombe heraus.',
+ 'Das <b>Tor</b> fragt nach, bevor der Zug fährt.'])
 h1('Kapitel 6 · Der Nachtzug')
 p('Ein kleiner Küstenzug dritter Klasse nimmt uns mit nach Paris. Im Abteil steht der <b>summende Mann</b>.')
 steps(['Mit dem summenden Mann reden (Psychologie verrät, dass er jeden im Zug beobachtet).',
@@ -138,8 +177,8 @@ steps(['Mit dem summenden Mann reden (Psychologie verrät, dass er jeden im Zug 
  'Im Dunkeln: in den <b>Fischkörben</b> liegen <b>Schwedenhölzer</b> (wer ein Feuerzeug oder Streichhölzer hat, braucht sie nicht). Damit den <b>Koffer im Gepäcknetz</b> öffnen: acht Theaterkarten für Reihe 9, Platz 1 bis 8. Dann eine <b>Sturmlaterne</b> anzünden. Wer zu lange wartet, verliert Stabilität, und der Tunnel endet von selbst.',
  'Wieder hinsetzen: Die Figur schläft ein. Nach Chartres liegt auf dem Klapptisch die gelbe <b>Theaterkarte (Reihe 9, Platz 9)</b>. Mitnehmen, sie öffnet später die Villa. Wer den Manschettenknopf aus Highgate hat, gibt ihn vorher dem Mann.'])
 box('<b>Namen und Vorwissen:</b> Die Figur kennt nur, was sie erfahren hat. Beim ersten Gespräch fragt das Spiel, ob man sich nach dem Namen erkundigt. Ohne Namen fallen Überreden, Charme, Psychologie und ähnliche Ansätze bei dieser Person weg, und unbekannte Personen heißen im Text nur „der Steward“ oder „die Wirtin“. Fragen, deren Stichwort man noch nicht gehört oder gelesen hat, erscheinen erst danach.')
+h1('Kapitel 7 · Paris · Le Chat Noir')
 box('<b>Bedienung:</b> Karte, Hinweismappe, Optionen und Speichern liegen im <b>Menü</b>: Taste <b>Esc</b> oder das kleine <b>≡</b> ganz oben links. Direkt: N = Mappe, K = Villa-Karte (Grundriss mit Erdgeschoss, Obergeschoss und Keller; noch nicht besuchte Räume liegen im Dunkeln, Treppen sind blau markiert), H/Tab = Hotspots zeigen, F5 = Speichern auf einem von <b>3 festen Speicherplätzen</b> (bleiben beim Neuladen und bei Spiel-Updates erhalten; Laden über das Menü oder „Spielstand laden“ im Titel).')
-h1('Kapitel 7 und 8 · Paris')
 h2('Rue Mouffetard: in den Laden kommen')
 steps(['Mit <b>Madame Picard</b> (Fischstand) reden: „Gibt es einen Zweitschlüssel?“ – unter dem Blumentopf, aber die Katze Mephisto sitzt daneben.',
  'Picard nach einem <b>Fisch für die Katze</b> fragen: Sardine.','Die Sardine der Katze geben – sie springt herunter und verschwindet.',
@@ -147,6 +186,27 @@ steps(['Mit <b>Madame Picard</b> (Fischstand) reden: „Gibt es einen Zweitschl�
 p('<b>Reisekasse:</b> Am Gare Montparnasse findet man Pembrokes Umschlag mit 60 Francs (Inventar). Zeitung 1 F, Café in der Rotonde 2 F, Pernod für Brun 5 F, Bestechung von Madame Boissard 10–50 F. Das Geld reicht für alles Nötige; wer klug spart, kann die sichere 50-Francs-Bestechung nehmen.')
 p('Über den Stadtplan erreicht man außerdem: Gare Montparnasse (Zeitungsjunge: Le Matin), Quai der Bouquinisten und das Théâtre de l\'Œuvre (Portier).')
 p('<b>Neue Orte auf dem Stadtplan:</b> Café La Rotonde ist von Anfang an da. Hotel Lutetia erscheint, wenn man „Le Matin“ liest oder Février nach den Proben fragt. Die Préfecture, wenn Février nach einem ehrlichen Polizisten gefragt wird (oder mit der Empfehlung von Scotland Yard). Die Bibliothèque nationale, wenn Février nach 1896 gefragt wird. Die Rue de la Gaîté nennt Anatole Brun in der Rotonde.')
+h2('Buchladen: das Regal-Rätsel (HASTUR)')
+steps(['Auf der Theke den <b>Umschlag</b> nehmen: Févriers Zettel mit fünf Regeln. Sie stehen danach auch in der <b>Hinweismappe</b> (N), bis das Regal gelöst ist.','Die <b>Lücke im Regal</b> benutzen: sechs Bände, je zwei anklicken zum Tauschen. Unten „Zettel lesen“ zeigt die Regeln.'])
+box('<b>Herleitung:</b> (1) Der blaue Band (Bierce) steht ganz links → Platz 1. (2) Der rote (Baudelaire) direkt daneben → Platz 2. (5) Der braune (Hugo) lehnt an einer Seitenwand – links ist besetzt, also <b>Platz 6</b>. Übrig sind Platz 3–5 für Poe, Chambers, Nerval. (3) Chambers folgt direkt auf Poe und (4) Nerval steht rechts von Chambers → Poe 3, Chambers 4, Nerval 5.<br/><b>Reihenfolge: Bierce · Baudelaire · Poe · Chambers · Nerval · Hugo</b>. Auf den Rücken leuchten die Buchstaben <b>H A S T U R</b>.')
+steps(['Das <b>Buchstabenschloss</b> am Vorhang benutzen und <b>HASTUR</b> einstellen (oben klicken = vorwärts, unten = rückwärts). Der Durchgang zum Hinterzimmer ist offen.'])
+h2('Hinterzimmer: die drei Porzellankatzen')
+p('Die Karte an der Uhr lesen: Eine Katze sagt immer die Wahrheit, zwei lügen; in einer liegt der Schlüssel.')
+box('Schwarz: „Der Schlüssel ist nicht in mir.“ · Weiß: „Der Schlüssel ist in der gelben Katze.“ · Gelb: „Der Schlüssel ist nicht in mir.“<br/>Läge der Schlüssel in der gelben, sagten Weiß <i>und</i> Schwarz die Wahrheit – zu viele. Läge er in der weißen, sagten Schwarz und Gelb die Wahrheit – zu viele. Nur wenn er in der <b>schwarzen</b> liegt, ist genau eine Aussage wahr (Gelb). → <b>Schwarze Katze</b> nehmen: Eisenschlüssel.')
+h2('Keller und Février')
+steps(['Zurück in den Laden, den <b>Teppich</b> ziehen: Falltür. Den <b>Eisenschlüssel</b> auf die Falltür benutzen und hinabsteigen.',
+ 'Mit <b>Février</b> reden (an der Druckerpresse). Wichtig: nach dem <b>Tresor</b> fragen – er nennt drei Rätsel statt Zahlen – und nach Colette (seine Nichte serviert heute in der Villa).'])
+h2('Der Tresor-Code 96 – 14 – 2')
+box('Février: (1) „das Jahr, in dem man das Stück verbot – nur die letzten zwei Ziffern“ · (2) „die Hausnummer der Tür, hinter der Henry starb“ · (3) „wie viele Akte es hat“.<br/>'
+    '<b>(1) 96:</b> Der Theaterzettel trägt die Uraufführung am <b>13. März 1896</b> mit dem Stempel „INTERDIT“. Den Zettel bekommt man im Buchladen (Bibliotheksleiter nach rechts schieben, hinaufsteigen, oberstes Brett) oder vom Portier am Théâtre de l\'Œuvre. Auch die gelbe Plakatecke an der Litfaßsäule zeigt „13 MARS 1896“.<br/>'
+    '<b>(2) 14:</b> Henry wohnte in <b>Gordon Square 14</b> (London, Mrs. Hobbs’ Haus).<br/>'
+    '<b>(3) 2:</b> „Le Roi en Jaune“ hat <b>zwei Akte</b> („Drame en deux actes“ auf dem Theaterzettel). → Tresor im Hinterzimmer: Scheiben auf <b>96, 14, 2</b> drehen (Klick links/rechts ±1, Rechtsklick ±10), dann den Griff.')
+p('Im Tresor: die <b>Einladung für „M. Lambert“</b>. Danach erscheint der graue Mann im Hof. Das Kapitel endet mit der Fahrt nach Saint-Cloud.')
+
+h1('Kapitel 8 · Paris · Die Stadt')
+p('Sobald der Tresor offen ist, liegt die Einladung im Gepäck. Bis zum Abend ist Zeit für die freien Orte. Nichts davon ist Pflicht, alles bringt Hinweise, Bonuswürfel oder Gegenstände für die Villa.')
+h2('Paris: Wann es zur Villa geht')
+p('Paris hat keine Uhr. Sobald man mit Février gesprochen und die Einladung aus dem Tresor hat, fragt die Figur, ob es schon nach Saint-Cloud gehen soll. Wer „Noch in Paris bleiben“ wählt, kann alle Orte in Ruhe besuchen und fährt später selbst ab: auf dem Stadtplan über „Zur Villa fahren“ oder mit einem Taxi am Gare Montparnasse. Danach gibt es kein Zurück nach Paris.')
 h2('Optional: Café La Rotonde und die leeren Zimmer')
 steps(['Über den Stadtplan ins <b>Café La Rotonde</b> (Montparnasse). Die <b>Serviette</b> mit den Türmen vom mittleren Tisch nehmen („Carcosa, vu de la loge“).',
  'Mit <b>Anatole Brun</b> reden: Charme (oder nach der Probe fragen, oder ein <b>Cadavre exquis</b> spielen – immer die träumerische Fortsetzung wählen: Vogelkäfig, Uhrzeiger, Muschel) → „Ich habe <b>neun</b> Schauspieler gezählt.“ Nach den Schauspielern fragen → Adresse <b>Rue de la Gaîté 14</b> (neuer Ort auf dem Stadtplan).',
@@ -171,25 +231,15 @@ steps(['<b>Eiffelturm</b>: Mit <b>Funker Lenoir</b> reden → „Sie sehen müde
  '<b>Notre-Dame</b>: Die <b>Figur mit Maske</b> zwischen der zweiten und dritten Chimäre ansehen. Mit <b>Türmer Gaudry</b> reden → „Die mit der Maske. Seit wann sitzt sie da?“ Sie wechselt den Platz und sitzt nun ganz rechts. Dort <b>nehmen</b> → „(Die Augen schließen und zugreifen)“ → <b>Schmaler Papierstreifen</b> (die fehlende Liedzeile).',
  '<b>Katakomben</b>: Mit <b>Aufseher Dutilleul</b> reden → Theatertruppe → „Lassen Sie mich hineingehen“ (Laterne) → „Wie finde ich den Weg?“. An den drei Kreuzungen: <b>Mitte</b> (der Strich an der Decke), dann <b>rechts</b> (die Schädel sehen weg), dann <b>links</b> (dort ist es still). Ein falscher Gang führt ohne Verlust zurück zum Anfang. Im Saal die <b>geritzte Wand</b> rechts ansehen: acht Namen, der neunte „lui-même“. Beim Hinaufgehen bleibt die Laterne bei Dutilleul.',
  '<b>Louvre</b>: Mit der Kopistin <b>Odile Marchais</b> reden → „Was malen Sie da?“ → „Wer hat dieses Bild bei Ihnen bestellt?“ → „Zeigen Sie mir, was er verlangt hat“. Auf der Leinwand das <b>leere Boot</b>, die <b>bleiche zweite Sonne</b> oben links und das <b>gelbe Zeichen</b> unten rechts anklicken. Ihr Rat wirkt später in der Villa: Wer in der Galerie das Tuch vom Bild zieht, bekommt einen dort erlittenen Stabilitätsverlust sofort zurück.'])
-h2('London: Zeit und Fristen')
-p('London hat sieben Tagesabschnitte bei Tageslicht und drei Abende. Nur der erste Besuch eines Ortes kostet einen Abschnitt, Oxford zwei. Reform Club, Gordon Square, Soho und das Embankment kosten nie etwas. Befristet sind drei Orte, das steht gelb auf dem Stadtplan: die Leichenhalle bis Dienstagnachmittag, die Beerdigung in Highgate nur am Mittwochvormittag, Oxford spätestens am Donnerstagvormittag. Vor dem Verpassen fragt das Spiel nach. Eine Reihenfolge, in der alles passt: Montag Scotland Yard, Dienstag Leichenhalle und Museum, Mittwoch Highgate und Verlag, Donnerstag Oxford. Scotland Yard ist auch abends offen. Abends beendet das Russell Hotel auf dem Stadtplan den Tag.')
-h2('Optional: London, Soho und das Embankment')
-p('Zwei Orte auf dem Londoner Stadtplan, die keine Zeit kosten. Soho ist nur tagsüber offen, das Embankment nur an den Abenden.')
-steps(['<b>Soho, Maskenwerkstatt Finch.</b> Die Gehilfin fragen: „Was sind das für weiße Masken?“, dann „Nach welchem Gesicht sind sie gemacht?“. Danach die <b>Gipsabgüsse</b> auf dem Bord ansehen und am mittleren drei Dinge anklicken: das <b>Gesicht</b>, den <b>Anhänger</b>, das <b>Stroh</b> der Kiste. Ertrag: Erkenntnis, Eintrag in der Mappe, ein Bonuswürfel.',
- 'Die Gehilfin noch einmal ansprechen: „Neunundneunzig. Stimmt die Zahl?“ Sie gibt den <b>Durchschlag des Frachtbriefs</b>. Wer ihn später auf dem Schiff Finch im Laderaum gibt, bekommt einen weiteren Bonuswürfel.',
- '<b>Embankment bei Nacht.</b> Den Kaffeemann fragen: „Eine ruhige Nacht?“ und „Wo genau steht er?“. Dann die <b>Brüstung</b> ansehen und im Spiegelbild die <b>zwei Monde</b>, die <b>Türme</b> und die <b>Gestalt links</b> anklicken. Im <b>Hut</b> rechts steckt eine Fahrkarte. Ertrag: Erkenntnis, Eintrag, ein Bonuswürfel, und ein Nachsatz bei der Abfahrt in Waterloo.'])
-h2('Optional: London, Wapping, Somerset House und Bethlem')
-p('Drei weitere Orte ohne Zeitkosten. Sie erscheinen erst auf dem Stadtplan, wenn Mrs. Tilney im Sphinx Theatre davon erzählt.')
-steps(['<b>Sphinx Theatre.</b> Nach dem Lichtpult Mrs. Tilney fragen: „Auf dem Foto stehen fünf Kisten. Wo sind sie geblieben?“ (sie gibt den Lagerschein, Wapping erscheint) und „Wer stand damals an diesem Lichtpult?“ (Somerset House erscheint).',
- '<b>Lagerhaus in Wapping.</b> Mit Mr. Pruett reden, dann das Lagerbuch öffnen und alle vier Zeilen zu den Kisten anklicken. Das gibt einen Bonuswürfel. In Bucht 5 liegt die Zollplombe. Sie erklärt später den Frachtraum der Hyades.',
- '<b>Somerset House.</b> Mit Mr. Amory reden, dann am Pult den Kalender der Testamente öffnen. Richtig ist der dritte Eintrag: Ada Quill, Lower Marsh, Ehefrau des Albert Quill. Du bekommst die Abschrift, Bethlem erscheint.',
- '<b>Bethlem Hospital.</b> Albert Quill schweigt, bis du das gelbe Glas bei ihm benutzt. Danach fragt er nach dem Lichtstand. Richtig: „Weiß aus, Gelb ganz, Blau halb, Rot aus.“ Das kostet einen Punkt Stabilität und gibt einen Bonuswürfel und eine Notiz, die in der Mappe den Schluss „Licht“ stützt.'])
-h2('Optional: Kervys, Strand und Friedhof')
-p('Beide Orte sind freiwillig und kosten nichts. Sie stehen auf der Karte von Kervys, sobald man mit Yann gesprochen (Strand) und die Kapelle betreten hat (Friedhof). Vor dem Anzünden des Leuchtfeuers fragt das Spiel nach, wenn hier noch etwas offen ist.')
-steps(['<b>Strand.</b> Das <b>Rettungsboot</b> benutzen: Darunter klopft etwas, kurz, kurz, lang. Bei den Stufen den <b>Riemen</b> nehmen und mit dem Boot benutzen. Die <b>Glocke</b> aufheben.',
- '<b>Kapelle.</b> Die Glocke <b>Abbé Kerdrel</b> geben. Er hängt sie auf und lässt läuten: 3 Stabilität, ein Bonuswürfel.',
- '<b>Friedhof.</b> Den <b>hellen Stein</b> und die <b>Grablaterne</b> ansehen. Danach in der Kapelle eine <b>Opferkerze</b> nehmen und mit der Grablaterne benutzen: 2 Stabilität, ein Bonuswürfel, und ein Hinweis auf die Stimme im Watt.',
- 'Die <b>fünfte Kiste</b> am Strand kann man ansehen und anfassen. Öffnen lässt sie sich nicht.'])
+h2('Paris: Opéra und Père Lachaise')
+bullets(['Beide Orte stehen auf dem Stadtplan und kosten keine Zeit.',
+ '<b>Opéra:</b> Den Feuerwehrmann Mercier ansprechen und hinuntersteigen. Am Pfeiler die fünf Ringe in der Folge des Wiegenlieds anschlagen; rechts unten lässt es sich vorspielen. Von links gezählt: <b>4, 3, 2, 4, 5, 4, 3, 2, 1</b>. Fund: die Stimmgabel mit „H. V.“.',
+ '<b>Père Lachaise:</b> Den Wärter Lantier nach dem Grab der Truppe fragen und um eine Abreibung bitten. Jede der neun Platten zweimal anklicken; wichtig ist die neunte unten rechts. Fund: die Abreibung.'])
+h2('Optional: Das Dorf Saint-Cloud')
+steps(['Stadtplan, links unten: <b>Dorf Saint-Cloud</b>. Am Platz Anschlagbrett, Brunnen und Fensterläden ansehen, dann ins <b>Wirtshaus</b>.',
+ 'Die <b>Wirtin</b> fragen: „Wer ist der Junge am Tisch?“ Dann den <b>alten Maurer</b>: „Der Junge war Ihr Lehrling?“ Erst danach darf man die <b>Kreide</b> von der Schiefertafel nehmen.',
+ 'Die Kreide dem <b>Jungen</b> geben (oder ihn ansprechen). Auf der Zeichnung die <b>zwei Kreuze</b>, die <b>Figur rechts</b> und die <b>Sitzreihen</b> anklicken.',
+ 'Den Polier ansprechen: „Sehen Sie sich an, was er gezeichnet hat.“ Man erhält <b>Ménards Skizze</b>. Ertrag: Erkenntnis, Eintrag in der Mappe, ein Bonuswürfel, und ein zweiter, wenn man mit der Skizze das Kulissenlager der Villa betritt.'])
 h2('Optional: Saint-Cloud, der Park bei Tag')
 p('Freiwillig und ohne Zeitkosten, am Samstag bei Tag an der Parkmauer der Villa.')
 steps(['<b>Hinein.</b> Entweder über die niedrige Stelle der <b>Mauer</b>, wenn der Gärtner beim Mittagessen ist, oder durch das <b>Tor</b>, wenn er einem gewogen ist und man ihn nach dem Park fragt.',
@@ -197,76 +247,11 @@ steps(['<b>Hinein.</b> Entweder über die niedrige Stelle der <b>Mauer</b>, wenn
  '<b>Am Teich vor der Mauer.</b> Den Bootshaken mit dem Teich benutzen: ein nasses gelbes Abendkleid mit dem Wäschezeichen H. V. (1 Stabilität Verlust, eine Erkenntnis).',
  '<b>Das Kleid.</b> Entweder Basile zeigen (er erzählt vom Zimmer im ersten Stock) oder dem Teich zurückgeben (1 Stabilität zurück).',
  'Wer <b>Hélènes Kinderbild</b> hat, kann es dem Teich zeigen: 2 Stabilität und eine Erkenntnis.'])
-h2('Optional: die anderen vier')
-p('Die vier Figuren, die man nicht spielt, gehen derselben Sache nach. Alle Begegnungen kosten keine Zeit, und man kann nichts falsch machen.')
-steps(['<b>London:</b> Hale im Lesesaal des Museums, Albers in der Leichenhalle, Ashby in Highgate, Morrow im Verlag, Marchand im Sphinx Theatre. Erst fragen, was sie suchen, dann erzählen, was man selbst sucht: Rat, Notiz und Bonuswürfel (bei Albers 2 Stabilität).',
- '<b>Unterwegs:</b> Morrow steht an Deck der Hyades und später am Kai von Saint-Malo (wer Morrow spielt, trifft dort Marchand).',
- '<b>Paris:</b> Hale in der Bibliothèque nationale, Albers in Charenton, Ashby im Louvre, Marchand in der Rotonde, Morrow bei den Taxis an der Gare. Wer in London nicht erzählt hat, kann es hier nachholen (ein Bonuswürfel).',
- '<b>Villa:</b> Beim Empfang stehen alle vier rechts in der Eingangshalle. Wer mit allen spricht, bekommt eine Notiz.',
- '<b>Schlussakt:</b> Jeder, dem man erzählt hat, steht im Saal für einen auf: ein Bonuswürfel, ab drei Helfern zwei.'])
-h2('Schlussakt: der eigene Ort')
-p('Wer im Saal ist und hinsieht, wenn der Fremde die Maske abnimmt, steht für einen Augenblick an seinem eigenen Ort: Hale im Antiquariat, Marchand in der Garderobe, Morrow auf der Straße nach Poperinge, Albers in Saal 4, Ashby im Atelier. Das kostet keine Zeit, und man kommt immer in den Saal zurück.')
-steps(['Das Angebot <b>ansehen</b> (Lesepult, Solange, Ambulanz, Bett drei, mittlere Leinwand) und dann <b>benutzen</b>.',
- '<b>Bester Weg:</b> den eigenen Gegenstand einsetzen (Lupe, Riechfläschchen, Messer, Stethoskop, Skizzenbuch). Man sieht, dass alles Kulisse ist: 3 Stabilität, ein Bonuswürfel, eine Erkenntnis und ein eigener Absatz im guten Ende.',
- '<b>Ablehnen:</b> Stabilitätswurf. Gelungen 1 Stabilität zurück, misslungen 1W3 Verlust.',
- '<b>Annehmen:</b> 1W6 Stabilität Verlust.'])
-h2('Tiere')
-p('Tiere kosten nichts und können nichts verderben. Luna liegt im Sphinx Theatre, Mira am Ofen im Wirtshaus von Saint-Cloud, der Hund Treiz im Gasthof von Kervys. Ansehen nennt den Namen, „Rede mit“ gibt eine Antwort, „Benutze“ streichelt. Das erste Streicheln jeder Katze gibt einen Punkt Stabilität zurück. Luna macht einen Buckel, wenn am Lichtpult Gelb brennt. Möwen und Krähen fliegen auf, wenn man nah kommt.')
-h2('Optional: Die Erinnerung jeder Figur')
-p('Jede Figur kann sich einmal daran erinnern, woher ihr eigener Gegenstand stammt: den Gegenstand im Inventar benutzen und „Mich erinnern, seit wann ich es habe“ wählen. Das geht fast überall, kostet keine Zeit und führt in eine kurze eigene Szene. Am Ende gibt es drei Punkte Stabilität zurück, eine Erkenntnis und einen Bonuswürfel. In der Szene bietet der Gegenstand beim Benutzen an, was dort mit ihm zu tun ist.')
-steps(['<b>Hale, Antiquariat 1911:</b> am Lesepult alle drei Bände ansehen, dann den gelben aufschlagen.',
- '<b>Marchand, Garderobe 1921:</b> Solange ansprechen (das Lied), in den Spiegel sehen, Solange noch einmal ansprechen (sie gibt das Fläschchen), dann zur Bühne.',
- '<b>Morrow, Flandern 1917:</b> Motor ansehen, Messer benutzen und die Kontakte schaben, Ladefläche ansehen, Motor benutzen und fahren.',
- '<b>Albers, Charenton 1923:</b> mit dem Stethoskop alle drei Betten abhören, dann am Nachtpult eintragen.',
- '<b>Ashby, Atelier 1924:</b> alle drei Leinwände und den Farbentisch ansehen, die rechte Leinwand benutzen (zerschneiden oder wegdrehen), dann das Skizzenbuch benutzen und abzeichnen.'])
-h2('Optional: Der Morgen danach')
-p('Vor fast jedem Ende fragt das Spiel, ob man den Morgen danach erleben möchte. Wer Ja sagt, steht noch einmal als Figur an einem Ort, der zu diesem Ende gehört, kann sich umsehen und mit den Anwesenden reden. Es kostet nichts und ändert nichts mehr: Das Ende ist dasselbe, es folgt, sobald man den Ort verlässt, und vorher fragt das Spiel nach. Kein Nachspiel haben Ende 2 (die Figur ist tot) und Ende 1, wenn die Bombe noch scharf war.')
-steps(['<b>Enden 1, 3, 6 und 8, Auffahrt der Villa:</b> mit Inspecteur Lavergne reden (drei Fragen; er erwähnt die Gäste, die man gewarnt hat), bei Ende 3 und 8 steht auch Vautrin an der Treppe. Durch das Tor gehen.',
- '<b>Ende 5, Gare Montparnasse:</b> beim Zeitungsjungen den Matin kaufen und im Inventar ansehen, dann in die Bahnhofshalle.',
- '<b>Ende 7, Reform Club:</b> mit Pembroke reden und ihm das Manuskript geben, dann zur Tür rechts.',
- '<b>Ende 4, Seineufer:</b> Wasser, Kahn und Gitter ansehen, dann den Weg hinauf.',
- '<b>Ende 9, Wintergarten:</b> Rose, Fußspuren und Steinbank ansehen, dann durch die Tür zum Park.'])
-h2('Paris: Wann es zur Villa geht')
-p('Paris hat keine Uhr. Sobald man mit Février gesprochen und die Einladung aus dem Tresor hat, fragt die Figur, ob es schon nach Saint-Cloud gehen soll. Wer „Noch in Paris bleiben“ wählt, kann alle Orte in Ruhe besuchen und fährt später selbst ab: auf dem Stadtplan über „Zur Villa fahren“ oder mit einem Taxi am Gare Montparnasse. Danach gibt es kein Zurück nach Paris.')
-h2('Optional: Der Gepäckabschnitt Nr. 99 (London, Paris, Villa)')
-steps(['<b>London, Embankment bei Nacht:</b> die Fahrkarte aus dem Hut auf der Brüstung nehmen. Auf ihrer Rückseite klebt ein Gepäckabschnitt vom Gare Montparnasse.',
- '<b>Paris, Gare Montparnasse:</b> auf dem Vorplatz die <b>Bahnhofshalle</b> benutzen, das führt in die Gepäckaufbewahrung. Dem Gepäckwart Brisset den Abschnitt zeigen.',
- 'Die <b>Gepäckregale</b> ansehen und die <b>nasse graue Hutschachtel</b> unten rechts zweimal anklicken. Darin liegt das <b>Platzbuch</b>. Ertrag: Erkenntnis, Eintrag, ein Bonuswürfel.',
- '<b>Villa:</b> Das Platzbuch gilt bei Brun, Rivière und Orlow als Beweisstück, wenn man sie nach dem Diner warnt. Brun reagiert schon im Café La Rotonde darauf.'])
-h2('Optional: Das Dorf Saint-Cloud')
-steps(['Stadtplan, links unten: <b>Dorf Saint-Cloud</b>. Am Platz Anschlagbrett, Brunnen und Fensterläden ansehen, dann ins <b>Wirtshaus</b>.',
- 'Die <b>Wirtin</b> fragen: „Wer ist der Junge am Tisch?“ Dann den <b>alten Maurer</b>: „Der Junge war Ihr Lehrling?“ Erst danach darf man die <b>Kreide</b> von der Schiefertafel nehmen.',
- 'Die Kreide dem <b>Jungen</b> geben (oder ihn ansprechen). Auf der Zeichnung die <b>zwei Kreuze</b>, die <b>Figur rechts</b> und die <b>Sitzreihen</b> anklicken.',
- 'Den Polier ansprechen: „Sehen Sie sich an, was er gezeichnet hat.“ Man erhält <b>Ménards Skizze</b>. Ertrag: Erkenntnis, Eintrag in der Mappe, ein Bonuswürfel, und ein zweiter, wenn man mit der Skizze das Kulissenlager der Villa betritt.'])
-h2('Optional: Vautrins Rückblick (Villa, nach Hélènes Abend)')
-p('Nur wer Hélènes Abend von 1922 gespielt hat. Kostet keine Zeit, hat keine Sackgasse, das Inventar kommt am Ende zurück.')
-steps(['Im <b>Arbeitszimmer</b> den <b>Schreibtisch ansehen</b> → „Den Trauerflor aufheben“. Man spielt Sébastien Vautrin.',
- '<b>Wintergarten, 5. August 1922</b>: Den <b>Teich</b> ansehen. Auf dem Rand <b>Pantoffeln</b>, <b>Haarnadel</b> und <b>gelbes Buch</b> anklicken.',
- '<b>Louvre, Dezember 1922</b>: Mit der <b>Kopistin</b> reden. Auf der Vorzeichnung das <b>Boot</b>, den <b>Himmel über den Türmen</b> und die <b>Ecke unten rechts</b> anklicken.',
- '<b>Gartensaal, März 1923</b>: Die <b>Kreidelinien</b> benutzen und eine Zahl nennen (Neunundneunzig oder Hundert). Vautrin stellt den ersten Stuhl, danach ist man zurück im Jahr 1925.',
- 'Ertrag: Erkenntnis, Eintrag in der Mappe, ein Bonuswürfel. Danach gibt es bei <b>Vautrin</b> den Satz „Das Boot auf Ihrem Bild ist nicht leer, nicht wahr?“ für einen weiteren Bonuswürfel.'])
 h2('Optional: Saint-Cloud bei Tag und das Gitter am Seineufer')
 steps(['<b>Saint-Cloud</b> (Stadtplan, links): Mit dem <b>Gärtner</b> reden (Bau ohne Fenster → 1924; Teich; Seineufer). Charme → er erlaubt den Schuppen; sonst nach dem zweiten Gespräch geht er zum Mittagessen.',
  'Im <b>Geräteschuppen</b>: <b>Gartenschere</b> und <b>Brecheisen</b>.',
  'Den <b>Pfad zur Seine</b> nehmen. <b>Gartenschere</b> auf die <b>Brombeerranken</b> (Animation) → darunter ein Gitter. <b>Brecheisen</b> auf das Gitter → es schwingt auf: Der Schmugglertunnel aus dem Weinkeller endet hier – die Tunnel-Flucht wird leichter.'])
 n('Die Bauakte kann man in der Villa Colette geben (statt Luciens Mitgliedsbuch – sie vertraut einem dann ebenso), Rivière (Le Matin bringt den Skandal) oder Castel.')
-h2('Buchladen: das Regal-Rätsel (HASTUR)')
-steps(['Auf der Theke den <b>Umschlag</b> nehmen: Févriers Zettel mit fünf Regeln. Sie stehen danach auch in der <b>Hinweismappe</b> (N), bis das Regal gelöst ist.','Die <b>Lücke im Regal</b> benutzen: sechs Bände, je zwei anklicken zum Tauschen. Unten „Zettel lesen“ zeigt die Regeln.'])
-box('<b>Herleitung:</b> (1) Der blaue Band (Bierce) steht ganz links → Platz 1. (2) Der rote (Baudelaire) direkt daneben → Platz 2. (5) Der braune (Hugo) lehnt an einer Seitenwand – links ist besetzt, also <b>Platz 6</b>. Übrig sind Platz 3–5 für Poe, Chambers, Nerval. (3) Chambers folgt direkt auf Poe und (4) Nerval steht rechts von Chambers → Poe 3, Chambers 4, Nerval 5.<br/><b>Reihenfolge: Bierce · Baudelaire · Poe · Chambers · Nerval · Hugo</b>. Auf den Rücken leuchten die Buchstaben <b>H A S T U R</b>.')
-steps(['Das <b>Buchstabenschloss</b> am Vorhang benutzen und <b>HASTUR</b> einstellen (oben klicken = vorwärts, unten = rückwärts). Der Durchgang zum Hinterzimmer ist offen.'])
-h2('Hinterzimmer: die drei Porzellankatzen')
-p('Die Karte an der Uhr lesen: Eine Katze sagt immer die Wahrheit, zwei lügen; in einer liegt der Schlüssel.')
-box('Schwarz: „Der Schlüssel ist nicht in mir.“ · Weiß: „Der Schlüssel ist in der gelben Katze.“ · Gelb: „Der Schlüssel ist nicht in mir.“<br/>Läge der Schlüssel in der gelben, sagten Weiß <i>und</i> Schwarz die Wahrheit – zu viele. Läge er in der weißen, sagten Schwarz und Gelb die Wahrheit – zu viele. Nur wenn er in der <b>schwarzen</b> liegt, ist genau eine Aussage wahr (Gelb). → <b>Schwarze Katze</b> nehmen: Eisenschlüssel.')
-h2('Keller und Février')
-steps(['Zurück in den Laden, den <b>Teppich</b> ziehen: Falltür. Den <b>Eisenschlüssel</b> auf die Falltür benutzen und hinabsteigen.',
- 'Mit <b>Février</b> reden (an der Druckerpresse). Wichtig: nach dem <b>Tresor</b> fragen – er nennt drei Rätsel statt Zahlen – und nach Colette (seine Nichte serviert heute in der Villa).'])
-h2('Der Tresor-Code 96 – 14 – 2')
-box('Février: (1) „das Jahr, in dem man das Stück verbot – nur die letzten zwei Ziffern“ · (2) „die Hausnummer der Tür, hinter der Henry starb“ · (3) „wie viele Akte es hat“.<br/>'
-    '<b>(1) 96:</b> Der Theaterzettel trägt die Uraufführung am <b>13. März 1896</b> mit dem Stempel „INTERDIT“. Den Zettel bekommt man im Buchladen (Bibliotheksleiter nach rechts schieben, hinaufsteigen, oberstes Brett) oder vom Portier am Théâtre de l\'Œuvre. Auch die gelbe Plakatecke an der Litfaßsäule zeigt „13 MARS 1896“.<br/>'
-    '<b>(2) 14:</b> Henry wohnte in <b>Gordon Square 14</b> (London, Mrs. Hobbs’ Haus).<br/>'
-    '<b>(3) 2:</b> „Le Roi en Jaune“ hat <b>zwei Akte</b> („Drame en deux actes“ auf dem Theaterzettel). → Tresor im Hinterzimmer: Scheiben auf <b>96, 14, 2</b> drehen (Klick links/rechts ±1, Rechtsklick ±10), dann den Griff.')
-p('Im Tresor: die <b>Einladung für „M. Lambert“</b>. Danach erscheint der graue Mann im Hof. Das Kapitel endet mit der Fahrt nach Saint-Cloud.')
-
 h1('Kapitel 9 · Die Auffahrt')
 bullets(['Am Portal fragt der Butler (Riedel) nach der Einladung. Möglichkeiten: <b>Lamberts Einladung</b> geben; besser: die Einladung über eine Flamme halten (Feuerzeug oder Streichhölzer des Chauffeurs), dann erscheint das Zeichen – diese Karte öffnet sofort; oder die <b>Theaterkarte 9/9</b> aus dem Zug geben.',
  'Der <b>Chauffeur</b> gibt Feuer (Streichhölzer) und verrät nach einem Gespräch (Morrow: Fachgespräch, sonst Charme) die <b>Hintertür durch die Küche</b>.'])
@@ -279,6 +264,8 @@ h1('Kapitel 11 · Das Diner (21:00–21:45)')
 bullets(['Man sitzt an der vorderen Seite der Tafel. Zwei der wichtigen Gäste sitzen ausgelost direkt daneben, die übrigen gegenüber. <b>Ansprechen kann man nur Tischnachbarn und die Gäste unmittelbar gegenüber</b>; über die Tafel zu rufen wäre unhöflich.','<b>Programmheft</b> nehmen, den <b>Sitzplan</b> lesen (Verborgenes erkennen), die acht leeren Plätze der Schauspieler bemerken.',
  'Die Kellnerin ansprechen: <b>Colette</b> flüstert „Halb zwölf. Keller.“ – um halb zwölf nicht im Theater sein.',
  'Wer den Tisch verlässt, fällt auf (Aufmerksamkeit).'])
+h2('Villa: die Rede nach dem Diner')
+p('Beim Erkunden nach dem Diner bleibt die Uhr kurz vor halb elf stehen. Vautrins Rede beginnt erst, wenn man sich im Salon <b>aufs Sofa setzt</b> und sitzen bleibt. Vorher lässt sich jedes Zimmer in Ruhe ansehen.')
 h1('Kapitel 12 · Die Villa erkunden (21:45–22:30)')
 p('Nur der erste Besuch eines Raums kostet Zeit (2 Minuten), Zurückgehen ist frei. Gewöhnliche Handlungen (nehmen, benutzen, öffnen) kosten in diesem Kapitel keine Zeit mehr, nur einzelne längere Gespräche und Proben. Um 22:30 hält Vautrin im Salon seine Rede; dann folgt Kapitel 13. Wer fertig ist, benutzt im Salon das <b>Sofa</b> und bleibt bis zur Rede sitzen.')
 table([['Ort','Was es dort gibt'],
@@ -317,6 +304,13 @@ steps(['<b>Wintergarten – Anatole Brun:</b> Nach dem ersten Gespräch bietet e
  'Die Paare: Rahmen → „Und Sie wie jemand, der sie nach dem Preis malt.“ · englischer Sommer → „Immerhin regnet es bei mir nicht ins Atelier.“ · Pinselstrich ohne Farbe → „Dafür trocknen sie schneller als Ihre.“ · Teich klüger → „Dann sollten Sie aufhören, mit ihm zu reden.“ · Hunde mit Gespür für Farbe → „Kein Wunder, dass Sie sie so gern malen.“ · Paris war schöner → „Paris war auch schöner, bevor Sie es gezeichnet haben.“',
  'Sieg: Brun verrät, dass auf dem Grund des Teichs etwas Goldenes liegt (Hinweis auf den Ehering), Stabilität +2.',
  '<b>Salon – Vautrin:</b> Wer die Seiten gelesen hat, kann ihn mit dem Stück ansprechen. Er beginnt, man vollendet: „… die Zwillingssonnen sinken in den See.“ · „… doch seltsamer noch ist das verlorene Carcosa.“ · „Ich trage keine Maske.“ Zwei richtige Antworten: erste Reihe und ein Hinweis auf 23:50.'])
+h2('Optional: Vautrins Rückblick (Villa, nach Hélènes Abend)')
+p('Nur wer Hélènes Abend von 1922 gespielt hat. Kostet keine Zeit, hat keine Sackgasse, das Inventar kommt am Ende zurück.')
+steps(['Im <b>Arbeitszimmer</b> den <b>Schreibtisch ansehen</b> → „Den Trauerflor aufheben“. Man spielt Sébastien Vautrin.',
+ '<b>Wintergarten, 5. August 1922</b>: Den <b>Teich</b> ansehen. Auf dem Rand <b>Pantoffeln</b>, <b>Haarnadel</b> und <b>gelbes Buch</b> anklicken.',
+ '<b>Louvre, Dezember 1922</b>: Mit der <b>Kopistin</b> reden. Auf der Vorzeichnung das <b>Boot</b>, den <b>Himmel über den Türmen</b> und die <b>Ecke unten rechts</b> anklicken.',
+ '<b>Gartensaal, März 1923</b>: Die <b>Kreidelinien</b> benutzen und eine Zahl nennen (Neunundneunzig oder Hundert). Vautrin stellt den ersten Stuhl, danach ist man zurück im Jahr 1925.',
+ 'Ertrag: Erkenntnis, Eintrag in der Mappe, ein Bonuswürfel. Danach gibt es bei <b>Vautrin</b> den Satz „Das Boot auf Ihrem Bild ist nicht leer, nicht wahr?“ für einen weiteren Bonuswürfel.'])
 h1('Kapitel 13 · Der Wintergarten (22:40–23:00)')
 bullets(['Madame Duclos steht im Teich und wird herausgeholt. Mit ihr reden: Um 23:50 erscheint der Fremde, und der <b>Souffleur lässt das Buch nur los, wenn das Licht ausgeht</b>.',
  'Adler (falls in Kapitel 10 der Handel steht) verrät den Fluchtweg und lässt dich später in die <b>Loge</b>.',
@@ -350,11 +344,24 @@ h2('Das andere Lied (neues Finale)')
 steps(['In den Sitzreihen <b>Platz nehmen</b> (+10 % auf die Probe), dann <b>Cassilda ansprechen</b>. Jede Figur hat ihr eigenes Gegenmittel: Hale Horaz auf Latein (50), Marchand Chanson (80), Morrow „Tipperary“ (50), Albers führt ihren Atem (60), Ashby nennt die wahren Farben (70).',
  'Pro Akt gibt es <b>eine</b> Gelegenheit, für Marchand zwei. Jeder Erfolg lässt die Kulisse aufflackern, gibt Stabilität zurück, hält das Stück auf und macht den nächsten Versuch um 10 % leichter. Im dritten Akt ist er um 15 %, im Schlussakt um 10 % schwerer.',
  'Nach dem <b>dritten Erfolg</b> – oder nach dem zweiten, wenn er im <b>Schlussakt</b> gelingt – hört Cassilda auf: „Weitermachen, bis zum Ende“ wählen. Danach fliehen (Ende 8).'])
-h2('Der Schlussakt')
+h1('Kapitel 15 · Schlussakt · Das Tor')
 bullets(['Nach der Demaskierung ist noch nicht Schluss. Es bleiben höchstens drei Takte: noch ein <b>Lied</b>, <b>Licht aus</b> und das Manuskript, oder der <b>Tunnel</b>.',
  'Ist die Bombe scharf, schließt sie um 0:15 das Tor – mit allen, die noch da sind (Ende 2). Ist sie entschärft und niemand hält das Stück auf, folgt Ende 4. Auch wer durch den Tunnel flieht, während das Tor offen steht, entkommt dem nicht.',
  'Wer vor 0:15 mit einem guten Ende entkommt, ohne die Bombe zu entschärfen: Sie zerreißt dann ein leeres Theater.'])
-h1('Zwischenspiel · Carcosa')
+h2('Schlussakt: der eigene Ort')
+p('Wer im Saal ist und hinsieht, wenn der Fremde die Maske abnimmt, steht für einen Augenblick an seinem eigenen Ort: Hale im Antiquariat, Marchand in der Garderobe, Morrow auf der Straße nach Poperinge, Albers in Saal 4, Ashby im Atelier. Das kostet keine Zeit, und man kommt immer in den Saal zurück.')
+steps(['Das Angebot <b>ansehen</b> (Lesepult, Solange, Ambulanz, Bett drei, mittlere Leinwand) und dann <b>benutzen</b>.',
+ '<b>Bester Weg:</b> den eigenen Gegenstand einsetzen (Lupe, Riechfläschchen, Messer, Stethoskop, Skizzenbuch). Man sieht, dass alles Kulisse ist: 3 Stabilität, ein Bonuswürfel, eine Erkenntnis und ein eigener Absatz im guten Ende.',
+ '<b>Ablehnen:</b> Stabilitätswurf. Gelungen 1 Stabilität zurück, misslungen 1W3 Verlust.',
+ '<b>Annehmen:</b> 1W6 Stabilität Verlust.'])
+h1('Kapitel 16 · Der Morgen danach')
+p('Vor fast jedem Ende fragt das Spiel, ob man den Morgen danach erleben möchte. Wer Ja sagt, steht noch einmal als Figur an einem Ort, der zu diesem Ende gehört, kann sich umsehen und mit den Anwesenden reden. Es kostet nichts und ändert nichts mehr: Das Ende ist dasselbe, es folgt, sobald man den Ort verlässt, und vorher fragt das Spiel nach. Kein Nachspiel haben Ende 2 (die Figur ist tot) und Ende 1, wenn die Bombe noch scharf war.')
+steps(['<b>Enden 1, 3, 6 und 8, Auffahrt der Villa:</b> mit Inspecteur Lavergne reden (drei Fragen; er erwähnt die Gäste, die man gewarnt hat), bei Ende 3 und 8 steht auch Vautrin an der Treppe. Durch das Tor gehen.',
+ '<b>Ende 5, Gare Montparnasse:</b> beim Zeitungsjungen den Matin kaufen und im Inventar ansehen, dann in die Bahnhofshalle.',
+ '<b>Ende 7, Reform Club:</b> mit Pembroke reden und ihm das Manuskript geben, dann zur Tür rechts.',
+ '<b>Ende 4, Seineufer:</b> Wasser, Kahn und Gitter ansehen, dann den Weg hinauf.',
+ '<b>Ende 9, Wintergarten:</b> Rose, Fußspuren und Steinbank ansehen, dann durch die Tür zum Park.'])
+h1('Kapitel 17 · Carcosa')
 p('Wer im Souffleurkasten das Manuskript <b>im Dunkeln liest</b> und die Willenskraft-Probe verliert, erwacht am See von Carcosa. Wer die Probe besteht, kann jetzt trotzdem <b>„Weiterlesen“</b> wählen und kommt ebenso dorthin. Wer alle fünf eigenen Enden gesehen hat, erreicht das Kapitel auch über „✦ Der zweite Akt ✦“ im Titelmenü.')
 steps(['<b>See:</b> Mit dem Fährmann reden und eine Erinnerung als Lohn wählen. Welche, ändert später nur eine Antwort des Königs. Dann die Treppe in die Stadt.',
  '<b>Straße der Masken:</b> Die Auslage benutzen und etwas eintauschen (einen Gegenstand oder das eigene Spiegelbild) für eine <b>weiße Maske</b>. Wer schon eine aus der Villa hat, braucht keine.',
@@ -416,6 +423,27 @@ p('Auch unterwegs kann man schlafen. Jeder Traum ist einmalig und freiwillig, bi
 steps(['<b>Kervys, das Watt.</b> Im Gasthof das <b>Schrankbett</b> benutzen (sobald man im Dorf etwas herausgefunden hat). Im Traum aus dem <b>Tang</b> vorn links die <b>Scherbe</b> nehmen und mit dem <b>Schrankbett</b> benutzen. Freiwillig: den <b>Wattgänger</b> ansprechen und in seine Laterne sehen (−3 Stabilität, Bonuswürfel, und ein Hinweis auf das braune Votivschiff). Ihm die Scherbe hinhalten lässt ihn neun Sekunden stillstehen. <b>Zweite Etappe:</b> Nach dem Schnitt kommt die Flut, das Bett treibt. Das <b>Tau</b> vom Wrack links hinten nehmen und mit dem Schrankbett benutzen.',
  '<b>Nachtzug, der Wagen ohne Ende.</b> Kommt von selbst, wenn die Figur vor Chartres einschläft. Den <b>Koffer</b> auf der Ablage links öffnen: ein Fahrschein nach Carcosa. Die Notbremse rechts geht nur „für Reisende ohne gültigen Fahrschein“. Also den Fahrschein dem <b>Schaffner geben</b> (er locht ihn und bleibt fünf Sekunden stehen), dann schnell die <b>Notbremse ziehen</b>. <b>Zweite Etappe:</b> Der Zug hält in Carcosa. Nicht durch die Türen gehen (−2 Stabilität). Den <b>gelochten Fahrschein</b> mit dem <b>Fenster</b> benutzen und durch das Loch sehen. Folge im Wachen: Die Theaterkarte hat ein Loch, und Riedel an der Auffahrt bemerkt es (Bonuswürfel).',
  '<b>Paris, der Saal der Namen.</b> In einem Zimmer der Rue de la Gaîté das <b>Bett benutzen</b> und „hinlegen“ wählen. Im Traum vom <b>Pult</b> links einen Zettel nehmen, mit der <b>Lade mit dem gelben Rand</b> benutzen, dann die Lade öffnen. Das geht nur, wenn der <b>Wäscher</b> weit genug weg ist: zur einen Seite locken, unten vorbeilaufen. <b>Zweite Etappe:</b> In der Lade liegt das Kostüm, am Griff steht „DER NEUNTE“. Den <b>Federhalter</b> vom Pult nehmen, mit der Lade benutzen (eigenen Namen schreiben) und die Lade noch einmal mit Abstand öffnen. Freiwillig: die <b>Laden mit Namen</b> öffnen (die drei Schauspieler sind nicht tot; wer das weiß, kann den Blassen im Kulissenlager mit Namen ansprechen) und das Laken des Wäschers ansehen (−3 Stabilität, Bonuswürfel).'])
+h2('Optional: die anderen vier')
+p('Die vier Figuren, die man nicht spielt, gehen derselben Sache nach. Alle Begegnungen kosten keine Zeit, und man kann nichts falsch machen.')
+steps(['<b>London:</b> Hale im Lesesaal des Museums, Albers in der Leichenhalle, Ashby in Highgate, Morrow im Verlag, Marchand im Sphinx Theatre. Erst fragen, was sie suchen, dann erzählen, was man selbst sucht: Rat, Notiz und Bonuswürfel (bei Albers 2 Stabilität).',
+ '<b>Unterwegs:</b> Morrow steht an Deck der Hyades und später am Kai von Saint-Malo (wer Morrow spielt, trifft dort Marchand).',
+ '<b>Paris:</b> Hale in der Bibliothèque nationale, Albers in Charenton, Ashby im Louvre, Marchand in der Rotonde, Morrow bei den Taxis an der Gare. Wer in London nicht erzählt hat, kann es hier nachholen (ein Bonuswürfel).',
+ '<b>Villa:</b> Beim Empfang stehen alle vier rechts in der Eingangshalle. Wer mit allen spricht, bekommt eine Notiz.',
+ '<b>Schlussakt:</b> Jeder, dem man erzählt hat, steht im Saal für einen auf: ein Bonuswürfel, ab drei Helfern zwei.'])
+h2('Tiere')
+p('Tiere kosten nichts und können nichts verderben. Luna liegt im Sphinx Theatre, Mira am Ofen im Wirtshaus von Saint-Cloud, der Hund Treiz im Gasthof von Kervys. Ansehen nennt den Namen, „Rede mit“ gibt eine Antwort, „Benutze“ streichelt. Das erste Streicheln jeder Katze gibt einen Punkt Stabilität zurück. Luna macht einen Buckel, wenn am Lichtpult Gelb brennt. Möwen und Krähen fliegen auf, wenn man nah kommt.')
+h2('Optional: Die Erinnerung jeder Figur')
+p('Jede Figur kann sich einmal daran erinnern, woher ihr eigener Gegenstand stammt: den Gegenstand im Inventar benutzen und „Mich erinnern, seit wann ich es habe“ wählen. Das geht fast überall, kostet keine Zeit und führt in eine kurze eigene Szene. Am Ende gibt es drei Punkte Stabilität zurück, eine Erkenntnis und einen Bonuswürfel. In der Szene bietet der Gegenstand beim Benutzen an, was dort mit ihm zu tun ist.')
+steps(['<b>Hale, Antiquariat 1911:</b> am Lesepult alle drei Bände ansehen, dann den gelben aufschlagen.',
+ '<b>Marchand, Garderobe 1921:</b> Solange ansprechen (das Lied), in den Spiegel sehen, Solange noch einmal ansprechen (sie gibt das Fläschchen), dann zur Bühne.',
+ '<b>Morrow, Flandern 1917:</b> Motor ansehen, Messer benutzen und die Kontakte schaben, Ladefläche ansehen, Motor benutzen und fahren.',
+ '<b>Albers, Charenton 1923:</b> mit dem Stethoskop alle drei Betten abhören, dann am Nachtpult eintragen.',
+ '<b>Ashby, Atelier 1924:</b> alle drei Leinwände und den Farbentisch ansehen, die rechte Leinwand benutzen (zerschneiden oder wegdrehen), dann das Skizzenbuch benutzen und abzeichnen.'])
+h2('Optional: Der Gepäckabschnitt Nr. 99 (London, Paris, Villa)')
+steps(['<b>London, Embankment bei Nacht:</b> die Fahrkarte aus dem Hut auf der Brüstung nehmen. Auf ihrer Rückseite klebt ein Gepäckabschnitt vom Gare Montparnasse.',
+ '<b>Paris, Gare Montparnasse:</b> auf dem Vorplatz die <b>Bahnhofshalle</b> benutzen, das führt in die Gepäckaufbewahrung. Dem Gepäckwart Brisset den Abschnitt zeigen.',
+ 'Die <b>Gepäckregale</b> ansehen und die <b>nasse graue Hutschachtel</b> unten rechts zweimal anklicken. Darin liegt das <b>Platzbuch</b>. Ertrag: Erkenntnis, Eintrag, ein Bonuswürfel.',
+ '<b>Villa:</b> Das Platzbuch gilt bei Brun, Rivière und Orlow als Beweisstück, wenn man sie nach dem Diner warnt. Brun reagiert schon im Café La Rotonde darauf.'])
 h1('Alle Enden')
 p('<b>Eigene Enden:</b> Jede der fünf Figuren hat ein eigenes gutes Ende. Erreicht man einen der guten Ausgänge (Vorhang fällt, Hélène, Flucht, Nach London, Das andere Lied), endet die Geschichte mit dem Epilog dieser Figur: Hale „Die letzte Seite“, Marchand „Die letzte Vorstellung“, Morrow „Motor läuft“, Albers „Befund“, Ashby „Das letzte Bild“. Die Niederlagen (Asche und Ruinen, Der zweite Akt, Dunkelheit) sind für alle möglich.')
 p('<b>Bonus-Ende – Carcosa:</b> Es gibt acht reguläre Enden (fünf eigene, drei Niederlagen). Wer alle fünf eigenen Enden gesehen hat, findet im Titelmenü den Punkt „✦ Der zweite Akt ✦“ und kann Carcosa von dort aus spielen.')
@@ -431,30 +459,6 @@ table([['Nr.','Titel','So erreicht man es'],
  ['✦','Der dritte Akt','Carcosa: Hélène erkennen, den König im Wortduell schlagen und mit dem Fährmann heimfahren.']],[12*mm,38*mm,115*mm])
 n('Der Nachspann hängt davon ab, wie man flieht (Tunnel: Colette wartet am Pont de Sèvres, wenn sie dir vertraut und du die Bombe nicht entschärft hast; Wagen: Adler), ob Oberles Film verbrannt ist und was mit der Bombe geschah.')
 
-h1('Neue Orte seit dem 1. Januar')
-p('Alles in diesem Abschnitt ist freiwillig und führt in keine Sackgasse. Vor jedem Punkt ohne Rückkehr fragt das Spiel nach. Für jeden Ort liegen außerdem drei Hinweis-Briefe hinter der Laterne (siehe Anhang).')
-h2('Überfahrt: das übrige Schiff')
-bullets(['Im Rauchsalon führt der <b>Gang zu den Kabinen</b> weiter: hinauf zum Funkraum, hinunter zur Maschine.',
- '<b>Funkraum:</b> Mit dem Funker reden, nach dem Störer fragen und es selbst versuchen. Kladde und Kalender ansehen. Grob auf <b>1900</b>, fein auf <b>25</b> stellen: Der Funker schreibt den Funkspruch mit.',
- '<b>Maschinenraum:</b> Mit dem Maschinisten reden und Hilfe anbieten. Am Fahrstand die drei Zeiger ins Grüne bringen: <b>links, links, Mitte</b>. Danach ist das Schott nach achtern frei.',
- '<b>Achterer Frachtraum:</b> Die fünfte Kiste zweimal ansehen. Das Zahlenschloss öffnet mit der Zahl, bei der Finch immer abbricht: <b>100</b>. Darin liegt ein Frachtzettel.',
- '<b>Traum vom Kessel:</b> Im Rauchsalon die <b>Polsterbank benutzen</b> und die Augen schließen. Im Kesselraum die <b>Putzwolle</b> vom Kohlenhaufen nehmen und mit dem <b>Maschinentelegrafen</b> benutzen (STOP). Dann den <b>Ventilschlüssel</b> vom Haken links nehmen und mit dem <b>Schott</b> rechts benutzen. Dem Heizer ausweichen; die Putzwolle hält ihn einmal auf. Wer mit ihm redet und in die Glut sieht, verliert Stabilität, bekommt aber einen Bonuswürfel und einen Wink für das Schloss im Frachtraum.',
- 'Sobald Finch beruhigt ist, endet die Überfahrt. Das Spiel fragt vorher nach und nennt, was noch offen ist.'])
-h2('Saint-Malo (zwischen Kervys und Nachtzug)')
-bullets(['<b>Quai:</b> Mit dem Zöllner Caradec reden. Links liegt das Hafenamt, rechts die Reederei, ganz rechts das Tor zum Zug.',
- '<b>Hafenamt, Seekarte:</b> Feuer wählen und die Peilung setzen: <b>Moines 120°, Arche 235°, Kervys 355°</b>. Ergebnis ist das Blatt mit der Peilung.',
- '<b>Reederei, Kartei:</b> Der Kette folgen: Lade <b>1925</b>, dann <b>1922</b>, dann <b>1895</b>. In der Lade 1895 unter <b>Aldebaran</b> nachsehen. Der Name steht erst zur Wahl, wenn man ihn gehört hat: Schiffsmodell ansehen, Hafenbuch 1895 im Hafenamt öffnen, Peilungen lösen oder Mlle Le Bihan fragen. Dann gibt es den Ladeschein.',
- 'Den <b>Ladeschein</b> dem Zöllner geben: Er öffnet das Strandgut und gibt die Zollplombe heraus.',
- 'Das <b>Tor</b> fragt nach, bevor der Zug fährt.'])
-h2('Paris: Opéra und Père Lachaise')
-bullets(['Beide Orte stehen auf dem Stadtplan und kosten keine Zeit.',
- '<b>Opéra:</b> Den Feuerwehrmann Mercier ansprechen und hinuntersteigen. Am Pfeiler die fünf Ringe in der Folge des Wiegenlieds anschlagen; rechts unten lässt es sich vorspielen. Von links gezählt: <b>4, 3, 2, 4, 5, 4, 3, 2, 1</b>. Fund: die Stimmgabel mit „H. V.“.',
- '<b>Père Lachaise:</b> Den Wärter Lantier nach dem Grab der Truppe fragen und um eine Abreibung bitten. Jede der neun Platten zweimal anklicken; wichtig ist die neunte unten rechts. Fund: die Abreibung.'])
-h2('London: Sphinx Theatre in Lambeth')
-bullets(['Nur bei Tag, kostet keine Zeit. Mrs. Tilney nach den Franzosen und der Probe fragen, dann um das Licht bitten.',
- 'Der Lichtstand steht im Regiebuch auf dem Tisch: <b>Weiß aus, Gelb ganz, Blau halb, Rot aus</b>. Fund: Probenfoto und gelbes Glas.'])
-h2('Villa: die Rede nach dem Diner')
-p('Beim Erkunden nach dem Diner bleibt die Uhr kurz vor halb elf stehen. Vautrins Rede beginnt erst, wenn man sich im Salon <b>aufs Sofa setzt</b> und sitzen bleibt. Vorher lässt sich jedes Zimmer in Ruhe ansehen.')
 import json as _j
 _H=_j.load(open(os.path.join(ROOT,'tools/hinweise.json'),encoding='utf-8'))
 h1('Anhang: Bonuswürfel')
