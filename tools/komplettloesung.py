@@ -66,7 +66,8 @@ p('<b>Hinweis-Menü:</b> Wer feststeckt, öffnet oben rechts die kleine <b>Later
 p('<b>Erkenntnisse und Bonuswürfel:</b> Für clevere oder alternative Lösungen gibt es Erkenntnisse. Je drei bringen einen Bonuswürfel. Alle Fundorte stehen im Anhang <b>Bonuswürfel</b>.')
 p('<b>Wahnsinn:</b> Sinkt die Stabilität, verändern sich die Räume (vor der Villa nur kurz flackernd, in der Villa dauerhaft). Jede Figur kommentiert das auf ihre eigene Art. Bei starkem Verlust zeigt sich manchmal <b>der Fremde</b> kurz in einem Fenster oder Spiegel – anklicken lässt ihn verschwinden (einmalig −1 Stabilität). Für die Lösung ist er nicht nötig.')
 p('<b>Lesen als Versuchung:</b> Die halb verbrannten Seiten aus Oxford lassen sich <b>benutzen</b> (weiterlesen). Jede der drei Stellen kostet mehr Stabilität (1, 2, 3) – aber nur wer sie kennt, kann Vautrin im Salon mit dem Stück antworten.')
-h1('Kapitel 1 · London')
+h1('Kapitel 1 und 2 · London')
+n('<b>Kapitelwahl:</b> Das Spiel hat 17 Kapitel. London ist zweigeteilt (Kapitel 1 „Henrys Tod“, Montag und Dienstag; Kapitel 2 „Die Beerdigung“, Mittwoch und Donnerstag), Paris ebenso (Kapitel 7 bis zu Févriers Tresor, Kapitel 8 die freien Orte danach). Saint-Malo (5), der Schlussakt (15) und der Morgen danach (16) sind eigene Kapitel, Carcosa ist Kapitel 17. Ein Kapitel wird wählbar, sobald man es im Spiel erreicht hat.')
 h2('Reform Club')
 steps(['Mit <b>Pembroke</b> reden: „Wie ist er gestorben?“, „Woran hat Henry gearbeitet?“ und <b>„Was soll ich für Sie tun?“</b> – erst dann kann man gehen. Man bekommt den Schlüssel zu Henrys Wohnung.',
  'Optional: die Übersetzung lesen (Stabilität), Psychologie auf Pembroke (er gibt sich die Schuld).',
@@ -79,7 +80,7 @@ bullets(['<b>Brief aus Paris</b> auf dem Schreibtisch nehmen (Pflicht: Kontakt z
  'Papierkorb: zerrissene Entwürfe (Stabilität). Grammophon: Henrys Platte.',
  'Mrs. Hobbs fragen: an jenem Abend / Besuch (ein Deutscher fragte nach ihm).',
  'Kalender, Fensterbrett, Loch in der Wand ansehen. <b>Wichtig für Paris:</b> Die Hausnummer ist <b>14</b>.'])
-n('<b>Rätsel Löschpapier:</b> Das Löschpapier vom Schreibtisch <b>nehmen</b> und benutzen (oder auf das Fenster benutzen): „Gegen das Licht halten“ – die Spiegelschrift wird lesbar: Février, Le Chat Noir, „INTERDIT · 13.XII.1895“, „nur zwei Akte“, „Gordon Sq. 14“ – also schon drei Hinweise auf den Tresorcode.')
+n('<b>Rätsel Löschpapier:</b> Das Löschpapier vom Schreibtisch <b>nehmen</b> und benutzen (oder auf das Fenster benutzen): „Gegen das Licht halten“ – die Spiegelschrift wird lesbar: Février, Le Chat Noir, „INTERDIT · 13.III.1896“, „nur zwei Akte“, „Gordon Sq. 14“ – also schon drei Hinweise auf den Tresorcode.')
 h3('Scotland Yard – Inspector Barlow')
 steps(['„Es geht um Henry Ashcombe“: Selbstmord, eindeutig – nur das Lachen gefällt ihm nicht.',
  '„Dürfen wir die Akte sehen?“ – gelingt sofort, wenn man den Brief aus Paris hat (sonst Überzeugen). Man erhält das <b>Polizeifoto</b> und den Hinweis auf Dr. Ainsworth und die Beerdigung.',
@@ -95,9 +96,9 @@ steps(['Mit <b>Mr. Pike</b> über den Professor reden (Überreden): Pembroke sch
 h3('Halloran &amp; Price, Fleet Street – Archiv-Rätsel')
 p('Mr. Price fragen, woran Henry arbeitete, dann nach Interessenten (Charme). Alternativ den <b>Archivschrank</b> öffnen. Lösung: Der Brief kam, „als der Drucker streikte“; der Streik war „zwei Monate vor der Sommerpause“, die Sommerpause ist im August → <b>Schublade Juni</b>. Inhalt: Adler wollte eine englische Fassung des Stücks für Filmzwischentitel.')
 h3('British Museum')
-p('Die gebundenen Zeitungen vorn links lesen (Bibliotheksnutzung): Das Stück wurde 1895 nach einer Vorstellung verboten, drei Zuschauer kamen nach Charenton.')
+p('Die gebundenen Zeitungen vorn links lesen (Bibliotheksnutzung): Das Stück wurde 1896 nach einer Vorstellung verboten, drei Zuschauer kamen nach Charenton.')
 steps(['<b>Rätsel Zettelkatalog</b> (ohne Würfelwurf): Den Katalog benutzen. Unter <b>O–R</b> steht „Roi en Jaune, Le … → s. Œuvre, Théâtre de l\'“. Die Karte „Œuvre, Théâtre de l\'“ in derselben Schublade nennt die Signatur <b>11795.k.31</b> → <b>Leihschein</b>.',
- 'Den Leihschein an den <b>Lesepulten</b> abgeben: Programme von 1895 (Verbot, Charenton) und der <b>Katalog von 1896</b> – Vautrin ersteigerte damals die weiße Maske.'])
+ 'Den Leihschein an den <b>Lesepulten</b> abgeben: Programme von 1896 (Verbot, Charenton) und der <b>Katalog von 1896</b> – Vautrin ersteigerte damals die weiße Maske.'])
 h3('Highgate – Beerdigung (nur Mittwochvormittag)')
 steps(['Mrs. Hobbs ansprechen – sie summt die Melodie.','Den <b>Mann in Grau</b> anklicken: Er zieht den Hut und verschwindet.','Die Stelle, wo er stand, untersuchen: <b>Manschettenknopf</b>. Im Zug kann man ihn dem summenden Mann zeigen.'])
 
@@ -116,21 +117,21 @@ p('<b>Dritte Nacht: die Beisetzung.</b> Ein Friedhof mit Parkettreihen vor einem
 steps(['Von den <b>Parkettreihen</b> den Programmzettel nehmen: „Das Stück endet, wenn das Rampenlicht erlischt.“ (Hinweis, nicht zwingend.)',
  'Vom <b>offenen Grab</b> eine Handvoll Erde nehmen und mit dem <b>Rampenlicht aus Grablichtern</b> benutzen: Das Stück fällt aus, man wacht erholt auf.',
  'Freiwillig: Das <b>Klavier</b> spielen lässt die Trauernde einmal zwei Hände von der Schnur nehmen. Sie <b>ansprechen</b> und unter den Schleier sehen kostet 3 Stabilität und bringt einen Bonuswürfel.'])
-h1('Kapitel 2 · Die Überfahrt')
+h1('Kapitel 3 · Die Überfahrt')
 p('Die Fähre S.S. Hyades gerät in einen Sturm. Schauplätze: Salon, Deck, Kabinengang, Laderaum.')
 steps(['Im Salon mit dem Steward <b>Collins</b> reden: „Wer zählt da unten?“. Erst wer nach dem Namen fragt, kann ihn überreden.',
  'Kabine 9 (freiwillig, verrät viel über die Masken): Collins überreden. Misslingt das: an Deck die <b>Schiffsglocke</b> benutzen, dann im Salon den Schlüssel vom <b>Schlüsselbrett</b> nehmen. In der Kabine liegt das <b>Auftragsbuch</b>.',
  'Collins nach etwas gegen den Seegang fragen: <b>Cognac</b>. Dem Schiffsjungen <b>Tom</b> den Cognac geben und seine <b>Sturmlaterne</b> nehmen.',
  'An Deck rechts die Stiege in den Laderaum. <b>Kistenwand benutzen</b>: die helle Kiste rechts hinausschieben. Nach dreißig Zügen kann man Tom rufen.',
  'Hinter den Kisten sitzt der Maskenbildner <b>Finch</b>. Ihm den Cognac geben, dann redet er.'])
-h1('Kapitel 3 · Kervys')
+h1('Kapitel 4 · Kervys')
 p('Nach dem Schiffbruch strandet man im bretonischen Fischerdorf. Das Leuchtfeuer ist aus, zwei Boote sind noch draußen. Schauplätze: Gasthof, Hafen, Kapelle, Nanigs Haus, Leuchtturm, Laternenraum, Watt.')
 steps(['<b>Turmschlüssel:</b> In der Kapelle die drei Gedenktafeln lesen und mit Abbé Kerdrel oder der Wirtin Rozenn reden. Der Schlüssel liegt im <b>braunen Votivschiff ganz rechts</b> (Votivschiffe benutzen).',
  '<b>Petroleum:</b> Die Blechkanne am Schuppen beim Leuchtturm nehmen (sie verschwindet aus dem Bild), am Fass im Hafen füllen, oben in den Kessel leeren.',
  '<b>Das Lied der Steine:</b> Bei Nanig die Spieldose anhören. Im Watt die Steine in dieser Reihenfolge benutzen: größter, kleinster, schiefer Stein, dann beide Zwillinge; den glatten auslassen. Danach gibt Goulven das <b>Prisma</b> heraus.',
  '<b>Laternenraum:</b> Das Prisma in das Loch der großen Linse setzen. Blendenwerk: offen, zu, offen, zu, offen, offen, dann vier zu (jede Drehung davon gilt), dann „Probelauf“. Zum Schluss die Kurbel benutzen.',
  'Nanig gibt zum Abschied das <b>Wiegenlied</b>, die Spieldose und, wer ihr die Wahrheit sagt, ein <b>Kinderbild von Hélène</b>. Beides hilft im Theater und in Carcosa.'])
-h1('Kapitel 4 · Der Nachtzug')
+h1('Kapitel 6 · Der Nachtzug')
 p('Ein kleiner Küstenzug dritter Klasse nimmt uns mit nach Paris. Im Abteil steht der <b>summende Mann</b>.')
 steps(['Mit dem summenden Mann reden (Psychologie verrät, dass er jeden im Zug beobachtet).',
  'Eine <b>Sitzbank benutzen</b>. Beim ersten Versuch fährt der Zug in einen <b>Tunnel</b>, die Laternen gehen aus.',
@@ -138,7 +139,7 @@ steps(['Mit dem summenden Mann reden (Psychologie verrät, dass er jeden im Zug 
  'Wieder hinsetzen: Die Figur schläft ein. Nach Chartres liegt auf dem Klapptisch die gelbe <b>Theaterkarte (Reihe 9, Platz 9)</b>. Mitnehmen, sie öffnet später die Villa. Wer den Manschettenknopf aus Highgate hat, gibt ihn vorher dem Mann.'])
 box('<b>Namen und Vorwissen:</b> Die Figur kennt nur, was sie erfahren hat. Beim ersten Gespräch fragt das Spiel, ob man sich nach dem Namen erkundigt. Ohne Namen fallen Überreden, Charme, Psychologie und ähnliche Ansätze bei dieser Person weg, und unbekannte Personen heißen im Text nur „der Steward“ oder „die Wirtin“. Fragen, deren Stichwort man noch nicht gehört oder gelesen hat, erscheinen erst danach.')
 box('<b>Bedienung:</b> Karte, Hinweismappe, Optionen und Speichern liegen im <b>Menü</b>: Taste <b>Esc</b> oder das kleine <b>≡</b> ganz oben links. Direkt: N = Mappe, K = Villa-Karte (Grundriss mit Erdgeschoss, Obergeschoss und Keller; noch nicht besuchte Räume liegen im Dunkeln, Treppen sind blau markiert), H/Tab = Hotspots zeigen, F5 = Speichern auf einem von <b>3 festen Speicherplätzen</b> (bleiben beim Neuladen und bei Spiel-Updates erhalten; Laden über das Menü oder „Spielstand laden“ im Titel).')
-h1('Kapitel 5 · Paris – Le Chat Noir')
+h1('Kapitel 7 und 8 · Paris')
 h2('Rue Mouffetard: in den Laden kommen')
 steps(['Mit <b>Madame Picard</b> (Fischstand) reden: „Gibt es einen Zweitschlüssel?“ – unter dem Blumentopf, aber die Katze Mephisto sitzt daneben.',
  'Picard nach einem <b>Fisch für die Katze</b> fragen: Sardine.','Die Sardine der Katze geben – sie springt herunter und verschwindet.',
@@ -259,27 +260,27 @@ box('Schwarz: „Der Schlüssel ist nicht in mir.“ · Weiß: „Der Schlüssel
 h2('Keller und Février')
 steps(['Zurück in den Laden, den <b>Teppich</b> ziehen: Falltür. Den <b>Eisenschlüssel</b> auf die Falltür benutzen und hinabsteigen.',
  'Mit <b>Février</b> reden (an der Druckerpresse). Wichtig: nach dem <b>Tresor</b> fragen – er nennt drei Rätsel statt Zahlen – und nach Colette (seine Nichte serviert heute in der Villa).'])
-h2('Der Tresor-Code 95 – 14 – 2')
+h2('Der Tresor-Code 96 – 14 – 2')
 box('Février: (1) „das Jahr, in dem man das Stück verbot – nur die letzten zwei Ziffern“ · (2) „die Hausnummer der Tür, hinter der Henry starb“ · (3) „wie viele Akte es hat“.<br/>'
-    '<b>(1) 95:</b> Der Theaterzettel trägt die Uraufführung am <b>13. Dezember 1895</b> mit dem Stempel „INTERDIT“. Den Zettel bekommt man im Buchladen (Bibliotheksleiter nach rechts schieben, hinaufsteigen, oberstes Brett) oder vom Portier am Théâtre de l\'Œuvre. Auch die gelbe Plakatecke an der Litfaßsäule zeigt „13 DÉC. 1895“.<br/>'
+    '<b>(1) 96:</b> Der Theaterzettel trägt die Uraufführung am <b>13. März 1896</b> mit dem Stempel „INTERDIT“. Den Zettel bekommt man im Buchladen (Bibliotheksleiter nach rechts schieben, hinaufsteigen, oberstes Brett) oder vom Portier am Théâtre de l\'Œuvre. Auch die gelbe Plakatecke an der Litfaßsäule zeigt „13 MARS 1896“.<br/>'
     '<b>(2) 14:</b> Henry wohnte in <b>Gordon Square 14</b> (London, Mrs. Hobbs’ Haus).<br/>'
-    '<b>(3) 2:</b> „Le Roi en Jaune“ hat <b>zwei Akte</b> („Drame en deux actes“ auf dem Theaterzettel). → Tresor im Hinterzimmer: Scheiben auf <b>95, 14, 2</b> drehen (Klick links/rechts ±1, Rechtsklick ±10), dann den Griff.')
+    '<b>(3) 2:</b> „Le Roi en Jaune“ hat <b>zwei Akte</b> („Drame en deux actes“ auf dem Theaterzettel). → Tresor im Hinterzimmer: Scheiben auf <b>96, 14, 2</b> drehen (Klick links/rechts ±1, Rechtsklick ±10), dann den Griff.')
 p('Im Tresor: die <b>Einladung für „M. Lambert“</b>. Danach erscheint der graue Mann im Hof. Das Kapitel endet mit der Fahrt nach Saint-Cloud.')
 
-h1('Kapitel 6 · Die Auffahrt')
+h1('Kapitel 9 · Die Auffahrt')
 bullets(['Am Portal fragt der Butler (Riedel) nach der Einladung. Möglichkeiten: <b>Lamberts Einladung</b> geben; besser: die Einladung über eine Flamme halten (Feuerzeug oder Streichhölzer des Chauffeurs), dann erscheint das Zeichen – diese Karte öffnet sofort; oder die <b>Theaterkarte 9/9</b> aus dem Zug geben.',
  'Der <b>Chauffeur</b> gibt Feuer (Streichhölzer) und verrät nach einem Gespräch (Morrow: Fachgespräch, sonst Charme) die <b>Hintertür durch die Küche</b>.'])
-h1('Kapitel 7 · Der Empfang (ab 20:00)')
+h1('Kapitel 10 · Der Empfang (ab 20:00)')
 bullets(['Vautrin kommt die Treppe herab und begrüßt dich. Verborgenes erkennen: sein <b>Ring mit dem gelben Stein</b>.',
  'Im Salon das <b>Porträt Hélènes</b> mehrmals ansehen; mit Gästen reden (Brun, Rivière, Orlow, Ellery, Duclos, Castel).',
- 'Um 20:45 kommen <b>Adler und Oberle</b>. In den Mänteln an der Garderobe steckt Adlers <b>Telegramm</b>. Wer es Adler vorhält, bekommt seinen Handel: <b>freies Geleit</b> gegen den Film (wichtig für Kapitel 7/6).',
+ 'Um 20:45 kommen <b>Adler und Oberle</b>. In den Mänteln an der Garderobe steckt Adlers <b>Telegramm</b>. Wer es Adler vorhält, bekommt seinen Handel: <b>freies Geleit</b> gegen den Film (wichtig für Kapitel 10/9).',
  'Um 21:00 ruft der Gong zum Diner.'])
-h1('Kapitel 8 · Das Diner (21:00–21:45)')
+h1('Kapitel 11 · Das Diner (21:00–21:45)')
 bullets(['Man sitzt an der vorderen Seite der Tafel. Zwei der wichtigen Gäste sitzen ausgelost direkt daneben, die übrigen gegenüber. <b>Ansprechen kann man nur Tischnachbarn und die Gäste unmittelbar gegenüber</b>; über die Tafel zu rufen wäre unhöflich.','<b>Programmheft</b> nehmen, den <b>Sitzplan</b> lesen (Verborgenes erkennen), die acht leeren Plätze der Schauspieler bemerken.',
  'Die Kellnerin ansprechen: <b>Colette</b> flüstert „Halb zwölf. Keller.“ – um halb zwölf nicht im Theater sein.',
  'Wer den Tisch verlässt, fällt auf (Aufmerksamkeit).'])
-h1('Kapitel 9 · Die Villa erkunden (21:45–22:30)')
-p('Nur der erste Besuch eines Raums kostet Zeit (2 Minuten), Zurückgehen ist frei. Gewöhnliche Handlungen (nehmen, benutzen, öffnen) kosten in diesem Kapitel keine Zeit mehr, nur einzelne längere Gespräche und Proben. Um 22:30 hält Vautrin im Salon seine Rede; dann folgt Kapitel 10. Wer fertig ist, benutzt im Salon das <b>Sofa</b> und bleibt bis zur Rede sitzen.')
+h1('Kapitel 12 · Die Villa erkunden (21:45–22:30)')
+p('Nur der erste Besuch eines Raums kostet Zeit (2 Minuten), Zurückgehen ist frei. Gewöhnliche Handlungen (nehmen, benutzen, öffnen) kosten in diesem Kapitel keine Zeit mehr, nur einzelne längere Gespräche und Proben. Um 22:30 hält Vautrin im Salon seine Rede; dann folgt Kapitel 13. Wer fertig ist, benutzt im Salon das <b>Sofa</b> und bleibt bis zur Rede sitzen.')
 table([['Ort','Was es dort gibt'],
  ['Galerie','Bild mit zwei Sonnen (Tuch vom Staffelei-Bild ziehen), Ikone, Zimmermannsbleistift „L. G.“ auf den Kisten.'],
  ['Bibliothek','Schublade im <b>Schreibtisch</b> am Kamin: <b>Haarnadel</b>. Kaminsims: <b>Kerze</b>. Hélènes <b>Tagebuch</b> (Bibliotheksnutzung beschleunigt). <b>Leiter-Rätsel:</b> Die Regale ansehen – ganz rechts am Ende der Schiene steht ein grüner Band. Die Leiter zweimal <b>schieben</b> (bis ans Ende der Schiene), dann <b>benutzen</b>: <b>Hélènes Textbuch</b> („Der Souffleur lässt das Buch nur los, wenn das Licht ausgeht.“).'],
@@ -287,18 +288,18 @@ table([['Ort','Was es dort gibt'],
  ['Notizblock + Bleistift','Kombinieren: <b>Durchreibung</b> – „Textbuch bleibt im Souffleurkasten … Schlüssel zur Theatertür: Henri, linke Brusttasche“.'],
  ['Kerze + Streichhölzer','<b>Brennende Kerze</b>. Im Wintergarten über den <b>Teich</b> halten: Auf dem Grund glänzt der <b>Ehering</b>. In den Teich waten und ihn herausholen („S. à H. 1901“).'],
  ['Neue Ecken','Salon: <b>Flügel</b> spielen (Cassildas Lied), gelber Band im Regal · Halle: <b>Standuhr</b> öffnen (Verborgenes erkennen) – Strichlisten bis 23:30 · Speisesaal: im <b>Spiegel</b> sitzt ein dreizehnter Gast; rechts die Durchreiche zur Küche · Auffahrt: die <b>Limousine</b> (Fahrtenbuch „Gäste aus Carcosa“).'],
- ['Salon','Vautrin den Ehering zeigen (er verliert kurz die Fassung); Hélènes Tagebuch ist in Kapitel 11 der Schlüssel zum Ende „Hélène“. Rechts geht es in den <b>Speisesaal</b>.']],[38*mm,127*mm])
+ ['Salon','Vautrin den Ehering zeigen (er verliert kurz die Fassung); Hélènes Tagebuch ist in Kapitel 14 der Schlüssel zum Ende „Hélène“. Rechts geht es in den <b>Speisesaal</b>.']],[38*mm,127*mm])
 h2('Rätselkette: Palme – Standuhr – Flügel – Loge')
 steps(['Salon: Die <b>Palme</b> nehmen/benutzen → in der Erde steckt das <b>Messingschlüsselchen</b>.',
  'Halle: Mit dem Schlüsselchen die <b>Standuhr</b> öffnen. Die Tür schwingt auf, das Pendel läuft wieder; dahinter die <b>letzte Notenseite</b> von „Cassildas Lied“.',
  'Salon: Den <b>Flügel</b> benutzen. Es öffnet sich die Klaviatur. Auf dem Notenblatt (unten „Notenblatt lesen“) stehen fünf Noten <b>H · A · D · E · S</b> und der Hinweis „Rückwärts, wie alles in Carcosa.“',
  'Also rückwärts spielen: <b>Es – E – D – A – H</b> (Es ist die schwarze Taste zwischen D und E). Der Deckel hebt sich: <b>Logenschlüssel</b>.',
- 'Kapitel 11: Mit dem Logenschlüssel kommt man über die Tapetentür in die <b>Loge</b> – auch ohne Adlers Handel und an den Wachen vorbei.'])
+ 'Kapitel 14: Mit dem Logenschlüssel kommt man über die Tapetentür in die <b>Loge</b> – auch ohne Adlers Handel und an den Wachen vorbei.'])
 h2('Wirtschaftsflügel, Obergeschoss und Keller')
 p('Die linke Tür der Halle führt in die <b>Küche</b>. Mit <b>K</b> (oder „◈ Karte“ oben) öffnet sich in der Villa eine Übersichtskarte mit Erdgeschoss, Obergeschoss und Keller; besuchte Räume sind beschriftet.')
 table([['Ort','Was es dort gibt'],
  ['Halle (Livree)','An der <b>Garderobe</b> hängt hinter den Pelzen eine grüne <b>Dienerlivree</b> – für Vivienne und Dr. Albers ein <b>Dienstmädchenkleid</b> (Garderobe nehmen). Benutzen = anziehen, aber nur in einem Raum <b>ohne Zeugen</b> (z. B. im Flur des Obergeschosses). Solange man sie trägt, liegt im Inventar die <b>eigene Kleidung</b>; Benutzen = zurück umziehen. Diener und Leibwächter stellen beim Betreten eines Raumes bis zu drei Fragen. Richtig ist: eingestellt von <b>Monsieur Riedel</b>, unterwegs <b>in die Küche</b>, Theatertüren schließen <b>um halb zwölf</b> (oder Überreden). Eine falsche Antwort kostet die Verkleidung und zwei Punkte Aufmerksamkeit. In der Villa steigt die Aufmerksamkeit nicht mehr, und der Koch gibt einem „neuen Diener“ den Kellerschlüssel ohne Probe.'],
- ['Küche','Bis 22:00 ist der <b>Koch</b> da und wirft Gäste hinaus (Gäste haben hier „nichts verloren“). Bleiben darf, wer die <b>Livree</b> trägt, ihm <b>Champagner</b> anbietet oder ihn mit einer guten Ausrede überredet (jede Figur hat ihre eigene). Ihm ein Glas <b>Champagner</b> geben lenkt ihn ab; <b>oder</b> im Salon am <b>Klingelzug</b> (rote Samtkordel zwischen Fenster und Regal) ziehen – dann muss der Koch hinauf, die Küche ist eine Weile leer (der Koch verrät das selbst, wenn man ihn nach dem Feierabend fragt); sonst Verborgen bleiben/Fingerfertigkeit. <b>Schlüsselbrett</b>: Kellerschlüssel „CAVE“. Acht unberührte Tabletts für die Schauspieler. Die <b>Wendeltreppe</b> führt hinunter in den Keller und hinauf ins Obergeschoss (erst ab Kapitel 6).'],
+ ['Küche','Bis 22:00 ist der <b>Koch</b> da und wirft Gäste hinaus (Gäste haben hier „nichts verloren“). Bleiben darf, wer die <b>Livree</b> trägt, ihm <b>Champagner</b> anbietet oder ihn mit einer guten Ausrede überredet (jede Figur hat ihre eigene). Ihm ein Glas <b>Champagner</b> geben lenkt ihn ab; <b>oder</b> im Salon am <b>Klingelzug</b> (rote Samtkordel zwischen Fenster und Regal) ziehen – dann muss der Koch hinauf, die Küche ist eine Weile leer (der Koch verrät das selbst, wenn man ihn nach dem Feierabend fragt); sonst Verborgen bleiben/Fingerfertigkeit. <b>Schlüsselbrett</b>: Kellerschlüssel „CAVE“. Acht unberührte Tabletts für die Schauspieler. Die <b>Wendeltreppe</b> führt hinunter in den Keller und hinauf ins Obergeschoss (erst ab Kapitel 9).'],
  ['Garage','Durch die linke Küchentür. <b>Kartentisch</b>: „Motoren um Mitternacht“. In Adlers Wagen der <b>Filmkoffer</b>: Streichholz/Feuerzeug darauf benutzen verbrennt die Probenfilme; Schere auf den Wagen = Zündkabel durch (Mechanische Reparaturen).'],
  ['Galerieflur (OG)','Das <b>verhängte Bild</b> abnehmen: Hochzeitsfoto, Schild „S. & H. · 14 · V · 1901“ (der Tresorcode!). Hinter der gelben Tür singt es.'],
  ['Vautrins Zimmer','Fotowand (eine Gestalt zu viel). <b>Nachttisch</b> öffnen: Schlüssel mit gelbem Band. <b>Bild am Kopfende</b>: Wandtresor – „Der Tag, an dem sie Ja sagte“ → <b>14 – 5 – 1</b> → <b>Totenschein</b>.'],
@@ -306,7 +307,7 @@ table([['Ort','Was es dort gibt'],
  ['Gästezimmer / Bad','Madame Duclos’ Briefe „Bald, Henri. Am Samstag.“ · Die Wanne ohne Boden, der Spiegel: „Folge ihm nicht.“'],
  ['Dachboden','Leiter am Flurende. Werkzeugtaschen „L. ROUX“; die <b>Bauzeichnungen</b> zeigen Sicherungsraum, Falltür und den Tunnel hinter dem Weinkeller.'],
  ['Kellergang','Türen: Probebühne (Regiebuch: „Er kam von selbst“), <b>Kulissenlager</b>, <b>Sicherungsraum</b>, Weinkeller (Gitter: Kellerschlüssel, Haarnadel oder von innen), Gang zur Unterbühne.'],
- ['Kulissenlager+','Die <b>Requisitentruhe</b> öffnen: Programmheft von 1895. Den <b>Seilzug</b> neben der Leiter benutzen: Die Thronsaal-Leinwand rollt sich hoch, dahinter eine Nische mit Luciens Werkzeugtasche → <b>Kneifzange</b> (schneidet die Bombendrähte genauso wie die Schminkschere) und sein Zettel über die Kiste.'],
+ ['Kulissenlager+','Die <b>Requisitentruhe</b> öffnen: Programmheft von 1896. Den <b>Seilzug</b> neben der Leiter benutzen: Die Thronsaal-Leinwand rollt sich hoch, dahinter eine Nische mit Luciens Werkzeugtasche → <b>Kneifzange</b> (schneidet die Bombendrähte genauso wie die Schminkschere) und sein Zettel über die Kiste.'],
  ['Salon (Kaminrosette)','Hélènes <b>Porträt</b> zweimal ansehen: Sie blickt auf die linke Rosette am Kaminsims. Dann den <b>Kamin</b> drücken oder benutzen → Fach mit Riechsalz und Hélènes Zettel („Nimm ihm das Buch“).'],
  ['Bibliothek (Kaminuhr)','Die <b>Kaminuhr</b> benutzen und auf <b>zehn vor zwölf</b> stellen (die Stunde des Fremden) → Notiz über die Hauptsicherung K5.'],
  ['Galerie (Parkett)','Aus dem <b>Fenster</b> sehen – beim Zurücktreten knarrt das Parkett. Inschrift am Diptychon: „dem Licht zu Füßen“. <b>Brieföffner</b>, Brecheisen oder Schere auf das <b>Parkett</b> benutzen → Riechsalz und Hélènes Zettel („Neun Schritte von der Tür bis zur Bühne“).'],
@@ -316,17 +317,17 @@ steps(['<b>Wintergarten – Anatole Brun:</b> Nach dem ersten Gespräch bietet e
  'Die Paare: Rahmen → „Und Sie wie jemand, der sie nach dem Preis malt.“ · englischer Sommer → „Immerhin regnet es bei mir nicht ins Atelier.“ · Pinselstrich ohne Farbe → „Dafür trocknen sie schneller als Ihre.“ · Teich klüger → „Dann sollten Sie aufhören, mit ihm zu reden.“ · Hunde mit Gespür für Farbe → „Kein Wunder, dass Sie sie so gern malen.“ · Paris war schöner → „Paris war auch schöner, bevor Sie es gezeichnet haben.“',
  'Sieg: Brun verrät, dass auf dem Grund des Teichs etwas Goldenes liegt (Hinweis auf den Ehering), Stabilität +2.',
  '<b>Salon – Vautrin:</b> Wer die Seiten gelesen hat, kann ihn mit dem Stück ansprechen. Er beginnt, man vollendet: „… die Zwillingssonnen sinken in den See.“ · „… doch seltsamer noch ist das verlorene Carcosa.“ · „Ich trage keine Maske.“ Zwei richtige Antworten: erste Reihe und ein Hinweis auf 23:50.'])
-h1('Kapitel 10 · Der Wintergarten (22:40–23:00)')
+h1('Kapitel 13 · Der Wintergarten (22:40–23:00)')
 bullets(['Madame Duclos steht im Teich und wird herausgeholt. Mit ihr reden: Um 23:50 erscheint der Fremde, und der <b>Souffleur lässt das Buch nur los, wenn das Licht ausgeht</b>.',
- 'Adler (falls in Kapitel 7 der Handel steht) verrät den Fluchtweg und lässt dich später in die <b>Loge</b>.',
+ 'Adler (falls in Kapitel 10 der Handel steht) verrät den Fluchtweg und lässt dich später in die <b>Loge</b>.',
  '<b>Garderobe</b> (über den Theatergang hinter der Halle): Halbmaske, <b>Seidentuch</b> (Augenbinde), <b>Schminkschere</b> am Schminktisch. Im dunklen neunten Spiegel an der rechten Seitenwand steht der Narr.',
  '<b>Unterbühne</b> (Wendeltreppe im Gang): Hat man im Diner mit Colette gesprochen, trifft man sie hier an der Bombe – „Ich halte mich raus“ macht sie zur Verbündeten. Den <b>Zettel am Balken</b> (Sicherungsplan von L. G.) nehmen. Die Kiste ist die Bombe (Zündung 0:15). Rechts geht es in den Kellergang.',
  '<b>Sicherungsraum</b> (Kellergang, Tür mit Warnschild): hier sitzt jetzt der Hauptsicherungskasten.',
  '<b>Weinkeller</b> (Eisentür): Das Rollregal wegschieben → <b>Schmugglertunnel</b> zur Seine.',
  'Henri an der Theatertür: mit der Durchreibung und Überreden bekommt man den <b>Theaterschlüssel</b> (Ausgang nach 23:30). <b>Eigene Wege:</b> Jede Figur hat eine besondere Frage (Morrow: wo er gedient hat · Marchand: Charme · Albers: das Zittern seiner Hände · Ashby: ihn zeichnen · Hale: die lateinische Inschrift) – sie bringt den Schlüssel sofort. Oder Henri Luciens <b>Mitgliedsbuch</b> geben.'])
-h1('Kapitel 11 · Die Aufführung (23:00–0:15)')
+h1('Kapitel 14 · Die Aufführung (23:00–0:15)')
 p('<b>Zeit in Takten:</b> Umsehen kostet nichts, Handlungen füllen einen Takt, ein Takt sind fünf Minuten. Links oben stehen Akt, Takte und – wenn man von ihr weiß – die Zeit bis zur Bombe.')
-p('<b>Erster Akt</b> 23:00 (6 Takte) · <b>Zweiter Akt</b> 23:30, Türen verriegelt, See von Hali (4 Takte) · <b>Dritter Akt</b> 23:50, Maskenball, der Fremde (2 Takte) · <b>Schlussakt</b> ab 0:00, das Tor steht offen (höchstens 3 Takte) · 0:15 zündet die Bombe. Stockt das Stück (Gegenlied, Kamerabrand, Ehering), verschieben sich die Akte nach hinten – die Bombe nicht. Mit dem Seidentuch (Benutzen) verliert man weniger Stabilität. Solange das Licht brennt, kann man nicht einfach zur Bühne laufen – erst im Dunkeln erreicht man Souffleurkasten und Bühne. Den eigenen Platz benutzen = hinsetzen und zusehen.')
+p('<b>Erster Akt</b> 23:00 (6 Takte) · <b>Zweiter Akt</b> 23:30, Türen verriegelt, See von Hali (4 Takte) · <b>letzte Szene</b> 23:50, Maskenball, der Fremde (2 Takte) · <b>Schlussakt</b> ab 0:00, das Tor steht offen (höchstens 3 Takte) · 0:15 zündet die Bombe. Stockt das Stück (Gegenlied, Kamerabrand, Ehering), verschieben sich die Akte nach hinten – die Bombe nicht. Mit dem Seidentuch (Benutzen) verliert man weniger Stabilität. Solange das Licht brennt, kann man nicht einfach zur Bühne laufen – erst im Dunkeln erreicht man Souffleurkasten und Bühne. Den eigenen Platz benutzen = hinsetzen und zusehen.')
 h2('Die Bombe entschärfen (sonst um 0:15 Ende 2)')
 steps(['Ab 23:15 hockt <b>Petit Louis</b> neben der Kiste und springt mit dem Messer auf. Wege, ihn zu entwaffnen: <b>Luciens Mitgliedsbuch</b> zeigen (wirkt sofort) · „Colette will nicht, dass du hier stirbst“ (Überreden, leichter mit Colettes Vertrauen) · <b>eigener Weg jeder Figur</b>: Morrow Faustkampf, Marchand singt „Le Temps des cerises“, Albers verbindet seine Hand, Ashby zeichnet ihn, Hale erzählt vom Mai 1871. Vorher helfen „Du hast Angst. Ich auch.“, „Wer sitzt da oben?“ und der Flachmann. Lügen („Polizei!“) lässt ihn fliehen. Hat man sein Vertrauen gewonnen, kann man ihn bitten zu <b>bleiben</b>: Er hält die Lampe und verrät Colettes Merksatz „Grün zuerst, Schwarz zuletzt“.',
  'Alternative: den <b>Leibwächtern</b> in der Halle von der Bombe erzählen – sie räumen die Kiste weg (Louis wird gefasst, Vautrins Leute behalten dich im Auge).',
