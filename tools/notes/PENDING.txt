@@ -325,3 +325,8 @@ Bedienelemente aus Canva (Max 12:54 „alles von Canva bitte“): erledigt sind 
 - 17 Portraits hatten kein echtes Mund-offen-Bild; neu aus Canva mit dem Portrait als Vorlage (tools/ref/mund/), danach kopf_ruhig2. Offen: fremder (ohne Gesicht).
 - Menü: „Spiel beenden“ nur in der EXE (location.protocol salon:), „Vollbild verlassen“ im Browser-Vollbild. In der EXE ungeprüft.
 - Ruheposen ergänzt (IDLE_ANIM) für brisset, dutilleul, faehrmann, gaudry, lenoir, mabel, menard, odile, solange, tom, tubbs, wirtin, soazig. Ohne zweite Pose und daher weiter still: etienne, koenig, helene (1925), fremder, pass_pelz/Mrs. Alcott.
+
+[1.1.2027, 14:05] Max 13:36–13:49, alles live:
+- Startmenü mit Beenden, Kapitel schalten sich frei (gs-adv-kap, kapVon), Spielmenü aus Canva mittig (menu_tafel), Zwischenszenen: fx_licht (Schein, Funke, Tropfen) statt Gradienten und Pixeln, Ersatzzeichnungen gelöscht.
+- Das Gelbe Zeichen ist jetzt das aus Max' Buch (tools/ref/zeichen/buch_zeichen.png, Canva MAHfZFFJsXw): Intro (cine_zeichen_0/1), puz_odile, puz_schloss, sf_lade, it_zugkarte, it_halbmaske, it_knopf, it_einladung2. Texte angeglichen (Stab, zwei Haken, Bogen). OFFEN: it_plombe (Canva malte wieder drei Haken), Wahnfassungen von sf_lade/puz_odile, alle Raumbilder einzeln nach altem Zeichen absuchen.
+- Park der Villa bei Tag: Raum park_tag (+_w), Basile (spr, hd, Pose haken), Bootshaken, gelbes Kleid, Teich-Aktionen in stcloud, Komplettlösung, Hinweis park1. Mit Maus geprüft: Einstieg über Mauer, Gespräch, Haken, Kleid aus dem Teich, Kleid an Basile. Ungeprüft: Tor-Weg, Kinderbild, Kleid zurück in den Teich, Speichern/Laden im Park.

@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022540"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022560"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -196,7 +196,7 @@ const CHARS={
  ashby:{n:"Julian Ashby",d:"Maler und Dichter, 27",skill:"Malerei 70 · Verborgenes erkennen 55",txt:"Sieht Farben, die andere nicht sehen. Neuerdings vor allem eine.",col:"#d0b0e8",sta:45,start:["einladung","feder"]}};
 const ITEMS={
  einladung:{n:"Einladung",look:"Eine Einladung für „M. Lambert“ – gelbes Papier, schwarze Schrift. Wer immer Lambert ist, er wird heute fehlen."},
- einladung2:{n:"Einladung (Zeichen)",icon:"einladung",look:"Auf der Rückseite ist ein Zeichen erschienen. Es tut weh, es anzusehen. Es tut mehr weh, wegzusehen."},
+ einladung2:{n:"Einladung (Zeichen)",icon:"einladung2",look:"Auf der Rückseite ist ein Zeichen erschienen. Es tut weh, es anzusehen. Es tut mehr weh, wegzusehen."},
  buch:{n:"Notizbuch",icon:"buch",look:"Meine Notizen zu Chambers. Eine Zeile habe ich dreimal unterstrichen: „Strange is the night where black stars rise.“"},
  zeitung:{n:"Le Matin",icon:"zeitung",look:"Die Abendausgabe. Klatschspalte: „Vautrin lädt zur Uraufführung – die Minister Castel und Morel erwartet.“"},
  feuerzeug:{n:"Feuerzeug",look:"Mein altes Sturmfeuerzeug. Hat mich durch den Krieg gebracht."},

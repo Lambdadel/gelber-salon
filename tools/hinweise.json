@@ -1118,5 +1118,14 @@
    "Sieh dir die Laterne an. Danach kannst du in der Kapelle eine der Opferkerzen mitnehmen.",
    "Benutze die Opferkerze mit der Grablaterne. Das ist freiwillig und bringt Stabilität und einen Bonuswürfel."
   ]
+ },
+ {
+  "id": "park1",
+  "t": "Saint-Cloud: Der Park bei Tag",
+  "h": [
+   "Hinter der Parkmauer arbeitet bei Tag jemand. Hinein kommst du, wenn der Gärtner beim Mittagessen ist (zweimal mit ihm reden) oder wenn er dir gewogen ist (Charme, dann nach dem Park fragen).",
+   "Im Park: Sieh dir die Wäscheleine an und frag den Mann nach den Kostümen und den sieben Klammerpaaren. Er gibt dir seinen Bootshaken.",
+   "Benutze den Bootshaken mit dem Teich vor der Mauer. Das Kleid kannst du Basile bringen (Bonuswürfel) oder dem Teich zurückgeben. Alles freiwillig."
+  ]
  }
 ]

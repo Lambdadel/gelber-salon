@@ -189,6 +189,13 @@ steps(['<b>Strand.</b> Das <b>Rettungsboot</b> benutzen: Darunter klopft etwas, 
  '<b>Kapelle.</b> Die Glocke <b>Abbé Kerdrel</b> geben. Er hängt sie auf und lässt läuten: 3 Stabilität, ein Bonuswürfel.',
  '<b>Friedhof.</b> Den <b>hellen Stein</b> und die <b>Grablaterne</b> ansehen. Danach in der Kapelle eine <b>Opferkerze</b> nehmen und mit der Grablaterne benutzen: 2 Stabilität, ein Bonuswürfel, und ein Hinweis auf die Stimme im Watt.',
  'Die <b>fünfte Kiste</b> am Strand kann man ansehen und anfassen. Öffnen lässt sie sich nicht.'])
+h2('Optional: Saint-Cloud, der Park bei Tag')
+p('Freiwillig und ohne Zeitkosten, am Samstag bei Tag an der Parkmauer der Villa.')
+steps(['<b>Hinein.</b> Entweder über die niedrige Stelle der <b>Mauer</b>, wenn der Gärtner beim Mittagessen ist, oder durch das <b>Tor</b>, wenn er einem gewogen ist und man ihn nach dem Park fragt.',
+ '<b>Im Park.</b> Die <b>Wäscheleine</b> ansehen (sechs Gewänder, sieben Paar Klammern). Mit <b>Basile</b> reden: erst nach den Kostümen fragen, dann nach den Klammern. Er gibt den <b>Bootshaken</b>. Die <b>Sonnenuhr</b> wirft zwei Schatten.',
+ '<b>Am Teich vor der Mauer.</b> Den Bootshaken mit dem Teich benutzen: ein nasses gelbes Abendkleid mit dem Wäschezeichen H. V. (1 Stabilität Verlust, eine Erkenntnis).',
+ '<b>Das Kleid.</b> Entweder Basile zeigen (er erzählt vom Zimmer im ersten Stock) oder dem Teich zurückgeben (1 Stabilität zurück).',
+ 'Wer <b>Hélènes Kinderbild</b> hat, kann es dem Teich zeigen: 2 Stabilität und eine Erkenntnis.'])
 h2('Tiere')
 p('Tiere kosten nichts und können nichts verderben. Luna liegt im Sphinx Theatre, Mira am Ofen im Wirtshaus von Saint-Cloud, der Hund Treiz im Gasthof von Kervys. Ansehen nennt den Namen, „Rede mit“ gibt eine Antwort, „Benutze“ streichelt. Das erste Streicheln jeder Katze gibt einen Punkt Stabilität zurück. Luna macht einen Buckel, wenn am Lichtpult Gelb brennt. Möwen und Krähen fliegen auf, wenn man nah kommt.')
 h2('Optional: Die Erinnerung jeder Figur')
