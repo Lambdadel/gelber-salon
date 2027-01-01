@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022440"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022500"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -1444,12 +1444,13 @@ function menuItems(){ const it=[]; if(karteDa()) it.push(["◈  Villa-Karte","K"
  it.push(["⟲  Laden …","",()=>{ MENU=false; slotOpen("load","play"); }]);
  it.push(["⏏  Beenden (zum Titel)","",()=>{ MENU=false; save(); mode="title"; musPlay("titel"); }]);
  it.push(["✕  Weiterspielen","Esc",()=>{ MENU=false; }]); return it; }
-function drawMenu(){ if(!MENU) return; const it=menuItems(), X=95, Y=30, Wd=130, Hh=22+it.length*15;
- g.fillStyle="rgba(0,0,0,.55)"; g.fillRect(0,0,px(320),px(150)); g.fillStyle="#120e16"; g.fillRect(px(X),px(Y),px(Wd),px(Hh)); g.fillStyle="#6a5a30"; g.fillRect(px(X),px(Y),px(Wd),px(1)); g.fillRect(px(X),px(Y+Hh-1),px(Wd),px(1));
- txt("Menü",160,Y+5,"#e8c44a","center",9,true);
- it.forEach((m,i)=>{ const y=Y+20+i*15, hl=mouse.x>=X&&mouse.x<X+Wd&&mouse.y>=y-2&&mouse.y<y+12; if(hl){ g.fillStyle="rgba(255,224,96,.12)"; g.fillRect(px(X+4),px(y-2),px(Wd-8),px(13)); }
-  const mm=String(m[0]).match(/^(\S+)\s{2,}(.*)$/); if(mm){ txt(mm[1],X+15,y,hl?"#ffe060":"#d8d0b8","center",8,false); txt(mm[2],X+24,y,hl?"#ffe060":"#d8d0b8","left",8,false); } else txt(m[0],X+10,y,hl?"#ffe060":"#d8d0b8","left",8,false); if(m[1]) txt(m[1],X+Wd-8,y,"#8a8070","right",7,false); }); }
-function menuClick(){ const it=menuItems(), X=95, Y=30, Wd=130; const i=Math.floor((mouse.y-Y-18)/15); if(mouse.x>=X&&mouse.x<X+Wd&&i>=0&&i<it.length){ it[i][2](); return; } MENU=false; }
+function menuGeo(n){ const rh=Math.min(15,Math.floor(144/n)), Hh=36+n*rh+12, Wd=150; return {rh,Hh,Wd,X:Math.round((320-Wd)/2),Y:Math.round((200-Hh)/2)}; }
+function drawMenu(){ if(!MENU) return; const it=menuItems(), {rh,Hh,Wd,X,Y}=menuGeo(it.length), bg=img("menu_tafel");
+ g.fillStyle="rgba(0,0,0,.6)"; g.fillRect(0,0,px(320),px(200)); if(bg.complete&&bg.width) g.drawImage(bg,px(X),px(Y),px(Wd),px(Hh)); else { g.fillStyle="#120e16"; g.fillRect(px(X),px(Y),px(Wd),px(Hh)); }
+ txt("Menü",160,Y+18,"#e8c44a","center",10,true);
+ it.forEach((m,i)=>{ const y=Y+36+i*rh, hl=mouse.x>=X+10&&mouse.x<X+Wd-10&&mouse.y>=y-2&&mouse.y<y+rh-2; if(hl){ g.fillStyle="rgba(255,224,96,.14)"; g.fillRect(px(X+12),px(y-2),px(Wd-24),px(rh-1)); }
+  const mm=String(m[0]).match(/^(\S+)\s{2,}(.*)$/); if(mm){ txt(mm[1],X+24,y,hl?"#ffe060":"#c9a84a","center",8,false); txt(mm[2],X+34,y,hl?"#ffe060":"#e8e0c8","left",8,false); } else txt(m[0],X+20,y,hl?"#ffe060":"#e8e0c8","left",8,false); if(m[1]) txt(m[1],X+Wd-16,y,"#8a8070","right",7,false); }); }
+function menuClick(){ const it=menuItems(), {rh,Wd,X,Y}=menuGeo(it.length); const i=Math.floor((mouse.y-Y-34)/rh); if(mouse.x>=X+10&&mouse.x<X+Wd-10&&i>=0&&i<it.length){ it[i][2](); return; } MENU=false; }
 function drawMenuHint(){ if(ST&&ST.flags&&!ST.flags.menuHint&&!sayResolve&&!busy){ ST.flags.menuHint=1; MENUHINT=performance.now()+10000; } if(!MENUHINT||performance.now()>MENUHINT||MENU) return; const a=Math.min(1,(MENUHINT-performance.now())/600);
  g.globalAlpha=a; g.fillStyle="rgba(10,8,14,.92)"; g.fillRect(px(40),px(14),px(240),px(40)); g.fillStyle="#6a5a30"; g.fillRect(px(40),px(14),px(240),px(1));
  txt("Menü mit Karte, Hinweismappe, Optionen und Speichern:",160,19,"#e8d8b0","center",7,false);
@@ -1921,7 +1922,7 @@ function drawCine(now){
   else if(t<45){ const u=t-37; if(pic("cine_ashcombe",2-u*0.5,0,1.02)){ const out=u>7.2?Math.min(1,(u-7.2)/0.6):0; const fk=flamme(false,285.5,70,1.02,2-u*0.5,t,0,"rgb(63,37,17)",out<0.5); const fl=(0.10+0.08*fk)*(1-out); ashcombeScheiben(t,2-u*0.5); glow(285,66,14,fl,"255,210,120"); glow(240,100,34,(0.16+0.08*Math.sin(t*3))*(1+u*0.12),"200,230,120"); if(out>0){ for(let i=0;i<6;i++){ const k=((u-7.2)*1.4+i*0.15)%1; px1((285.5-160)*1.02+162-u*0.5+Math.sin(i+u*3)*2,62-k*22,1,1,`rgba(200,200,200,${0.5*(1-k)})`); } } g.fillStyle=`rgba(0,0,0,${out*0.85})`; g.fillRect(0,0,px(320),px(200)); px1(0,150,320,50,"rgba(4,4,6,.6)"); } }
   else if(t<50){ const u=t-45; const a=Math.min(1,u/0.8); g.globalAlpha=a; if(pic("cine_buch",-u*0.6,0,1.02)){ const fb=flamme(true,39,44,1.02,-u*0.6,t,3,"rgb(52,21,5)",true); glow(39-u*0.6,34,22,0.08+0.08*fb,"255,200,110"); g.fillStyle="rgba(230,210,90,.55)"; for(let i=0;i<14;i++){ const y=60-((u*14+i*9)%60), x=210+Math.sin(i*2.1+u*1.5)*14+i; g.fillRect(px(Math.round(x)),px(Math.round(y)),px(1),px(1)); } } g.globalAlpha=1; px1(0,150,320,50,"rgba(4,4,6,.55)"); }
   else if(t<55){ const u=t-50; const on=!(u<0.6&&Math.random()<0.5)&&!(u>4.2&&Math.random()<0.6); if(on&&pic("cine_carcosa",0,0,1)){ const im=img("cine_carcosa"); const sc=im.height/200; for(let y=96;y<150;y+=2){ const off=Math.sin(y*0.45+t*2.2)*(0.4+(y-96)/40); g.drawImage(im,0,y*sc,im.width,2*sc,px(off),px(y),px(320),px(2)); } const p=0.18+0.12*Math.sin(t*2.4); glow(139,90,20,p,"240,250,190"); glow(275,90,20,p,"240,250,190"); for(let i=0;i<4;i++){ const y=((u*6+i*10)%44)+28; px1(0,y,320,1,"rgba(180,200,150,.08)"); } } else px1(0,0,320,200,"#050405"); }
-  else { px1(0,0,320,200,"#050405"); const a=t<62?Math.min(1,(t-55)/2)*(0.6+0.4*Math.random()):Math.max(0,1-(t-62)/2); drawSign(t,a); } }
+  else { px1(0,0,320,200,"#050405"); zeichenBild(t-55, t<62?Math.min(1,(t-55)/2):Math.max(0,1-(t-62)/2)); } }
  else if(C.kind==="zug"){ if(t<6.2){ if(!pic("cine_faehre",Math.sin(t*1.4)*1.5,Math.sin(t*2.1)*2,1.04)) drawTrain(t); }
   else { const leer=t>15.5; const sh=Math.sin(t*23)*0.4; if(!pic(leer?"cine_zug_leer":"cine_zug",sh,Math.abs(Math.sin(t*11))*0.6,1.02)) drawTrain(t);
    else { zugFenster(t); for(let i=0;i<4;i++){ const x=((i*97-t*160)%260+260)%260+66; px1(x,46,2,58,"rgba(20,24,40,.35)"); } if(t>14.6&&t<15.5){ g.fillStyle=`rgba(0,0,0,${1-Math.abs(t-15.05)*2})`; g.fillRect(0,0,px(320),px(200)); } } }
@@ -1973,12 +1974,12 @@ function drawTitle(now){
  txt("Ein Abenteuer nach Robert W. Chambers' „Der König in Gelb“",160,64,"#a89a80","center",6,true);
  const has=!!localStorage.getItem("gs-adv-save");
  titleBtns=[["Neues Spiel","new",108,144],["Kapitel wählen","chap",212,144]]; const anyS=slotAny(); if(has) titleBtns.push(["Weiterspielen","load",anyS?108:160,160]); if(anyS) titleBtns.push(["Spielstand laden","slots",has?212:160,160]);
- const y3=(has||anyS)?176:160; titleBtns.push(["Optionen","opt",108,y3],["Anleitung","help",212,y3]);
+ const y3=(has||anyS)?176:160, endeDa=location.protocol==="salon:"||!!document.fullscreenElement; if(endeDa) titleBtns.push(["Optionen","opt",56,y3],["Anleitung","help",160,y3],[location.protocol==="salon:"?"Beenden":"Vollbild aus","quit",264,y3]); else titleBtns.push(["Optionen","opt",108,y3],["Anleitung","help",212,y3]);
  const kn=img("ui_knopf");
  titleBtns.forEach(([t,k,x,y])=>{ const hl=Math.abs(mouse.x-x)<50&&mouse.y>=y&&mouse.y<y+12; if(kn.complete&&kn.width){ g.save(); if(hl) g.filter="brightness(1.45)"; g.drawImage(kn,px(x-50),px(y-2.5),px(100),px(15.5)); g.restore(); } txt(t,x,y+0.5,hl?"#ffe060":"#e6d6a6","center",9,false); });
  const E=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); 
 }
-function titleClick(){ for(const [t,k,x,y] of titleBtns){ if(Math.abs(mouse.x-x)<50&&mouse.y>=y&&mouse.y<y+12){ if(k==="new"){ startAt="prolog"; mode="select"; } else if(k==="chap"){ mode="chap"; } else if(k==="load"){ load(); } else if(k==="slots"){ slotOpen("load","title"); } else if(k==="opt"){ OPT_RET="title"; mode="opt"; } else if(k==="help"){ HELP_RET="title"; HELP_PAGE=0; mode="help"; } } } }
+function titleClick(){ for(const [t,k,x,y] of titleBtns){ if(Math.abs(mouse.x-x)<50&&mouse.y>=y&&mouse.y<y+12){ if(k==="new"){ startAt="prolog"; mode="select"; } else if(k==="chap"){ mode="chap"; } else if(k==="load"){ load(); } else if(k==="slots"){ slotOpen("load","title"); } else if(k==="opt"){ OPT_RET="title"; mode="opt"; } else if(k==="help"){ HELP_RET="title"; HELP_PAGE=0; mode="help"; } else if(k==="quit"){ if(location.protocol==="salon:"){ try{ (window.top||window).close(); }catch(e){ window.close(); } } else { try{ document.exitFullscreen(); }catch(e){} } } } } }
 let selBoxes=[];
 function drawSelect(now){
  g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H));
@@ -12218,6 +12219,37 @@ NEU.unshift(["Kervys: Strand und Friedhof","Zwei neue Orte. Riemen, Boot, Glocke
 /* Ruheposen für Figuren, die bisher still standen (Max, 1.1.2027: „ob alle neuen Figuren Idle-Posen haben“) */
 Object.assign(IDLE_ANIM,{brisset:[["buch",5200],[null,2600]],dutilleul:[[null,3800],["laterne",3400]],faehrmann:[[null,5200],["hand",2600]],gaudry:[[null,4600],["zeigt",2400]],lenoir:[["hoerer",5600],[null,2800]],mabel:[["maske",5200],[null,2800]],menard:[["wein",4200],[null,3200]],odile:[["malt",6200],[null,2400]],solange:[[null,4200],["flakon",3000]],tom:[["lampe",4800],[null,3000]],tubbs:[["becher",4400],[null,3000]],wirtin:[["glas",4600],[null,3000]],soazig:[["laterne",5600],[null,2600]],etienne:[["sitzt",6200],["trinkt",2400]],pass_pelz:[[null,5200],["kragen",2800]]});
 for(const [k,sq] of Object.entries(IDLE_ANIM)) IDLE_T[k]=sq.reduce((a,b)=>a+b[1],0);
+
+/* ================= Kapitel werden erst frei, wenn man sie erreicht hat (Max, 1.1.2027) ================= */
+const KAP_REIHE=CHAPS.map(c=>c[0]);
+function kapFreiLies(){ try{ return Math.max(0,Math.min(KAP_REIHE.length-1,parseInt(localStorage.getItem("gs-adv-kap")||"0",10)||0)); }catch(e){ return 0; } }
+function kapFreiSetz(i){ if(i>kapFreiLies()){ try{ localStorage.setItem("gs-adv-kap",String(i)); }catch(e){} } }
+function kapVon(st){ if(!st||!st.flags) return 0; const F=st.flags, r=String(st.room||""), I=k=>Math.max(0,KAP_REIHE.indexOf(k));
+ if(r.startsWith("ca_")||F.carcosa) return I("carcosa"); if(F.k6) return I("k6"); if(F.k5) return I("k5"); if(F.k4) return I("k4"); if(F.gong||F.dinerIntro) return I("k3"); if(F.halleIntro||r==="halle"||r==="salon") return I("k2"); if(r==="auffahrt"||F.intro) return I("k1");
+ if(RG.paris.includes(r)||F.parisIntro) return I("paris"); if(F.kvEnde&&!r.startsWith("kv_")&&!r.startsWith("sm_")&&RG.zug.includes(r)) return I("nachtzug"); if(r.startsWith("kv_")||r.startsWith("sm_")||F.kvHafen) return I("kervys"); if(r.startsWith("sf_")||F.sfIntro) return I("zug"); return 0; }
+function kapAbgleich(){ try{ const d=JSON.parse(localStorage.getItem("gs-adv-save")||"null"); if(d&&d.ST){ const st=d.ST; if(d.room&&!st.room) st.room=d.room; kapFreiSetz(kapVon(st)); } for(let i=0;i<12;i++){ const q=typeof slotGet==="function"?slotGet(i):null; if(q&&q.ST){ const st=q.ST; if(q.room&&!st.room) st.room=q.room; kapFreiSetz(kapVon(st)); } }
+  const E=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); if(E&&E.length) kapFreiSetz(Math.max(0,KAP_REIHE.indexOf("k6"))); }catch(e){} }
+kapAbgleich();
+{ const g0=gotoRoom; gotoRoom=async function(r,...a){ const x=await g0.call(this,r,...a); try{ if(!TEST&&ST&&mode==="play") kapFreiSetz(kapVon(Object.assign({},ST,{room:ST.room||r}))); }catch(e){} return x; }; }
+{ const frei=()=>CHAPS.filter((c,i)=>i<=kapFreiLies());
+  drawChap=function(now){ const bg=img("menu_kapitel"), fr=img("menu_rahmen"), L=frei(); g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); if(bg.complete&&bg.width) g.drawImage(bg,0,0,px(W),px(H));
+   txt("Kapitel wählen",160,12,"#e8c44a","center",11,true); chapBoxes=[];
+   L.forEach(([k,t,d],i)=>{ const c=i<6?0:1, x=(L.length<=6?92:22)+c*140, y=27+(i%6)*25.5; const hl=mouse.y>=y&&mouse.y<y+24&&mouse.x>x&&mouse.x<x+136; chapBoxes.push([k,x,y]);
+    g.fillStyle=hl?"rgba(70,52,30,.82)":"rgba(10,8,14,.62)"; g.fillRect(px(x),px(y),px(136),px(24));
+    const im=chapBg(k), bx=x+2, by=y+2, bw=34, bh=20; if(im&&im.complete&&im.width){ const sh=im.height, sw=Math.min(im.width,Math.round(sh*26/14)), sx=Math.round((im.width-sw)*CHAP_BILD[k][1]); g.drawImage(im,sx,0,sw,sh,px(bx+3),px(by+2.5),px(bw-6),px(bh-5)); if(!hl){ g.fillStyle="rgba(8,6,12,.28)"; g.fillRect(px(bx+3),px(by+2.5),px(bw-6),px(bh-5)); } }
+    if(fr.complete&&fr.width) g.drawImage(fr,px(bx),px(by),px(bw),px(bh));
+    const m=/^(Kapitel \d+) · (.*)$/.exec(t)||[0,"",t]; txt(m[1],x+40,y+1,hl?"#ffe060":"#c9a84a","left",6,true); txt(m[2],x+40,y+8,hl?"#fff4c0":"#e8e0c8","left",8,true); const l=wrap(d,92,6)[0]||""; txt(l+(wrap(d,92,6).length>1?" …":""),x+40,y+17,"#a89a80","left",6,false); });
+   if(L.length<6) txt("Weitere Kapitel erscheinen, sobald du sie im Spiel erreicht hast.",160,27+L.length*25.5+4,"#a89a80","center",6,true);
+   txt("Zurück",160,186,mouse.y>=184&&mouse.y<196?"#ffe060":"#9ad0ff","center",9,false); }; }
+
+try{ img("cine_zeichen_0"); img("cine_zeichen_1"); img("menu_tafel"); }catch(e){}
+/* Gelbes Zeichen als Canva-Bild (zwei Zustände: glimmend, lodernd), nur überblendet, gedreht und skaliert */
+function zeichenBild(t,a){ const z0=img("cine_zeichen_0"), z1=img("cine_zeichen_1"); if(!(z0.complete&&z0.width)) return; const cx=160, cy=96;
+ const lod=Math.max(0,Math.min(1,(t-1.5)/3)), puls=0.5+0.5*Math.sin(t*2.6), gr=150*(0.9+0.1*Math.min(1,t/6))*(1+0.025*puls*lod), w=Math.sin(t*0.35)*0.05;
+ g.save(); g.globalCompositeOperation="lighter"; g.translate(px(cx),px(cy)); g.rotate(w);
+ g.globalAlpha=Math.max(0,a*(1-0.75*lod)); g.drawImage(z0,px(-gr/2),px(-gr/2),px(gr),px(gr));
+ if(z1.complete&&z1.width){ g.globalAlpha=Math.max(0,a*lod*(0.8+0.2*puls)); g.drawImage(z1,px(-gr/2),px(-gr/2),px(gr),px(gr)); }
+ g.restore(); g.globalAlpha=1; }
 
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
