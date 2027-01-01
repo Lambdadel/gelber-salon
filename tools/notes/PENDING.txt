@@ -241,3 +241,7 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 - Kette Soho: Mabel (weiße Masken, loWeiss) -> „Nach welchem Gesicht“ (loFormOk) -> Abgüsse: Gesicht, Anhänger, Stroh (loForm, Erkenntnis loSoho, Bonuswürfel) -> „Stimmt die Zahl?“ -> frachtbrief. Nachklang: Frachtbrief an Finch im Laderaum (+1 Bonuswürfel).
 - Kette Themse: Tubbs (ruhige Nacht, loSummer; wo, loWo) -> Brüstung: Monde, Türme, Gestalt (loSpiegel, Erkenntnis loThemse, Bonuswürfel), Hut gibt fahrkarte; Nachklang in londonAbfahrt (loLoch).
 - Mit der Maus durchgespielt: beide Ketten ganz. Ungeprüft: Frachtbrief bei Finch, Nachsatz in Waterloo, Wahnfassungen fehlen, Ton.
+
+1.1.2027, 06:35 – London: Fristen sichtbar (Max 06:03: „woher weiß man die Reihenfolge, da wird einiges verpassbar sein“)
+- Stadtplan zeigt unter jedem Ort gelb die Frist (window.LFRIST). Nur der erste Besuch kostet (ST.flags.lBes), Club und Gordon Square nie. Scotland Yard auch abends, Oxford nicht mehr abends. Neuer Ort „Russell Hotel · schlafen gehen“ (nur abends, beendet den Tag). Rückfrage vor dem Verpassen (window.LWARN): Leichenhalle (Abschnitt 3), Highgate (5), Oxford (8), frühe Abfahrt.
+- Mit der Maus geprüft: Plan am Mittwochvormittag, Rückfrage, Wahl Highgate. Ungeprüft: Yard am Abend (Texte), Hotel-Ort in einem echten Durchlauf.
