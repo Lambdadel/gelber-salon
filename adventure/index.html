@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022436"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022437"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -2499,8 +2499,7 @@ async function taubenScheuchen(key,txtLine){ if(ST.flags[key]===1) return say(ME
 const PARISORTE=[{k:"gare",n:"Gare Montparnasse",x:70,y:146,pos:[300,132],face:"left"},{k:"quai",n:"Quai des Grands-Augustins",x:148,y:102,pos:[14,132],face:"right"},
  {k:"mouffetard",n:"Rue Mouffetard · Le Chat Noir",x:236,y:146,pos:[14,132],face:"right"},{k:"theater",n:"Théâtre de l'Œuvre",x:162,y:44,pos:[14,132],face:"right"}];
 /* Kartenrand: macht sichtbar, dass der Plan hier endet */
-function planRahmen(){ const f=(c,a,b)=>{ g.fillStyle=c; g.fillRect(px(a),px(a),px(320-2*a),px(b)); g.fillRect(px(a),px(180-a-b),px(320-2*a),px(b)); g.fillRect(px(a),px(a),px(b),px(180-2*a)); g.fillRect(px(320-a-b),px(a),px(b),px(180-2*a)); };
- f("#1c120a",0,3); f("#d8bc88",3,3); f("#4a2f18",6,1); f("#c9a970",7,1); }
+function planRahmen(){ pimg("ui_rahmen",0,0,320,180); }
 function stadtplanPuz(){ return openPuz({msg:"Wohin? Klick auf einen Ort.",
  draw(now){ puzFrame(); pimg("puz_stadtplan",0,0,320,180); g.fillStyle="rgba(20,12,4,.18)"; g.fillRect(0,0,px(320),px(180)); planRahmen();
   PARISORTE.forEach(o=>{ const hl=Math.hypot(mouse.x-o.x,mouse.y-o.y)<10, here=ST.room===o.k, p=(Math.sin(now/300)+1)/2;
@@ -5439,10 +5438,11 @@ for(const R of Object.values(ROOMS)) if(R.hot){ const a=R.hot.filter(h=>!(h._nav
 function drawExitMarks(now){ if(OPT.marks===0||mode!=="play"||dlg) return; const R=ROOMS[ST.room]; if(!R||!R.hot) return; const W=R.w||320; const hv=mouse.y<SCN_H?hotAt(mouse.x,mouse.y):null;
  for(const h of R.hot){ if(!(h._nav||h.exit)) continue; if(h.when&&!h.when()) continue; const r=h._r0||h.r; if(!r) continue;
   const hov=hv===h; const a=hov?0.95:0.32+0.12*Math.sin(now/400); g.fillStyle=`rgba(150,215,255,${a})`;
-  if(r[0]<=2&&r[2]<=26){ const y=Math.round((Math.max(r[1],96)+144)/2); g.fillRect(2,y-1,1,3); g.fillRect(3,y-2,1,5); g.fillRect(4,y-3,1,7); }
-  else if(r[2]>=W-2&&r[0]>=W-26){ const y=Math.round((Math.max(r[1],96)+144)/2); g.fillRect(W-3,y-1,1,3); g.fillRect(W-4,y-2,1,5); g.fillRect(W-5,y-3,1,7); }
-  else if(r[1]>=126){ const x=Math.round((r[0]+r[2])/2); g.fillRect(x-1,142,3,1); g.fillRect(x-2,141,5,1); g.fillRect(x-3,140,7,1); }
-  else { const x=Math.round((r[0]+r[2])/2), y=Math.max(ST.flags&&ST.flags.k6?17:4,r[1]+4); g.fillRect(x-1,y,3,1); g.fillRect(x-2,y+1,5,1); g.fillRect(x-3,y+2,7,1); g.fillRect(x-1,y+3,3,3); } } }
+  const pf=img("ui_pfeil"); if(!pf.complete||!pf.width) continue; const mal=(x,y,rot)=>{ g.save(); g.globalAlpha=a; g.imageSmoothingEnabled=false; g.translate(x,y); g.rotate(rot); g.drawImage(pf,-4.5,-4,9,8); g.restore(); };
+  if(r[0]<=2&&r[2]<=26) mal(6,Math.round((Math.max(r[1],96)+144)/2),Math.PI);
+  else if(r[2]>=W-2&&r[0]>=W-26) mal(W-6,Math.round((Math.max(r[1],96)+144)/2),0);
+  else if(r[1]>=126) mal(Math.round((r[0]+r[2])/2),138,Math.PI/2);
+  else mal(Math.round((r[0]+r[2])/2),Math.max(ST.flags&&ST.flags.k6?17:4,r[1]+4)+4,-Math.PI/2); } }
 
 /* ================= Besondere Leerlauf-Animationen wichtiger Figuren ================= */
 const IDLE_ANIM={
@@ -10868,11 +10868,12 @@ function kartZu(K,ox,oy){ K.tx=Math.max(0,Math.min(320,Math.round((ox*2-160)/160
 function kartTick(K,now){ const dt=Math.min(60,now-(K.t||now)); K.t=now; const f=1-Math.pow(0.988,dt); K.x+=(K.tx-K.x)*f; K.y+=(K.ty-K.y)*f; if(Math.abs(K.tx-K.x)<0.4) K.x=K.tx; if(Math.abs(K.ty-K.y)<0.4) K.y=K.ty; }
 const KART_PF=[["◀",-160,0,8,90],["▶",160,0,312,90],["▲",0,-90,160,7],["▼",0,90,160,173]];
 const kartGeht=(K,p)=>{ const nx=K.tx+p[1], ny=K.ty+p[2]; return nx>=0&&nx<=320&&ny>=0&&ny<=180; };
-function kartRand(K,klein,now){ KART_PF.forEach(p=>{ if(!kartGeht(K,p)) return; const hl=Math.hypot(mouse.x-p[3],mouse.y-p[4])<12; g.fillStyle=hl?"rgba(232,196,74,.95)":"rgba(20,8,4,.82)"; g.beginPath(); g.arc(px(p[3]),px(p[4]),px(8),0,7); g.fill(); txt(p[0],p[3],p[4]-4,hl?"#2a1408":"#ffe68a","center",8,false); });
+function kartRand(K,klein,now){ KART_PF.forEach(p=>{ if(!kartGeht(K,p)) return; const hl=Math.hypot(mouse.x-p[3],mouse.y-p[4])<12; { const d=hl?19:17; pimg("ui_scheibe",p[3]-d/2,p[4]-d/2,d,d); } txt(p[0],p[3],p[4]-4,hl?"#fff6c8":"#ffe68a","center",8,false); });
  const X=262,Y=4,Wk=52,Hk=29.25; g.fillStyle="rgba(20,8,4,.9)"; g.fillRect(px(X-1.5),px(Y-1.5),px(Wk+3),px(Hk+3)); pimg(klein,X,Y,Wk,Hk); g.strokeStyle="#ffe060"; g.lineWidth=px(1); g.strokeRect(px(X+K.x/640*Wk),px(Y+K.y/360*Hk),px(Wk/2),px(Hk/2)); }
 function kartKlick(K,x,y){ const p=KART_PF.find(p=>kartGeht(K,p)&&Math.hypot(x-p[3],y-p[4])<13); if(p){ K.tx+=p[1]; K.ty+=p[2]; sfx("blatt"); return true; }
  if(x>=260&&x<=316&&y>=2&&y<=36){ kartZu(K,(x-262)/52*320,(y-4)/29.25*180); sfx("blatt"); return true; } return false; }
-const kartPin=(K,o,col,gross)=>{ const x=o.x*2-K.x, y=o.y*2-K.y; g.fillStyle="rgba(20,8,4,.8)"; g.beginPath(); g.arc(px(x),px(y-8),px(gross+1),0,7); g.fill(); g.fillRect(px(x-1),px(y-5),px(2),px(6)); g.fillStyle=col; g.beginPath(); g.arc(px(x),px(y-8),px(gross),0,7); g.fill(); g.fillRect(px(x-0.5),px(y-5),px(1),px(6)); return [x,y]; };
+const KART_NADEL={"#e8c44a":"gold","#ffe060":"gold","#6a6450":"grau","#6a6058":"grau","#8a2a20":"dunkel","#d8281c":"rot"}; ["rot","dunkel","gold","grau"].forEach(n=>img("ui_nadel_"+n)); img("ui_scheibe"); img("ui_rahmen"); img("ui_pfeil");
+const kartPin=(K,o,col,gross)=>{ const x=o.x*2-K.x, y=o.y*2-K.y, w=gross*2+1, h=w*29/18; pimg("ui_nadel_"+(KART_NADEL[col]||"rot"),x-w/2,y+1-h,w,h); return [x,y]; };
 /* Wahnsinn auf den Karten: Ortsnamen kippen kurz in andere Wörter (Max 1.1.2027, 11:21). Der Ort unter dem Zeiger bleibt lesbar. */
 const KART_WIRR={p:["Carcosa","Lac de Hali","Rue des Masques","Théâtre du Roi","Alar","Yhtill","Hastur","Demhe","Cassilda","Le Neuvième"],l:["Carcosa","Lake of Hali","Yhtill","The Pallid Mask","Hastur","Alar","Demhe","King's Row","The Ninth"]};
 const kartWirr=(n,i,stadt,fest)=>{ const st=typeof wahnStufe==="function"?wahnStufe():0; if(!st||fest) return n; const now=performance.now(), W=KART_WIRR[stadt];
