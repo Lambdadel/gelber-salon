@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022439"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022440"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -12216,7 +12216,7 @@ NEU.unshift(["Kervys: Strand und Friedhof","Zwei neue Orte. Riemen, Boot, Glocke
   else if(voll) it.push(["✕  Vollbild verlassen","",()=>{ MENU=false; try{ document.exitFullscreen(); }catch(e){} }]); return it; }; }
 
 /* Ruheposen für Figuren, die bisher still standen (Max, 1.1.2027: „ob alle neuen Figuren Idle-Posen haben“) */
-Object.assign(IDLE_ANIM,{brisset:[["buch",5200],[null,2600]],dutilleul:[[null,3800],["laterne",3400]],faehrmann:[[null,5200],["hand",2600]],gaudry:[[null,4600],["zeigt",2400]],lenoir:[["hoerer",5600],[null,2800]],mabel:[["maske",5200],[null,2800]],menard:[["wein",4200],[null,3200]],odile:[["malt",6200],[null,2400]],solange:[[null,4200],["flakon",3000]],tom:[["lampe",4800],[null,3000]],tubbs:[["becher",4400],[null,3000]],wirtin:[["glas",4600],[null,3000]],soazig:[["laterne",5600],[null,2600]]});
+Object.assign(IDLE_ANIM,{brisset:[["buch",5200],[null,2600]],dutilleul:[[null,3800],["laterne",3400]],faehrmann:[[null,5200],["hand",2600]],gaudry:[[null,4600],["zeigt",2400]],lenoir:[["hoerer",5600],[null,2800]],mabel:[["maske",5200],[null,2800]],menard:[["wein",4200],[null,3200]],odile:[["malt",6200],[null,2400]],solange:[[null,4200],["flakon",3000]],tom:[["lampe",4800],[null,3000]],tubbs:[["becher",4400],[null,3000]],wirtin:[["glas",4600],[null,3000]],soazig:[["laterne",5600],[null,2600]],etienne:[["sitzt",6200],["trinkt",2400]],pass_pelz:[[null,5200],["kragen",2800]]});
 for(const [k,sq] of Object.entries(IDLE_ANIM)) IDLE_T[k]=sq.reduce((a,b)=>a+b[1],0);
 
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
