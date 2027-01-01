@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701021400"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701021500"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -10436,6 +10436,75 @@ window.LWARN=async function(o){ const lb=ST.lb||0, B=ST.flags.lBes||{}, O=k=>LON
  const opt=[]; if(ziel) opt.push({t:"("+O(ziel).n+")",k:"z",silent:1}); opt.push({t:"(Trotzdem: "+o.n+")",k:"t",silent:1},{t:"(Zurück zum Stadtplan)",k:"x",silent:1});
  const k=await choose(opt); return k==="z"?O(ziel):k==="t"?o:null; };
 NEU.unshift(["London: Fristen auf dem Stadtplan","Mittwochvormittag auf dem Plan: gelbe Fristen unter den Orten, Rückfrage vor dem Verpassen der Beerdigung, Hotel als eigener Ort am Abend",async()=>{ await neuBase(0); ST.lb=5; ST.lbCost=0; ST.flags.pPlan=1; ST.flags.naechte=2; ST.flags.lBes={yard:1}; await neuGo("yard",[290,130],"left"); }]);
+
+/* ===== Nebenaufgabe über drei Orte: Gepäckabschnitt aus der Melone (London), Gepäckaufbewahrung Gare Montparnasse (Paris), Platzbuch als Beweisstück (Villa) ===== */
+RG.paris.push("consigne");
+ITEMS.fahrkarte.look="Waterloo nach Southampton Docks, dritter Klasse, gelocht. Sie steckte im Schweißband einer Melone. Gelocht heißt benutzt. Das Datum ist der kommende Donnerstag. Auf der Rückseite klebt ein Abschnitt mit violettem Stempel: „Consigne · Gare Montparnasse · Paris“. Darunter eine Nummer: 99.";
+ITEMS.platzbuch={n:"Platzbuch",icon:"platzbuch",look:"Ein schmales Kontobuch in grauem Leinen, trocken. Vierzig Namen in einer Schrift ohne Eile, hinter jedem eine Reihe, ein Platz, ein Datum und ein Haken. Ich lese Brun, Rivière, Orlow. Hinter meinem Namen stehen mein Platz und das Datum der Aufführung. Der Haken fehlt noch. Die letzte Zeile hat keinen Namen, nur das Zeichen. Dort ist der Haken schon gesetzt."};
+ERK.csBuch="Das Platzbuch des summenden Mannes aus der Gepäckaufbewahrung geholt";
+ROOMS.consigne={bg:"consigne",music:"paris",musvol:0.3,name:"Gare Montparnasse · Gepäckaufbewahrung",w:320,
+ walk:[[4,143],[316,143],[316,136],[300,131],[236,102],[60,100],[54,104],[4,108]], scale:[100,0.8,144,1.1],
+ prep(){ mkActor("brisset",{spr:"brisset",x:214,y:103,face:"front",name:ST.flags.csBrisset?"Brisset":"Gepäckwart",col:"#b8c8e8",pose:"buch"}); },
+ hot:[
+  {id:"ausgang",n:"Zum Vorplatz",r:[16,10,54,100],walk:[40,104],face:"back",exit:true},
+  {id:"uhr",n:"Uhr",r:[70,14,90,36],walk:[82,102],face:"back"},
+  {id:"regal",n:"Gepäckregale",r:[94,12,204,96],walk:[150,102],face:"back"},
+  {id:"lampe",n:"Lampe",r:[150,4,172,30],walk:[160,104],face:"back"},
+  {id:"waage",n:"Waage",r:[246,58,268,74],walk:[246,110],face:"right"},
+  {id:"theke",n:"Schalter",r:[232,76,320,132],walk:[250,114],face:"right"},
+  {id:"brisset",n:"Gepäckwart",actor:"brisset"}],
+ enter:async()=>{ const F=ST.flags; if(F.csDa) return; F.csDa=1; await narr("Die Gepäckaufbewahrung liegt neben der Halle, hinter einem Bogen, durch den der Dampf der Züge zieht. Regale bis unter die Decke, an jedem Stück ein Zettel."); await narr("Ein Mann in blauem Kittel steht vor den Regalen und liest in einem Buch, als stünde etwas Neues darin."); }};
+async function csBrisset(){ const F=ST.flags; ST._ticked=1; const a=actors.brisset;
+ if(!F.csBrisset){ F.csBrisset=1; if(a) a.name="Brisset"; const h=ROOMS.consigne.hot.find(h=>h.id==="brisset"); if(h) h.n="Brisset"; await say("brisset","„Abgeben oder abholen? Abgeben kostet fünfzig Centimes am Tag. Abholen kostet Geduld.“ Er sieht nicht auf. „Brisset. Seit neunzehnhundertvier an diesem Schalter.“"); }
+ for(;;){ const o=[{t:"Was wird hier so abgegeben?",k:"was"}];
+  if(hasI("fahrkarte")&&!F.csSchein) o.push({t:"(Den Abschnitt auf der Fahrkarte zeigen)",k:"schein",silent:1});
+  if(F.csSchein&&!F.csBuch) o.push({t:"Wo soll ich suchen?",k:"wo"});
+  if(F.csBuch&&!F.csDank) o.push({t:"Was schulde ich Ihnen?",k:"dank"});
+  o.push({t:"Au revoir, Monsieur.",k:"bye",keep:1});
+  const k=await choose(o);
+  if(k==="was"){ await say("brisset","„Alles. Koffer, Hunde, einmal ein Cello mit einem schlafenden Kind darin. Was nach sechs Monaten keiner holt, wird versteigert. Was dann keiner kauft, bleibt bei mir.“"); await say("brisset","„Ich kenne jedes Stück. Das ist kein Stolz. Das ist einundzwanzig Jahre lang derselbe Raum.“"); }
+  else if(k==="schein"){ F.csSchein=1; await narr("Ich lege die Fahrkarte mit der Rückseite nach oben auf sein Buch.");
+   await say("brisset","„Neunundneunzig.“ Er blättert, lange. „Abgegeben am Samstag früh, sechs Uhr zehn. Ein Herr in Grau, steht hier. Das ist meine Schrift.“ Er dreht das Buch zu mir. „Und das ist die Unterschrift des Herrn.“");
+   await say(ME(),"Es ist meine Unterschrift. Um sechs Uhr zehn saß ich am Samstag noch im Zug."); await sanity(1);
+   await say("brisset","„Meine Regale gehen bis achtundneunzig. Ich habe in einundzwanzig Jahren keine Neunundneunzig ausgegeben, und ich erinnere mich an keinen Herrn in Grau.“ Er klappt das Buch zu. „Suchen Sie selbst. Ich rühre nichts an, was ich nicht eingetragen habe. Auch wenn es in meiner Schrift dasteht.“");
+   note("Gare Montparnasse: Der Abschnitt Nr. 99 aus der Melone gehört zu einem Gepäckstück, das am Samstag früh abgegeben wurde. Quittiert mit meiner Unterschrift."); }
+  else if(k==="wo"){ await say("brisset","„Bei mir ist alles trocken. Seit neunzehnhundertvier. Mehr sage ich dazu nicht.“"); }
+  else if(k==="dank"){ F.csDank=1; await say("brisset","„Nichts. Für Nummern, die es nicht gibt, habe ich keinen Tarif.“ Er holt einen Lappen und wischt die Pfütze auf. Darunter ist das Holz so trocken wie überall."); await say("brisset","„Die Schachtel lasse ich stehen. Vielleicht kommt ja noch jemand mit der Hundert.“"); }
+  else return; } }
+async function csRegal(){ const F=ST.flags; ST._ticked=1;
+ if(!F.csSchein){ await say(ME(),"Koffer, Reisetaschen, Hutschachteln, an jedem ein Zettel mit einer Nummer. Ohne Abschnitt habe ich hier nichts zu suchen."); return; }
+ if(F.csBuch){ await say(ME(),"Die graue Schachtel steht noch da, leer und offen. Sie tropft nicht mehr."); return; }
+ let auf=0;
+ const ok=await new Promise(res=>{ openPuz({msg:"Die Zettel gehen von 1 bis 98. Welches Stück gehört nicht hierher?",
+  draw(now){ puzFrame(); pimg("puz_consigne",0,0,320,180); puzFoot(); },
+  click(x,y){ if(y>=182&&x>=270){ closePuz(false); res(false); return; }
+   let k=null; if(x>252&&x<300&&y>102&&y<142) k="schachtel"; else if(x>250&&x<305&&y>=142&&y<170) k="pfuetze"; else if(x<24) k="haken"; else if(y<150&&x>30&&x<302) k="gepaeck"; else k="boden";
+   sfx("klick");
+   if(k==="schachtel"){ auf++; if(auf===1) PUZ.msg="Eine graue Hutschachtel, triefend nass. Am Zettel steht keine Nummer. Er hat nur ein Loch, an derselben Stelle wie meine Fahrkarte. (Noch einmal anklicken, um sie zu öffnen.)";
+    else { PUZ.msg="Ich hebe den Deckel. Keine Melone. Auf dem nassen Seidenfutter liegt ein schmales Buch in grauem Leinen, und es ist trocken."; if(!F.csBuch){ F.csBuch=1; addItem("platzbuch"); sfx("ok"); setTimeout(()=>{ if(PUZ){ closePuz(true); res(true); } },3800); } } }
+   else PUZ.msg={pfuetze:"Eine Pfütze auf den Dielen, und es tropft nach. Über dem Brett ist die Decke trocken.",haken:"Ein Bündel leerer Zettel am Haken. Der oberste ist schon gelocht.",gepaeck:"Trockenes Leder, Staub auf den Deckeln, ordentliche Nummern. "+["Die 41.","Die 17.","Die 63.","Die 8."][Math.floor((x+y)/37)%4]+" Das gehört alles jemandem.",boden:"Dielen, blank gelaufen."}[k]; } }); });
+ if(!ok){ if(!F.csBuch) await say(ME(),"Ich trete zurück. Irgendetwas in diesem Regal ist nicht wie der Rest."); return; }
+ await say(ME(),line({hale:"Ein Register. Er führt Buch über sein Publikum, so wie ich über Fußnoten. Und mein Name steht in der Mitte, nicht am Rand.",marchand:"Eine Besetzungsliste. Nur dass hier das Publikum besetzt wird, und ich stehe darauf wie alle anderen.",morrow:"Vierzig Namen, vierzig Haken, einer fehlt noch. Ich hab solche Listen geführt. Da ging es um Fracht.",albers:"Vierzig Namen, sorgfältig geführt. Wer so Buch führt, hat Zeit. Das beunruhigt mich mehr als die nasse Schachtel.",ashby:"Die Schrift ist schön. Das ist das Schlimmste daran. Jemand hat sich Mühe gegeben mit meinem Namen.",default:"Ein Buch voller Namen, und meiner steht darin."}));
+ erkenntnis("csBuch"); note("Das Platzbuch: vierzig Gäste der Aufführung mit Reihe, Platz und Haken, darunter Brun, Rivière und Orlow. Hinter meinem Namen fehlt der Haken noch. Wer darin steht, sollte das sehen."); const m=bwGib(1,"Das Platzbuch gefunden"); toastTxt=m; toastUntil=performance.now()+2600; }
+ACT.consigne={
+ "use:ausgang":()=>gotoRoom("gare",[172,108],"front"), "look:ausgang":()=>say(ME(),"Der Bogen zur Halle. Dampf, Pfiffe, das Rollen der Gepäckkarren."),
+ "look:uhr":()=>say(ME(),"Eine Bahnhofsuhr. Sie geht zehn Minuten nach. Vielleicht gehen hier drin alle Uhren nach."),
+ "look:lampe":()=>say(ME(),"Eine Lampe im Drahtkorb. Sie schaukelt ein wenig, jedes Mal, wenn draußen ein Zug anfährt."),
+ "look:regal":()=>csRegal(), "use:regal":()=>csRegal(), "open:regal":()=>csRegal(), "take:regal":()=>csRegal(),
+ "look:waage":()=>say(ME(),"Eine Messingwaage für Übergepäck. Die Schale ist blank, die Gewichte sind nach Größe aufgereiht."),
+ "look:theke":()=>say(ME(),"Ein langer Schalter aus dunklem Holz, glatt von tausend Koffern. Darauf ein Tintenfass und ein Stempel."),
+ "use:theke":()=>csBrisset(),
+ "talk:brisset":()=>csBrisset(), "look:brisset":()=>say(ME(),"Ein dünner alter Mann in blauem Kittel, mit Ärmelschonern und Dienstmütze. Er hält sein Buch so, wie andere Leute ein Geländer halten."),
+ "give:brisset:fahrkarte":()=>csBrisset(), "use:brisset:fahrkarte":()=>csBrisset()};
+{ const A=ACT.gare, alt=A["use:bahnhof"]; const rein=async()=>{ await walkTo(172,108); return gotoRoom("consigne",[44,106],"right"); };
+  A["use:bahnhof"]=A["open:bahnhof"]=rein;
+  A["look:bahnhof"]=()=>say(ME(),"Die Halle, aus der ich gerade gekommen bin. Neben dem Eingang steht über einem Seitenbogen: Consigne. Die Gepäckaufbewahrung."+(hasI("fahrkarte")&&!ST.flags.csSchein?" Auf meiner Fahrkarte aus London klebt ein Abschnitt von dort.":""));
+  const R=ROOMS.gare.hot.find(h=>h.id==="bahnhof"); if(R) R.n="Bahnhofshalle · Gepäckaufbewahrung";
+  ACT.rotonde=ACT.rotonde||{}; ["give","use"].forEach(v=>{ ACT.rotonde[v+":brun:platzbuch"]=async()=>{ if(ST.flags.csBrun) return say("brun","„Stecken Sie es weg. Ich habe meinen Namen gesehen, das reicht für einen Abend.“"); ST.flags.csBrun=1; ST._ticked=1; await say("brun","Er fährt mit dem Finger die Spalte hinunter und bleibt stehen. „Mein Name. Reihe und Platz. In einer Schrift, die ich nicht kenne.“ Er bestellt noch einen. „Ich gehe trotzdem hin. Das ist das Schlimme daran.“"); }; });
+  Object.values(FG_G).forEach(G=>{ if(!G.ev.includes("platzbuch")) G.ev.push("platzbuch"); }); }
+HINTS.push({id:"consigne",t:"Der Abschnitt auf der Fahrkarte",a:()=>hasI("fahrkarte")&&!ST.flags.csBuch&&inR(RG.paris),h:["Auf der Rückseite der nassen Fahrkarte aus London klebt ein Gepäckabschnitt. Sieh sie dir im Inventar an.","Die Gepäckaufbewahrung liegt am Gare Montparnasse: auf dem Vorplatz die Bahnhofshalle benutzen. Zeig dem Gepäckwart den Abschnitt.","Danach die Regale ansehen und die nasse graue Hutschachtel unten rechts zweimal anklicken. Das Buch darin überzeugt später in der Villa jeden der drei Gäste, die man warnen kann."]});
+HD_LIST.push("brisset"); ["consigne","puz_consigne","it_platzbuch"].forEach(n=>img(n));
+NEU.unshift(["Nebenaufgabe: Gepäckabschnitt Nr. 99","Paris, Gepäckaufbewahrung, mit der Fahrkarte aus London. Gepäckwart den Abschnitt zeigen, dann die Regale: nasse Hutschachtel unten rechts zweimal anklicken",async()=>{ await neuBase(3); addItem("fahrkarte"); await neuGo("consigne",[44,106],"right"); }]);
 
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
