@@ -439,7 +439,7 @@ async function talkPembroke(){
   else await say("pembroke","„Ich verschweige nichts. Ich bin nur müde.“ Er lügt schlecht."); return talkPembroke(); }
  if(k==="plan"){ ST.flags.pPlan=1; await say("pembroke","„In Paris soll das Stück aufgeführt werden. Diesen Samstag, in einer Villa in Saint-Cloud. Ein Sammler, Vautrin.“");
   await say("pembroke","„Fahren Sie hin. Finden Sie heraus, was Henry getötet hat – und verhindern Sie, dass es noch einmal geschieht. Ich bezahle alles. Die Fahrkarten liegen am Bahnhof.“");
-  await say("pembroke","Er drückt dir einen Schlüssel in die Hand. „Henrys Wohnung. Gordon Square. Vielleicht finden Sie dort, was ich nicht sehen wollte.“"); addItem("schluessel"); note("Pembroke schickt mich nach Paris – zur Aufführung in Saint-Cloud."); return talkPembroke(); }
+  await say("pembroke","Er drückt mir einen Schlüssel in die Hand. „Henrys Wohnung. Gordon Square. Vielleicht finden Sie dort, was ich nicht sehen wollte.“"); addItem("schluessel"); note("Pembroke schickt mich nach Paris – zur Aufführung in Saint-Cloud."); return talkPembroke(); }
  await say(ME(),"Ich sehe mich ein wenig um.");
 }
 async function leaveClub(){
@@ -579,7 +579,7 @@ async function programm(){
   note("Programm: Beginn 23 Uhr, Ende gegen halb eins – die Türen werden nach dem ersten Akt geschlossen.");
   await say(ME(),"Auf der Rückseite ist etwas gemalt. Ich drehe das Heft um.");
   const ok=await skillOnce("sog","Mana (Widerstehen)",ST.sta);
-  if(ok) await say(ME(),"Ich drehe es nicht um. Ich lege es weg. Meine Hand zittert."); else { await narr("Das Zeichen. Handgemalt, noch feucht. Am Kopf der Tafel sitzt plötzlich jemand in buntem Narrenkostüm und blättert ein leeres Programm durch."); await narr("Als du blinzelst, ist der Platz leer."); await sanity(2); note("Am Kopf der Tafel saß für einen Moment ein Narr."); }
+  if(ok) await say(ME(),"Ich drehe es nicht um. Ich lege es weg. Meine Hand zittert."); else { await narr("Das Zeichen. Handgemalt, noch feucht. Am Kopf der Tafel sitzt plötzlich jemand in buntem Narrenkostüm und blättert ein leeres Programm durch."); await narr("Als ich blinzle, ist der Platz leer."); await sanity(2); note("Am Kopf der Tafel saß für einen Moment ein Narr."); }
   return tick(5); }
  await say(ME(),"Das Programmheft. Ich habe es eingesteckt und will es nicht noch einmal umdrehen."); }
 async function leerePlaetze(){ await say(ME(),"Acht leere Stühle, acht gedeckte Plätze, acht volle Gläser. Die Gläser sind beschlagen, als atmete jemand davor."); if(!ST.flags.leer){ ST.flags.leer=1; note("Die Schauspieler essen nicht – ihre acht Plätze bleiben leer."); } }
@@ -596,7 +596,7 @@ async function talkColette(){
  ST.flags.colDone=1; await tick(5); }
 async function dinerVerlassen(){
  const k=await choose([{t:"(Aufstehen) Ich entschuldige mich und gehe hinaus.",k:"geh",silent:1},{t:"Ich bleibe sitzen.",k:"no"}]);
- if(k==="no") return; attention(1,"Dein leerer Platz fällt auf"); await say("vautrin","Vautrin sieht dir nach. „Sie verpassen den Nachtisch. Aber nicht das Stück.“"); ST.flags.dinerEnde=1; await dinerEnde(); }
+ if(k==="no") return; attention(1,"Dein leerer Platz fällt auf"); await say("vautrin","Vautrin sieht mir nach. „Sie verpassen den Nachtisch. Aber nicht das Stück.“"); ST.flags.dinerEnde=1; await dinerEnde(); }
 async function dinerEnde(){ colRun++; await narr("Viertel vor zehn. Stühle rücken. Die Gäste verteilen sich in die Galerie, den Salon, den Wintergarten."); await fadeOut(); await k4Start(); }
 ROOMS.halle={bg:"halle",music:"halle",musvol:1,name:"Eingangshalle",w:480,idleTurn:true,amb:()=>!ST.flags.k4&&(ST.time||0)<60,
  walk:[[2,144],[478,144],[478,108],[440,106],[400,108],[330,110],[312,106],[290,104],[210,102],[110,102],[86,102],[40,112],[2,122]],
@@ -648,10 +648,10 @@ async function empfang(){ if(ST.flags.salonIntro) return; ST.flags.salonIntro=1;
  { const m=actors.me; const wv=vautrinRunter(); if(Math.abs(m.x-160)<36) await walkTo(m.x<160?112:208,134); await wv; }
  await say("vautrin","„Sébastien Vautrin. Willkommen in meinem Haus. Ich hoffe, Sie sind bereit, heute Abend etwas Wahres zu sehen.“",{voice:"vautrin_begruessung"});
  await applaus(3200); lookAt=null;
- await narr("An seiner rechten Hand blitzt ein Ring mit einem gelben Stein. Dann kommt er die letzten Schritte direkt auf dich zu.");
+ await narr("An seiner rechten Hand blitzt ein Ring mit einem gelben Stein. Dann kommt er die letzten Schritte direkt auf mich zu.");
  ambDuck(1);
  const me=actors.me; const tx=Math.max(40,Math.min(280,me.x+(me.x<160?26:-26))); const wv=walkActor("vautrin",tx,me.y,me.x<tx?"left":"right"); setFace(ME(),me.x<tx?"right":"left"); await wv;
- await narr("Er gibt dir die Hand. Sein Händedruck ist kühl und trocken, wie Papier.");
+ await narr("Er gibt mir die Hand. Sein Händedruck ist kühl und trocken, wie Papier.");
  if(await skillOnce("ring","Verborgenes erkennen",SPOT[ST.char])) await ringSeen(); else await say(ME(),"Irgendetwas an seiner Hand … aber er hat sie schon zurückgezogen.");
  await say("vautrin","„Fühlen Sie sich wie zu Hause. Das Diner ist um neun. Ich muss mich noch um meine Schauspieler kümmern.“"); musPlay(ROOMS[ST.room].music);
  if(actors.vautrin){ await vautrinHoch(); delete actors.vautrin; } ST.flags.vautrinOben=1;
@@ -742,7 +742,7 @@ async function talkEllery(){
  const k=await choose([{t:"Kennen Sie das Stück, das heute gespielt wird?",k:"lit"},{t:"(Überzeugen) Gehen Sie, solange es noch geht. Und nehmen Sie jemanden mit.",k:"geh",silent:1},{t:"Einen schönen Abend noch.",k:"bye"}]);
  if(k==="bye") return;
  if(k==="lit"){ await say("ellery","„Chambers? Natürlich. 1896 einmal aufgeführt, dann verboten.“ Sie lächelt schief. „Bei Chambers liest niemand den zweiten Akt und bleibt, wer er war. Ich bin neugierig, wer ich danach bin.“"); note("Ellery: Wer den zweiten Akt liest, bleibt nicht, wer er war."); ST.flags.elleryDone=1; return tick(5); }
- if(await skillOnce("ellery","Überzeugen",UEBERZ[ST.char])){ await say("ellery","Sie sieht dich lange an. Dann drückt sie die Zigarette aus. „Sie meinen das ernst. Gut. Ein guter Grund zu gehen genügt mir.“"); await say("ellery","Sie hakt zwei junge Männer unter und geht zum Portal. „Kommt, Kinder. Paris ist lustiger.“");
+ if(await skillOnce("ellery","Überzeugen",UEBERZ[ST.char])){ await say("ellery","Sie sieht mich lange an. Dann drückt sie die Zigarette aus. „Sie meinen das ernst. Gut. Ein guter Grund zu gehen genügt mir.“"); await say("ellery","Sie hakt zwei junge Männer unter und geht zum Portal. „Kommt, Kinder. Paris ist lustiger.“");
   await walkActor("ellery",160,143,"front"); delete actors.ellery; ST.flags.elleryGeht=1; note("Ellery ist mit zwei Gästen gegangen – drei Zuschauer weniger für das Tor."); }
  else await say("ellery","„Sie klingen wie mein Vater.“ Sie lacht. „Ich bleibe. Ich will wissen, wie es ausgeht.“");
  ST.flags.elleryDone=1; await tick(5); }
@@ -884,7 +884,7 @@ async function portrait(){
 async function quartet(){
  if(ST.char==="marchand"&&!ST.flags.gesang){ const k=await choose([{t:"(Singen) Ich kenne diese Melodie. Ich singe mit.",k:"sing",silent:1},{t:"Lieber nicht.",k:"no"}]);
   if(k==="sing"){ ST.flags.gesang=1; await say(ME(),"„Am Ufer brechen Wolkenwellen, die Zwillingssonnen sinken tief …“"); await narr("Die Musik bricht ab, mitten im Takt. Vierzig Gäste drehen sich gleichzeitig um.");
-   await say("vautrin","Vautrin steht plötzlich neben dir. Seine Stimme ist ganz leise. „Woher kennen Sie das Lied? Nur eine Frau hat es je so gesungen.“");
+   await say("vautrin","Vautrin steht plötzlich neben mir. Seine Stimme ist ganz leise. „Woher kennen Sie das Lied? Nur eine Frau hat es je so gesungen.“");
    await say("vautrin","„Meine Frau. Hélène. Sie singt es noch immer. Nachts. Vom Wasser her.“"); note("Vautrin glaubt, dass Hélène noch lebt – und nachts singt."); attention(1,"Alle haben dich gehört"); await tick(10); return; } return; }
  await say(ME(),"Ich spreche ins Leere. Die Musik spielt einfach weiter. Eine Saite des Cellos schwingt, ohne dass jemand sie berührt.");
 }
@@ -961,7 +961,7 @@ async function k4Raum(){ const F=ST.flags; if(!F.k4) return; F.k4Bes=F.k4Bes||{}
 /* V1 Halle nach dem Diner */
 async function k4Start(){ ST.flags.k4=1; ST.time=105; ST.tmax=150;
  await chapterCard("Kapitel 9","Die Villa erkunden"); await gotoRoom("halle",[70,112],"front");
- await narr("Viertel vor zehn. Bis zu Vautrins Rede um halb elf gehört das Haus den Gästen. Und dir.");
+ await narr("Viertel vor zehn. Bis zu Vautrins Rede um halb elf gehört das Haus den Gästen. Und mir.");
  await say(ME(),line({hale:"Eine Dreiviertelstunde. Für eine Bibliothek ist das eine Beleidigung.",marchand:"Galerie, Salon, Wintergarten. Und irgendwo die Zimmer, in die keiner soll.",morrow:"Eine Dreiviertelstunde. Reicht, wenn man weiß, wo man sucht.",albers:"Ich will wissen, was in diesem Haus nicht stimmt. Systematisch.",ashby:"Das Haus atmet. Ich höre es durch die Wände."})); }
 const _halleEnter=ROOMS.halle.enter;
 ROOMS.halle.enter=async()=>{ if(!ST.flags.k4) return _halleEnter();
@@ -3535,8 +3535,8 @@ ACT.yard={ "use:tuer":()=>londonPlan(), "use:tuer2":()=>londonPlan(),
 async function talkBarlow(){ const F=ST.flags;
  while(true){ const o=[{t:"Es geht um Henry Ashcombe.",k:"fall"}];
   if(F.barlowFall) o.push({t:"(Psychologie) Sie sind nicht ganz überzeugt, oder?",k:"psy",silent:1});
-  if(F.barlowFall&&!F.barlowAkte) o.push({t:"Dürfen wir die Akte sehen?",k:"akte"});
-  if(F.barlowAkte&&!F.barlowEmpf) o.push({t:"Wir fahren nach Paris. Können Sie uns dort helfen?",k:"paris"});
+  if(F.barlowFall&&!F.barlowAkte) o.push({t:"Darf ich die Akte sehen?",k:"akte"});
+  if(F.barlowAkte&&!F.barlowEmpf) o.push({t:"Ich fahre nach Paris. Können Sie mir dort helfen?",k:"paris"});
   if(F.barlowFall&&!F.barlowVerd) o.push({t:"Und wenn es doch Mord war?",k:"mord"});
   o.push({t:"Danke, Inspector.",k:"bye"}); const k=await choose(o);
   if(k==="fall"){ F.barlowFall=1; const p1="„Selbstmord. Eindeutig. Verschlossene Tür, seine Waffe, seine Notiz. Tragisch.“"; await say("barlow",p1,{voice:"barlow",parts:[[0,p1],[7.2,"„Nur dieses Lachen … das gefällt mir nicht.“"]]}); F.barlowLachen=1; note("Barlow (Scotland Yard): Selbstmord, eindeutig – nur das Lachen gefällt ihm nicht."); }
@@ -3641,7 +3641,7 @@ async function talkPike(){ const F=ST.flags;
 // Pembroke damit konfrontieren
 { const _tp=talkPembroke; talkPembroke=async function(){ if((ST.inv.includes("seiten")||ST.inv.includes("pembnotiz"))&&!ST.flags.pGest){ const k=await choose([{t:"(Die halb verbrannten Seiten zeigen) Sie haben es gelesen.",k:"gest",silent:1},{t:"Etwas anderes …",k:"x"}]);
   if(k==="gest"){ ST.flags.pGest=1; await say(ME(),"Ihre Handschrift, Professor. Aus Ihrem Kamin."); const p1="„Ja. Ich habe es gelesen. Ich wollte nur verstehen, was Henry gesehen hat.“"; await say("pembroke",p1,{voice:"pembroke_gestaendnis",parts:[[0,p1],[6.5,"„Bringen Sie mir das Manuskript. Ich muss wissen, wie es endet.“"]]});
-   await narr("Er sieht dich an, und zum ersten Mal ist da etwas Gieriges in seinem Blick. Er will das Manuskript nicht vernichten. Er will es besitzen."); note("Pembroke hat gestanden: Er hat die Übersetzung gelesen und will das Manuskript für sich."); await sanity(1); return; } }
+   await narr("Er sieht mich an, und zum ersten Mal ist da etwas Gieriges in seinem Blick. Er will das Manuskript nicht vernichten. Er will es besitzen."); note("Pembroke hat gestanden: Er hat die Übersetzung gelesen und will das Manuskript für sich."); await sanity(1); return; } }
   return _tp(); }; }
 ACT.club["give:pembroke:seiten"]=()=>talkPembroke(); ACT.club["give:pembroke:pembnotiz"]=()=>talkPembroke();
 
@@ -5530,8 +5530,8 @@ function ashcombeScheiben(t,dx){ const z=1.02, T=(x,y)=>[(x-160)*z+160+dx,(y-100
 talkPike=async function(){ const F=ST.flags;
  if(!F.pikeIntro){ F.pikeIntro=1;
   await say("pike","„Pike, Sir. Der Scout des Professors – einunddreißig Jahre in diesen Räumen. Der Professor ist in London, fürchte ich.“");
-  await say("pike","„Sind Sie die Herrschaften, denen er wegen Mr. Ashcombe geschrieben hat?“");
-  const k=await choose([{t:"Ja. Wir waren Henrys Freunde.",k:"freund",silent:1},{t:"Wir untersuchen seinen Tod.",k:"amt",silent:1}]);
+  await say("pike","„Sind Sie der Besuch, dem er wegen Mr. Ashcombe geschrieben hat?“");
+  const k=await choose([{t:"Ja. Ich war mit Henry befreundet.",k:"freund",silent:1},{t:"Ich untersuche seinen Tod.",k:"amt",silent:1}]);
   if(k==="freund"){ F.pikeWarm=1; await say("pike","Seine Schultern sinken ein wenig. „Dann sind Sie willkommen. Mr. Ashcombe kam oft. Die beiden saßen bis zwei Uhr nachts am Kamin und stritten über Bücher.“"); }
   else await say("pike","„Gewiss, Sir.“ Er sagt es so, wie man „Gewiss nicht“ sagt."); }
  while(true){ const o=[{t:"Wie geht es dem Professor?",k:"prof"},{t:"Kannten Sie Henry Ashcombe gut?",k:"henry"}];
@@ -8990,7 +8990,7 @@ ACT.helene22={
  "look:bett":()=>say(ME(),H22().buch?"Frisch bezogen, ein Laken fehlt. Morgen wird das Mädchen sich wundern.":"Frisch bezogen. Unter dem Kopfkissen liegt das Buch. Ich wollte nur den ersten Akt lesen."),
  "use:bett":()=>H22().zu?h22Bett():say(ME(),"Schlafen? Wie soll ich schlafen, wenn zwei Sonnen scheinen."),
  "take:bett":()=>h22Bett(),"open:bett":()=>h22Bett(),"pull:bett":()=>h22Bett(),
- "look:bild":()=>say(ME(),"Der See von Annecy. Unsere Hochzeitsreise, im Mai 1901. Damals gab es nur eine Sonne."),
+ "look:bild":()=>say(ME(),"Der See von Annecy. Unser erster gemeinsamer Sommer, 1902. Damals gab es nur eine Sonne."),
  "look:fenster":()=>say(ME(),H22().brief?"Am Wasser steht niemand. Es singt trotzdem. Die letzte Zeile lässt es aus, jedes Mal, und fängt von vorn an.":"Das Wasser liegt still. Die Sonne geht darin unter. Und gleich daneben noch eine."),
  "open:fenster":()=>say(ME(),"Nein. Wenn ich es öffne, höre ich besser, was dort unten ist."),
  "look:blumen":()=>say(ME(),"Lilien. Das Mädchen stellt jeden Morgen frische hin. Morgen wird sie es auch tun."),
