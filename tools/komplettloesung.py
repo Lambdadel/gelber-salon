@@ -176,6 +176,11 @@ p('Zwei Orte auf dem Londoner Stadtplan, die keine Zeit kosten. Soho ist nur tag
 steps(['<b>Soho, Maskenwerkstatt Finch.</b> Die Gehilfin fragen: „Was sind das für weiße Masken?“, dann „Nach welchem Gesicht sind sie gemacht?“. Danach die <b>Gipsabgüsse</b> auf dem Bord ansehen und am mittleren drei Dinge anklicken: das <b>Gesicht</b>, den <b>Anhänger</b>, das <b>Stroh</b> der Kiste. Ertrag: Erkenntnis, Eintrag in der Mappe, ein Bonuswürfel.',
  'Die Gehilfin noch einmal ansprechen: „Neunundneunzig. Stimmt die Zahl?“ Sie gibt den <b>Durchschlag des Frachtbriefs</b>. Wer ihn später auf dem Schiff Finch im Laderaum gibt, bekommt einen weiteren Bonuswürfel.',
  '<b>Embankment bei Nacht.</b> Den Kaffeemann fragen: „Eine ruhige Nacht?“ und „Wo genau steht er?“. Dann die <b>Brüstung</b> ansehen und im Spiegelbild die <b>zwei Monde</b>, die <b>Türme</b> und die <b>Gestalt links</b> anklicken. Im <b>Hut</b> rechts steckt eine Fahrkarte. Ertrag: Erkenntnis, Eintrag, ein Bonuswürfel, und ein Nachsatz bei der Abfahrt in Waterloo.'])
+h2('Optional: Der Gepäckabschnitt Nr. 99 (London, Paris, Villa)')
+steps(['<b>London, Embankment bei Nacht:</b> die Fahrkarte aus dem Hut auf der Brüstung nehmen. Auf ihrer Rückseite klebt ein Gepäckabschnitt vom Gare Montparnasse.',
+ '<b>Paris, Gare Montparnasse:</b> auf dem Vorplatz die <b>Bahnhofshalle</b> benutzen, das führt in die Gepäckaufbewahrung. Dem Gepäckwart Brisset den Abschnitt zeigen.',
+ 'Die <b>Gepäckregale</b> ansehen und die <b>nasse graue Hutschachtel</b> unten rechts zweimal anklicken. Darin liegt das <b>Platzbuch</b>. Ertrag: Erkenntnis, Eintrag, ein Bonuswürfel.',
+ '<b>Villa:</b> Das Platzbuch gilt bei Brun, Rivière und Orlow als Beweisstück, wenn man sie nach dem Diner warnt. Brun reagiert schon im Café La Rotonde darauf.'])
 h2('Optional: Das Dorf Saint-Cloud')
 steps(['Stadtplan, links unten: <b>Dorf Saint-Cloud</b>. Am Platz Anschlagbrett, Brunnen und Fensterläden ansehen, dann ins <b>Wirtshaus</b>.',
  'Die <b>Wirtin</b> fragen: „Wer ist der Junge am Tisch?“ Dann den <b>alten Maurer</b>: „Der Junge war Ihr Lehrling?“ Erst danach darf man die <b>Kreide</b> von der Schiefertafel nehmen.',
