@@ -6306,13 +6306,15 @@ function drawNeu(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); neuBo
 async function neuClick(){ if(mouse.y>=26&&mouse.y<36){ const ks=Object.keys(CHARS); NEU_CH=ks[(ks.indexOf(NEU_CH)+(mouse.x<160?ks.length-1:1))%ks.length]; return; }
  if(mouse.y>=182){ const pages=Math.ceil(NEU.length/NEU_PP); if(Math.abs(mouse.x-60)<12) NEU_PAGE=(NEU_PAGE+pages-1)%pages; else if(Math.abs(mouse.x-160)<12) NEU_PAGE=(NEU_PAGE+1)%pages; else if(Math.abs(mouse.x-250)<40){ TEST=false; ST=null; mode="title"; musPlay&&musPlay("titel"); } return; }
  const b=neuBoxes.find(([i,y])=>mouse.y>=y&&mouse.y<y+11); if(!b) return; TEST=true; try{ await NEU[b[0]][2](); }catch(e){ console.error(e); } }
+/* Testfeld nur noch mit ?test in der Adresse (Max, 1.1.2027, 15:56: fuer Tester entfernt) */
+const NEU_AN=/[?&]test\b/.test(location.search);
 { const _c=click; click=async function(right){
    if(mode==="neu"){ return neuClick(); }
    if(TEST&&(mode==="play")&&mouse.x>=214&&mouse.x<266&&mouse.y<9&&!dlg){ busy=false; mode="neu"; actors={}; ambStop&&ambStop(); musPlay&&musPlay("titel"); return; }
    if(TEST&&mode==="title"){ mode="neu"; return; }
-   if(mode==="title"&&Math.abs(mouse.x-160)<55&&mouse.y>=108&&mouse.y<118){ mode="neu"; NEU_PAGE=0; return; }
+   if(NEU_AN&&mode==="title"&&Math.abs(mouse.x-160)<55&&mouse.y>=108&&mouse.y<118){ mode="neu"; NEU_PAGE=0; return; }
    return _c(right); };
-  const dt=drawTitle; drawTitle=function(now){ dt(now); const hl=Math.abs(mouse.x-160)<55&&mouse.y>=108&&mouse.y<118; const kn=img("ui_knopf"); if(kn.complete&&kn.width){ g.save(); g.globalAlpha=0.9; if(hl) g.filter="brightness(1.45)"; g.drawImage(kn,px(104),px(105.5),px(112),px(15)); g.restore(); } txt("★ Neuerungen testen",160,109,hl?"#ffe060":"#9fe0a8","center",8,false); };
+  const dt=drawTitle; drawTitle=function(now){ dt(now); if(!NEU_AN) return; const hl=Math.abs(mouse.x-160)<55&&mouse.y>=108&&mouse.y<118; const kn=img("ui_knopf"); if(kn.complete&&kn.width){ g.save(); g.globalAlpha=0.9; if(hl) g.filter="brightness(1.45)"; g.drawImage(kn,px(104),px(105.5),px(112),px(15)); g.restore(); } txt("★ Neuerungen testen",160,109,hl?"#ffe060":"#9fe0a8","center",8,false); };
   const dm=drawMenuHint; drawMenuHint=function(){ dm(); if(TEST&&mode==="play"){ const hl=mouse.x>=214&&mouse.x<266&&mouse.y<9; px1(214,0,52,9,"rgba(0,0,0,.7)"); txt("◀ Testfeld",217,1,hl?"#ffe060":"#7fe0a0","left",6,false); } }; }
 
 Object.assign(IDLE_ANIM,{
@@ -12533,7 +12535,7 @@ NEU.unshift(["Kapitelwahl mit Pfeilen","Öffnet die Kapitelwahl mit allen zwölf
   CHAPS.forEach((c,i)=>{ c[1]="Kapitel "+(i+1)+" · "+c[1].replace(/^Kapitel \d+ · /,""); });
   KAP_REIHE.length=0; CHAPS.forEach(c=>KAP_REIHE.push(c[0]));
   CHAP_BILD.stmalo=["sm_quai",0.5]; CHAP_BILD.london2=["highgate",0.5]; CHAP_BILD.paris2=["gare",0.5]; CHAP_BILD.morgen=["ns_villa",0.3]; CHAP_BILD.schluss=["vtheater",0.5];
-  try{ if(localStorage.getItem("gs-adv-kapv")!=="2"){ const n=parseInt(localStorage.getItem("gs-adv-kap")||"0",10)||0; const k=ALT[Math.max(0,Math.min(ALT.length-1,n))]; localStorage.setItem("gs-adv-kap",String(Math.max(0,KAP_REIHE.indexOf(k)))); localStorage.setItem("gs-adv-kapv","2"); } }catch(e){}
+  try{ if(localStorage.getItem("gs-adv-kapv")!=="3"){ localStorage.setItem("gs-adv-kap","0"); localStorage.setItem("gs-adv-kapv","3"); kapAbgleich(); } }catch(e){} /* einmaliges Zuruecksetzen: frei ist nur, was Spielstaende wirklich erreicht haben (Max, 1.1.2027, 15:56) */
   const NR=k=>"Kapitel "+(KAP_REIHE.indexOf(k)+1);
   const SUB={"Die Überfahrt":"zug","Kervys":"kervys","Der Nachtzug":"nachtzug","Paris · Le Chat Noir":"paris","Die Auffahrt":"k1","Das Diner":"k3","Die Villa erkunden":"k4","Der Wintergarten":"k5","Die Aufführung":"k6"};
   const cc=chapterCard; chapterCard=async function(a,b){
@@ -12568,6 +12570,7 @@ NEU.unshift(["Kapitelwahl mit Pfeilen","Öffnet die Kapitelwahl mit allen zwölf
     await cc(NR("paris2"),"Paris · Die Stadt"); return gotoRoom("gare",[300,132],"left"); };
   { const en=ending; ending=async function(n,x){ if(ST&&ST.flags&&ST.flags.kapMorgen&&!ST.flags.mdPend){ const E=ENDINGS[n]||{}; return endScreen({title:"Der Morgen danach",sub:E.t||"",text:x||E.x||""}); } return en.apply(this,arguments); }; }
   try{ const E=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); if(E&&E.length) kapFreiSetz(KAP_REIHE.indexOf("schluss")); }catch(e){}
+  try{ kapAbgleich(); }catch(e){}
   NEU.unshift(["Kapitelwahl: siebzehn Kapitel","London und Paris sind zweigeteilt, Saint-Malo, der Schlussakt und der Morgen danach sind eigene Kapitel, die Nummern folgen der Liste. Öffnet die Kapitelwahl mit allem freigeschaltet (nur für diesen Test).",async()=>{ try{ localStorage.setItem("gs-adv-kap",String(KAP_REIHE.length-1)); }catch(e){} mode="chap"; }]);
 }
 
