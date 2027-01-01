@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701020900"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701021000"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -5383,7 +5383,7 @@ function headInfo(spr){ if(spr in HEADC) return HEADC[spr]; let key="spr_"+spr+"
   if(y0<0) return HEADC[spr]=null; const H=y1-y0+1; const P=(MOUTHPOS[spr]&&MOUTHPOS[spr]["10"])||[0.5,0.112];
   const mx=Math.floor(P[0]*FW), my=y0+Math.round(P[1]*H); const side=Math.max(12,Math.round(H*0.25)); const cx=Math.round((x0+x1)/2*0.4+mx*0.6);
   return HEADC[spr]={im,FW,sx:fr*FW+cx-Math.round(side/2),sy:Math.max(0,y0-2),side,mx:mx-(cx-Math.round(side/2)),my:my-Math.max(0,y0-2),big:H>=60}; } catch(e){ return HEADC[spr]=null; } }
-window.HD_LIST=["helene22","helene","adler", "ainsworth", "albers", "anselme", "ashby", "barlow", "bibliothekarin", "boissard", "brun", "cassilda", "castel", "chauffeur", "colette", "diener", "duclos", "ellery", "fevrier", "fremder", "gaertner", "gaspard", "hale", "hobbs", "junge", "koch", "lavergne", "leib", "louis", "marchand", "morrow", "oberle", "orlow", "pembroke", "picard", "pike", "portier", "price", "riedel", "riviere", "souffleur", "summer", "vautrin"];
+window.HD_LIST=["blasser","collins","dutilleul","etienne","faehrmann","finch","gaudry","goulven","kerdrel","koenig","lenoir","menard","nanig","odile","rozenn","seb22","tom","wirtin","yann","helene22","helene","adler", "ainsworth", "albers", "anselme", "ashby", "barlow", "bibliothekarin", "boissard", "brun", "cassilda", "castel", "chauffeur", "colette", "diener", "duclos", "ellery", "fevrier", "fremder", "gaertner", "gaspard", "hale", "hobbs", "junge", "koch", "lavergne", "leib", "louis", "marchand", "morrow", "oberle", "orlow", "pembroke", "picard", "pike", "portier", "price", "riedel", "riviere", "souffleur", "summer", "vautrin"];
 const HD_HAS=new Set(window.HD_LIST||[]);
 function drawTalkHead(now){ if(!talkText||talkText.who==="narr"||OPT.heads===0||mode!=="play") return; let a=actors[talkText.who]; if(!a||!a.spr){ const sp={biblio:"bibliothekarin",henri:"leib",leib2:"leib",souff:"souffleur"}[talkText.who]||talkText.who; if(!HD_HAS.has(sp)) return; a={spr:sp,x:a?a.x:240,col:a&&a.col}; }
  if(HD_HAS.has(a.spr)){ const i0=img("hd_"+a.spr+"_0"), i1=img("hd_"+a.spr+"_1"); if(i0.complete&&i0.width){ const B=46, sx=a.x-Math.round(camX), bx=sx>160?3:W-B-3, by=12;
@@ -9579,10 +9579,10 @@ NEU.unshift(["Villa von 1922: Salon, Flügel und Gartensaal","Als Hélène im Sa
    Je mehr man vom Stück gelesen hat (Abschrift, abgeschriebene Seiten, die sieben losen Blätter), desto öfter liegt in den Räumen
    etwas Gelbes, das nicht dorthin gehört (vier Canva-Bilder gelb_*), und desto öfter rutscht Figuren eine Zeile des Stücks heraus.
    Beides kostet nichts; es zeigt nur, wie weit das Stück schon mitliest. */
-const GELB_K=[{k:"band",s:0.75,n:"Gelbes Band",t:"Ein Band aus gelber Seide, lose aufgerollt. Es ist sauber, als hätte es eben erst jemand fallen lassen. Hier trägt niemand Gelb."},
- {k:"maske",s:0.7,n:"Bleiche Maske",t:"Eine Maske, glatt und bleich, ohne Mund. Sie liegt so, dass die Augenlöcher zu mir heraufsehen."},
- {k:"rose",s:1.3,n:"Gelbe Rose",t:"Eine gelbe Rose und ein paar Blütenblätter. Sie führen wie eine Spur irgendwohin. Die Spur endet bei meinen Schuhen."},
- {k:"handschuh",s:0.85,n:"Gelber Handschuh",t:"Ein langer Abendhandschuh, gelb, für eine schmale Hand. Die Finger sind noch gekrümmt, als hielten sie etwas."}];
+const GELB_K=[{k:"band",s:1,n:"Gelbes Band",t:"Ein Band aus gelber Seide, lose aufgerollt. Es ist sauber, als hätte es eben erst jemand fallen lassen. Hier trägt niemand Gelb."},
+ {k:"maske",s:1,n:"Bleiche Maske",t:"Eine Maske, glatt und bleich, ohne Mund. Sie liegt so, dass die Augenlöcher zu mir heraufsehen."},
+ {k:"rose",s:1,n:"Gelbe Rose",t:"Eine gelbe Rose und ein paar Blütenblätter. Sie führen wie eine Spur irgendwohin. Die Spur endet bei meinen Schuhen."},
+ {k:"handschuh",s:1,n:"Gelber Handschuh",t:"Ein langer Abendhandschuh, gelb, für eine schmale Hand. Die Finger sind noch gekrümmt, als hielten sie etwas."}];
 GELB_K.forEach(o=>img("gelb_"+o.k));
 const GELB_WEG=["Ich bücke mich danach. Da liegt nichts. Der Boden ist an der Stelle nicht einmal staubfrei.","Als ich die Hand ausstrecke, ist es fort. Niemand hat es aufgehoben.","Ich sehe einen Atemzug lang weg, und die Stelle ist leer.","Ich berühre es beinahe. Dann ist da nur noch der Boden, und meine Finger riechen nach Teichwasser."];
 function liestL(){ if(!ST||!ST.flags) return 0; const F=ST.flags; if(ST.inv&&ST.inv.includes("abschrift")) F.abGelesen=1; return sblGelesen()+(F.frag1?1:0)+(F.frag2?1:0)+(F.frag3?1:0)+(F.abGelesen?1:0); }
@@ -9601,7 +9601,7 @@ async function gelbSchau(){ const d=gelbDa(); if(!d) return; const F=ST.flags; a
  if(F.gelbN===5){ toastTxt=bwGib(1,"Fünfmal Gelb gesehen und nicht geglaubt"); toastUntil=performance.now()+2600; await say(ME(),"Ich lerne, was nicht da ist. Das ist auch eine Art, lesen zu lernen."); } }
 Object.keys(ROOMS).forEach(id=>{ const R=ROOMS[id]; if(!R||!R.hot||!gelbPos(id)) return; const p=gelbPos(id);
  R.hot.push({id:"gelbding",get n(){ const d=gelbDa(id); return d?d.o.n:"Etwas Gelbes"; },def:"look",r:[p[0]-11,p[1]-11,p[0]+11,p[1]+2],walk:[p[0]+14,Math.min(142,p[1]+3)],face:"left",when:()=>!!gelbDa(id)});
- const q0=R.props; R.props=function(now){ const L=q0?q0.call(this,now)||[]:[]; const d=gelbDa(id); if(d) L.push({y:(R.layered||R.occ||R.obj)?990:d.p[1]-1,f:()=>prop("gelb_"+d.o.k,d.p[0],d.p[1],{s:d.o.s,a:0.9+0.1*Math.sin(now/600)})}); return L; };
+ const q0=R.props; R.props=function(now){ const L=q0?q0.call(this,now)||[]:[]; const d=gelbDa(id); if(d) L.push({y:d.p[1]-7,f:()=>prop("gelb_"+d.o.k,d.p[0],d.p[1],{s:d.o.s,a:0.9+0.1*Math.sin(now/600)})}); return L; };
  ACT[id]=ACT[id]||{}; ["look","take","use","open","push","pull"].forEach(v=>{ ACT[id][v+":gelbding"]=gelbSchau; }); });
 /* Figuren rutscht eine Zeile des Stücks heraus */
 const LIEST_Z=["Die Schatten werden länger in Carcosa.","Seltsam ist die Nacht, in der schwarze Sterne steigen.","Ich trage keine Maske.","Wirklich, es ist Zeit. Wir alle haben die Verkleidung abgelegt, nur Ihr nicht.","Am Ufer brechen Wolkenwellen.","Die Zwillingssonnen sinken in den See.","Wer zählt die Zuschauer? Sie kommen immer auf einen zu viel.","Der zweite Akt hat schon begonnen.","Mein Lied ist tot und stirbt, ungesungen, wie Tränen, die nie geweint wurden.","Habt Ihr das Gelbe Zeichen gefunden?"];
