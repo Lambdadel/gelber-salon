@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701020800"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701020900"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -1606,7 +1606,8 @@ async function click(right){
 const ACTSPR={hale:1,marchand:1,morrow:1,albers:1,ashby:1}, FBN={hale:4,marchand:4,morrow:4,albers:4,ashby:4,vautrin:4,summer:9.2,riedel:4,diener:4,adler:4,oberle:4,colette:4,ellery:4}, LEFTSET={albers:1};
 const NOHIGH={stcloud:1,seineufer:1,auffahrt:1,quai:1,gare:1,theater:1,highgate:1};
 const ACT2={hale:1,marchand:1,morrow:1,albers:1,ashby:1};
-async function gesture(t,v){ const m=actors.me; if(!m||!ACTSPR[m.spr]||!t.r) return;
+async function gesture(t,v){ const m=actors.me; if(m&&m.spr==="helene22"&&t.r&&!m.pose&&(m.face==="left"||m.face==="right")){ m.pose="greift"; m.poseFlip=m.face==="left"; await sleep(560); if(m.pose==="greift"){ m.pose=null; m.poseFlip=false; } await sleep(100); return; }
+ if(!m||!ACTSPR[m.spr]||!t.r) return;
  { const s=roomScale(m.y), cy=(t.r[1]+t.r[3])/2, high=t.r[3]<m.y-58*s&&t.r[3]>m.y-115*s&&(t.r[3]-t.r[1])<55*s&&!NOHIGH[ST.room], push=v==="push"||v==="pull"||(v==="open"&&t.r[3]-t.r[1]>50*s);
    if((high||push)&&ACT2[m.spr]){ m.act={k2:push?1:0}; await sleep(push?760:680); m.act=null; await sleep(120); return; } }
  const low=t.r[1]>=m.y-14*roomScale(m.y); const put=PUTSPR[m.spr]&&(m.face==="left"||m.face==="right");
@@ -5382,7 +5383,7 @@ function headInfo(spr){ if(spr in HEADC) return HEADC[spr]; let key="spr_"+spr+"
   if(y0<0) return HEADC[spr]=null; const H=y1-y0+1; const P=(MOUTHPOS[spr]&&MOUTHPOS[spr]["10"])||[0.5,0.112];
   const mx=Math.floor(P[0]*FW), my=y0+Math.round(P[1]*H); const side=Math.max(12,Math.round(H*0.25)); const cx=Math.round((x0+x1)/2*0.4+mx*0.6);
   return HEADC[spr]={im,FW,sx:fr*FW+cx-Math.round(side/2),sy:Math.max(0,y0-2),side,mx:mx-(cx-Math.round(side/2)),my:my-Math.max(0,y0-2),big:H>=60}; } catch(e){ return HEADC[spr]=null; } }
-window.HD_LIST=["adler", "ainsworth", "albers", "anselme", "ashby", "barlow", "bibliothekarin", "boissard", "brun", "cassilda", "castel", "chauffeur", "colette", "diener", "duclos", "ellery", "fevrier", "fremder", "gaertner", "gaspard", "hale", "hobbs", "junge", "koch", "lavergne", "leib", "louis", "marchand", "morrow", "oberle", "orlow", "pembroke", "picard", "pike", "portier", "price", "riedel", "riviere", "souffleur", "summer", "vautrin"];
+window.HD_LIST=["helene22","helene","adler", "ainsworth", "albers", "anselme", "ashby", "barlow", "bibliothekarin", "boissard", "brun", "cassilda", "castel", "chauffeur", "colette", "diener", "duclos", "ellery", "fevrier", "fremder", "gaertner", "gaspard", "hale", "hobbs", "junge", "koch", "lavergne", "leib", "louis", "marchand", "morrow", "oberle", "orlow", "pembroke", "picard", "pike", "portier", "price", "riedel", "riviere", "souffleur", "summer", "vautrin"];
 const HD_HAS=new Set(window.HD_LIST||[]);
 function drawTalkHead(now){ if(!talkText||talkText.who==="narr"||OPT.heads===0||mode!=="play") return; let a=actors[talkText.who]; if(!a||!a.spr){ const sp={biblio:"bibliothekarin",henri:"leib",leib2:"leib",souff:"souffleur"}[talkText.who]||talkText.who; if(!HD_HAS.has(sp)) return; a={spr:sp,x:a?a.x:240,col:a&&a.col}; }
  if(HD_HAS.has(a.spr)){ const i0=img("hd_"+a.spr+"_0"), i1=img("hd_"+a.spr+"_1"); if(i0.complete&&i0.width){ const B=46, sx=a.x-Math.round(camX), bx=sx>160?3:W-B-3, by=12;
@@ -8312,13 +8313,15 @@ function traumReich(y){ const B=(typeof TRAUMBASE!=="undefined")&&TRAUMBASE[y]; 
 function traumHat(T,y){ const m=actors.me; return !!m&&T.x!=null&&Math.abs(m.x-T.x)<traumReich(y)&&Math.abs(m.y-traumY(T,y))<9; }
 function traumJagd(now,T,o){ const me=actors.me; if(!me||T.x==null||T.fang) return;
  const dt=Math.min(0.1,Math.max(0,(now-(T._t||now))/1000)); T._t=now; const frei=mode==="play"&&!busy&&!dlg&&!TFX&&!talkText; const dx=me.x-T.x, d=traumAbst(T,o.y);
+ if(!frei&&T.stopp&&T.stopp<now+60000&&T.stopp>now-1) T.stopp+=dt*1000; /* Vorlauf zählt nur, solange man handeln kann */
  if(frei&&now>(T.stopp||0)&&Math.abs(dx)>1) T.x+=Math.sign(dx)*Math.min(Math.abs(dx),o.v*0.7*dt); /* langsamer, dafür greifen sie schon auf Armlänge */
  if(frei&&now>(T.stopp||0)){ const W=(ROOMS[ST.room].walk||[]).map(q=>q[1]), y0=W.length?Math.min(...W)+2:o.y, y1=W.length?Math.max(...W):o.y; const zy=Math.max(y0,Math.min(y1,me.y))-o.y, dy=zy-(T.yo||0); if(Math.abs(dy)>0.5) T.yo=(T.yo||0)+Math.sign(dy)*Math.min(Math.abs(dy),o.v*0.6*dt); }
  const nah=d<70; if(nah&&!me.walking&&mode==="play"&&!me.talk){ me.pose="panik"; me.poseFlip=dx>0; me._panik=1; } else if(me._panik){ me.pose=null; me.poseFlip=false; me._panik=0; }
  if(nah){ const k=(1-d/70), pu=0.5+0.5*Math.sin(now/(160+d*3)); const pr=img(o.fx||"fx_panik"); if(pr.complete&&pr.width){ g.save(); g.globalAlpha=Math.min(1,(0.45+0.45*pu)*k+0.12); g.drawImage(pr,Math.round(camX),0,320,144); g.restore(); } const hb=Math.floor(now/(260+d*6)); if(hb!==T._hb){ T._hb=hb; sfx("tick"); } if(d<34&&frei) shake=now-380; }
  if(frei&&traumHat(T,o.y)){ T.fang=1; busy=true; me.pose="panik"; me.poseFlip=dx>0; (async()=>{ try{ await traumPack(T,o.y); await o.fang(); } finally{ const m2=actors.me; if(m2){ m2.pose=null; m2.poseFlip=false; delete m2.sc; delete m2.zy; } busy=false; } })(); } }
-async function traumErscheint(T,x,txt,txt2){ T.dist=5; T.x=x; T.stopp=performance.now()+1e7; sfx("nein"); shake=performance.now(); const me=actors.me; me.pose="panik"; me.poseFlip=me.x>x; await narr(txt); await say(ME(),txt2); shake=performance.now(); await say(ME(),traumSchrei()); me.pose=null; me.poseFlip=false; T.stopp=performance.now()+2600; T._t=performance.now(); }
-async function traumRuck(T,y,fang,px0){ const me=actors.me; const dx=me.x-T.x; T.x+=Math.sign(dx)*Math.min(Math.max(0,Math.abs(dx)-(traumReich(y)+10)),px0||16); T.rk=(T.rk||0)+1; if(traumHat(T,y)){ T.fang=1; await traumPack(T,y); await fang(); const m2=actors.me; if(m2){ m2.pose=null; m2.poseFlip=false; delete m2.sc; delete m2.zy; } return true; } if(T.rk%2===1){ shake=performance.now(); me.pose="panik"; me.poseFlip=dx>0; await say(ME(),traumAngst((T.rk-1)/2|0)); me.pose=null; me.poseFlip=false; } T.stopp=performance.now()+1300; T._t=performance.now(); return false; }
+function traumFern(T,x){ const me=actors.me, w=(ROOMS[ST.room]&&ROOMS[ST.room].w)||320; if(!me||x==null) return x; if(Math.abs(me.x-x)>=120) return x; const li=Math.max(26,me.x-170), re=Math.min(w-26,me.x+170); return Math.abs(re-me.x)>=Math.abs(me.x-li)?re:li; }
+async function traumErscheint(T,x,txt,txt2){ T.dist=5; T.x=traumFern(T,x); x=T.x; T.auf=performance.now(); T.stopp=performance.now()+1e7; sfx("nein"); shake=performance.now(); const me=actors.me; me.pose="panik"; me.poseFlip=me.x>x; await narr(txt); await say(ME(),txt2); shake=performance.now(); await say(ME(),traumSchrei()); me.pose=null; me.poseFlip=false; T.stopp=performance.now()+6500; T._t=performance.now(); }
+async function traumRuck(T,y,fang,px0){ const me=actors.me; const dx=me.x-T.x; T.x+=Math.sign(dx)*Math.min(Math.max(0,Math.abs(dx)-(traumReich(y)+10)),px0||16); T.rk=(T.rk||0)+1; if(traumHat(T,y)){ T.fang=1; await traumPack(T,y); await fang(); const m2=actors.me; if(m2){ m2.pose=null; m2.poseFlip=false; delete m2.sc; delete m2.zy; } return true; } if(T.rk%2===1){ shake=performance.now(); me.pose="panik"; me.poseFlip=dx>0; await say(ME(),traumAngst((T.rk-1)/2|0)); me.pose=null; me.poseFlip=false; } T.stopp=performance.now()+2400; T._t=performance.now(); return false; }
 /* Zupacken: Wesen streckt die Arme aus, schließt die Hände um die Oberarme und reißt die Figur hoch (alles eigene Canva-Posen) */
 const TRAUMBASE={117:["traumding",0.86,24],123:["traumding2",0.62,8]};
 async function traumPack(T,y){ const me=actors.me, B=TRAUMBASE[y]; if(!me||!B) return; const re=me.x-T.x>=0; img(B[0]+"_pack"); me.pose="panik"; me.poseFlip=re; shake=performance.now(); await sleep(450);
@@ -8332,6 +8335,8 @@ function traumDing(now,T,base,x,y0,s0,bobMs){ const y=Math.round(traumY(T,y0)), 
  else if(lauf){ n=base+(Math.floor(now/360)%2?"_g1":"_g2"); fl=!re; bob=Math.floor(now/360)%2?0:-1; }
  else bob=Math.round(Math.sin(now/bobMs)*1.2);
  const im=img(n); if(!im.complete||!im.width){ n=base; fl=false; ox=0; } img(base+"_g1"); img(base+"_g2"); img(base+"_greif"); img(base+"_pack");
+ { const k=T.auf?Math.min(1,(now-T.auf)/1500):1; if(k<1){ /* Erscheinen: das Bild des Wesens zieht sich flackernd aus dem Boden zusammen (nur Verzerren und Überblenden des Canva-Bilds) */
+   const e=k*k*(3-2*k), wob=Math.round(Math.sin(now/38)*(1-e)*4); prop(n,x+ox-wob,y+bob,{s:s*(0.9+0.1*e),flip:fl,a:0.25*e}); prop(n,x+ox+wob,y+bob+Math.round((1-e)*6),{s,flip:fl,a:Math.max(0.05,e*(0.75+0.25*Math.sin(now/55)))}); return; } }
  prop(n,x+ox,y+bob,{s,flip:fl}); }
 /* ---------- Traum 1: Das Zimmer, das zu lang ist ---------- */
 const TR1=()=>(ST.flags.tr1=ST.flags.tr1||{n:0,dist:-1});
@@ -8843,7 +8848,12 @@ const H22_CAM=20, IN22=()=>!!ST&&/^(helene22|h22)/.test(ST.room||"");
    if(SPG.dark>0){ g.fillStyle=`rgba(0,0,0,${SPG.dark})`; g.fillRect(0,0,px(W),px(SCN_H)); }
    g.restore(); return true; }; }
 function spgTw(to,ms){ const a=Object.assign({},SPG), t0=performance.now(); return new Promise(r=>{ (function st(){ if(!SPG) return r(); const k=Math.min(1,(performance.now()-t0)/ms), e=k*k*(3-2*k); for(const q in to) SPG[q]=a[q]+(to[q]-a[q])*e; if(k<1) setTimeout(st,30); else r(); })(); }); }
-function h22Lied(an){ try{ if(an){ if(!H22AU&&audioOn){ H22AU=new Audio("../audio/platte_lang.mp3"); H22AU.loop=true; H22AU.volume=0.3; H22AU.play().catch(()=>{}); } } else if(H22AU){ H22AU.pause(); H22AU=null; } }catch(_){} }
+let H22_LZ=0;
+function h22Lied(an){ try{ H22_LZ=an==="leise"?0.09:an?0.24:0; if(an&&!H22AU&&audioOn){ H22AU=new Audio("../audio/platte_lang.mp3"); H22AU.loop=true; H22AU.volume=0; H22AU.play().catch(()=>{}); } }catch(_){} }
+/* Das Lied blendet weich ein und aus, auch an der Nahtstelle der Schleife (kein Sprung mehr), und gehört nur in die Villa von 1922. */
+setInterval(()=>{ try{ const A=H22AU; if(!A) return; if(!audioOn||(ST&&mode==="play"&&!IN22()&&!SPG&&!busy)) H22_LZ=0;
+  const d=A.duration||0, t=A.currentTime||0, e=d>6?Math.max(0,Math.min(1,t/2.2,(d-t-0.25)/2.6)):1, z=H22_LZ*e, v=A.volume;
+  A.volume=Math.max(0,Math.min(1,v+Math.max(-0.02,Math.min(0.012,z-v)))); if(H22_LZ===0&&A.volume<=0.004){ A.pause(); H22AU=null; } }catch(_){} },80);
 function H22(){ return ST.flags.h22s=ST.flags.h22s||{}; }
 { const t0=tick; tick=async function(m){ if(IN22()) return; return t0(m); }; }
 ["seb","fremd"].forEach(k=>K6KEEP.add(k));
@@ -8854,7 +8864,7 @@ function h22Wahn(now){ const R=ROOMS[ST.room]; if(!R||!R.wb) return; { const S0=
  if(now<H22_ST){ const u=(now-H22_ST0)/(H22_ST-H22_ST0); k=Math.max(k,u<0.15?u/0.15:u>0.6?(1-u)/0.4:1); }
  k=Math.max(0,Math.min(1,k)); if(k<=0.01) return; g.save(); g.globalAlpha=k; g.drawImage(im,0,0); g.restore(); }
 async function h22Raus(){ H22_ST0=performance.now(); H22_ST=H22_ST0+1500; await sleep(650); await fadeOut(); }
-function h22Prep(){ const m=actors.me; if(m){ m.spr="helene22"; m.col="#f6e7a4"; } const S=H22(); if(S.ruhe&&(performance.now()>S.ruhe+600000||S.ruhe-performance.now()>95000)) delete S.ruhe; h22Lied(!!S.brief&&!S.ruhe); }
+function h22Prep(){ const m=actors.me; if(m){ m.spr="helene22"; m.col="#f6e7a4"; } const S=H22(); if(S.ruhe&&(performance.now()>S.ruhe+600000||S.ruhe-performance.now()>95000)) delete S.ruhe; h22Lied(S.ruhe?false:S.brief?true:"leise"); }
 Object.assign(ITEMS,{
  h22nadel:{n:"Haarnadeln",icon:"haarnadel",look:"Meine Haarnadeln mit den Margeriten aus Emaille. Lang, dünn, biegsam."},
  h22brief:{n:"Brief an Sébastien",icon:"helbrief",look:"„Wenn Du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“ Weiter bin ich nicht gekommen."},
@@ -8884,8 +8894,9 @@ async function h22Spiegel(){ const F=ST.flags; await walkTo(180,96); setFace("me
  await narr("Es ist nicht mehr mein Gesicht. Eine blonde Frau in einem gelben Kleid legt die Hand von innen an das Glas. Hinter ihr ist das Zimmer hell, und es ist Sommer.");
  await narr("Das Glas ist warm.");
  await spgTw({zoom:2.6},2200); await spgTw({zoom:4.2,raum:1},1700);
- F.h22=1; F.h22t=ST.time; F.h22inv=ST.inv.slice(); ST.inv=[]; ST.flags.h22s={}; h22Lied(false);
- await gotoRoom("helene22",[174,104],"back"); fade=0; fadeTarget=0; SPG=null; await ROOMS.helene22.intro(); }
+ F.h22=1; F.h22t=ST.time; F.h22inv=ST.inv.slice(); ST.inv=[]; ST.flags.h22s={};
+ window.VORAB=()=>{ const m=actors.me; if(m){ m.x=172; m.y=98; m.pose="sitb"; m.face="back"; m.poseFlip=false; m.alpha=0; } };
+ await gotoRoom("helene22",[172,98],"back"); fade=0; fadeTarget=0; SPG=null; { const m=actors.me; await anim(1400,p=>{ if(m) m.alpha=p; }); if(m) m.alpha=1; } await ROOMS.helene22.intro(); }
 
 /* ---------- 1. Hélènes Zimmer ---------- */
 ROOMS.helene22={bg:"og_helene22",wb:"og_helene22_w",w:432,music:"winter",musvol:0.1,name:"Hélènes Zimmer · 5. August 1922",
@@ -10202,6 +10213,8 @@ ACT.sc_wirt={
 { const R=ROOMS.kulissenlager, e0=R&&R.enter; if(R) R.enter=async function(){ if(e0) await e0.apply(this,arguments); const F=ST.flags; if(hasI("kammerplan")&&!F.scLager){ F.scLager=1; await say(ME(),"Ménards Skizze stimmt. Die Kammer unter der Bühne, die in keinem Plan steht: Ich stehe darin."); const m=bwGib(1,"Ménards Skizze"); toastTxt=m; toastUntil=performance.now()+2600; } }; }
 HINTS.push({id:"scdorf",t:"Das Dorf Saint-Cloud",a:()=>inR("sc_platz","sc_wirt")&&!hasI("kammerplan")&&!ST.flags.scPlan,h:["Im Wirtshaus am Dorfplatz sitzt ein Junge, der etwas zeichnen will. Wer kennt ihn?","Die Wirtin nach dem Jungen fragen, dann den alten Maurer nach seinem Lehrling. Danach darf man die Kreide von der Tafel nehmen und sie dem Jungen geben.","Auf der Zeichnung die zwei Kreuze, die Figur rechts und die Sitzreihen anklicken. Danach den Polier bitten, sich die Zeichnung anzusehen."]});
 NEU.unshift(["Paris: Dorf Saint-Cloud","Stadtplan, ganz links unten. Dorfplatz ansehen, Wirtshaus: Wirtin nach dem Jungen fragen, Polier nach dem Lehrling, Kreide nehmen, dem Jungen geben, Zeichnung ansehen, Polier zeigt die Skizze",async()=>{ await neuBase(5); await neuGo("sc_platz",[24,128],"right"); }]);
+/* Träume (Max 1.1.2027): nach einem Raumwechsel steht das Wesen nie bei der Figur, es erscheint neu am anderen Ende und wartet einige Sekunden */
+{ const g0=gotoRoom; gotoRoom=async function(r){ const x=await g0.apply(this,arguments); try{ const q=/^traum(\d)/.exec(r||""); const T=q&&ST.flags["tr"+q[1]]; if(T&&T.x!=null&&!T.fang){ const nx=traumFern(T,T.x); if(nx!==T.x){ T.x=nx; T.yo=0; T.auf=performance.now(); } T.stopp=Math.max(T.stopp||0,performance.now()+5000); T._t=performance.now(); } }catch(_){} return x; }; }
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }
