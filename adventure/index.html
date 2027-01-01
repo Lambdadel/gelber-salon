@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022431"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022432"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -1627,7 +1627,7 @@ async function run(v,first,second){
   if(first&&first.item){ // Gegenstand mit etwas
    const it=first.item;
    if(second.item){ key=v+":"+it+":"+second.item; if(!A[key]) key=v+":"+second.item+":"+it; }
-   else { key=v+":"+second.hot.id+":"+it; target=second.hot; }
+   else { key=v+":"+second.hot.id+":"+it; if(!A[key]&&A[v+":"+it+":"+second.hot.id]) key=v+":"+it+":"+second.hot.id; target=second.hot; }
   } else if(second.item){ key=v+":"+second.item; }
   else { key=v+":"+second.hot.id; target=second.hot; }
   if(target&&target.actor&&actors[target.actor]&&!ROOMS[ST.room].seated){ const a=actors[target.actor], m=actors.me, P=ROOMS[ST.room].walk; let sd=m.x<a.x?-1:1, d=Math.round(26*roomScale(a.y)), tx=a.x+sd*d, ty=a.y+1;
@@ -2062,7 +2062,11 @@ function patch(name,rect){ const im=img(name); if(!im.complete) return; const [x
 function prop(name,x,y,o={}){ const im=img(name); if(!im.complete||!im.width) return; const w=im.width*(o.s||1), h=im.height*(o.s||1); g.save(); g.imageSmoothingEnabled=false; if(o.a!=null) g.globalAlpha=o.a;
   if(o.flip){ g.translate(Math.round(x+w/2),0); g.scale(-1,1); g.drawImage(im,0,Math.round(y-h),w,h); } else g.drawImage(im,Math.round(x-w/2),Math.round(y-h),w,h); g.restore(); }
 function sprFrame(spr,L,fr,x,y){ const im=img("spr_"+spr+"@"+L); if(!im.complete||!im.width) return; const FW=Math.round(im.width/25); g.drawImage(im,fr*FW,0,FW,im.height,Math.round(x-FW/2),Math.round(y-im.height),FW,im.height); }
-function sfx(kind){ if(!MUS.ctx||!FXAN()) return; const C=MUS.ctx, t=C.currentTime, o=C.createOscillator(), v=C.createGain(); o.connect(v); v.connect(fxBus(C));
+function sfxBlatt(){ const C=MUS.ctx, t=C.currentTime; if(!MUS.blattBuf){ const n=Math.floor(C.sampleRate*0.5), bf=C.createBuffer(1,n,C.sampleRate), d=bf.getChannelData(0); for(let i=0;i<n;i++) d[i]=Math.random()*2-1; MUS.blattBuf=bf; }
+  const q=C.createBufferSource(); q.buffer=MUS.blattBuf; const f=C.createBiquadFilter(); f.type="bandpass"; f.Q.value=0.8; f.frequency.setValueAtTime(1800,t); f.frequency.exponentialRampToValueAtTime(5200,t+0.16); f.frequency.exponentialRampToValueAtTime(2600,t+0.34);
+  const v=C.createGain(); v.gain.setValueAtTime(0.0001,t); v.gain.exponentialRampToValueAtTime(0.16,t+0.05); v.gain.exponentialRampToValueAtTime(0.04,t+0.14); v.gain.exponentialRampToValueAtTime(0.11,t+0.2); v.gain.exponentialRampToValueAtTime(0.0001,t+0.36);
+  q.connect(f); f.connect(v); v.connect(fxBus(C)); q.start(t,Math.random()*0.1); q.stop(t+0.4); }
+function sfx(kind){ if(!MUS.ctx||!FXAN()) return; if(kind==="blatt") return sfxBlatt(); const C=MUS.ctx, t=C.currentTime, o=C.createOscillator(), v=C.createGain(); o.connect(v); v.connect(fxBus(C));
   const P={klick:[1800,0.05,0.12,"square"],klack:[420,0.09,0.18,"square"],tick:[2600,0.02,0.05,"square"],ok:[660,0.25,0.12,"triangle"],nein:[140,0.2,0.12,"sawtooth"],fauch:[300,0.35,0.06,"sawtooth"],flatter:[180,0.4,0.05,"square"],knarr:[90,0.5,0.1,"sawtooth"]}[kind]||[440,0.1,0.1,"sine"];
   o.type=P[3]; o.frequency.setValueAtTime(P[0],t); if(kind==="ok") o.frequency.setValueAtTime(P[0]*1.5,t+0.12); if(kind==="knarr"||kind==="fauch") o.frequency.exponentialRampToValueAtTime(P[0]*0.6,t+P[1]);
   v.gain.setValueAtTime(P[2],t); v.gain.exponentialRampToValueAtTime(0.0001,t+P[1]); o.start(t); o.stop(t+P[1]+0.02); }
@@ -10861,8 +10865,8 @@ const KART_PF=[["◀",-160,0,8,90],["▶",160,0,312,90],["▲",0,-90,160,7],["�
 const kartGeht=(K,p)=>{ const nx=K.tx+p[1], ny=K.ty+p[2]; return nx>=0&&nx<=320&&ny>=0&&ny<=180; };
 function kartRand(K,klein,now){ KART_PF.forEach(p=>{ if(!kartGeht(K,p)) return; const hl=Math.hypot(mouse.x-p[3],mouse.y-p[4])<12; g.fillStyle=hl?"rgba(232,196,74,.95)":"rgba(20,8,4,.82)"; g.beginPath(); g.arc(px(p[3]),px(p[4]),px(8),0,7); g.fill(); txt(p[0],p[3],p[4]-4,hl?"#2a1408":"#ffe68a","center",8,false); });
  const X=262,Y=4,Wk=52,Hk=29.25; g.fillStyle="rgba(20,8,4,.9)"; g.fillRect(px(X-1.5),px(Y-1.5),px(Wk+3),px(Hk+3)); pimg(klein,X,Y,Wk,Hk); g.strokeStyle="#ffe060"; g.lineWidth=px(1); g.strokeRect(px(X+K.x/640*Wk),px(Y+K.y/360*Hk),px(Wk/2),px(Hk/2)); }
-function kartKlick(K,x,y){ const p=KART_PF.find(p=>kartGeht(K,p)&&Math.hypot(x-p[3],y-p[4])<13); if(p){ K.tx+=p[1]; K.ty+=p[2]; sfx("knarr"); return true; }
- if(x>=260&&x<=316&&y>=2&&y<=36){ kartZu(K,(x-262)/52*320,(y-4)/29.25*180); sfx("knarr"); return true; } return false; }
+function kartKlick(K,x,y){ const p=KART_PF.find(p=>kartGeht(K,p)&&Math.hypot(x-p[3],y-p[4])<13); if(p){ K.tx+=p[1]; K.ty+=p[2]; sfx("blatt"); return true; }
+ if(x>=260&&x<=316&&y>=2&&y<=36){ kartZu(K,(x-262)/52*320,(y-4)/29.25*180); sfx("blatt"); return true; } return false; }
 const kartPin=(K,o,col,gross)=>{ const x=o.x*2-K.x, y=o.y*2-K.y; g.fillStyle="rgba(20,8,4,.8)"; g.beginPath(); g.arc(px(x),px(y-8),px(gross+1),0,7); g.fill(); g.fillRect(px(x-1),px(y-5),px(2),px(6)); g.fillStyle=col; g.beginPath(); g.arc(px(x),px(y-8),px(gross),0,7); g.fill(); g.fillRect(px(x-0.5),px(y-5),px(1),px(6)); return [x,y]; };
 /* Wahnsinn auf den Karten: Ortsnamen kippen kurz in andere Wörter (Max 1.1.2027, 11:21). Der Ort unter dem Zeiger bleibt lesbar. */
 const KART_WIRR={p:["Carcosa","Lac de Hali","Rue des Masques","Théâtre du Roi","Alar","Yhtill","Hastur","Demhe","Cassilda","Le Neuvième"],l:["Carcosa","Lake of Hali","Yhtill","The Pallid Mask","Hastur","Alar","Demhe","King's Row","The Ninth"]};
@@ -11739,6 +11743,202 @@ NEU.unshift(["Hotelzimmer im Wahn","Russell Hotel, Zimmer 9 bei sehr niedriger S
    if(set.has("tauben")&&!erst("tauben")&&due("tauben")){ let tt=t+0.05; const n=2+Math.floor(Math.random()*3); for(let i=0;i<n;i++){ const o=rkClick(C,tt,330,0.5,0.014*lv,"sine"); o.frequency.setValueAtTime(330,tt); o.frequency.linearRampToValueAtTime(410,tt+0.18); o.frequency.linearRampToValueAtTime(350,tt+0.45); tt+=0.62; } RK.next.tauben=t+10+Math.random()*18; }
    if(set.has("schritte")&&!erst("schritte")&&due("schritte")){ let tt=t+0.05; const n=4+Math.floor(Math.random()*5), d=0.42+Math.random()*0.12; for(let i=0;i<n;i++){ const o=rkClick(C,tt,84,0.11,(0.045-0.003*i)*lv,"sine"); o.frequency.exponentialRampToValueAtTime(52,tt+0.1); tt+=d; } RK.next.schritte=t+14+Math.random()*22; } }; }
 NEU.unshift(["Weitere Geräusche: Krähen, Nebelhorn, Dielen, Tippen, Tauben, Schritte","Jeder Klick: nächster Ort (Père Lachaise, Themse, Sphinx, Reederei, Notre-Dame, Opéra). Ton einschalten; die Geräusche kommen in Abständen von einigen Sekunden",async()=>{ const L=[["lachaise",5],["lo_themse",0],["sphinx",0],["sm_reed",3],["notredame",5],["opera",5]]; window._rk2=((window._rk2??-1)+1)%L.length; const q=L[window._rk2]; await neuBase(q[1]); await neuGo(q[0],null,"front"); ["kraehen","nebelhorn","dielen","tippen","tauben","schritte"].forEach(k=>RK.next[k]=0); toastTxt="Geräusche: "+(ROOMS[q[0]].name||q[0]); toastUntil=performance.now()+3000; }]);
+
+/* ================= London: Docks in Wapping, Somerset House, Bethlem (Max 1.1.2027) =================
+   Zusatzorte ohne Zeitkosten. Jeder erscheint erst nach einem Fund: Mrs. Tilney (Sphinx) gibt den Lagerschein und nennt den Beleuchter Quill,
+   Somerset House liefert das Testament seiner Frau, das Testament öffnet Bethlem. */
+RG.london.push("lo_docks","lo_somerset","lo_bethlem"); ["lo_docks","lo_somerset","lo_bethlem"].forEach(b=>WAHN[b]=b+"_w");
+Object.assign(ITEMS,{
+ lagerschein:{n:"Lagerschein, Bucht 5",icon:"lagerschein",look:"St. Katharine's Wharf, Wapping, Lagerhaus C, Bucht 5. Eingelagert im November 1895: fünf Kisten, „Theatergut, trocken zu halten“. Der Schein ist auf den Überbringer ausgestellt. Mrs. Tilney hat ihn dreißig Jahre in einer Teedose verwahrt."},
+ plombe:{n:"Aufgebrochene Bleiplombe",icon:"plombe",look:"Eine Bleiplombe an einem Rest Draht, aus dem Staub von Bucht 5. Eingeprägt ist kein Zollstempel, sondern ein Zeichen aus drei Haken, die sich umeinander drehen. Das Blei ist an der Bruchstelle blank. Sie wurde vor wenigen Tagen geöffnet."},
+ testament:{n:"Abschrift eines Testaments",icon:"testament",look:"Probate Registry, 1911: „Ich, Ada Quill, Lower Marsh, Lambeth, vermache alles, was ich habe, meinem Ehemann Albert Quill, zurzeit Patient im Bethlem Royal Hospital, St. George's Fields. Man kaufe ihm davon eine Lampe, die nicht gelb brennt.“ Als Zeugin unterschrieben: E. Tilney."}});
+["lagerschein","plombe","testament"].forEach(k=>img("it_"+k)); ["lo_docks","lo_somerset","lo_bethlem","puz_lagerbuch","puz_kalender"].forEach(n=>img(n));
+Object.assign(ERK,{dkBuch:"Die fünfte Kiste bis nach Wapping zurückverfolgt",soTest:"Ada Quills Testament in Somerset House gefunden",beQuill:"Den Beleuchter von 1895 zum Reden gebracht"});
+Object.assign(KENN,{pruett:{re:"(?:Mr\\. )?Pruett",k:"Lagerverwalter",g:"m",vok:"Sir",voll:"Mr. Pruett"},amory:{re:"(?:Mr\\. )?Amory",k:"Schreiber",g:"m",vok:"Sir",voll:"Mr. Amory"},quill:{re:"(?:Mr\\. |Albert )?Quill",k:"alter Mann",g:"m",vok:"Sir",voll:"Albert Quill"}});
+["pruett","amory","quill"].forEach(id=>{ const K=KENN[id]; K.rx=new RegExp("(^|[^A-Za-zÄÖÜäöüß])("+K.re+")(s)?(?![A-Za-zÄÖÜäöüß])","g"); });
+{ const KF={pruett:"dkPru",amory:"soAmo",quill:"spQuill"}, k0=kennt; kennt=function(id){ return !!(KF[id]&&ST&&ST.flags&&ST.flags[KF[id]])||k0(id); }; }
+HD_LIST.push("pruett","amory","quill"); ["pruett","amory","quill"].forEach(n=>HD_HAS.add(n));
+Object.assign(window.SPR_K||(window.SPR_K={}),{pruett:0.98,amory:0.97,quill:0.95});
+Object.assign(RK_MAP,{lo_docks:"wasser wind",lo_somerset:"uhr",lo_bethlem:"wind"});
+AMBX.lo_docks=[{t:"glow",x:296,y:20,r:12},{t:"dust",x:40,y:0,w:220,h:100}]; AMBX.lo_somerset=[{t:"glow",x:36,y:40,r:8,a:0.6},{t:"glow",x:284,y:40,r:8,a:0.6},{t:"dust",x:0,y:0,w:110,h:110}]; AMBX.lo_bethlem=[{t:"dust",x:0,y:10,w:120,h:110}];
+
+/* ---------- Einstieg: Mrs. Tilney weiß, wo die Kisten blieben und wer am Lichtpult stand ---------- */
+{ const c0=choose; let inTilney=0; const h0=spHobbs;
+  spHobbs=async function(){ inTilney=1; try{ return await h0(); } finally{ inTilney=0; } };
+  choose=async function(o,...r){ if(!inTilney||!Array.isArray(o)||!o.some(x=>x.k==="fr")) return c0(o,...r); const F=ST.flags;
+   for(;;){ const o2=o.slice(), bye=o2.pop(); if(F.spOk) o2.push({t:"Auf dem Foto stehen fünf Kisten. Wo sind sie geblieben?",k:"x_kisten",keep:!F.dkAuf}); if(F.spProbe) o2.push({t:"Wer stand damals an diesem Lichtpult?",k:"x_quill",keep:!F.spQuill}); o2.push(bye);
+    const k=await c0(o2,...r);
+    if(k==="x_kisten"){ if(F.dkAuf){ await say("tilney","„Wapping, St. Katharine's Wharf, Bucht fünf. Den Schein haben Sie. Mehr weiß ich nicht, und mehr wollte ich nie wissen.“"); continue; }
+     await say("tilney","„Vier hat der Junge im Januar sechsundneunzig selbst abgeholt, mit einem Rollwagen. Die fünfte hat er nicht angerührt. Die ging gleich bei der Ankunft ins Lagerhaus nach Wapping, St. Katharine's Wharf, und kam nie auf diese Bühne.“");
+     await say("tilney","Sie holt eine Teedose vom Sims über der Bühnentür. „Der Lagerschein ist bei mir liegen geblieben. Dreißig Jahre hat keiner danach gefragt. Er ist auf den Überbringer ausgestellt. Jetzt sind Sie der Überbringer.“"); addItem("lagerschein"); F.dkAuf=1; lonZusatz();
+     note("Mrs. Tilney: Vier der fünf Kisten holte der Requisiteur im Januar 1896 ab. Die fünfte lag von Anfang an im Lagerhaus St. Katharine's Wharf in Wapping, Bucht 5. Ich habe den Lagerschein."); toastTxt="Neuer Ort auf dem Stadtplan: Wapping · Lagerhaus"; toastUntil=performance.now()+3200; continue; }
+    if(k==="x_quill"){ if(F.spQuill){ await say("tilney","„Albert Quill. Seine Ada ist neunzehnhundertelf gestorben, drei Türen weiter, hier in der Lower Marsh. Was sie ihm hinterlassen hat und wohin, steht in Somerset House.“"); continue; }
+     await say("tilney","„Keiner von den Franzosen. Die hatten keinen Beleuchter dabei, also nahmen sie unseren. Albert Quill. Sechs Wochen hat er an den vier Hebeln gestanden, bei jeder Probe, auch bei denen, die nachts waren.“");
+     await say("tilney","„Im Januar darauf haben sie ihn aus seiner Küche geholt. Er ließ niemanden mehr eine Lampe anzünden. Wohin sie ihn gebracht haben, hat man mir nicht gesagt, und seine Ada hat nie darüber gesprochen. Er lebt noch, soviel ich weiß. Sie ist jeden Sonntag hingefahren.“");
+     await say("tilney","„Ada Quill, drei Türen weiter, hier in der Lower Marsh. Gestorben neunzehnhundertelf. Ich war Zeugin bei ihrem Testament, aber gelesen habe ich nur die Stelle, an der ich unterschreiben sollte. Testamente liegen in Somerset House. Die zeigt man dort jedem, der einen Shilling hat.“"); F.spQuill=1; F.soAuf=1; lonZusatz();
+     note("Mrs. Tilney: Am Lichtpult stand 1895 der Engländer Albert Quill. Im Januar 1896 wurde er fortgebracht, wohin, weiß sie nicht. Seine Frau Ada Quill, Lower Marsh, Lambeth, starb 1911; er lebte da noch. Ihr Testament liegt in Somerset House."); toastTxt="Neuer Ort auf dem Stadtplan: Somerset House"; toastUntil=performance.now()+3200; continue; }
+    return k; } }; }
+
+/* ---------- Orte erscheinen erst nach dem Fund ---------- */
+const LON_ZUS=[
+ {k:"lo_docks",n:"Wapping · Lagerhaus",x:276,y:146,pos:[50,120],face:"right",kosten:0,auf:()=>true,zu:"",f:"dkAuf"},
+ {k:"lo_somerset",n:"Somerset House",x:140,y:97,pos:[290,128],face:"left",kosten:0,auf:()=>!lAbend(),zu:"Das Register schließt um vier. Abends steht dort nur ein Pförtner, und der liest keine Testamente vor.",f:"soAuf"},
+ {k:"lo_bethlem",n:"Lambeth · Bethlem Hospital",x:249,y:133,pos:[272,120],face:"left",kosten:0,auf:()=>!lAbend(),zu:"Besuchszeit ist bei Tag. Abends öffnet dort niemand, und ich möchte auch nicht, dass mir einer öffnet.",f:"beAuf"}];
+function lonZusatz(){ const F=ST.flags; LON_ZUS.forEach(z=>{ const i=LONDONORTE.findIndex(o=>o.k===z.k); if(F[z.f]&&i<0) LONDONORTE.splice(LONDONORTE.length-1,0,z); else if(!F[z.f]&&i>=0) LONDONORTE.splice(i,1); }); }
+if(window.LON_P) Object.assign(LON_P,{lo_docks:[276,146,"right",-6,-10],lo_somerset:[140,97,"center",0,-26],lo_bethlem:[249,133,"right",-6,-10],sphinx:[108,140,"right",-6,-10]});
+{ const lp0=londonPuz; londonPuz=function(){ lonZusatz(); return lp0.apply(this,arguments); }; const lf=window.LFRIST; window.LFRIST=function(o){ return o.k==="lo_docks"?"kostet keine Zeit":(o.k==="lo_somerset"||o.k==="lo_bethlem")?"tagsüber · kostet keine Zeit":lf(o); }; }
+Object.assign(PLAN_FERTIG,{lo_docks:F=>F.dkOk&&planHat("plombe"),lo_somerset:F=>planHat("testament"),lo_bethlem:F=>F.beOk});
+
+/* ---------- Wapping: Lagerhaus C ---------- */
+ROOMS.lo_docks={bg:"lo_docks",music:"themse",musvol:0.3,name:"Wapping · St. Katharine's Wharf, Lagerhaus C",
+ walk:[[36,143],[316,143],[316,126],[284,110],[36,108]],scale:[106,0.95,144,1.2],
+ prep(){ mkActor("pruett",{spr:"pruett",x:246,y:114,face:"front",name:ST.flags.dkPru?"Mr. Pruett":"Lagerverwalter",col:"#e0b070",pose:"buch",hold:1}); },
+ under(now){ ambDraw(AMBX.lo_docks,now); },
+ hot:[{id:"tor",n:"Tor zum Kai",r:[0,0,34,106],walk:[46,120],face:"left",exit:true},{id:"haken",n:"Kranhaken",r:[8,10,26,52],walk:[46,116],face:"left"},
+  {id:"buchten",n:"Lagerbuchten",r:[58,26,186,98],walk:[120,112],face:"back"},{id:"bucht5",n:"Bucht 5",r:[188,26,224,98],walk:[206,112],face:"back"},{id:"bucht6",n:"Bucht 6",r:[226,26,240,98],walk:[232,112],face:"back"},
+  {id:"karre",n:"Sackkarre",r:[240,70,260,102],walk:[236,114],face:"right"},{id:"lampe",n:"Lampe",r:[284,4,310,36],walk:[280,116],face:"back"},{id:"tresen",n:"Kontor",r:[272,56,320,104],walk:[270,120],face:"right"},
+  {id:"pruett",n:"Lagerverwalter",actor:"pruett",walk:[216,120],face:"right"}],
+ enter:async()=>{ const F=ST.flags; if(F.dkIntro) return; F.dkIntro=1;
+  await narr("Wapping riecht nach Teer, Tee und dem Fluss. Lagerhaus C steht mit den Füßen im Wasser. Durch das offene Tor zieht Nebel herein, der Kranhaken hängt still, und entlang der Wand reihen sich gemauerte Buchten, jede mit einer Zahl darüber. Fünf davon sind voll.");
+  await say("pruett","„Wir nehmen nichts an und geben nichts heraus ohne Papier.“ Ein breiter Mann mit einem Buch im Arm sieht nicht auf. „Wenn Sie Papier haben, bin ich Ihr Mann. Wenn nicht, ist es draußen auch schön.“"); }};
+const DK_Z=[["11. Nov. 1895","EIN · 5 Kisten Theatergut","Truppe A. Roche, Paris"],["9. Jan. 1896","AUS · 4 Kisten","abgeholt: S. V."],["1896 bis 1925","Lagergeld, jährlich im Januar","durch Anwalt, Paris"],["12. Okt. 1925","AUS · 1 Kiste","an Bord S.S. Hyades, Southampton"]];
+const DK_T=["Im November 1895 kamen fünf Kisten an. Einlieferer ist die Truppe Roche. Mrs. Tilney hat richtig gezählt.","Vier Kisten gingen im Januar 1896 hinaus, quittiert mit zwei Buchstaben: S. V. Der junge Requisiteur.","Dreißig Jahre lang bezahlt jemand aus Paris Lagergeld für eine einzige Kiste. Pünktlich, jedes Jahr im Januar.","Vor vier Tagen. Die fünfte Kiste ging auf die Hyades. Empfänger steht in der letzten Spalte: S. Vautrin, Saint-Cloud."];
+function dkBuchPuz(){ const seh=[0,0,0,0]; let ok=0;
+ return openPuz({msg:"Das Lagerbuch, Seite für Bucht 5. Eine Zeile anklicken, um sie zu lesen.",
+  draw(now){ puzFrame(); pimg("puz_lagerbuch",0,0,320,180); txt("Bucht 5",104,32,"#3a2410","center",8,false); txt("Lagerhaus C",104,42,"#5a4020","center",6,false);
+   DK_Z.forEach((z,i)=>{ const y=58+i*22, c=seh[i]?"#6a5030":"#2a1808"; txt(z[0],62,y,c,"left",6,false); txt(z[1],62,y+8,c,"left",6,false); });
+   txt("Vermerk",214,32,"#3a2410","center",8,false); DK_Z.forEach((z,i)=>{ const y=58+i*22; if(seh[i]){ txt(z[2],180,y+4,"#2a1808","left",6,false); if(i===3) txt("Order: S. Vautrin, Saint-Cloud",180,y+12,"#8a2010","left",6,false); } });
+   puzFoot(); if(ok&&now-ok>2600) closePuz(true); },
+  click(x,y){ if(puzBack(x,y)) return; if(ok) return; const i=Math.floor((y-54)/22); if(i<0||i>3||x<56||x>270) return; seh[i]=1; sfx("klack"); PUZ.msg=DK_T[i]; if(i===3) ok=performance.now(); } }); }
+async function dkPruett(){ const F=ST.flags; ST._ticked=1; setFace("me","right");
+ if(!F.dkPru){ F.dkPru=1; const a=actors.pruett; if(a) a.name="Mr. Pruett"; const h=ROOMS.lo_docks.hot.find(h=>h.id==="pruett"); if(h) h.n="Mr. Pruett"; await say("pruett","„Pruett. Verwalter von Lagerhaus C seit neunzehnhundertzwei, vorher mein Vater. Wir haben in dreiundzwanzig Jahren nicht eine Kiste verloren. Eine ist uns gegangen worden. Das ist etwas anderes.“"); }
+ for(;;){ const o=[{t:"Was lagert hier?",k:"was"}]; if(ST.inv.includes("lagerschein")&&!F.dkOk) o.push({t:"Ich habe einen Lagerschein für Bucht fünf.",k:"schein",keep:1}); if(F.dkOk) o.push({t:"Wer hat die fünfte Kiste abgeholt?",k:"wer"},{t:"Was war in der Kiste?",k:"drin"}); o.push({t:"Guten Tag, Mr. Pruett.",k:"bye",keep:1});
+  const k=await choose(o); if(k==="bye") return;
+  if(k==="was") await say("pruett","„Tee, Chinarinde, Schellack, Klaviere für Kapstadt. Und was Leute bezahlen und vergessen. In Bucht zwei steht seit dem Krieg ein Karussellpferd. Der Mann zahlt, also steht es.“");
+  else if(k==="schein"){ await say("pruett","Er hält den Schein unter die Lampe und dreht ihn um. „Fünfundneunzig. Die Unterschrift ist von meinem Vater.“ Er schlägt das Buch auf, das er im Arm trägt, und legt es aufs Kontor. „Der Schein ist gut. Die Bucht ist leer. Lesen Sie selbst, dann muss ich es nicht sagen.“");
+   await walkTo(270,120); setFace("me","right"); const r=await dkBuchPuz(); if(!r) continue; F.dkOk=1; erkenntnis("dkBuch");
+   await say(ME(),line({hale:"Dreißig Jahre Lagergeld für eine Kiste, die niemand öffnet. Und vier Tage, bevor ich selbst an Bord der Hyades gehe, wird sie dorthin verladen.",default:"Die Hyades. Das ist das Schiff, mit dem ich fahre. Die Kiste reist vor mir her, zum selben Mann, und er hat dreißig Jahre darauf gewartet, sie zu holen."}));
+   note("Lagerbuch Wapping, Bucht 5: November 1895 fünf Kisten der Truppe Roche eingelagert; Januar 1896 vier abgeholt von „S. V.“; dreißig Jahre Lagergeld durch einen Anwalt in Paris; am 12. Oktober 1925 die fünfte Kiste an Bord der S.S. Hyades, Order S. Vautrin, Saint-Cloud.");
+   const m=bwGib(1,"Die fünfte Kiste zurückverfolgt"); if(m){ toastTxt=m; toastUntil=performance.now()+2600; } }
+  else if(k==="wer"){ await say("pruett","„Zwei Mann von der Reederei mit einem Rollwagen. Und ein Herr in Grau, der nicht angefasst hat und nicht gefroren hat, bei offenem Tor im Oktober. Der hatte die Vollmacht vom Anwalt. Er hat die Plombe selbst aufgebrochen, hineingesehen und eine neue angelegt.“"); await say("pruett","„Hineingesehen, sage ich. Hineingegriffen hat er nicht. Er hat genickt wie einer, der nachzählt, ob noch alle da sind. Bei einer einzigen Kiste.“"); }
+  else if(k==="drin") await say("pruett","„Theatergut, trocken zu halten. So steht es da, und mehr geht mich nichts an.“ Er klappt das Buch zu. „Aber ich sage Ihnen, was mein Vater gesagt hat: Bucht fünf war die einzige, in der im Winter nie Reif an der Wand war.“"); } }
+async function dkBucht5(){ const F=ST.flags; ST._ticked=1;
+ if(!F.dkOk) return say(ME(),"Bucht fünf ist leer. Alle anderen sind bis unter den Bogen gestapelt. Am Boden, wo etwas lange gestanden hat, ist das Pflaster heller.");
+ if(hasI("plombe")) return say(ME(),"Ein helles Rechteck im Pflaster, so groß wie eine Kiste. Dreißig Jahre Staub ringsum und keiner darin.");
+ await say(ME(),"Ein helles Rechteck im Pflaster, so groß wie eine Kiste. Dreißig Jahre Staub ringsum und keiner darin. Am Rand, im Staub, glänzt etwas."); addItem("plombe");
+ await say(ME(),"Eine Bleiplombe, aufgebrochen. Kein Zollstempel. Ein Zeichen aus drei Haken, das ich nicht lange ansehe."); await say("pruett","„Die alte. Nehmen Sie sie mit. Ich hebe so etwas nicht auf.“"); }
+ACT.lo_docks={
+ "use:tor":()=>londonPlan(),"open:tor":()=>londonPlan(),"look:tor":()=>say(ME(),"Das Ladetor zum Kai, zwei Stockwerke hoch. Dahinter die Themse im Nebel und am anderen Ufer Speicher, die aussehen wie dieser."),
+ "look:haken":()=>say(ME(),"Ein Kranhaken an einer Kette, groß genug für ein Klavier. Er dreht sich ein wenig, obwohl kein Wind geht."),"pull:haken":()=>say("pruett","„Der trägt zwei Tonnen und gehört der Hafenbehörde. Lassen Sie ihn hängen.“"),
+ "look:buchten":()=>say(ME(),"Gemauerte Buchten, mit Kreide nummeriert, Kisten bis unter die Bögen. Auf jeder steht mit Schablone, wohin sie will. Kapstadt. Bombay. Halifax."),"open:buchten":()=>say("pruett","„Ohne Papier wird hier nichts aufgemacht.“"),
+ "look:bucht5":()=>dkBucht5(),"use:bucht5":()=>dkBucht5(),"take:bucht5":()=>dkBucht5(),
+ "look:bucht6":()=>say(ME(),"Bucht sechs, voll bis oben. Die Kisten sind von der Wand zu Bucht fünf abgerückt, eine Handbreit. Pruett sagt, das hätten die Packer so gewollt."),
+ "look:karre":()=>say(ME(),"Eine Sackkarre mit einem Sack darauf. Sie lehnt an Bucht sechs, als hätte jemand mitten in der Arbeit aufgehört."),"use:karre":()=>say(ME(),"Ich habe nichts zu fahren."),
+ "look:lampe":()=>say(ME(),"Eine Sturmlaterne an einem Wandarm. Sie brennt warm und ein wenig zu gelb. Ich sehe lieber auf den Boden."),
+ "look:tresen":()=>say(ME(),ST.flags.dkOk?"Das Kontor. Das Lagerbuch liegt wieder zu. Ich weiß, was darin steht.":"Ein Kontor aus dunklem Holz mit einem aufgeschlagenen Eingangsbuch, Feder und Stempel. Hinter so einem Pult ist noch jeder ein König."),"use:tresen":()=>say("pruett","„Das Buch zeige ich dem, der einen Schein hat.“"),
+ "use:lagerschein:pruett":()=>dkPruett(),"give:lagerschein:pruett":()=>dkPruett(),"use:lagerschein:tresen":()=>dkPruett(),
+ "look:pruett":()=>say(ME(),"Ein breiter Mann mit Schnurrbart, Schiebermütze und einem langen braunen Kittel. Er trägt das Lagerbuch im Arm wie andere ein Kind."),"talk:pruett":()=>dkPruett()};
+
+/* ---------- Somerset House: Testamentsregister ---------- */
+ROOMS.lo_somerset={bg:"lo_somerset",music:"london",musvol:0.25,name:"Somerset House · Principal Probate Registry",
+ walk:[[4,143],[316,143],[316,122],[182,122],[182,133],[4,133]],scale:[120,1.0,144,1.18],
+ prep(){ mkActor("amory",{spr:"amory",x:212,y:124,face:"front",name:ST.flags.soAmo?"Mr. Amory":"Schreiber",col:"#b8d8a8",pose:ST.flags.soBand?null:"band",hold:ST.flags.soBand?0:1}); },
+ under(now){ ambDraw(AMBX.lo_somerset,now); },
+ hot:[{id:"fenster",n:"Fenster zur Themse",r:[0,0,96,98],walk:[40,134],face:"back"},{id:"regal",n:"Kalenderbände",r:[100,0,226,82],walk:[200,124],face:"back"},{id:"leiter",n:"Leiter",r:[186,40,202,104],walk:[196,124],face:"back"},
+  {id:"pult",n:"Lesepult",r:[64,84,178,130],walk:[190,130],face:"left"},{id:"schalter",n:"Schalter",r:[228,72,290,118],walk:[254,124],face:"back"},{id:"tuer",n:"Tür zum Hof",r:[298,36,320,118],walk:[296,126],face:"right",exit:true},
+  {id:"amory",n:"Schreiber",actor:"amory",walk:[240,128],face:"left"}],
+ enter:async()=>{ const F=ST.flags; if(F.soIntro) return; F.soIntro=1;
+  await narr("Somerset House, Südflügel. Ein Saal mit hohen Fenstern zur Themse und einer Wand aus Lederrücken, die bis unter die Decke reicht. Hier liegt, was die Toten von England seit 1858 hinterlassen haben, nach Jahren geordnet und nach dem Alphabet.");
+  await say("amory","„Sterbejahr und Name.“ Ein dünner Herr mit Kneifer und Ärmelschonern hält einen Band an die Brust. „Ohne Sterbejahr suchen Sie bis zu Ihrem eigenen.“"); }};
+const SO_E=[["QUILL, Ada · † 2. Mai 1911","Leeds, Yorkshire","ledig"],["QUILL, Ada Mary · † 9. Jan. 1911","Lower Marsh, Lambeth","Witwe"],["QUILL, Ada · † 3. März 1911","Lower Marsh, Lambeth","Ehefrau des Albert Quill"],["QUILL, Albert · † 30. Nov. 1911","Hackney","Kutscher"]];
+const SO_N=["Leeds. Mrs. Tilney sagte: drei Türen vom Theater, in der Lower Marsh.","Die Adresse stimmt. Aber eine Witwe kann es nicht sein: Albert Quill lebte 1911 noch.","","Ein Albert Quill, gestorben 1911. Der Beleuchter hat seine Frau überlebt, und gesucht ist ihr Testament, nicht seines."];
+function soKalPuz(){ let ok=0;
+ return openPuz({msg:"Kalender der Testamente, 1911, Buchstabe Q. Welcher Eintrag ist der richtige?",
+  draw(now){ puzFrame(); pimg("puz_kalender",0,0,320,180); txt("1911",100,30,"#3a2410","center",8,false); ["QUAIFE, Thomas · Dover","QUARRELL, Jane · Bath","QUICK, Edwin · Truro","QUIGLEY, Rose · Cork","QUILL, Aaron · Hull"].forEach((t,i)=>txt(t,72,48+i*16,"#6a5030","left",6,false));
+   txt("Q",222,30,"#3a2410","center",8,false); SO_E.forEach((e,i)=>{ const y=40+i*22, hl=!ok&&mouse.x>166&&mouse.x<284&&mouse.y>=y-2&&mouse.y<y+20, c=hl?"#8a2010":"#2a1808"; txt(e[0],172,y,c,"left",6,false); txt(e[1],176,y+7,c,"left",6,false); txt(e[2],176,y+14,c,"left",6,false); });
+   puzFoot(); if(ok&&now-ok>2200) closePuz(true); },
+  click(x,y){ if(puzBack(x,y)) return; if(ok) return; if(x<166||x>284) return; const i=Math.floor((y-38)/22); if(i<0||i>3) return; sfx("klack"); if(i===2){ ok=performance.now(); PUZ.msg="Ada Quill, Lower Marsh, Lambeth, Ehefrau des Albert Quill. Das ist sie."; } else PUZ.msg=SO_N[i]; } }); }
+async function soPult(){ const F=ST.flags; ST._ticked=1;
+ if(hasI("testament")) return say(ME(),"Der Kalender von 1911 liegt noch aufgeschlagen. Ich habe, was ich gesucht habe.");
+ if(!F.soBand) return say(ME(),"Ein langes Lesepult mit grünen Lampen. Hier liest man, was einem der Schreiber bringt. Im Augenblick hat er mir nichts gebracht.");
+ await walkTo(190,130); setFace("me","left"); const r=await soKalPuz(); if(!r) return; erkenntnis("soTest"); setFace("me","right");
+ await say("amory","„Quill, Ada, Lambeth, März neunzehnhundertelf.“ Er steigt auf die Leiter, ohne hinzusehen, und kommt mit einem dünnen Heft zurück. „Eine Seite. Die meisten haben weniger zu sagen, als sie denken. Die Abschrift kostet sechs Pence.“"); addItem("testament"); F.beAuf=1; lonZusatz();
+ await say(ME(),"„Meinem Ehemann Albert Quill, zurzeit Patient im Bethlem Royal Hospital.“ Er ist keine Meile von seinem Pult entfernt. Seit neunundzwanzig Jahren.");
+ note("Testament der Ada Quill, 1911: Sie vermacht alles ihrem Mann Albert, „zurzeit Patient im Bethlem Royal Hospital, St. George's Fields, Lambeth“, und wünscht ihm „eine Lampe, die nicht gelb brennt“."); toastTxt="Neuer Ort auf dem Stadtplan: Bethlem Hospital"; toastUntil=performance.now()+3200; }
+async function soAmory(){ const F=ST.flags; ST._ticked=1; setFace("me","left");
+ if(!F.soAmo){ F.soAmo=1; const a=actors.amory; if(a) a.name="Mr. Amory"; const h=ROOMS.lo_somerset.hot.find(h=>h.id==="amory"); if(h) h.n="Mr. Amory"; await say("amory","„Amory. Zweiter Schreiber am Register seit achtzehnhundertneunundachtzig. Ich habe mehr letzte Willen gelesen als jeder Pfarrer in London, und ich darf im Unterschied zu ihm darüber reden. Es ist alles öffentlich.“"); }
+ for(;;){ const o=[{t:"Was liegt hier alles?",k:"was"}]; if(!F.soBand) o.push({t:"Ich suche das Testament einer Ada Quill. Gestorben 1911.",k:"such",keep:1}); else if(!hasI("testament")) o.push({t:"Welcher Band war es noch?",k:"band",keep:1}); if(hasI("testament")) o.push({t:"Kommt je einer und fragt nach Quill?",k:"frag"}); o.push({t:"Danke, Mr. Amory.",k:"bye",keep:1});
+  const k=await choose(o); if(k==="bye") return;
+  if(k==="was") await say("amory","„Jedes Testament, das seit achtzehnhundertachtundfünfzig in England und Wales eröffnet wurde. Man sucht im Kalender des Sterbejahrs, nennt mir den Eintrag, und ich hole das Blatt. Die Leute glauben, ihr Letztes sei geheim. Es ist das Einzige, was jeder lesen darf.“");
+  else if(k==="such"){ F.soBand=1; const a=actors.amory; if(a){ a.pose=null; a.hold=0; } await say("amory","„Neunzehnhundertelf, Q.“ Er legt den Band, den er im Arm hält, aufs Lesepult und schlägt ihn auf, ohne zu blättern. „Den hatte ich gerade in der Hand. Quill ist kein seltener Name. Suchen Sie den richtigen heraus und zeigen Sie ihn mir. Ein Shilling für die Suche.“"); }
+  else if(k==="band") await say("amory","„Er liegt auf dem Lesepult, aufgeschlagen bei Q. Ich stelle ihn erst zurück, wenn Sie fertig sind.“");
+  else if(k==="frag") await say("amory","„Einmal im Jahr. Ein Brief aus Paris, von einem Anwalt, immer im Januar, immer dieselbe Frage: ob der Begünstigte noch lebt. Ich antworte, dass ein Register das nicht weiß.“ Er rückt den Kneifer zurecht. „Dieses Jahr kam der Brief im Oktober.“"); } }
+ACT.lo_somerset={
+ "use:tuer":()=>londonPlan(),"open:tuer":()=>londonPlan(),"look:tuer":()=>say(ME(),"Die Tür zum Hof. Draußen Droschken, Tauben und der Strand."),
+ "look:fenster":()=>say(ME(),"Hohe Bogenfenster zur Themse. Der Fluss ist grau, die Stadt dahinter auch. Von hier aus sieht London aus wie etwas, das man längst abgelegt hat."),
+ "look:regal":()=>say(ME(),"Lederbände, ein Band für jedes Jahr und jeden Buchstaben. Auf jedem Rücken eine Zahl in Gold. Es sind sehr viele Jahre und sehr viele Tote, und alle stehen gerade."),"take:regal":()=>say("amory","„Die Bände hole ich. Dafür werde ich bezahlt, schlecht, aber regelmäßig.“"),"open:regal":()=>say("amory","„Die Bände hole ich. Dafür werde ich bezahlt, schlecht, aber regelmäßig.“"),
+ "look:leiter":()=>say(ME(),"Eine Messingleiter auf Rollen. Die Sprossen sind in der Mitte blank gelaufen."),"use:leiter":()=>say("amory","„Die Leiter ist für das Personal.“"),
+ "look:pult":()=>soPult(),"use:pult":()=>soPult(),"open:pult":()=>soPult(),
+ "look:schalter":()=>say(ME(),"Ein Schalter mit Messinggitter und einer Tischglocke. Dahinter Fächer mit Formularen: Suche, Einsicht, Abschrift."),"use:schalter":()=>say(ME(),"Ich schlage die Glocke an. Der Schreiber steht drei Schritte neben mir und sieht mich an, bis ich die Hand wegnehme."),
+ "look:amory":()=>say(ME(),"Ein dünner alter Herr in Schwarz mit Kneifer, Stehkragen und Ärmelschonern. Er steht so gerade wie seine Bände."),"talk:amory":()=>soAmory()};
+
+/* ---------- Bethlem: Tagesraum ---------- */
+ROOMS.lo_bethlem={bg:"lo_bethlem",music:"sphinx",musvol:0.25,name:"Lambeth · Bethlem Royal Hospital, Tagesraum",
+ walk:[[4,143],[316,143],[316,110],[4,110]],scale:[106,0.95,144,1.2],
+ prep(){ mkActor("quill",{spr:"quill",x:182,y:110,face:"front",name:ST.flags.beGlas?"Albert Quill":"Alter Mann",col:"#c8c8d8",pose:ST.flags.beOk?null:"hebel",hold:ST.flags.beOk?0:1}); },
+ under(now){ ambDraw(AMBX.lo_bethlem,now); },
+ hot:[{id:"fenster",n:"Vergitterte Fenster",r:[0,0,72,100],walk:[40,114],face:"back"},{id:"zeichnung",n:"Zeichnung an der Wand",r:[100,14,130,62],walk:[116,112],face:"back"},{id:"sessel",n:"Sessel",r:[96,64,138,106],walk:[118,114],face:"back"},
+  {id:"schalter",n:"Vier Schalter",r:[144,40,180,58],walk:[176,112],face:"back"},{id:"tisch",n:"Schachbrett",r:[142,82,178,106],walk:[160,116],face:"back"},{id:"klavier",n:"Klavier",r:[184,54,244,104],walk:[214,112],face:"back"},
+  {id:"pflanze",n:"Zimmerpalme",r:[246,64,282,104],walk:[262,112],face:"back"},{id:"tuer",n:"Tür zum Gang",r:[286,22,320,106],walk:[286,116],face:"right",exit:true},{id:"quill",n:"Alter Mann",actor:"quill",walk:[228,116],face:"left"}],
+ enter:async()=>{ const F=ST.flags; if(F.beIntro) return; F.beIntro=1;
+  await narr("Das Bethlem Hospital liegt in Lambeth hinter einer Kuppel und einem sehr gepflegten Rasen. Eine Schwester liest Adas Testament zweimal, dann meinen Namen im Besucherbuch, dann führt sie mich durch drei Türen, die sie hinter uns abschließt.");
+  await narr("„Mr. Quill hat seit neunzehnhundertelf keinen Besuch gehabt. Er ist ruhig. Er spricht nicht. Bitte machen Sie kein Licht an, auch wenn es dunkel wird. Das ist das Einzige, was ihn aufregt.“ Sie lässt die Tür angelehnt.");
+  await say(ME(),"Ein Tagesraum, grün gestrichen, zu sauber. Ein alter Mann in grauem Flanell steht an der Wand unter vier Schaltern und hält sich die Hand über die Augen, als blende ihn etwas."); }};
+async function beQuill(mitGlas){ const F=ST.flags; ST._ticked=1; setFace("me","left"); const a=actors.quill;
+ if(F.beOk){ await say("quill",F.beNach?"„Alles Licht. Den großen Hebel.“ Er nickt, als hätte ich es gesagt und nicht er.":"„Sagen Sie Mrs. Tilney, sie soll den Schirm holen. Es kann ihr dort nichts mehr geschehen. Er ist nicht mehr dort. Er ist mit der Kiste gegangen.“"); F.beNach=1; return; }
+ if(!mitGlas){ if(F.beGlas) return beFrage(); await narr("Der alte Mann antwortet nicht. Er sieht mich nicht an. Seine freie Hand zuckt nach unten, als zöge sie einen Hebel, und wieder, und wieder. Es ist immer dieselbe Bewegung."); if(!F.beStumm){ F.beStumm=1; await say(ME(),"Mit Worten erreiche ich ihn nicht. Er hat neunundzwanzig Jahre nichts gehört, was ihn angeht. Ich müsste ihm etwas zeigen, das er kennt."); } return; }
+ F.beGlas=1; if(a) a.name="Albert Quill"; const h=ROOMS.lo_bethlem.hot.find(h=>h.id==="quill"); if(h) h.n="Albert Quill";
+ await narr("Ich halte die gelbe Scheibe ins Fensterlicht. Ein gelber Fleck fällt auf den Boden vor seine Pantoffeln. Die Hand des alten Mannes hört auf zu zucken. Er sieht durch die Finger auf den Fleck, lange, und dann auf mich.");
+ await say("quill","„Aus dem zweiten Schacht.“ Seine Stimme ist ungebraucht und sehr höflich. „Die ist aus dem zweiten Schacht. Dann waren Sie am Pult. Dann hat Mrs. Tilney Sie gelassen.“"); return beFrage(); }
+async function beFrage(){ const F=ST.flags, a=actors.quill;
+ await say("quill","„Wie stand es? Am Ende des ersten Akts. Sagen Sie es mir, dann weiß ich, dass Sie dort waren und nicht einer von denen sind.“");
+ const k=await choose([{t:"Weiß halb, Gelb ganz, Blau aus, Rot aus.",k:"a"},{t:"Weiß aus, Gelb ganz, Blau halb, Rot aus.",k:"r"},{t:"Weiß aus, Gelb halb, Blau halb, Rot ganz.",k:"b"},{t:"Ich weiß es nicht mehr genau.",k:"n"}]);
+ if(k!=="r"){ await say("quill",k==="n"?"„Dann kommen Sie wieder, wenn Sie es wissen. Es steht im Buch. Es steht immer im Buch.“":"„Nein.“ Er sieht wieder an mir vorbei. „So stand es nie. Es steht im Buch. Lesen Sie es und kommen Sie wieder.“"); return; }
+ F.beOk=1; erkenntnis("beQuill"); if(a){ a.pose=null; a.hold=0; a.face="front"; }
+ await say("quill","Er nimmt die Hand von den Augen. „Weiß aus, Gelb ganz, Blau halb, Rot aus. Sechs Wochen. Den ersten Akt haben die Franzosen gespielt. Den zweiten hat das Licht gespielt, nachts, und ich habe es gefahren, weil es mein Pult war.“");
+ await say("quill","„Ich zähle, wer im Licht steht. Das ist der Beruf. Acht Schauspieler, und der Junge sah von der Seite zu. In der letzten Nacht standen zehn im Licht. Ich habe dreimal gezählt. Der zehnte hat sich umgedreht. Nicht zum Saal. Zu mir.“"); await sanity(1);
+ await say("quill","„Da habe ich den Hauptschalter gezogen. Nicht den gelben Hebel. Den gelben kann man herunterziehen, so oft man will, der steht wieder oben, wenn man wegsieht. Das ganze Haus. Jede Lampe. Und im Dunkeln habe ich noch einmal gezählt, nach dem Atmen, und es waren neun.“");
+ await say("quill","„Sie gehen dorthin, wo es wieder gespielt wird. Ich sehe es Ihnen an, Sie haben die Scheibe in der Tasche.“ Er fasst meinen Ärmel. „Dann merken Sie sich, was ein Beleuchter weiß: Wenn das Licht ausgeht, hört es auf. Alles Licht. Suchen Sie nicht den gelben Hebel. Suchen Sie den großen.“");
+ await say(ME(),line({marchand:"Neunundzwanzig Jahre hat er das für sich behalten, in einem Zimmer, in dem niemand eine Lampe anzünden darf. Ich werde es nicht vergessen.",default:"Ein Mann, der sein Leben lang Licht gemacht hat und seit neunundzwanzig Jahren keines mehr erträgt. Er ist nicht verrückt. Er hat nur recht behalten."}));
+ note("Albert Quill (Bethlem): Beleuchter der Truppe 1895. In der letzten Probennacht standen zehn im Licht statt neun. Als er den Hauptschalter zog und das ganze Haus dunkel war, waren es wieder neun. „Wenn das Licht ausgeht, hört es auf. Alles Licht. Suchen Sie nicht den gelben Hebel. Suchen Sie den großen.“");
+ const m=bwGib(1,"Den Beleuchter von 1895 gefunden"); if(m){ toastTxt=m; toastUntil=performance.now()+2600; } }
+ACT.lo_bethlem={
+ "use:tuer":()=>londonPlan(),"open:tuer":()=>londonPlan(),"look:tuer":()=>say(ME(),"Die Tür zum Gang, mit einem Sichtfenster aus Drahtglas. Die Schwester hat sie angelehnt gelassen. Das rechne ich ihr hoch an."),
+ "look:fenster":()=>say(ME(),"Hohe Fenster mit Gittern, die man weiß gestrichen hat, damit sie freundlich aussehen. Draußen der Rasen und die Dächer von Lambeth. Das Sphinx Theatre liegt keine Meile von hier."),
+ "look:zeichnung":()=>say(ME(),ST.flags.spOk?"Mit Bleistift auf den Putz gezeichnet, fein wie von einem Feinmechaniker: Türme an einem Wasser. Dieselben Türme, die der graue Prospekt gezeigt hat. Er hat sie aus dem Gedächtnis gezeichnet und die Zahl stimmt.":"Mit Bleistift auf den Putz gezeichnet, fein wie von einem Feinmechaniker: Türme an einem Wasser, zu schmal und zu viele. Jemand hat versucht, sie abzuwaschen, und es dann gelassen."),
+ "look:sessel":()=>say(ME(),"Ein Ohrensessel, dem Fenster abgewandt. Das Polster ist auf einer Seite durchgesessen. Von hier sieht man nur die Wand mit den Schaltern."),"use:sessel":()=>say(ME(),"Das ist sein Platz. Ich bleibe stehen."),
+ "look:schalter":()=>say(ME(),"Vier Schalterplatten nebeneinander an der Wand, mit Rohren, die nirgendwohin führen. Jemand hat Buchstaben hineingeritzt: W, G, B, R. Der zweite ist blank gedrückt."+(ST.flags.spBuch?" Weiß, Gelb, Blau, Rot. Die Reihenfolge vom Lichtpult.":"")),
+ "use:schalter":()=>say(ME(),"Ich rühre sie nicht an. Sie schalten nichts, und trotzdem möchte ich nicht derjenige sein, der den zweiten drückt."),"push:schalter":()=>say(ME(),"Ich rühre sie nicht an. Sie schalten nichts, und trotzdem möchte ich nicht derjenige sein, der den zweiten drückt."),
+ "look:tisch":()=>say(ME(),"Ein Schachbrett, mitten in einer Partie. Auf der einen Seite stehen acht Figuren und ein Bauer abseits. Auf der anderen steht eine einzige, und es ist keine Schachfigur, sondern ein Knopf."),
+ "look:klavier":()=>say(ME(),"Ein Klavier mit geschlossenem Deckel. Auf dem Deckel liegt kein Staub. Auf den Kerzenhaltern fehlen die Kerzen."),"open:klavier":()=>say(ME(),"Abgeschlossen. Die Schwester sagt später, er habe einmal darauf gespielt, fünf Töne, immer dieselben, und danach habe man den Schlüssel weggenommen."),"use:klavier":()=>say(ME(),"Abgeschlossen."),
+ "look:pflanze":()=>say(ME(),"Eine Zimmerpalme, gut gegossen. Das einzige im Raum, das wächst."),
+ "use:gelbglas:quill":()=>beQuill(1),"give:gelbglas:quill":()=>beQuill(1),"use:gelbglas:schalter":()=>beQuill(1),
+ "use:testament:quill":()=>say(ME(),"Ich halte ihm Adas Testament hin. Er sieht nicht hin. Seine Hand zieht weiter an einem Hebel, den es nicht gibt. Papier erreicht ihn nicht."),"give:testament:quill":()=>say(ME(),"Ich halte ihm Adas Testament hin. Er sieht nicht hin. Seine Hand zieht weiter an einem Hebel, den es nicht gibt. Papier erreicht ihn nicht."),
+ "use:probenfoto:quill":()=>say(ME(),ST.flags.beOk?"Er sieht lange auf das Foto und legt den Finger auf die Lücke zwischen dem dritten und vierten Schauspieler. Dann gibt er es zurück.":"Ich halte ihm das Probenfoto hin. Er hält die Hand fester über die Augen. Ein Bild von dieser Bühne ist das Letzte, was er sehen will."),
+ "look:quill":()=>say(ME(),ST.flags.beOk?"Albert Quill, Beleuchter. Er hat die Hand von den Augen genommen. Es sieht aus, als koste es ihn etwas.":"Ein hagerer alter Mann in grauem Anstaltsflanell und Pantoffeln. Er steht an der Wand und schirmt die Augen ab, obwohl das Fenster hinter ihm liegt."),"talk:quill":()=>beQuill(0)};
+
+/* ---------- Folgen: Schiff erkennt die Plombe wieder; Schluss „Licht“ auch über Quill ---------- */
+{ const k0=sfKiste5; sfKiste5=async function(){ const F=ST.flags; if(hasI("plombe")&&!F.dkPlombeGez){ F.dkPlombeGez=1; await say(ME(),"An der Kiste hängt eine Bleiplombe mit drei Haken, die sich umeinander drehen. Ich habe ihre Vorgängerin in der Tasche, aus dem Staub von Bucht fünf in Wapping. Dreißig Jahre hat diese Kiste dort gewartet."); } return k0.apply(this,arguments); }; }
+{ const s=SCHLUSS.find(x=>x.id==="licht"); if(s) s.a=/Polizeibericht 1896|Anselme Roche \(Charenton\)|Albert Quill \(Bethlem\)/; }
+HINTS.push({id:"lo_docks",t:"Wapping · Lagerhaus",a:()=>ST.room==="lo_docks"&&!(ST.flags.dkOk&&hasI("plombe")),h:["Freiwillig und ohne Zeitkosten. Der Verwalter zeigt sein Buch nur gegen Papier: den Lagerschein von Mrs. Tilney.","Im Lagerbuch alle vier Zeilen anklicken, zuletzt die unterste.","Danach Bucht 5 ansehen: Im Staub liegt eine Plombe."]},
+ {id:"lo_somerset",t:"Somerset House",a:()=>ST.room==="lo_somerset"&&!hasI("testament"),h:["Freiwillig und ohne Zeitkosten, nur bei Tag. Den Schreiber nach Ada Quill fragen, dann das Lesepult benutzen.","Mrs. Tilney sagte: Lower Marsh in Lambeth, und ihr Mann lebte noch. Eine Witwe scheidet aus.","Der dritte Eintrag: Ada Quill, Lower Marsh, Ehefrau des Albert Quill."]},
+ {id:"lo_bethlem",t:"Bethlem Hospital",a:()=>ST.room==="lo_bethlem"&&!ST.flags.beOk,h:["Freiwillig und ohne Zeitkosten, nur bei Tag. Auf Worte reagiert der alte Mann nicht. Er braucht etwas, das er vom Lichtpult kennt.","Das gelbe Glas aus dem Sphinx Theatre mit ihm benutzen.","Seine Frage beantwortet das Regiebuch im Sphinx Theatre: Weiß aus, Gelb ganz, Blau halb, Rot aus."]},
+ {id:"lo_tilney2",t:"Sphinx Theatre: zwei weitere Spuren",a:()=>ST.room==="sphinx"&&ST.flags.spOk&&!(ST.flags.dkAuf&&ST.flags.soAuf),h:["Mrs. Tilney weiß noch mehr. Frag sie nach den fünf Kisten auf dem Foto und danach, wer am Lichtpult stand.","Beide Antworten bringen je einen neuen Ort auf den Stadtplan."]});
+Object.assign(GANG,{pruett:[[-30,2],[-70,0]],amory:[[-24,0],[20,2]],quill:[[-40,2],[30,0]]}); Object.assign(GANG_TRAG,{pruett:1});
+NEU.unshift(["London: Mrs. Tilney nennt zwei neue Orte","Mrs. Tilney nach den fünf Kisten und nach dem Mann am Lichtpult fragen. Danach Bühnentür: Auf dem Stadtplan stehen Wapping und Somerset House",async()=>{ await neuBase(0); Object.assign(ST.flags,{spIntro:1,spHob:1,spFr:1,spProbe:1,spDarf:1,spOk:1,spBuch:1}); addItem("probenfoto"); addItem("gelbglas"); await neuGo("sphinx",[150,114],"right"); }],
+ ["London: Lagerhaus in Wapping","Verwalter ansprechen, Lagerschein nennen, im Lagerbuch die vier Zeilen anklicken, danach Bucht 5 ansehen (Plombe)",async()=>{ await neuBase(0); Object.assign(ST.flags,{spOk:1,dkAuf:1}); addItem("lagerschein"); await neuGo("lo_docks",[50,120],"right"); }],
+ ["London: Somerset House, Testamente","Schreiber nach Ada Quill fragen, Lesepult benutzen, den dritten Eintrag wählen (falsche Einträge werden begründet abgelehnt)",async()=>{ await neuBase(0); Object.assign(ST.flags,{spOk:1,spQuill:1,soAuf:1}); await neuGo("lo_somerset",[290,128],"left"); }],
+ ["London: Bethlem Hospital, der Beleuchter","Alten Mann ansprechen (stumm), gelbes Glas mit ihm benutzen, Lichtstand nennen: Weiß aus, Gelb ganz, Blau halb, Rot aus",async()=>{ await neuBase(0); Object.assign(ST.flags,{spOk:1,spQuill:1,spBuch:1,soAuf:1,beAuf:1}); addItem("gelbglas"); addItem("testament"); await neuGo("lo_bethlem",[272,120],"left"); }]);
 
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
