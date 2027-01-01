@@ -2103,7 +2103,7 @@ function tresorPuz(){ ST.safe=ST.safe||[0,0,0]; const DX=[75,134,195]; let done=
    puzFoot(); if(done&&now-done>1300) closePuz(true); },
   click(x,y,right){ if(done) return; if(PUZ.hint){ PUZ.hint=false; return; } if(y>=182&&x>=120&&x<200&&ST.flags.febCode){ PUZ.hint=true; return; } if(puzBack(x,y)) return;
    const i=DX.findIndex(dx=>Math.hypot(x-dx,y-75)<24); if(i>=0){ const d=(right?10:1)*(x<DX[i]?-1:1); ST.safe[i]=(ST.safe[i]+d+100)%100; sfx("tick"); return; }
-   if(x>244&&x<270&&y>70&&y<100){ if(ST.safe.join("-")==="95-14-2"){ done=performance.now(); sfx("klack"); PUZ.msg="Schwer, langsam schwingt die Tür auf."; } else { sfx("nein"); PUZ.msg="Der Griff rührt sich keinen Millimeter."; } } } }); }
+   if(x>244&&x<270&&y>70&&y<100){ if(ST.safe.join("-")==="96-14-2"){ done=performance.now(); sfx("klack"); PUZ.msg="Schwer, langsam schwingt die Tür auf."; } else { sfx("nein"); PUZ.msg="Der Griff rührt sich keinen Millimeter."; } } } }); }
 
 /* ---------- Gegenstände ---------- */
 Object.assign(ITEMS,{
@@ -5962,7 +5962,7 @@ const HINTS=[
  {id:"katzen",t:"Drei Katzen",a:()=>inR("hinterzimmer")&&!fl("katzeLoesung"),h:["Eine Katze sagt die Wahrheit, zwei lügen.","Probiere durch: In welcher Katze darf der Schlüssel liegen, damit genau eine Aussage stimmt?","Der Schlüssel liegt in der schwarzen Katze."]},
  {id:"luke",t:"Unter dem Laden",a:()=>inR("laden","hinterzimmer")&&fl("katzeLoesung")&&!fl("lukeOffen"),h:["Der Eisenschlüssel passt zu keiner Tür, die du siehst.","Unter dem Teppich im Laden ist etwas.","Zieh den Teppich weg und benutze den Eisenschlüssel auf der Falltür."]},
  {id:"feb",t:"Février",a:()=>inR("keller","laden","hinterzimmer")&&fl("lukeOffen")&&!fl("febCode"),h:["Février ist misstrauisch – aber er hütet etwas Wichtiges.","Frag ihn nach seinem Tresor.","Rede mit Février an der Druckerpresse und frag nach dem Tresor."]},
- {id:"tresor",t:"Der Tresor",a:()=>inR(RG.paris)&&fl("febCode")&&!fl("tresorOffen"),h:["Février nannte drei Rätsel statt Zahlen.","Jahr des Verbots (zwei Ziffern), Henrys Hausnummer, Zahl der Akte.","Tresor im Hinterzimmer: 95 – 14 – 2, dann den Griff."]},
+ {id:"tresor",t:"Der Tresor",a:()=>inR(RG.paris)&&fl("febCode")&&!fl("tresorOffen"),h:["Février nannte drei Rätsel statt Zahlen.","Jahr des Verbots (zwei Ziffern), Henrys Hausnummer, Zahl der Akte.","Tresor im Hinterzimmer: 96 – 14 – 2, dann den Griff."]},
  {id:"stcloud",t:"Nach Saint-Cloud",a:()=>inR(RG.paris)&&fl("tresorOffen"),h:["Die Einladung führt zu einem Haus vor der Stadt.","Saint-Cloud. Vorher kann man noch freiwillige Orte besuchen.","Das Kapitel endet mit der Fahrt nach Saint-Cloud; die freiwilligen Orte (Rotonde, Lutetia, Préfecture, BN, Charenton) helfen später sehr."]},
  // ---- Villa ----
  {id:"portal",t:"Am Portal",a:()=>inR("auffahrt")&&!fl("einlass"),h:["Der Butler will eine Einladung sehen – aber nicht irgendeine.","Lambert ist sechzig. Vielleicht zeigt die Einladung mehr, wenn man sie wärmt.","Halte die Einladung über eine Flamme (Streichhölzer vom Chauffeur) und gib sie Riedel – oder gib ihm die Theaterkarte aus dem Zug."]},
