@@ -196,6 +196,12 @@ steps(['<b>Hinein.</b> Entweder über die niedrige Stelle der <b>Mauer</b>, wenn
  '<b>Am Teich vor der Mauer.</b> Den Bootshaken mit dem Teich benutzen: ein nasses gelbes Abendkleid mit dem Wäschezeichen H. V. (1 Stabilität Verlust, eine Erkenntnis).',
  '<b>Das Kleid.</b> Entweder Basile zeigen (er erzählt vom Zimmer im ersten Stock) oder dem Teich zurückgeben (1 Stabilität zurück).',
  'Wer <b>Hélènes Kinderbild</b> hat, kann es dem Teich zeigen: 2 Stabilität und eine Erkenntnis.'])
+h2('Schlussakt: der eigene Ort')
+p('Wer im Saal ist und hinsieht, wenn der Fremde die Maske abnimmt, steht für einen Augenblick an seinem eigenen Ort: Hale im Antiquariat, Marchand in der Garderobe, Morrow auf der Straße nach Poperinge, Albers in Saal 4, Ashby im Atelier. Das kostet keine Zeit, und man kommt immer in den Saal zurück.')
+steps(['Das Angebot <b>ansehen</b> (Lesepult, Solange, Ambulanz, Bett drei, mittlere Leinwand) und dann <b>benutzen</b>.',
+ '<b>Bester Weg:</b> den eigenen Gegenstand einsetzen (Lupe, Riechfläschchen, Messer, Stethoskop, Skizzenbuch). Man sieht, dass alles Kulisse ist: 3 Stabilität, ein Bonuswürfel, eine Erkenntnis und ein eigener Absatz im guten Ende.',
+ '<b>Ablehnen:</b> Stabilitätswurf. Gelungen 1 Stabilität zurück, misslungen 1W3 Verlust.',
+ '<b>Annehmen:</b> 1W6 Stabilität Verlust.'])
 h2('Tiere')
 p('Tiere kosten nichts und können nichts verderben. Luna liegt im Sphinx Theatre, Mira am Ofen im Wirtshaus von Saint-Cloud, der Hund Treiz im Gasthof von Kervys. Ansehen nennt den Namen, „Rede mit“ gibt eine Antwort, „Benutze“ streichelt. Das erste Streicheln jeder Katze gibt einen Punkt Stabilität zurück. Luna macht einen Buckel, wenn am Lichtpult Gelb brennt. Möwen und Krähen fliegen auf, wenn man nah kommt.')
 h2('Optional: Die Erinnerung jeder Figur')
