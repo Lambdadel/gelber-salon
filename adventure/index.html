@@ -12506,6 +12506,20 @@ NEU.unshift(["Charakterbogen aus Canva","Startet in der Eingangshalle und öffne
 }
 NEU.unshift(["Kapitelwahl mit Pfeilen","Öffnet die Kapitelwahl mit allen zwölf Kapiteln freigeschaltet (nur für diesen Test): eine Spalte, sechs sichtbar, rechts Pfeile zum Blättern, auch Mausrad und Pfeiltasten.",async()=>{ try{ localStorage.setItem("gs-adv-kap","11"); }catch(e){} mode="chap"; }]);
 
+/* ================= Menüs ohne gemalte Flächen (Max: alles aus Canva; Feinschliff 1.1.2027) =================
+   Anleitung, Optionen, Speicherplätze, Figurenwahl: Hintergrund = Canva-Bild menu_kapitel (Bühne), Kästen = ui_knopf gestreckt.
+   Hinweismappe: Blatt = puz_papier. Nur vorhandene Canva-Bilder, gestreckt und abgedunkelt. */
+{ const mitBild=(fn,opt)=>function(now){ const f0=g.fillRect, s0=g.strokeRect, voll=px(W)*px(H)*0.9; let erst=true;
+    g.fillRect=function(x,y,w,h){ if(w*h>=voll){ f0.call(g,x,y,w,h); if(erst){ erst=false; const bg=img("menu_kapitel"); if(bg.complete&&bg.width){ const o=g.imageSmoothingEnabled; g.imageSmoothingEnabled=false; g.drawImage(bg,0,0,px(W),px(H)); g.imageSmoothingEnabled=o; if(opt&&opt.dunkel){ const fs=g.fillStyle; g.fillStyle="rgba(6,5,10,"+opt.dunkel+")"; f0.call(g,0,0,px(W),px(H)); g.fillStyle=fs; } } } return; }
+      if(opt&&opt.papier&&w>=px(200)&&h>=px(100)){ uiZettel(x/S,y/S,w/S,h/S); return; }
+      if(opt&&opt.kasten&&w>=px(opt.kasten[0])&&h>=px(opt.kasten[1])&&h<=px(opt.kasten[2])){ const kn=img("ui_knopf"); if(kn.complete&&kn.width){ g.save(); g.imageSmoothingEnabled=false; g.globalAlpha=0.9; g.drawImage(kn,x,y,w,h); g.restore(); return; } }
+      return f0.call(g,x,y,w,h); };
+    g.strokeRect=function(x,y,w,h){ if(opt&&opt.rahmen&&w>=px(50)&&h>=px(30)){ const fr=img("menu_rahmen"); if(fr.complete&&fr.width){ g.save(); g.imageSmoothingEnabled=false; if(g.strokeStyle&&/^#(e8c44a|ffe060|f0d060)/i.test(String(g.strokeStyle))) g.filter="brightness(1.35)"; g.drawImage(fr,x-px(2),y-px(2),w+px(4),h+px(4)); g.restore(); return; } }
+      if(opt&&opt.kasten&&w>=px(opt.kasten[0])&&h>=px(opt.kasten[1])&&h<=px(opt.kasten[2])){ const kn=img("ui_knopf"); if(kn.complete&&kn.width){ g.save(); g.imageSmoothingEnabled=false; g.globalAlpha=0.9; g.drawImage(kn,x,y,w,h); g.restore(); return; } } return s0.call(g,x,y,w,h); };
+    try{ return fn.apply(this,arguments); } finally { g.fillRect=f0; g.strokeRect=s0; } };
+  drawHelp=mitBild(drawHelp,{dunkel:0.45}); drawOpt=mitBild(drawOpt,{dunkel:0.45}); drawSlots=mitBild(drawSlots,{dunkel:0.35,rahmen:1}); drawSelect=mitBild(drawSelect,{dunkel:0.35,rahmen:1}); drawMappe=mitBild(drawMappe,{dunkel:0.5,papier:1});
+  try{ img("menu_kapitel"); img("puz_papier"); img("menu_rahmen"); }catch(e){} }
+
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }
