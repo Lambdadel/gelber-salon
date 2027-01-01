@@ -222,7 +222,7 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 
 [1.1., 06:15] Weiter aus Max' Mängelliste: 19 neue Sprechköpfe (hd_<name>_0/1, Vorlagen tools/ref/kopf/, Canva-Paar Mund zu/offen, aus der 200-px-Vorschau geschnitten) für blasser, collins, dutilleul, etienne, faehrmann, finch, gaudry, goulven, kerdrel, koenig, lenoir, menard, nanig, odile, rozenn, seb22, tom, wirtin, yann. Adler-Pose tuch neu aus Canva (Farbe und Breite an sein Standbild angeglichen). kl_jacques neu aus Canva, liegt jetzt an der Rückwand (Sperre nur 4 px tief). Gelbe Dinge neu aus Canva, kleiner, werden auf Bodenhöhe einsortiert (nicht mehr über allem). Seilzug: Mauer erscheint nur, wo die Leinwand weg ist. Gendarm: bläulicher Saum ersetzt.
 
-1.1.2027, 07:30 – Mängelliste, Teil 2 (live)
+1.1.2027, 05:25 – Mängelliste, Teil 2 (live)
 - Startbildschirm: Kartusche ui_titel und Messingschild ui_knopf aus Canva (MAHfXKEChKY); Knöpfe 144/160/176, „Neuerungen“ bei 108, „Der zweite Akt“ bei 126.
 - Gegenstände neu aus Canva-Blättern (MAHfXEnkBxc, MAHfXMCafMI, MAHfXIJzxaA): pl_ashcombe_brief, pr_loesch (FUNDBILD), pr_h22nadeln, pr_glockenbrett/pr_schluesselbrett (Paar am Pfeiler zwischen Fenster und Wendeltreppe), speise_deko (Tafelaufsätze, Prop bei y 93.5).
 - Eigene Gegenstände (SIG): lupe, riechsalz, messer, stethoskop, skizzenbuch (Canva MAHfXNLYat4). „Benutze“ öffnet Menü; „Hier anwenden“ ruft den eigenen Weg über SIGPICK (wählt die Antwort „(Nur …“). Nachreichen in alten Ständen über ST.flags.sigDa.
