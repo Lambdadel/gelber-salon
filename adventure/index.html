@@ -8852,7 +8852,7 @@ function h22Wahn(now){ const R=ROOMS[ST.room]; if(!R||!R.wb) return; { const S0=
  if(now<H22_ST){ const u=(now-H22_ST0)/(H22_ST-H22_ST0); k=Math.max(k,u<0.15?u/0.15:u>0.6?(1-u)/0.4:1); }
  k=Math.max(0,Math.min(1,k)); if(k<=0.01) return; g.save(); g.globalAlpha=k; g.drawImage(im,0,0); g.restore(); }
 async function h22Raus(){ H22_ST0=performance.now(); H22_ST=H22_ST0+1500; await sleep(650); await fadeOut(); }
-function h22Prep(){ const m=actors.me; if(m){ m.spr="helene22"; m.col="#f6e7a4"; } const S=H22(); if(S.ruhe&&performance.now()>S.ruhe+600000) delete S.ruhe; h22Lied(!!S.brief&&!S.ruhe); }
+function h22Prep(){ const m=actors.me; if(m){ m.spr="helene22"; m.col="#f6e7a4"; } const S=H22(); if(S.ruhe&&(performance.now()>S.ruhe+600000||S.ruhe-performance.now()>95000)) delete S.ruhe; h22Lied(!!S.brief&&!S.ruhe); }
 Object.assign(ITEMS,{
  h22nadel:{n:"Haarnadeln",icon:"haarnadel",look:"Meine Haarnadeln mit den Margeriten aus Emaille. Lang, dünn, biegsam."},
  h22brief:{n:"Brief an Sébastien",icon:"helbrief",look:"„Wenn Du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“ Weiter bin ich nicht gekommen."},
@@ -9961,6 +9961,8 @@ ACT.louvre={
  "look:odile":()=>say(ME(),"Eine Frau um die vierzig im fleckigen Malkittel, das Haar unter einem Tuch. Sie malt schnell und sieht dabei kaum hin, wie jemand, der ein Gedicht aufsagt."),
  "talk:odile":()=>louOdile()};
 { const _z=zweiSonnen; zweiSonnen=async function(){ const F=ST.flags; if(!F.louvreRat&&F.louBild&&!F.f6){ F.louvreRat=1; const s0=ST.sta; const r=await _z(); await say(ME(),"Odiles Bild. Fertig, und größer. Ich sehe nicht auf die Sonnen. Ich suche das Boot und halte mich daran fest, bis das Zählen aufhört."); if(ST.sta<s0){ const d=s0-ST.sta; ST.sta=s0; toastTxt="Odiles Rat: Stabilität +"+d+" (jetzt "+ST.sta+")"; toastUntil=performance.now()+2600; } return r; } return _z(); }; }
+/* Namen der neuen Pariser Figuren nach dem Laden wiederherstellen */
+[["eiffel","lenoir","eifLenoir","Funker Lenoir"],["notredame","gaudry","ndGaudry","Türmer Gaudry"],["kat_gang","dutilleul","katDut","Aufseher Dutilleul"],["louvre","odile","louOdile","Odile Marchais"]].forEach(([r,a,f,n])=>{ const R=ROOMS[r], p0=R.prep; R.prep=function(){ if(p0) p0.call(this); if(ST.flags[f]){ const h=R.hot.find(h=>h.id===a); if(h) h.n=n; if(actors[a]&&a!=="lenoir"&&a!=="gaudry") actors[a].name=n; } else { const h=R.hot.find(h=>h.id===a); if(h) h.n={lenoir:"Funker",gaudry:"Türmer",dutilleul:"Aufseher",odile:"Kopistin"}[a]; } }; });
 /* ---------- Hinweise und Testfelder ---------- */
 HINTS.push({id:"eiffel",t:"Eiffelturm: der fremde Sender",a:()=>inR("eiffel")&&!ST.flags.eifOrt,h:["Der Funker hat ein Problem, das er niemandem melden kann. Frag ihn, warum er müde ist.","Im Protokoll links auf dem Tisch stehen die Wellen der letzten Nächte: 1850, 1875, 1900. Der Sender wandert in gleichen Schritten.","Welle auf 1925 stellen (rechter Knopf), dann in den Kopfhörer rechts unten hören. Danach am Orientierungstisch 255 Grad wählen: Saint-Cloud."]},
  {id:"notredame",t:"Notre-Dame: eine Chimäre zu viel",a:()=>inR("notredame")&&(ST.flags.nd||0)<2,h:["Der Türmer zählt fünf Figuren. Zähl selbst nach und sieh dir die kleine zwischen der zweiten und dritten an.","Sie bewegt sich nur, wenn niemand hinsieht. Sprich den Türmer auf die Maske an und dreh ihr dabei den Rücken zu.","Danach sitzt sie ganz rechts und hat etwas im Maul. Nimm es mit geschlossenen Augen."]},
