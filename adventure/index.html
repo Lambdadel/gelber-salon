@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022432"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022433"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -5256,7 +5256,7 @@ function ambDraw(list,now){ if(!list) return; { const R0=ST&&ROOMS[ST.room]; if(
  else if(e.t==="snow"){ g.save(); g.beginPath(); g.rect(e.x0,e.y0,e.x1-e.x0,e.y1-e.y0); g.clip(); g.fillStyle="rgba(255,255,255,.75)"; for(let i=0;i<(e.n||18);i++){ const x=e.x0+((i*29.1+Math.sin(t+i)*3)%(e.x1-e.x0)); const y=e.y0+((i*17.3+t*8*(1+i%3))%(e.y1-e.y0)); g.fillRect(Math.round(x),Math.round(y),1,1); } g.restore(); }
  else if(e.t==="ripple"){ for(let i=0;i<3;i++){ const p=((t*0.35+i/3)%1); g.strokeStyle=`rgba(${e.c||"200,215,230"},${0.28*(1-p)})`; g.lineWidth=0.6; g.beginPath(); g.ellipse(e.x+((i*37)%(e.w||20))-(e.w||20)/2,e.y,1+p*7,0.5+p*1.6,0,0,7); g.stroke(); } }
  else if(e.t==="sheen"){ const p=(t*0.15)%1; g.fillStyle=`rgba(255,255,255,${0.05+0.04*Math.sin(t*2)})`; for(let i=0;i<5;i++){ const x=e.x0+((i*0.21+p)%1)*(e.x1-e.x0); g.fillRect(Math.round(x),e.y0+i*((e.y1-e.y0)/5),6,1); } }
- else if(e.t==="mouse"){ const per=e.per||17, p=((t+e.x0)%per)/per; if(p<0.22){ const q=p/0.22; const x=e.x0+(e.x1-e.x0)*q; g.fillStyle="rgba(40,32,28,.95)"; g.fillRect(Math.round(x),e.y-1,3,2); g.fillRect(Math.round(x)+(e.x1>e.x0?3:-1),e.y-1,1,1); g.fillStyle="rgba(40,32,28,.6)"; g.fillRect(Math.round(x)+(e.x1>e.x0?-2:3),e.y,2,1); } }
+ else if(e.t==="mouse"){ const per=e.per||17, p=((t+e.x0)%per)/per; if(p<0.22){ const q=p/0.22; const x=e.x0+(e.x1-e.x0)*q; const mi=img("tier_maus_"+(1+Math.floor(t*11)%2)); if(mi.complete&&mi.width){ g.save(); g.imageSmoothingEnabled=false; if(e.x1<e.x0){ g.translate(Math.round(x)+mi.width,0); g.scale(-1,1); g.drawImage(mi,0,e.y-mi.height+1); } else g.drawImage(mi,Math.round(x),e.y-mi.height+1); g.restore(); } } }
  else if(e.t==="moth"){ const a=t*3.1, x=e.x+Math.cos(a)*(e.r||5)+Math.sin(a*2.7)*2, y=e.y+Math.sin(a*1.3)*(e.r||5)*0.6; g.fillStyle="rgba(230,220,190,.85)"; g.fillRect(Math.round(x),Math.round(y),1+(Math.sin(t*30)>0?1:0),1); }
  else if(e.t==="birds"){ const per=e.per||22, p=((t)%per)/per; if(p<0.5){ const q=p/0.5; for(let i=0;i<3;i++){ const x=e.x0+(e.x1-e.x0)*q+i*6, y=e.y+Math.sin(q*9+i)*2+i*2; const w=Math.sin(t*12+i)>0?1:0; g.fillStyle="rgba(30,30,35,.8)"; g.fillRect(Math.round(x)-1,Math.round(y)-w,1,1); g.fillRect(Math.round(x),Math.round(y),1,1); g.fillRect(Math.round(x)+1,Math.round(y)-w,1,1); } } }
  else if(e.t==="flicker"){ if(Math.sin(t*1.3)>0.985||Math.random()<0.004){ g.fillStyle="rgba(0,0,0,.35)"; g.fillRect(0,0,roomW(),144); } }
@@ -11939,6 +11939,97 @@ NEU.unshift(["London: Mrs. Tilney nennt zwei neue Orte","Mrs. Tilney nach den f�
  ["London: Lagerhaus in Wapping","Verwalter ansprechen, Lagerschein nennen, im Lagerbuch die vier Zeilen anklicken, danach Bucht 5 ansehen (Plombe)",async()=>{ await neuBase(0); Object.assign(ST.flags,{spOk:1,dkAuf:1}); addItem("lagerschein"); await neuGo("lo_docks",[50,120],"right"); }],
  ["London: Somerset House, Testamente","Schreiber nach Ada Quill fragen, Lesepult benutzen, den dritten Eintrag wählen (falsche Einträge werden begründet abgelehnt)",async()=>{ await neuBase(0); Object.assign(ST.flags,{spOk:1,spQuill:1,soAuf:1}); await neuGo("lo_somerset",[290,128],"left"); }],
  ["London: Bethlem Hospital, der Beleuchter","Alten Mann ansprechen (stumm), gelbes Glas mit ihm benutzen, Lichtstand nennen: Weiß aus, Gelb ganz, Blau halb, Rot aus",async()=>{ await neuBase(0); Object.assign(ST.flags,{spOk:1,spQuill:1,spBuch:1,soAuf:1,beAuf:1}); addItem("gelbglas"); addItem("testament"); await neuGo("lo_bethlem",[272,120],"left"); }]);
+
+/* ================= Tiere (Max 1.1.2027): Luna und Mira, Möwen, Krähen, Ratten, Hund, Motten; Mäuse als Canva-Bild =================
+   Alle Bilder aus Canva-Blättern (tools/tier_blatt.py): tier_<art>_<pose>.png. Katzen 0 schläft, 1 liegt wach, 2 sitzt, 3 Buckel, 4-7 Gang.
+   Vögel 0 steht, 1 pickt, 2 setzt an, 3/4 Flug. Ratte 0 sitzt, 1/3 läuft. Maus 0 sitzt, 1/2 läuft. Hund 0 schläft, 1 Kopf hoch, 2 sitzt, 3 steht. */
+["luna","mira"].forEach(n=>{ for(let i=0;i<8;i++) img("tier_"+n+"_"+i); }); ["moewe","kraehe"].forEach(n=>{ for(let i=0;i<5;i++) img("tier_"+n+"_"+i); });
+for(let i=0;i<4;i++){ img("tier_ratte_"+i); img("tier_hund_"+i); } for(let i=0;i<3;i++) img("tier_maus_"+i); img("tier_motte_0");
+HD_LIST.push("luna","mira"); HD_HAS.add("luna"); HD_HAS.add("mira");
+function sfxSchnurr(dur){ if(!MUS.ctx||!FXAN()) return; const C=MUS.ctx, t=C.currentTime; if(!MUS.blattBuf){ const n=Math.floor(C.sampleRate*0.5), bf=C.createBuffer(1,n,C.sampleRate), d=bf.getChannelData(0); for(let i=0;i<n;i++) d[i]=Math.random()*2-1; MUS.blattBuf=bf; }
+ const q=C.createBufferSource(); q.buffer=MUS.blattBuf; q.loop=true; const f=C.createBiquadFilter(); f.type="lowpass"; f.frequency.value=260; const puls=C.createGain(); puls.gain.value=0.5; const lfo=C.createOscillator(); lfo.type="sawtooth"; lfo.frequency.value=24; const lg=C.createGain(); lg.gain.value=0.5; lfo.connect(lg); lg.connect(puls.gain);
+ const brumm=C.createOscillator(); brumm.type="triangle"; brumm.frequency.value=48; const bg=C.createGain(); bg.gain.value=0.25; brumm.connect(bg); bg.connect(puls);
+ const v=C.createGain(); v.gain.setValueAtTime(0.0001,t); const n=Math.max(1,Math.round(dur/1.3)); for(let i=0;i<n;i++){ const a=t+i*1.3; v.gain.exponentialRampToValueAtTime(0.34,a+0.45); v.gain.exponentialRampToValueAtTime(0.14,a+0.75); v.gain.exponentialRampToValueAtTime(0.26,a+1.1); v.gain.exponentialRampToValueAtTime(0.1,a+1.3); } v.gain.exponentialRampToValueAtTime(0.0001,t+n*1.3+0.4);
+ q.connect(f); f.connect(puls); puls.connect(v); v.connect(fxBus(C)); q.start(t); lfo.start(t); brumm.start(t); const e=t+n*1.3+0.5; q.stop(e); lfo.stop(e); brumm.stop(e); }
+function sfxMiau(hoch){ if(!MUS.ctx||!FXAN()) return; const C=MUS.ctx, t=C.currentTime, o=C.createOscillator(), o2=C.createOscillator(), f=C.createBiquadFilter(), v=C.createGain(); o.type="sawtooth"; o2.type="triangle"; const b=hoch?620:520;
+ [o,o2].forEach((x,i)=>{ const m=i?2:1; x.frequency.setValueAtTime(b*0.8*m,t); x.frequency.exponentialRampToValueAtTime(b*1.25*m,t+0.14); x.frequency.exponentialRampToValueAtTime(b*0.72*m,t+0.5); x.connect(f); });
+ f.type="bandpass"; f.Q.value=3; f.frequency.setValueAtTime(900,t); f.frequency.exponentialRampToValueAtTime(2200,t+0.16); f.frequency.exponentialRampToValueAtTime(1000,t+0.5); v.gain.setValueAtTime(0.0001,t); v.gain.exponentialRampToValueAtTime(0.16,t+0.08); v.gain.exponentialRampToValueAtTime(0.1,t+0.3); v.gain.exponentialRampToValueAtTime(0.0001,t+0.55); f.connect(v); v.connect(fxBus(C)); o.start(t); o2.start(t); o.stop(t+0.6); o2.stop(t+0.6); }
+
+/* ---------- Luna (Sphinx Theatre) und Mira (Wirtshaus in Saint-Cloud): Max' Katzen ---------- */
+const KATZE={luna:{room:"sphinx",x:108,y:106,x2:236,n:"Luna",f:"lunaN",hoch:1},mira:{room:"sc_wirt",x:182,y:107,x2:160,n:"Mira",f:"miraN",hoch:0}};
+const KZ={};
+function katzeS(id){ const K=KATZE[id]; return KZ[id]||(KZ[id]={x:K.x,m:"ruht",t:performance.now()+12000+Math.random()*9000,dt:performance.now()}); }
+function katzeProp(id,now){ const K=KATZE[id], S=katzeS(id), dt=Math.min(100,now-S.dt); S.dt=now; const me=actors.me, nah=me&&Math.abs(me.x-S.x)<34&&Math.abs(me.y-K.y)<22; let b=0, flip=false;
+ const angst=(id==="luna"&&typeof SPX!=="undefined"&&SPX.a>0.15)||S.fauch>now;
+ if(angst){ b=3; flip=!!(me&&me.x<S.x); if(id==="luna"&&!S.fz&&SPX.a>0.15){ S.fz=1; sfx("fauch"); } }
+ else if(S.schnurr>now) b=0;
+ else if(S.m==="ruht"){ b=nah||S.wach>now?1:0; if(now>S.t&&!nah&&mode==="play"&&!talkText) S.m="hin"; }
+ else if(S.m==="hin"||S.m==="heim"){ const z=S.m==="hin"?K.x2:K.x, d=Math.sign(z-S.x)||1; if(mode==="play") S.x+=d*dt*0.017; flip=d<0; b=4+Math.floor(now/170)%4; if(Math.abs(z-S.x)<1.2){ S.x=z; if(S.m==="hin"){ S.m="sitzt"; S.t=now+8000+Math.random()*6000; } else { S.m="ruht"; S.t=now+20000+Math.random()*15000; } } }
+ else { b=2; flip=K.x2<K.x; if(now>S.t&&mode==="play") S.m="heim"; }
+ if(!angst) S.fz=0;
+ const h=ROOMS[K.room].hot.find(h=>h.id===id); if(h){ h.r=[S.x-13,K.y-24,S.x+13,K.y]; h.walk=[S.x+(S.x>280?-26:26),K.y+6]; h.face=S.x>280?"right":"left"; }
+ return {y:K.y,f:()=>prop("tier_"+id+"_"+b,S.x,K.y,{flip})}; }
+function katzeName(id){ const K=KATZE[id], h=ROOMS[K.room].hot.find(h=>h.id===id); if(h) h.n=ST.flags[K.f]?K.n:"Katze"; }
+async function katzeSieh(id){ const K=KATZE[id], F=ST.flags, S=katzeS(id); ST._ticked=1; S.wach=performance.now()+6000;
+ if(id==="luna"){ await say(ME(),"Eine gut genährte Katze, weiß, mit einer dunkel getigerten Kappe über Ohren und Augen und getigerten Flecken auf dem Rücken. Sie sieht mich an, wie Mrs. Tilney mich angesehen hat: als müsste ich mich erst ausweisen.");
+  if(!F.lunaN){ F.lunaN=1; katzeName(id); await say("tilney","„Das ist Luna. Sie ist hier zugelaufen, als das Haus schon zu war, und seither geht sie nicht. Mäuse fängt sie keine. Sie passt auf. Das ist etwas anderes.“"); } }
+ else { await say(ME(),"Eine runde Katze, rotbraun und grau gefleckt, mit weißer Brust, weißen Pfoten und einem weißen Strich auf der Nase. Sie liegt so nah am Ofen, wie es geht, ohne zu brennen.");
+  if(!F.miraN){ F.miraN=1; katzeName(id); await say("wirtin","„Das ist Mira. Die frisst Ihnen aus der Hand und, wenn Sie nicht aufpassen, vom Teller. Seit der Baustelle oben an der Villa geht sie nicht mehr vor die Tür.“"); } } }
+async function katzeMiau(id){ const K=KATZE[id], S=katzeS(id); ST._ticked=1; S.wach=performance.now()+7000; sfxMiau(K.hoch);
+ const n=(S.mi=(S.mi||0)+1)%3; await say(id,id==="luna"?["„Miau.“","„Mrrau?“","„Miau.“ Es klingt nach einer Gegenfrage."][n]:["„Mau.“","„Mrrrp.“","„Mau.“ Sie sieht dabei auf meine Manteltasche."][n]); }
+async function katzeStreichel(id){ const K=KATZE[id], F=ST.flags, S=katzeS(id); ST._ticked=1; const now=performance.now();
+ if(id==="luna"&&typeof SPX!=="undefined"&&SPX.a>0.15) return say(ME(),"Jetzt nicht. Sie steht mit gesträubtem Fell vor dem Prospekt und lässt ihn nicht aus den Augen.");
+ if(id==="mira"&&!S.roch&&(ST.inv.includes("gelbglas")||ST.inv.includes("maske"))){ S.roch=1; S.fauch=now+2600; sfx("fauch"); await narr("Mira schnuppert an meiner Hand, dann an meiner Tasche. Sie macht einen Buckel und faucht die Tasche an, nicht mich."); await say(ME(),"Schon gut. Ich trage es nicht lange mit mir herum."); return; }
+ if(S.m!=="ruht"&&S.m!=="sitzt"){ S.m="ruht"; S.x=Math.round(S.x); } S.schnurr=now+5600; S.t=now+26000; sfxSchnurr(5.2);
+ await narr(id==="luna"?"Ich kraule Luna hinter den Ohren. Sie schließt die Augen, rollt sich ein und schnurrt, laut für ein so stilles Haus.":"Ich streiche Mira über den Rücken. Sie ist warm vom Ofen, drückt den Kopf in meine Hand und schnurrt wie ein kleiner Kessel.");
+ if(!F["gestr_"+id]){ F["gestr_"+id]=1; const mx=CHARS[ST.char].sta; if(ST.sta<mx){ ST.sta=Math.min(mx,ST.sta+1); toastTxt="Stabilität +1 (jetzt "+ST.sta+")"; toastUntil=performance.now()+2400; }
+  await say(ME(),line({marchand:"Seit London hat mich nichts so beruhigt wie das hier.",default:"Für einen Augenblick ist die Welt genau so groß wie eine Katze. Das tut gut."})); } }
+Object.keys(KATZE).forEach(id=>{ const K=KATZE[id], R=ROOMS[K.room]; R.hot.push({id,n:"Katze",r:[K.x-13,K.y-24,K.x+13,K.y],walk:[K.x+26,K.y+6],face:"left"}); addProps(K.room,now=>[katzeProp(id,now)]);
+ const p0=R.prep; R.prep=function(){ const r=p0&&p0.apply(this,arguments); delete KZ[id]; katzeName(id); return r; };
+ const A=ACT[K.room]; A["look:"+id]=()=>katzeSieh(id); A["talk:"+id]=()=>katzeMiau(id); ["use","take","push","pull","open"].forEach(v=>A[v+":"+id]=()=>katzeStreichel(id)); A["give:"+id]=()=>katzeMiau(id); });
+AMBX.sphinx=AMBX.sphinx.filter(e=>e.t!=="mouse").concat([{t:"mouse",x0:250,x1:300,y:105,per:27}]);
+
+/* ---------- Vögel: sitzen, picken, fliegen auf, wenn man nah kommt, und kommen wieder ---------- */
+const VOGEL={sf_deck:[["moewe",252,72,1],["moewe",316,72,1],["moewe",150,112]],sm_quai:[["moewe",112,58,1],["moewe",196,106],["moewe",336,108]],kv_hafen:[["moewe",168,55,1],["moewe",352,72,1],["moewe",250,108]],
+ lachaise:[["kraehe",282,48,1],["kraehe",340,82,1],["kraehe",150,106]],highgate:[["kraehe",83,31,1],["kraehe",115,47,1],["kraehe",196,118]],stcloud:[["kraehe",180,29,1],["kraehe",304,29,1],["kraehe",120,104]]};
+const VG={};
+function vogelProps(room,now){ const L=VOGEL[room], me=actors.me; return L.map((v,i)=>{ const k=room+i, S=VG[k]||(VG[k]={m:0,t:0,x:v[1],y:v[2],d:1}); const oben=!!v[3]; let b=0, flip=i%2===1, x=v[1], y=v[2];
+  const nah=me&&Math.abs(me.x-v[1])<(oben?20:30)&&(oben||Math.abs(me.y-v[2])<20);
+  if(S.m===0){ b=Math.floor(now/(520+i*110)+i*3)%7===0?1:0; if(nah&&mode==="play"){ S.m=1; S.t=now; S.d=me.x<v[1]?1:-1; sfx("flatter"); } }
+  if(S.m===1){ b=2; flip=S.d<0; if(now-S.t>220){ S.m=2; S.t=now; } }
+  if(S.m===2){ const q=(now-S.t)/1000; x=v[1]+S.d*q*62; y=v[2]-q*58-q*q*20; b=3+Math.floor(now/120)%2; flip=S.d<0; if(y<-16){ S.m=3; S.t=now; } }
+  if(S.m===3){ if(now-S.t>16000+i*2500&&me&&Math.abs(me.x-v[1])>70&&mode==="play"){ S.m=4; S.t=now; } return null; }
+  if(S.m===4){ const q=1-(now-S.t)/1500; if(q<=0){ S.m=0; } else { x=v[1]+S.d*q*80; y=v[2]-q*70; b=3+Math.floor(now/120)%2; flip=S.d>0; } }
+  return {y:oben?v[2]+30:v[2],f:()=>prop("tier_"+v[0]+"_"+b,x,y,{flip})}; }).filter(Boolean); }
+Object.keys(VOGEL).forEach(room=>{ if(!ROOMS[room]) return; addProps(room,now=>vogelProps(room,now)); const R=ROOMS[room], p0=R.prep; R.prep=function(){ const r=p0&&p0.apply(this,arguments); VOGEL[room].forEach((v,i)=>delete VG[room+i]); return r; }; });
+
+/* ---------- Ratten: huschen an der Wand entlang, setzen sich kurz auf, verschwinden ---------- */
+const RATTE={kat_gang:[[300,372,100,23],[452,392,101,31]],opera_see:[[236,330,91,26]],sf_fracht:[[92,204,103,24]],lo_docks:[[150,70,106,29]]};
+Object.keys(RATTE).forEach(room=>{ if(!ROOMS[room]) return; addProps(room,now=>RATTE[room].map((r,i)=>{ const p=((now/1000+i*7)%r[3])/r[3]; if(p>0.3) return null; const re=r[1]>r[0]; let x,b;
+  if(p<0.14){ x=r[0]+(r[1]-r[0])*(p/0.14); b=Math.floor(now/90)%2?1:3; } else if(p<0.26){ x=r[1]; b=0; } else { x=r[1]+(re?1:-1)*(p-0.26)/0.04*14; b=Math.floor(now/90)%2?1:3; }
+  return {y:r[2],f:()=>prop("tier_ratte_"+b,x,r[2],{flip:!re,a:p>0.26?1-(p-0.26)/0.04:1})}; }).filter(Boolean)); });
+
+/* ---------- Hund im Gasthof von Kervys ---------- */
+const HUND={x:128,y:101,t:0,wedel:0};
+if(ROOMS.kv_gasthof){ const R=ROOMS.kv_gasthof; R.hot.push({id:"hund",n:"Alter Hund",r:[110,84,148,102],walk:[160,108],face:"left"});
+ addProps("kv_gasthof",now=>{ const me=actors.me, nah=me&&Math.abs(me.x-HUND.x)<44&&Math.abs(me.y-HUND.y)<24; const b=HUND.wedel>now?3:HUND.t>now?2:nah?1:0; return [{y:HUND.y,f:()=>prop("tier_hund_"+b,HUND.x+(b===3?Math.floor(now/140)%2:0),HUND.y,{flip:true})}]; });
+ Object.assign(ACT.kv_gasthof,{"look:hund":()=>{ ST._ticked=1; return say(ME(),"Ein alter Spaniel, weiß mit rostroten Flecken und grauer Schnauze. Er liegt vor dem Kamin, als hätte man den Kamin um ihn herumgebaut."); },
+  "talk:hund":async()=>{ ST._ticked=1; HUND.t=performance.now()+5000; await narr("Der Hund setzt sich auf und legt den Kopf schief. Er hört zu. Es ist mehr, als die meisten hier tun."); },
+  "use:hund":()=>hundStreichel(),"take:hund":()=>hundStreichel(),"push:hund":()=>hundStreichel(),"pull:hund":()=>hundStreichel()}); }
+async function hundStreichel(){ ST._ticked=1; HUND.wedel=performance.now()+5000; await narr("Ich kraule dem Hund die Ohren. Er steht auf, wedelt und drückt sich an mein Knie."); if(!ST.flags.hundGestr){ ST.flags.hundGestr=1; await say("rozenn","„Das ist Treiz. Er ist älter als der Leuchtturmwärter und hört besser. Wenn er nachts zur Tür sieht und nicht bellt, dann bleiben wir alle drin.“"); const h=ROOMS.kv_gasthof.hot.find(h=>h.id==="hund"); if(h) h.n="Treiz"; } }
+{ const R=ROOMS.kv_gasthof; if(R){ const p0=R.prep; R.prep=function(){ const r=p0&&p0.apply(this,arguments); const h=R.hot.find(h=>h.id==="hund"); if(h) h.n=ST.flags.hundGestr?"Treiz":"Alter Hund"; return r; }; } }
+
+/* ---------- Motten an Lampen; im Wahn werden es mehr ---------- */
+const MOTTE_R={auffahrt:1,wintergarten:1,galerie:1,kv_hafen:1,sm_quai:1,sc_platz:1,lachaise:1,stcloud:1,lo_docks:1,sf_deck:1,sphinx:1,quai:1,mouffetard:1};
+{ const a0=ambDraw; ambDraw=function(list,now){ a0(list,now); if(!list||!ST||!MOTTE_R[ST.room]) return; const e=list.find(e=>(e.t==="glow"||e.t==="flame")&&e.x!=null); if(!e) return; const im=img("tier_motte_0"); if(!im.complete||!im.width) return;
+  const n=1+(typeof wahnStufe==="function"?wahnStufe()*3:0); g.save(); g.imageSmoothingEnabled=false; for(let i=0;i<n;i++){ const t=now/1000*(1.1+i*0.23)+i*2.1, r=(e.r||10)*0.55+i*1.5, x=e.x+Math.cos(t)*r+Math.sin(t*3.1)*2, y=e.y+Math.sin(t*1.7)*r*0.6, w=Math.floor(now/70+i)%2?im.width:Math.max(2,im.width-3); g.drawImage(im,Math.round(x-w/2),Math.round(y-2),w,im.height); } g.restore(); }; }
+
+NEU.unshift(["Tiere: Luna im Sphinx Theatre","Katze ansehen (Mrs. Tilney nennt den Namen), „Rede mit“ = Miau mit Portrait, „Benutze“ oder „Nimm“ = streicheln und schnurren. Nach etwa 15 Sekunden läuft sie zum Mauseloch rechts. Am Lichtpult (Gelb ganz) macht sie einen Buckel",async()=>{ await neuBase(0); Object.assign(ST.flags,{spIntro:1,spHob:1,spFr:1,spProbe:1,spDarf:1,spBuch:1}); await neuGo("sphinx",[150,116],"left"); }],
+ ["Tiere: Mira im Wirtshaus von Saint-Cloud","Katze am Ofen ansehen (die Wirtin nennt den Namen), reden, streicheln. Mit dem gelben Glas in der Tasche faucht sie zuerst die Tasche an",async()=>{ await neuBase(5); await neuGo("sc_wirt",[140,120],"right"); }],
+ ["Tiere: Möwen an Deck","Auf die Möwe am Boden und die an der Reling zugehen: Sie fliegen auf und kommen nach einer Weile zurück",async()=>{ await neuBase(1); await neuGo("sf_deck",[80,122],"right"); }],
+ ["Tiere: Krähen auf dem Père Lachaise","Krähen auf Grab und Bank, eine am Boden. Nah herangehen",async()=>{ await neuBase(3); await neuGo("lachaise",[60,120],"right"); }],
+ ["Tiere: Ratten in den Katakomben","Etwa alle 25 Sekunden huscht eine Ratte an der Wand entlang und setzt sich kurz auf",async()=>{ await neuBase(3); await neuGo("kat_gang",[260,120],"right"); }],
+ ["Tiere: der Hund im Gasthof von Kervys","Hund vor dem Kamin ansehen, ansprechen, streicheln (Rozenn nennt den Namen)",async()=>{ await neuBase(2); await neuGo("kv_gasthof",[170,110],"left"); }]);
 
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
