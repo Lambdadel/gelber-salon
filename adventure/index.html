@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022672"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022673"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 /* Sprachaufnahmen der Figuren ruhen, bis alles vertont ist (1.1.2027). true schaltet Stimmen und Optionszeile wieder ein; Dateien bleiben in audio/. */
 const STIMMEN=false;
@@ -2072,7 +2072,7 @@ function uiZettel(x,y,w,h){ const im=img("puz_papier"); if(!im.complete||!im.wid
 function bildTeil(n,sx,sy,sw,sh,x,y,w,h){ const im=img(n); if(!im.complete||!im.width) return; g.imageSmoothingEnabled=false; g.drawImage(im,sx,sy,sw,sh,px(x),px(y),px(w??sw),px(h??sh)); }
 function puzFrame(title){ g.fillStyle="#08070c"; g.fillRect(0,0,px(W),px(H)); }
 function puzGrund(n){ const im=img(n); if(im.complete&&im.width){ const w=im.height*320/180; g.imageSmoothingEnabled=false; g.drawImage(im,Math.max(0,(im.width-w)/2),0,Math.min(w,im.width),im.height,0,0,px(320),px(180)); } g.fillStyle="rgba(8,5,8,.72)"; g.fillRect(0,0,px(320),px(180)); }
-function puzFoot(){ g.fillStyle="#000"; g.fillRect(0,px(180),px(W),px(20)); if(PUZ.msg){ const L=wrap(PUZ.msg,250,7); if(L.length===1) txt(PUZ.msg,8,184,"#e8e0c8","left",7,false); else { const L2=wrap(PUZ.msg,250,6); L2.slice(0,2).forEach((l,i)=>txt(l,8,181+i*9,"#e8e0c8","left",6,false)); } }
+function puzFoot(){ g.fillStyle="#000"; g.fillRect(0,px(180),px(W),px(20)); if(PUZ.msg){ const L=wrap(PUZ.msg,250,7); if(L.length===1) txt(PUZ.msg,8,184,"#e8e0c8","left",7,false); else { const L2=wrap(PUZ.msg,250,6); (L2.length>2?L2.slice(2*(Math.floor(performance.now()/4500)%Math.ceil(L2.length/2))):L2).slice(0,2).forEach((l,i)=>txt(l,8,181+i*9,"#e8e0c8","left",6,false)); } }
   const hl=mouse.y>=182&&mouse.x>=270; txt("Zurück",312,184,hl?"#ffe060":"#9ad0ff","right",8,false); }
 function puzBack(x,y){ if(y>=182&&x>=270){ closePuz(false); return true; } return false; }
 
@@ -2106,7 +2106,7 @@ function schlossPuz(){ ST.lock=ST.lock||[0,0,0,0,0,0]; const AB="ABCDEFGHIJKLMNO
    puzFoot(); if(done&&now-done>1200) closePuz(true); },
   click(x,y){ if(done) return; if(puzBack(x,y)) return; const i=WX.findIndex(wx=>Math.abs(x-wx)<13); if(i<0||y<60||y>114) return;
    ST.lock[i]=(ST.lock[i]+(y<87?1:25))%26; sfx("tick");
-   if(ST.lock.map(c=>AB[c]).join("")==="HASTUR"){ done=performance.now(); sfx("klick"); PUZ.msg="Klick. Der Bügel springt auf."; } } }); }
+   if(ST.lock.map(c=>AB[c]).join("")==="HASTUR"){ done=performance.now(); sfx("klick"); PUZ.msg="Klick. Das Schloss springt auf."; } } }); }
 
 // 3) Tresor mit drei Zahlenscheiben
 function tresorPuz(){ ST.safe=ST.safe||[0,0,0]; const DX=[75,134,195]; let done=0, shake=0;
@@ -2332,7 +2332,7 @@ async function regalOeffnen(){ if(ST.flags.regalOk) return say(ME(),"Die sechs B
  note("Regal in Févriers Laden: Die Buchrücken ergeben das Wort HASTUR."); }
 async function schlossBenutzen(){ if(ST.flags.hzOffen) return gotoRoom("hinterzimmer",[292,130],"left");
  await walkTo(276,104); setFace("me","back"); const ok=await schlossPuz(); if(!ok) return;
- ST.flags.hzOffen=1; sfx("knarr"); await narr("Der Bügel springt auf. Hinter dem Vorhang knarrt eine Tür, als hätte sie lange darauf gewartet."); }
+ ST.flags.hzOffen=1; sfx("knarr"); await narr("Das Schloss springt auf. Hinter dem Vorhang knarrt eine Tür, als hätte sie lange darauf gewartet."); }
 async function ladenLeiterSchieben(){ const toR=!ST.flags.leiterR; ST.flags._leiterAnim=1; sfx("knarr");
  window.LEITER_X=toR?71:123; await anim(1400,p=>{ const e=p<0.5?2*p*p:1-Math.pow(-2*p+2,2)/2; window.LEITER_X=Math.round(toR?71+52*e:123-52*e); });
  delete ST.flags._leiterAnim; ST.flags.leiterR=toR?1:0;
@@ -3977,7 +3977,7 @@ function wandtresorPuz(){ ST.wsafe=ST.wsafe||[0,0,0]; const DX=[75,134,195]; let
     uiKnopf(x-14,99,28,14,false); txt(String(v).padStart(2,"0"),x,102,"#f0d890","center",9,false);
     if(Math.hypot(mouse.x-x,mouse.y-75)<24) txt(mouse.x<x?"−":"+",mouse.x<x?x-30:x+30,70,"#ffe060","center",10,true); });
    const hh=mouse.x>244&&mouse.x<270&&mouse.y>70&&mouse.y<100; txt("Griff",257,112,hh?"#ffe060":"#9ad0ff","center",7,true);
-   txt("Eingeritzt am Rand: „Le jour où elle a dit oui.“",160,128,"#c8b888","center",7,false);
+   txt("Eingeritzt am Rand: „Le jour où elle a dit oui.“",160,138,"#c8b888","center",7,false);
    puzFoot(); if(done&&now-done>1300) closePuz(true); },
   click(x,y,right){ if(done) return; if(puzBack(x,y)) return;
    const i=DX.findIndex(dx=>Math.hypot(x-dx,y-75)<24); if(i>=0){ const d=(right?10:1)*(x<DX[i]?-1:1); ST.wsafe[i]=(ST.wsafe[i]+d+100)%100; sfx("tick"); return; }
@@ -10356,7 +10356,7 @@ async function loFormen(){ const F=ST.flags; ST._ticked=1;
    PUZ.msg={c0:"Ein lachender alter Mann. Jede Falte sitzt. Der hat Modell gesessen und dabei eine Geschichte erzählt.",c1:"Ein strenger Bärtiger, vermutlich für den Lear. Die Augen stehen offen, wie bei allen hier.",c3:"Ein Kindergesicht, ernst vom Stillhalten. Auch hier: offene Augen.",c4:"Ein Pantalone mit langer Nase. Der ist modelliert, nicht abgenommen.",
     z0:"„Nr. 14, Clown, alt.“ Finchs Schrift, sauber und klein.",z1:"„Nr. 22, König.“ Finchs Schrift.",z3:"„Nr. 31, Knabe.“ Finchs Schrift.",z4:"„Nr. 7, Pantalone.“ Finchs Schrift.",
     augen:"Eine junge Frau, die Augen geschlossen, die Lippen fast ein Lächeln. Kein Modell hält so still. Das ist von einem Gesicht genommen, das nicht mehr geatmet hat.",
-    zettel:"Dieser Anhänger ist nicht von Finch. Französisch, mit violettem Stempel: „Moulage. Fragile. Exp.: S. V., Saint-Cloud.“ Darunter, mit Bleistift, in Finchs Schrift: „Augen öffnen. 99 Stück.“",
+    zettel:"Nicht von Finch. Violetter Stempel: „Moulage. Fragile. Exp.: S. V., Saint-Cloud.“ Darunter in Finchs Schrift: „Augen öffnen. 99 Stück.“",
     stroh:"Sie liegt als Einzige noch in ihrer Kiste, im Stroh, in dem sie gekommen ist. Das Stroh ist immer noch feucht. Es riecht nach stehendem Wasser.",
     gips:"Eine Schüssel mit angerührtem Gips. Er hat eine Haut gezogen. Hier ist seit Tagen nichts gegossen worden.",pinsel:"Pinsel, Spachtel, ein Lappen. Das Werkzeug eines Mannes, der es sehr genau nimmt."}[k];
    if(k==="augen"||k==="zettel"||k==="stroh") G[k]=1; if(G.augen&&G.zettel&&G.stroh) setTimeout(()=>{ if(PUZ){ closePuz(true); res(true); } },3600); } }); });
@@ -10410,7 +10410,7 @@ async function loMauer(){ const F=ST.flags; ST._ticked=1;
   click(x,y){ if(y>=182&&x>=270){ closePuz(false); res(false); return; }
    let k=null; if(Math.hypot(x-272,y-142)<24) k="hut"; else if(Math.hypot(x-172,y-120)<9||Math.hypot(x-201,y-120)<9) k="monde"; else if(Math.hypot(x-37,y-108)<20) k="gestalt"; else if(x>96&&x<232&&y>88&&y<140) k="tuerme"; else if(Math.hypot(x-231,y-13)<10) k="mond"; else if(y<66) k="ufer"; else if(y<140) k="wasser"; else k="stein";
    sfx("klick");
-   PUZ.msg={hut:F.loKarte?"Die Melone. Innen am Schweißband ist ein heller Fleck, wo die Karte gesteckt hat.":"Eine graue Melone, innen trocken, außen nass. Im Schweißband steckt eine Fahrkarte. Ich nehme sie heraus.",monde:"Am Himmel steht ein Mond. Im Wasser liegen zwei, dicht nebeneinander, und keiner von beiden zittert mit den Wellen.",gestalt:"Links unter mir steht jemand im Wasser, bis zu den Knien, in etwas Fahlem, Zerrissenem. Oben auf dem Pflaster steht dort niemand. Ich sehe nicht noch einmal hin, ob er zu mir aufsieht.",tuerme:"Hinter den gespiegelten Lagerhäusern stehen Türme, schmal und verdreht, höher als alles am Ufer. Oben gibt es sie nicht. Ich sehe zweimal nach.",mond:"Ein Mond, blass, ganz gewöhnlich. Der gehört hierher.",ufer:"Lagerhäuser, Gaslaternen, die Brücke. London, wie es sein soll.",wasser:"Schwarzes Wasser, Laternenlicht in langen Streifen.",stein:"Nasser Granit. Jemand hat mit dem Fingernagel Striche hineingekratzt."}[k];
+   PUZ.msg={hut:F.loKarte?"Die Melone. Innen am Schweißband ist ein heller Fleck, wo die Karte gesteckt hat.":"Eine graue Melone, innen trocken, außen nass. Im Schweißband steckt eine Fahrkarte. Ich nehme sie heraus.",monde:"Am Himmel steht ein Mond. Im Wasser liegen zwei, dicht nebeneinander, und keiner von beiden zittert mit den Wellen.",gestalt:"Links steht jemand im Wasser, bis zu den Knien, in etwas Fahlem. Oben auf dem Pflaster steht dort niemand. Ich sehe nicht noch einmal hin.",tuerme:"Hinter den gespiegelten Lagerhäusern stehen Türme, schmal und verdreht, höher als alles am Ufer. Oben gibt es sie nicht. Ich sehe zweimal nach.",mond:"Ein Mond, blass, ganz gewöhnlich. Der gehört hierher.",ufer:"Lagerhäuser, Gaslaternen, die Brücke. London, wie es sein soll.",wasser:"Schwarzes Wasser, Laternenlicht in langen Streifen.",stein:"Nasser Granit. Jemand hat mit dem Fingernagel Striche hineingekratzt."}[k];
    if(k==="hut"&&!F.loKarte){ F.loKarte=1; addItem("fahrkarte"); sfx("ok"); }
    if(k==="monde"||k==="gestalt"||k==="tuerme") G[k]=1; if(G.monde&&G.gestalt&&G.tuerme) setTimeout(()=>{ if(PUZ){ closePuz(true); res(true); } },3800); } }); });
  if(!ok) return say(ME(),"Ich richte mich auf. Ganz gesehen habe ich es noch nicht, und ein Teil von mir ist froh darum.");
@@ -10506,7 +10506,7 @@ async function csRegal(){ const F=ST.flags; ST._ticked=1;
   click(x,y){ if(y>=182&&x>=270){ closePuz(false); res(false); return; }
    let k=null; if(x>252&&x<300&&y>102&&y<142) k="schachtel"; else if(x>250&&x<305&&y>=142&&y<170) k="pfuetze"; else if(x<24) k="haken"; else if(y<150&&x>30&&x<302) k="gepaeck"; else k="boden";
    sfx("klick");
-   if(k==="schachtel"){ auf++; if(auf===1) PUZ.msg="Eine graue Hutschachtel, triefend nass. Am Zettel steht keine Nummer. Er hat nur ein Loch, an derselben Stelle wie meine Fahrkarte. (Noch einmal anklicken, um sie zu öffnen.)";
+   if(k==="schachtel"){ auf++; if(auf===1) PUZ.msg="Eine Hutschachtel, triefend nass. Der Zettel hat keine Nummer, nur ein Loch, gelocht wie meine Fahrkarte. (Noch einmal anklicken, um sie zu öffnen.)";
     else { PUZ.msg="Ich hebe den Deckel. Keine Melone. Auf dem nassen Seidenfutter liegt ein schmales Buch in grauem Leinen, und es ist trocken."; if(!F.csBuch){ F.csBuch=1; addItem("platzbuch"); sfx("ok"); setTimeout(()=>{ if(PUZ){ closePuz(true); res(true); } },3800); } } }
    else PUZ.msg={pfuetze:"Eine Pfütze auf den Dielen, und es tropft nach. Über dem Brett ist die Decke trocken.",haken:"Ein Bündel leerer Zettel am Haken. Der oberste ist schon gelocht.",gepaeck:"Trockenes Leder, Staub auf den Deckeln, ordentliche Nummern. "+["Die 41.","Die 17.","Die 63.","Die 8."][Math.floor((x+y)/37)%4]+" Das gehört alles jemandem.",boden:"Dielen, blank gelaufen."}[k]; } }); });
  if(!ok){ if(!F.csBuch) await say(ME(),"Ich trete zurück. Irgendetwas in diesem Regal ist nicht wie der Rest."); return; }
@@ -10929,7 +10929,7 @@ Object.assign(ITEMS,{
  funkspruch:{n:"Funkspruch ohne Rufzeichen",icon:"funkspruch",look:"Dawes' Bleistiftschrift auf einem Formular der Marconi-Gesellschaft: „HYADES HYADES. FUER A FINCH. NEUNUNDNEUNZIG EMPFANGEN. DIE LETZTE REIST ALLEIN. ACHTERN. NICHT ZAEHLEN. S V.“ Im Feld für den Absender steht nichts. Dawes hat dreimal angesetzt und dreimal radiert."},
  stauplan:{n:"Stauplan der Hyades",icon:"stauplan",look:"Fergusons Blaupause. Vorn im Laderaum: vier Kisten Finch, ein Automobil, Hering. Achtern: Post, Tauwerk, zwei Koffer. Keine Kiste. Mit Fettstift hat er trotzdem ein Kreuz in den achteren Raum gemalt und ein Fragezeichen daneben."},
  kistenzettel:{n:"Frachtzettel der fünften Kiste",icon:"kistenzettel",look:"Brauner Karton an einer Schnur. Kein Absender. „Für den, der keine trägt. Saint-Cloud.“ Darunter ein Stempel: „Abzuholen: Paris, Gare Montparnasse, Consigne, Nummer 99.“ Das Datum ist der kommende Samstag."}});
-["funkspruch","stauplan","kistenzettel"].forEach(k=>img("it_"+k)); ["sf_funk","sf_masch","sf_fracht","puz_funk","puz_kessel","puz_schloss"].forEach(n=>img(n));
+["funkspruch","stauplan","kistenzettel"].forEach(k=>img("it_"+k)); ["sf_funk","sf_masch","sf_fracht","puz_funk","puz_kessel","puz_schloss5"].forEach(n=>img(n));
 Object.assign(ERK,{funk1925:"Den Sender auf der Welle 1925 gefunden",kiste5:"Die fünfte Kiste im Heck geöffnet"});
 HD_LIST.push("dawes","ferguson"); ["dawes","ferguson"].forEach(n=>HD_HAS.add(n));
 AMBX.sf_funk=[{t:"glow",x:164,y:12,r:22,a:1.1},{t:"glow",x:128,y:62,r:12}];
@@ -11063,7 +11063,7 @@ ACT.sf_masch={
 /* ---------- Achterer Frachtraum ---------- */
 function sfSchlossPuz(){ const F=ST.flags; let d=(F.sfCode||[0,9,9]).slice(), ok=0; const X=[145.5,159.5,173.5];
  return openPuz({msg:"Ein Zahlenschloss mit drei Rädern. Klick oben auf ein Rad dreht es weiter, unten zurück.",
-  draw(now){ puzFrame(); pimg("puz_schloss",0,0,320,180); d.forEach((z,i)=>txt(String(z),X[i],98,"#2a1a0a","center",9,false)); puzFoot(); if(ok&&now-ok>1500) closePuz(true); },
+  draw(now){ puzFrame(); pimg("puz_schloss5",0,0,320,180); d.forEach((z,i)=>txt(String(z),X[i],98,"#2a1a0a","center",9,false)); puzFoot(); if(ok&&now-ok>1500) closePuz(true); },
   click(x,y){ if(puzBack(x,y)){ F.sfCode=d; return; } if(ok) return; const i=X.findIndex(c=>Math.abs(x-c)<7&&y>84&&y<122); if(i<0) return; d[i]=(d[i]+(y<103?1:9))%10; sfx("tick");
    PUZ.msg=d.join("")==="099"?"Null, neun, neun. So stand es, als ich kam. Das Schloss wartet auf die nächste Zahl.":""; if(d.join("")==="100"){ ok=performance.now(); sfx("klack"); PUZ.msg="Eins, null, null. Der Bügel springt auf, noch bevor ich loslasse."; } } }); }
 async function sfKiste5(){ const F=ST.flags; ST._ticked=1; if(F.sfKiste5) return say(ME(),"Holzwolle mit einer Mulde darin. Die Mulde hat die Form eines Gesichts. Ich mache den Deckel nicht noch einmal auf.");
@@ -11819,7 +11819,7 @@ ROOMS.lo_docks={bg:"lo_docks",music:"themse",musvol:0.3,name:"Wapping · St. Kat
  enter:async()=>{ const F=ST.flags; if(F.dkIntro) return; F.dkIntro=1;
   await narr("Wapping riecht nach Teer, Tee und dem Fluss. Lagerhaus C steht mit den Füßen im Wasser. Durch das offene Tor zieht Nebel herein, der Kranhaken hängt still, und entlang der Wand reihen sich gemauerte Buchten, jede mit einer Zahl darüber. Fünf davon sind voll.");
   await say("pruett","„Wir nehmen nichts an und geben nichts heraus ohne Papier.“ Ein breiter Mann mit einem Buch im Arm sieht nicht auf. „Wenn Sie Papier haben, bin ich Ihr Mann. Wenn nicht, ist es draußen auch schön.“"); }};
-const DK_Z=[["11. Nov. 1895","EIN · 5 Kisten Theatergut","Truppe A. Roche, Paris"],["9. Jan. 1896","AUS · 4 Kisten","abgeholt: S. V."],["1896 bis 1925","Lagergeld, jährlich im Januar","durch Anwalt, Paris"],["12. Okt. 1925","AUS · 1 Kiste","an Bord S.S. Hyades, Southampton"]];
+const DK_Z=[["11. Nov. 1895","EIN · 5 Kisten Theatergut","Truppe A. Roche, Paris"],["9. Jan. 1896","AUS · 4 Kisten","abgeholt: S. V."],["1896 bis 1925","Lagergeld, jährlich im Januar","durch Anwalt, Paris"],["12. Okt. 1925","AUS · 1 Kiste","Hyades, ab Southampton"]];
 const DK_T=["Im November 1895 kamen fünf Kisten an. Einlieferer ist die Truppe Roche. Mrs. Tilney hat richtig gezählt.","Vier Kisten gingen im Januar 1896 hinaus, quittiert mit zwei Buchstaben: S. V. Der junge Requisiteur.","Dreißig Jahre lang bezahlt jemand aus Paris Lagergeld für eine einzige Kiste. Pünktlich, jedes Jahr im Januar.","Vor vier Tagen. Die fünfte Kiste ging auf die Hyades. Empfänger steht in der letzten Spalte: S. Vautrin, Saint-Cloud."];
 function dkBuchPuz(){ const seh=[0,0,0,0]; let ok=0;
  return openPuz({msg:"Das Lagerbuch, Seite für Bucht 5. Eine Zeile anklicken, um sie zu lesen.",
