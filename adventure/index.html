@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022671"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022672"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -3067,7 +3067,7 @@ async function loge(it){ const F=ST.flags;
   const k=await choose(o); if(k==="ring") it="ehering"; else if(k==="tb") it="tagebuch"; else if(k==="hb") it="helbrief"; else if(k==="stop") return say("vautrin","Er sieht mich nicht an. „Anhalten? Mein Freund. Man hält einen Fluss nicht an. Man wartet, bis er das Meer erreicht.“"); else return; }
  if(it==="ehering"){ if(F.ringGezeigt) return say(ME(),"Er hat den Ring gesehen. Er hält ihn in der Faust, aber er sieht wieder zur Bühne.");
   F.ringGezeigt=1; await say(ME(),"Ich lege ihm den Ring auf die Brüstung. „S. à H. 1901.“"); await narr("Er erstarrt. Zum ersten Mal an diesem Abend sieht er weg von der Bühne. Dann greift er nach dem Ring, und unten verliert Cassilda für eine Zeile den Text.");
-  verzoegern(5,"Vautrin zögert"); if(!ST.inv.includes("tagebuch")) await say("vautrin","„Sie hat ihn ins Wasser geworfen, um mir zu folgen. Nicht, um mich zu verlassen.“ Er glaubt es. Fast."); }
+  verzoegern(5,"Vautrin zögert"); if(!ST.inv.includes("tagebuch")) await say("vautrin","„Sie hat ihn mir dort gelassen, damit ich ihr folge. Nicht, um mich zu verlassen.“ Er glaubt es. Fast."); }
  if(it==="helbrief"){ if(!F.ringGezeigt) return say("vautrin","Er sieht die Handschrift und schließt die Augen. „Nicht jetzt.“ Etwas fehlt noch, um ihn zu erreichen.");
   await say(ME(),"„Sie hat Ihnen geschrieben. Am Tag, an dem sie ging.“"); await narr("Er liest. „Wenn Du dies liest, folge mir nicht. Was dort singt, bin nicht ich.“ Seine Lippen formen die Worte mit – und hören auf, Cassildas Text mitzusprechen.");
   await say("vautrin","Er steht auf. Seine Stimme ist plötzlich alt: „Vorhang. VORHANG!“"); return endeHelene(); }
@@ -4074,7 +4074,7 @@ ROOMS.og_dach={bg:"og_dach",music:"erkunden",musvol:0.4,name:"Dachboden",
  enter:async()=>{ if(!ST.flags.o6Intro){ ST.flags.o6Intro=1; await narr("Staub, Dachbalken, Kisten. Hier oben stehen die Reste der Baustelle: Werkzeugtaschen, Zeichnungen, eine Zimmermannsjacke an einem Nagel."); } await k5Raum(); }};
 ACT.og_dach={
  "use:luke":async()=>{ await walkTo(286,130); await fadeOut(); await gotoRoom("og_flur",[300,108],"left"); },
- "look:taschen":async()=>{ await say(ME(),"Drei Werkzeugtaschen aus Leder, mit eingebrannten Namen: J. MOREL. A. PETIT. L. ROUX. Darin noch Hobel und Stemmeisen, sauber eingefettet. Niemand hat sie je abgeholt.");
+ "look:taschen":async()=>{ await say(ME(),"Drei Werkzeugtaschen aus Leder, mit eingebrannten Namen: J. MOREL. M. DUTRIEUX. L. ROUX. Darin noch Hobel und Stemmeisen, sauber eingefettet. Niemand hat sie je abgeholt.");
   if(!ST.flags.rouxTasche){ ST.flags.rouxTasche=1; note("Dachboden: Werkzeugtaschen der Bühnenarbeiter, nie abgeholt – darunter L. ROUX."); await say(ME(),line({marchand:"Roux. Wie Colette Roux, die Kellnerin. Das ist kein Zufall.",default:"L. Roux. Den Namen habe ich heute schon einmal gehört."})); await tick(1); } },
  "look:jacke":()=>say(ME(),"Eine Zimmermannsjacke aus Cord. In der Brusttasche ein Bleistift, mit dem Messer angespitzt, und ein Zettel: „Samedi – paie“. Zahltag. Er ist nie gekommen."),
  "look:plaene":()=>bauplaene(), "use:plaene":()=>bauplaene(), "take:plaene":()=>bauplaene(),
@@ -4169,7 +4169,7 @@ ROOMS.kulissenlager={bg:"kulissenlager",music:"keller",musvol:0.6,name:"Kulissen
   if(!await skill("Stabilität",ST.sta)) await sanity(roll(1,6)); else await sanity(1); } await k5Raum(); }};
 ACT.kulissenlager={
  "use:gang":async()=>{ await walkTo(22,112); await fadeOut(); await gotoRoom("kellergang",[114,106],"front"); },
- "look:lucien":async()=>{ await say(ME(),"Ein junger Mann, kaum zwanzig. Seit Monaten tot und doch nicht verwest. Keine Wunden – das Herz hat einfach aufgehört. In der Hand ein Programmheft, bei der Besetzung aufgeschlagen.");
+ "look:lucien":async()=>{ await say(ME(),"Ein junger Mann, Anfang zwanzig. Seit Monaten tot und doch nicht verwest. Keine Wunden – das Herz hat einfach aufgehört. In der Hand ein Programmheft, bei der Besetzung aufgeschlagen.");
   if(!ST.flags.k3Prog){ ST.flags.k3Prog=1; await say(ME(),"Die Besetzungsliste. Acht Namen. Darunter, in Bleistift, eine neunte Zeile: „Le Frère inconnu …… lui-même“."); note("Kulissenlager: zwei tote Bühnenarbeiter, seit Monaten. Im Programmheft eine neunte Rolle: „Le Frère inconnu – lui-même“."); } },
  "take:lucien":()=>lucienJacke(), "open:lucien":()=>lucienJacke(), "use:lucien":()=>lucienJacke(),
  "look:jacques":()=>say(ME(),"Ein älterer Mann, lang ausgestreckt auf dem Steinboden, die Augen offen zur Decke. Neben seiner Hand ein Seilbund, als hätte er eben noch etwas festmachen wollen. Auf seiner Blechmarke: „J. MOREL – Charpentier“. In der Brusttasche ein Programmheft wie beim anderen."),
@@ -4189,7 +4189,7 @@ async function lucienJacke(){ const F=ST.flags; await walkTo(228,100); setFace("
  if(!await skill("Verborgenes erkennen",SPOT[ST.char]+20)){ await tick(1); return say(ME(),"Ich taste seine Jacke ab. Kalt und steif. Nichts – oder ich traue mich nicht, gründlich zu suchen."); }
  F.mitgliedGen=1; addItem("mitgliedsbuch");
  await narr("In der Innentasche: ein rotes Mitgliedsbuch des Syndikats. Lucien Roux, Zimmermann, 23 Jahre. Dazwischen ein Foto: Lucien, lachend, neben einem Mädchen mit Schürze.");
- await say(ME(),"Das Mädchen ist Colette. Die Kellnerin. Ihr Bruder ist nie nach Belgien gegangen."); note("Lucien Roux, toter Bühnenarbeiter im Kulissenlager, ist Colettes Bruder – ihr Motiv. Sein Mitgliedsbuch könnte sie umstimmen."); await tick(2); }
+ await say(ME(),"Das Mädchen ist Colette. Die Kellnerin. Dann ist das hier ihr Bruder."); note("Lucien Roux, toter Bühnenarbeiter im Kulissenlager, ist Colettes Bruder – ihr Motiv. Sein Mitgliedsbuch könnte sie umstimmen."); await tick(2); }
 ACT.all["give:colette:mitgliedsbuch"]=async()=>{ const F=ST.flags; if(F.colLucien) return say("colette","Sie hat das Buch schon in der Schürze. Sie sieht mich nicht mehr an.");
  F.colLucien=1; F.colVertraut=1; F.colTrust=1; removeItem("mitgliedsbuch");
  await narr("Sie nimmt das Buch. Sie weint nicht. Sie wird ganz still.");
@@ -4589,8 +4589,8 @@ ACT.kulissenlager["use:seil"]=ACT.kulissenlager["pull:seil"]=ACT.kulissenlager["
  await narr("Ich löse das Seil und ziehe. Knarrend rollt sich der Thronsaal nach oben. Dahinter: nackte Ziegel – und eine Nische, in die jemand eine Werkzeugtasche geschoben hat."); };
 ACT.kulissenlager["look:nische"]=()=>say(ME(),"Eine Werkzeugtasche aus Segeltuch, versteckt hinter der Kulisse. „L. R.“ ist darauf gestickt.");
 ACT.kulissenlager["take:nische"]=ACT.kulissenlager["open:nische"]=async()=>{ await walkTo(372,102); setFace("me","back"); ST.flags.zangeGen=1; addItem("zange");
- await narr("In der Tasche: Hammer, Nägel, eine Kneifzange. Und ein Zettel in ungelenker Schrift: „Wenn mir etwas passiert – die Kiste unter der Bühne ist nicht für die Arbeiter. Colette muss es wissen.“");
- note("Kulissenlager, hinter der Thronsaal-Leinwand: Luciens Werkzeugtasche (Kneifzange) und sein Zettel über die Kiste unter der Bühne."); };
+ await narr("In der Tasche: Hammer, Nägel, eine Kneifzange. Und ein Zettel in ungelenker Schrift: „Wenn mir etwas passiert – was wir unter der Bühne gebaut haben, ist für kein Theater. Colette muss es wissen.“");
+ note("Kulissenlager, hinter der Thronsaal-Leinwand: Luciens Werkzeugtasche (Kneifzange) und sein Zettel über das, was unter der Bühne gebaut wurde."); };
 ACT.kulissenlager["look:leinwand2"]=()=>say(ME(),ST.flags.seilZug?"Die Thronsaal-Leinwand hängt aufgerollt unter der Decke.":"Ein Thronsaal in Gold und Purpur, an einem Seilzug aufgehängt. Der Thron ist leer – aber jemand hat einen Schatten darauf gemalt, der nicht zur Lichtquelle passt.");
 ACT.kulissenlager["use:leinwand2"]=ACT.kulissenlager["pull:leinwand2"]=()=>ACT.kulissenlager["use:seil"]();
 addProps("kulissenlager",now=>{ const out=[{y:80,f:()=>{ g.fillStyle="#8a7a5a"; g.fillRect(px(375),px(0),px(1),px(ST.flags.seilZug?72:70)); g.fillStyle="#5a4a30"; g.fillRect(px(373),px(70),px(5),px(3)); }}];
@@ -6029,7 +6029,7 @@ const END_COUNT=()=>[...Object.keys(OWN_END).map(c=>"e_"+c),...DEFEAT];
 function carcosaFrei(){ const E=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); return Object.keys(OWN_END).every(c=>E.includes("e_"+c)); }
 async function carcosaEnde(){ ST=JSON.parse(JSON.stringify(G0)); ST.endings=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); ST.char="hale"; ST.sta=0;
  if(!ST.endings.includes("carcosa")){ ST.endings.push("carcosa"); localStorage.setItem("gs-adv-endings",JSON.stringify(ST.endings)); }
- await endScreen({title:"Bonus-Ende",sub:"Carcosa",text:"Fünf Menschen, die einander nie begegnet sind, wachen in derselben Nacht auf. In Oxford, in London, in Kent, in Berlin, in Chelsea. Jeder hört dasselbe Lied, und jeder weiß plötzlich, wie es weitergeht.\n\nSie stehen auf. Sie ziehen sich an, sorgfältig, wie für einen Abend im Theater. Draußen gehen zwei Sonnen unter, wo keine sein dürften, und die Wolkenwellen brechen an einem Ufer, das es nicht gibt.\n\nIm kleinen roten Theater von Saint-Cloud hebt sich ein Vorhang vor leeren Rängen. Auf der Bühne fünf Stühle, auf jedem eine Karte: Reihe neun, Platz neun.\n\nDer Fremde nimmt keine Maske ab. Er hat nie eine getragen.\n\nDer zweite Akt beginnt.\n\n— Danke fürs Spielen. Du hast alle fünf Geschichten erzählt und die eine gesehen, die nie erzählt werden sollte."}); mode="title"; }
+ await endScreen({title:"Bonus-Ende",sub:"Carcosa",text:"Fünf Menschen, die einander kaum kennen, wachen in derselben Nacht auf. In Oxford, in London, in Kent, in Berlin, in Chelsea. Jeder hört dasselbe Lied, und jeder weiß plötzlich, wie es weitergeht.\n\nSie stehen auf. Sie ziehen sich an, sorgfältig, wie für einen Abend im Theater. Draußen gehen zwei Sonnen unter, wo keine sein dürften, und die Wolkenwellen brechen an einem Ufer, das es nicht gibt.\n\nIm kleinen roten Theater von Saint-Cloud hebt sich ein Vorhang vor leeren Rängen. Auf der Bühne fünf Stühle, auf jedem eine Karte: Reihe neun, Platz neun.\n\nDer Fremde nimmt keine Maske ab. Er hat nie eine getragen.\n\nDer zweite Akt beginnt.\n\n— Danke fürs Spielen. Du hast alle fünf Geschichten erzählt und die eine gesehen, die nie erzählt werden sollte."}); mode="title"; }
 { const dt=drawTitle; drawTitle=function(now){ dt(now); const E=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); const L=END_COUNT(); const n=L.filter(k=>E.includes(k)||E.includes(String(k))).length;
    txt("Gefundene Enden: "+n+" / "+L.length+(E.includes("carcosa")?" · Carcosa ✦":""),160,192.5,"#8a8068","center",6,true);
    if(carcosaFrei()){ const y=126, hl=Math.abs(mouse.x-160)<55&&mouse.y>=y&&mouse.y<y+12; { const kn=img("ui_knopf"); if(kn.complete&&kn.width){ g.save(); if(hl) g.filter="brightness(1.45)"; g.drawImage(kn,px(100),px(y-3),px(120),px(15.5)); g.restore(); } } txt("✦ Der zweite Akt ✦",160,y,hl?"#ffe060":`rgba(240,210,100,${0.75+0.25*Math.sin(now/400)})`,"center",9,true); } };
@@ -9044,7 +9044,7 @@ ACT.h22flur={
  "open:t1":async()=>{ const S=H22(); if(!S.anker) return say(ME(),"Es riecht nach seinem Rasierwasser. Ich mache die Tür wieder zu, leise, als läge er darin. Erst die Treppe."); await walkTo(60,104); await h22Raus(); await gotoRoom("h22seb",[160,140],"back"); if(!S.sebZi){ S.sebZi=1; await narr("Sébastiens Schlafzimmer. Das Bett ist gemacht und seit drei Nächten unberührt. Es riecht nach seinem Rasierwasser."); await say(ME(),"Er schläft unten im Sessel, seit ich nicht mehr schlafe. Er glaubt, ich merke es nicht."); } },
  "use:t1":()=>ACT.h22flur["open:t1"](),
  "look:t2":()=>say(ME(),"Mein Zimmer. Der Spiegel ist verhängt."),"open:t2":async()=>{ const S=H22(); if(!S.anker) return say(ME(),"Nein. Wenn ich jetzt zurückgehe, bleibe ich dort. Erst will ich wissen, dass die Treppe mich trägt."); await walkTo(110,104); await h22Raus(); await gotoRoom("helene22",[400,100],"left"); if(!S.zurueck){ S.zurueck=1; await say(ME(),"Mein Zimmer. Es riecht schon nach jemandem, der fort ist."); } },"use:t2":()=>ACT.h22flur["open:t2"](),
- "look:t3":()=>say(ME(),"Das Gästezimmer. Im Juni hat Madame Duclos hier gewohnt. Sie hat mir beim Abschied die Hand zu lange gehalten."),
+ "look:t3":()=>say(ME(),"Das Gästezimmer. Im Juli hat Madame Duclos hier gewohnt. Sie hat mir beim Abschied die Hand zu lange gehalten."),
  "open:t3":()=>say(ME(),"Leer, gelüftet, die Betten abgezogen. Auf dem Fensterbrett welken Blumen zum Fenster hin. Das Mädchen muss sie vergessen haben."),"use:t3":()=>ACT.h22flur["open:t3"](),
  "look:t4":()=>say(ME(),"Das Bad."),
  "open:t4":async()=>{ await walkTo(210,104); if((H22().w||0)>0.3) h22Stoss(1500); await say(ME(),"Im Becken steht Wasser, das ich nicht eingelassen habe. Ein langes blondes Haar liegt im Abfluss. Meines. Ich habe mich heute hier nicht gekämmt."); },
@@ -9096,7 +9096,7 @@ async function h22Uhr(it){ const S=H22(); await walkTo(382,110); setFace("me","b
  S.uhr=1; removeItem("h22seite"); sfx("klack"); await narr("Ich falte die Notenseite zweimal und klemme sie hinter das Pendel. Dann schließe ich ab.");
  await say(ME(),"Und der Schlüssel? Riedel darf ihn nicht zurückbekommen, sonst findet er die Seite am Sonntag. Er muss dorthin, wo nur sucht, wer gießt. Die Palme im Salon."); }
 async function h22Salon(){ const S=H22(); await walkTo(258,106); setFace("me","back"); await h22Raus(); await gotoRoom("h22salon",[16,124],"right");
- if(!S.salonIntro){ S.salonIntro=1; await narr("Der Salon im Abendlicht. Die Sofas, der Flügel, die Kentiapalme in ihrem Kübel aus Sèvres. Die Flügeltür zum Wintergarten steht offen."); await say(ME(),"Auf dem runden Tisch hat es gelegen, im Mai, in Seidenpapier und ohne Karte. Ich habe Sébastien gedankt, und er wusste von nichts."); } }
+ if(!S.salonIntro){ S.salonIntro=1; await narr("Der Salon im Abendlicht. Die Sofas, der Flügel, die Kentiapalme in ihrem Kübel aus Sèvres. Die Flügeltür zum Wintergarten steht offen."); await say(ME(),"Auf dem runden Tisch hat es gelegen, Anfang Juli, in Seidenpapier und ohne Karte. Ich habe Sébastien gedankt, und er wusste von nichts."); } }
 async function h22Palme(){ const S=H22(); await walkTo(410,108); setFace("me","back");
  if(S.schlWeg) return say(ME(),"Die Erde ist glatt gestrichen. Niemand wird dort suchen.");
  if(!S.uhr) return say(ME(),"Die Kentiapalme. Nur ich gieße sie. Sébastien hat in seinem Leben keine Blume gegossen. Das merke ich mir.");
@@ -9255,7 +9255,7 @@ async function h22Wasser(){ const S=H22(); await walkTo(160,124); setFace("me","
  await spgTw({dark:1},1000);
  return h22Ende(); }
 ACT.h22wg={
- "look:bank":()=>say(ME(),"Die Steinbank. Hier hat er mich gefragt, im Januar 1901, zwischen Palmen, die mir damals bis zur Schulter gingen."),
+ "look:bank":()=>say(ME(),"Die Steinbank. Hier hat er mich gefragt, im April 1901, zwischen Palmen, die mir damals bis zur Schulter gingen."),
  "use:bank":()=>say(ME(),"Wenn ich mich setze, kommt Riedel und fragt, ob ich eine Decke möchte. Und ich sage Ja."),
  "look:palmen":()=>say(ME(),"Sie sind mit mir gewachsen. Die größte habe ich Cassilda getauft, lange bevor ich wusste, wer das ist. Ich habe den Namen irgendwo gehört. Ich weiß nicht mehr, wo."),
  "look:kuppel":()=>say(ME(),"Die Kuppel. Darüber ein Himmel in Rosa und Violett. Keine Sonne. Sie ist schon untergegangen. Beide sind es nicht."),
@@ -9417,7 +9417,7 @@ ACT.h22salon={
   if(!S.wgIntro){ S.wgIntro=1; await narr("Der Wintergarten. Die Laternen brennen zwischen den Palmen, wie ich es Riedel gesagt habe. Der Teich liegt still."); await say(ME(),"Zwei Sonnen im Wasser. Am Himmel keine."); await say(ME(),"Und auf der anderen Seite wartet jemand."); } },
  "look:halle":()=>say(ME(),"Zurück in die Halle."),
  "use:halle":async()=>{ await walkTo(6,124); await h22Raus(); await gotoRoom("h22halle",[258,108],"front"); }};
-async function h22KuIntro(){ const S=H22(); if(S.kuIntro) return; S.kuIntro=1; await narr("Die Küche. Das Geschirr vom Abend ist gespült und gestapelt, auf dem Tisch stehen Aprikosen. Die Köchin ist schon oben."); await say(ME(),"Hier unten hat mich nie jemand Madame genannt, wenn Sébastien nicht dabei war. Hier war ich die Kleine aus Rouen, die Sahne nascht."); }
+async function h22KuIntro(){ const S=H22(); if(S.kuIntro) return; S.kuIntro=1; await narr("Die Küche. Das Geschirr vom Abend ist gespült und gestapelt, auf dem Tisch stehen Aprikosen. Die Köchin ist schon oben."); await say(ME(),"Hier unten hat mich nie jemand Madame genannt, wenn Sébastien nicht dabei war. Hier war ich die Kleine aus der Bretagne, die Sahne nascht."); }
 ROOMS.h22kueche={bg:"kueche22",wb:"kueche22_w",music:"winter",musvol:0.1,name:"Küche · 1922",
  walk:[[2,96],[138,96],[138,120],[250,120],[256,126],[318,126],[318,143],[2,143]], scale:[96,0.84,144,1.14],
  hot:[
