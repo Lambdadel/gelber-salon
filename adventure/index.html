@@ -3412,7 +3412,7 @@ function optClick(){ if(mouse.y>=180){ mode=OPT_RET||"play"; return; } optRows()
 
 // Während der Aufführung sitzen alle Gäste im Saal: in den übrigen Räumen nur Diener und Wachen
 const K6KEEP=new Set(["me","leib","leib2","diener","henri","louis","souffleur","souff","riedel","chauffeur","gaertner"]), K6SAAL=new Set(["oberle","cassilda","blasser","blasser2","fremder"]);
-function k6Filter(){ if(!ST||!ST.flags||!ST.flags.k6) return; Object.keys(actors).forEach(k=>{ if(K6KEEP.has(k)) return; if(ST.room==="vtheater"&&K6SAAL.has(k)) return; delete actors[k]; }); }
+function k6Filter(){ if(!ST||!ST.flags||!ST.flags.k6||ausserZeit()) return; /* in Carcosa und in Erinnerungen bleiben alle Figuren stehen: der König fehlte sonst im Thronsaal */ Object.keys(actors).forEach(k=>{ if(K6KEEP.has(k)) return; if(ST.room==="vtheater"&&K6SAAL.has(k)) return; delete actors[k]; }); }
 /* ---------- Hinweismappe ---------- */
 let mappeSeite=0, mappeLines=[], mappeSel=-1, mappeMsg="", mappeMsgT=0;
 /* Schlüsse ziehen: zwei Hinweise anklicken. a/b = Muster der beiden Notizen, t = Folgerung, f = Folge */
@@ -6761,7 +6761,9 @@ try{ ["leibL1","leibL2"].forEach(k=>{ K6KEEP.add(k); K6SAAL.add(k); }); }catch(_
 /* ================= Finale-Umbau: Takte, Bombe 0:15, Akte, Gegenlied, Schlussakt ================= */
 const FIN={fx:0,fxA:1,beat:0};
 const AKTE=["","Erster Akt","Zweiter Akt","Der Maskenball","Schlussakt"], AKT_VON=[0,0,6,10,12];
-const finLive=()=>!!(ST&&ST.flags&&ST.flags.k6&&!ST.flags.spielEnde);
+// Carcosa, Erinnerungen und Träume stehen außerhalb der Uhr: Sonst holte die Bombe von Saint-Cloud die Figur am Ufer des Sees ein (Skriptdurchlauf, 1.1.2027)
+const ausserZeit=()=>!!ST&&/^(ca_|rf_|fe_|ns_|rb_|h22|helene22|traum)/.test(ST.room||"");
+const finLive=()=>!!(ST&&ST.flags&&ST.flags.k6&&!ST.flags.spielEnde)&&!/^ca_/.test(ST.room||"");
 const finAkt=()=>{ const F=ST.flags; return F.schluss?4:Math.min(3,STUFE()); };
 const imTheater=()=>["vtheater","unterbuehne","theatergang","garderobe","kulissenlager","probebuehne","sicherungen"].includes(ST.room);
 const bombeScharf=()=>!!(ST&&ST.flags&&!ST.flags.bombeAus&&!ST.flags.bumm);
@@ -6772,7 +6774,7 @@ function finMigrate(){ if(!ST||!ST.flags||ST.finV) return; ST.finV=1; if(ST.bomb
  ["notes","log","mappe"].forEach(k=>{ if(Array.isArray(ST[k])) ST[k]=ST[k].map(n=>typeof n==="string"?n.replace("Zündung um 23:35","Zündung um 0:15"):n&&typeof n.t==="string"?{...n,t:n.t.replace("Zündung um 23:35","Zündung um 0:15")}:n); }); }
 
 // Ein Takt = 5 Minuten auf der Uhr. Umsehen kostet nichts, Handlungen füllen den Takt.
-{ const t0=tick; tick=async function(min){ if(!finLive()) return t0(min); ST._ticked=1; if(ST._k6busy) return; finMigrate();
+{ const t0=tick; tick=async function(min){ if(ST&&ST.flags.k6&&ausserZeit()){ ST._ticked=1; return; } if(!finLive()) return t0(min); ST._ticked=1; if(ST._k6busy) return; finMigrate();
    ST._k6busy=1; try{ ST.tk=(ST.tk||0)+Math.min(8,min); while(ST.tk>=4&&finLive()&&mode!=="title"){ ST.tk-=4; if(await finTakt()) return; } } finally{ if(ST) ST._k6busy=0; } }; }
 verzoegern=function(m,txt){ ST.halt=(ST.halt||0)+Math.max(1,Math.round(m/5)); toastTxt="Das Stück stockt"+(txt?" · "+txt:""); toastUntil=performance.now()+2400; };
 const TAKT_TXT={1:["Der Hof von Carcosa verneigt sich vor einem leeren Thron.","Die Höflinge zählen die Glockenschläge. Sie kommen auf dreizehn.","Cassilda fragt, wer am Ufer steht. Niemand auf der Bühne will es wissen.","Camilla lacht. Das Lachen kommt eine Sekunde zu spät.","Ein Bote ohne Botschaft tritt auf und wieder ab.","Cassilda sieht zum ersten Mal ins Publikum."],
@@ -8162,7 +8164,7 @@ async function caFaehrmann(){ const F=caF();
 async function caLaden(){ const F=caF(); if(F.caMaske||ST.inv.includes("maske")){ if(!F.caMaske&&!F.caLadenSag){ F.caLadenSag=1; return say(ME(),"Ich habe schon eine. Die aus der Villa ist dieselbe Arbeit, derselbe Lack. Ich möchte nicht wissen, wer hier wen beliefert."); } return say(ME(),"Eine genügt. Mehr als ein Gesicht kann ich nicht tragen."); }
  await narr("Ich greife nach der Scheibe. Sie gibt nach wie eine Wasserfläche. Hinter den Masken sagt jemand, ohne Stimme: „Man tauscht hier.“");
  const weg=ST.inv.filter(k=>!["manuskript","kinderbild","wiegenlied","spieldose","maske"].includes(k)&&ITEMS[k]).slice(0,3); const O=weg.map(k=>({t:"("+ITEMS[k].n+" an den leeren Haken hängen)",k})); O.push({t:"(Mein Spiegelbild dalassen)",k:"_bild"},{t:"(Nichts hergeben)",k:"_x",silent:1});
- const k=await choose(O); if(k==="_x") return say(ME(),"Die Hand komme ich leer wieder heraus."); if(k==="_bild"){ await narr("Ich sehe in das Glas, bis mein Gesicht darin hängen bleibt. Als ich mich abwende, kommt es nicht mit."); await sanity(2); } else { removeItem(k); await narr("Ich hänge es an den sechzehnten Haken. Es sieht dort aus, als hätte es immer dort gehangen."); }
+ const k=await choose(O); if(k==="_x") return say(ME(),"Die Hand kommt leer wieder heraus."); if(k==="_bild"){ await narr("Ich sehe in das Glas, bis mein Gesicht darin hängen bleibt. Als ich mich abwende, kommt es nicht mit."); await sanity(2); } else { removeItem(k); await narr("Ich hänge es an den sechzehnten Haken. Es sieht dort aus, als hätte es immer dort gehangen."); }
  F.caMaske=1; addItem("maske"); await say(ME(),"Eine weiße Maske. Innen ist sie warm, als hätte sie eben noch jemand getragen."); }
 async function caTuerRein(){ const F=caF(); F.caTuerN=(F.caTuerN||0)+1; await walkTo(204,119); await fadeOut(); fade=0; fadeTarget=0; setFace("me","front"); await narr("Ich gehe hinein. Drei Schritte Dunkel, dann trete ich aus derselben Tür wieder auf die Straße. Über mir schlägt die Uhr einmal weniger.");
  if(F.caTuerN===2) await say(ME(),"Hinein führt sie offenbar nicht. Jedenfalls nicht für jemanden, der hineinwill."); if(F.caTuerN>=3) await say(ME(),"Der Fährmann sagte: Hier kommt an, wer fortgeht. Vielleicht muss ich die Tür nicht öffnen, sondern hinter mir schließen."); }
@@ -12639,6 +12641,8 @@ document.fonts&&document.fonts.load(`${8*S}px Px`);
   Object.assign(H("eigen"),{t:"Dein eigener Weg",h:["Jede Figur hat eine Stelle, an der nur sie eine eigene Lösung bekommt.","Die Antwort ist mit „Nur …“ markiert.",()=>"Deine Stelle: "+({hale:"das Bücherregal in Févriers Laden",marchand:"Steward Collins auf der Hyades",morrow:"Pembrokes Schreibtisch in Oxford",albers:"Finch im Laderaum der Hyades",ashby:"die Votivschiffe in der Kapelle von Kervys"}[ST.char]||"siehe Komplettlösung")+"."]});
   // Lösungsbriefe, die alle fünf Figuren aufzählen, nennen nur die gespielte
   for(const id of ["rfdrin","sig"]){ const t=H(id).h[2]; if(typeof t==="string") H(id).h[2]=()=>{ const n={hale:"Hale",marchand:"Marchand",morrow:"Morrow",albers:"Albers",ashby:"Ashby"}[ST.char], m=n&&new RegExp(n+": (.*?)(?= (?:Hale|Marchand|Morrow|Albers|Ashby): |$)").exec(t); return m?m[1][0].toUpperCase()+m[1].slice(1):t; }; }
+  // Lücke zwischen den Spiegeln und der Tänzerin: dort zeigte die Laterne nichts Passendes
+  HINTS.push({id:"ca4b",t:"Der Ball",a:()=>inR("ca_see","ca_strasse","ca_galerie")&&F().caSpiegel&&!F().caBall&&!F().caHelene&&ST.inv.includes("maske"),h:["Ein Gesicht in der Hand hast du schon. Jetzt fehlt noch der Anlass, es zu tragen.","Zurück auf der Straße führt die Treppe hinauf zum Ballsaal.","In der Straße der Masken die Freitreppe benutzen. Mit der Maske im Gepäck lassen dich die Lakaien durch."]});
   const ersetze=(id,L)=>{ const i=HINTS.findIndex(h=>h.id===id); HINTS.splice(i,1,...L); };
   ersetze("schiff2",[
    {id:"schiff2",t:"Das übrige Schiff",a:()=>inR("sf_salon","sf_deck","sf_kabine","sf_lade")&&!(F().sfFunkOk&&F().sfKiste5),h:["Die Hyades hat mehr Räume als Salon, Deck und Kabinen.","Im Rauchsalon führt der Gang zu den Kabinen auch hinauf zum Funkraum und hinunter zum Maschinenraum.","Beides ist freiwillig, aber nach dem Gespräch mit Finch nicht mehr erreichbar. Hinter dem Maschinenraum liegt noch ein Frachtraum."]},
@@ -12650,14 +12654,14 @@ document.fonts&&document.fonts.load(`${8*S}px Px`);
    {id:"stmaloamt",t:"Das Hafenamt",a:()=>inR("sm_amt"),h:["Frag Quéré, was er untersucht.","Er lässt dich die Peilungen selbst eintragen: ein Feuer anklicken, dann auf die See.","Moines 120, Arche 235, Kervys 355 Grad."]},
    {id:"stmaloreed",t:"Die Reederei",a:()=>inR("sm_reed")&&!hasI("ladeschein"),h:["Frag Mlle Le Bihan, was nicht aufgeht, dann sieh in die Kartei.","1925 verweist auf 1922, 1922 auf 1895. In der Lade 1895 brauchst du den Namen eines Schiffs.","Unter „Aldebaran“ nachsehen. Den Namen erfährt man vom Hafenmeister, vom Schiffsmodell, aus dem Hafenbuch 1895 im Hafenamt oder von Mlle Le Bihan."]}]);
   // Reihenfolge: erst der Ort, an dem man steht, dann der Hauptweg, dann Nebensachen, ganz hinten „Weiter“
-  const ORT=new Set("traum1 traum2 traum3 traum4 traum5 traum6 traum7 ca1 ca2 ca3 ca4 ca5 ca6 ca7 h22a h22b h22c h22d h22e h22f rfdrin morgen fin_eigen jgkl eiffel notredame katakomben louvre scdorf opera lachaise sphinx lo_docks lo_somerset lo_bethlem lo_tilney2 schifffunk schiffmasch schiffkiste stmalo stmaloamt stmaloreed".split(" "));
+  const ORT=new Set("traum1 traum2 traum3 traum4 traum5 traum6 traum7 ca1 ca2 ca3 ca4 ca4b ca5 ca6 ca7 h22a h22b h22c h22d h22e h22f rfdrin morgen fin_eigen jgkl eiffel notredame katakomben louvre scdorf opera lachaise sphinx lo_docks lo_somerset lo_bethlem lo_tilney2 schifffunk schiffmasch schiffkiste stmalo stmaloamt stmaloreed".split(" "));
   const SPAET=new Set("allg sbl eigen handr sfrag liest k4zeit fgast rueckblick sig losoho lothemse consigne rueckblende andere andere2 kvs1 kvs2 park1 schiff2".split(" "));
   const rang=h=>h.id==="allg"?3:ORT.has(h.id)?0:SPAET.has(h.id)?2:1;
   HINTS.forEach((h,i)=>{ h._i=i; }); HINTS.sort((a,b)=>rang(a)-rang(b)||a._i-b._i);
   const GESCHLOSSEN=()=>/^(traum\d|rf_|ns_|ca_|fe_)/.test(ST.room)||(typeof IN22==="function"&&IN22()); // dort gilt nur, was dort zu tun ist
   hinweiseAktiv=function(){ const ok=h=>{ try{ return !!h.a(); }catch(_){ return false; } };
     if(F().rb===1) return [H("rueckblick")];
-    const L=HINTS.filter(ok); if(GESCHLOSSEN()){ const E=L.filter(h=>rang(h)===0); if(E.length) return E; } if(rang(L[0])===2) L.unshift(L.pop()); return L; };
+    const L=HINTS.filter(ok); if(GESCHLOSSEN()){ const E=L.filter(h=>rang(h)===0); return E.length?E:[H("allg")]; } if(rang(L[0])===2) L.unshift(L.pop()); return L; };
   hintAktuell=function(){ return hinweiseAktiv()[0]; };
   const P=[{x:28,r:-1},{x:276,r:1}], ueber=p=>mouse.x>=p.x-2&&mouse.x<p.x+18&&mouse.y>=92&&mouse.y<112;
   blaettern=function(d){ const L=hinweiseAktiv(); if(L.length<2) return; const i=L.indexOf(HINT_CUR); HINT_CUR=L[(Math.max(0,i)+d+L.length)%L.length]; HINT_GROSS=null; sfx("blatt"); };
