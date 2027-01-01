@@ -193,3 +193,9 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 - Raumwechsel über h22Raus (Haus kippt kurz in die Wahnfassung, dann Blende). Ende am Teich als Bildfolge (h22_teich, SPG.teich/tz) zurück durch den Spiegel. Teich prüft h22Rest().
 - Laterne: Hinweise h22a bis h22e.
 - Der Tester spielt nach "opt" die ganze Folge durch; Zwischenbilder über js SPG=... ansehen.
+
+[1.1., 02:40] Villa von 1922, Schritt 2 live: h22salon, h22kueche, h22saal (Gartensaal, wird später das Theater), h22arbeit, h22seb, je mit Wahnfassung. Wege: Halle Salontür -> Salon -> Wintergarten; Halle linke Tür -> Küche -> Dienergang -> Gartensaal; Speisesaal rechte Tür -> Küche; Bibliothek links -> Arbeitszimmer; Flur t1 -> Sébastiens Zimmer.
+- Uhrenschlüssel wird jetzt im Salon an der Palme vergraben (h22Palme).
+- Neue Pflichtkette vor dem Teich: S.wgZu. Schlüsselbrett (S.brett), Lade zu (S.ladeZu, erst dann gibt die Weste das Schlüsselchen h22ladeschl), Lade auf (h22wgschl, h22quittung), h22WgZu im Wintergarten. Quittung im Herd verbrennen ist frei (S.quittWeg). Lore: Sébastien hat das Buch im April bei Léotard, Rue Mouffetard, für Hélène gekauft und es vergessen.
+- Flügel: Wiegenlied setzt S.ruhe (90 Sekunden kein Wahn, Lied aus).
+- Mit der Maus gespielt: ganze Kette bis zur Frage am Teich, Flügel, Palme, Gartensaal. Nicht gespielt: Speichern und Laden in den neuen Räumen.
