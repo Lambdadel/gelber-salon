@@ -164,7 +164,8 @@ steps(['<b>Hotel Lutetia</b> (Stadtplan): Solange Adler zusieht, gibt er Tuch un
  'Mit dem Passierschein das <b>Archivgitter</b> öffnen → <b>Polizeibericht 1896</b>: Das Stück endete, als das Licht ausging und das Soufflierbuch verbrannte.',
  '<b>Asile de Charenton</b> (nur mit Passierschein): Anselme Roche beruhigen – <b>Klavier</b> spielen, Serviette geben oder Psychologie. Dann reden: „Löscht das Licht. Verbrennt das Buch. Bevor er die Maske abnimmt.“'])
 h2('Optional: Eiffelturm, Notre-Dame, Katakomben, Louvre')
-p('Vier weitere Orte stehen von Anfang an auf dem Stadtplan. Keiner ist Pflicht, keiner hat eine Sackgasse. Jeder bringt eine Erkenntnis, einen Eintrag in der Mappe und einen Bonuswürfel.')
+p('<b>Die Stadtpläne</b> von Paris und London sind doppelt so groß wie der Bildschirm. Die Pfeile am Rand blättern weiter, ein Klick auf die kleine Übersicht oben rechts springt dorthin. Die rote Linie läuft von jedem Ort zu jedem über die Straßen, die Karte fährt mit. Sehenswürdigkeiten (Eiffelturm, Notre-Dame, Katakomben, Louvre, Opéra, Père Lachaise, Dorf Saint-Cloud) erscheinen in einem neuen Spiel nach und nach: Jede Fahrt zu einem neuen Ort bringt die nächstgelegene auf die Karte. Orte, an denen alles Wichtige getan ist, werden grau abgehakt und bleiben erreichbar.')
+p('Vier weitere Orte kommen so nach und nach auf den Stadtplan. Keiner ist Pflicht, keiner hat eine Sackgasse. Jeder bringt eine Erkenntnis, einen Eintrag in der Mappe und einen Bonuswürfel.')
 steps(['<b>Eiffelturm</b>: Mit <b>Funker Lenoir</b> reden → „Sie sehen müde aus“ → „Lassen Sie mich den Sender suchen“. Am Empfänger das <b>Protokoll</b> links unten lesen (1850, 1875, 1900). Mit dem <b>rechten Knopf</b> die Welle auf <b>1925</b> stellen, dann auf den <b>Kopfhörer</b> rechts unten klicken. Lenoir peilt 255 Grad. Am <b>Orientierungstisch</b> „255 Grad: Saint-Cloud“ wählen. Danach zeigt das Fernrohr das Haus (kostet 1 Stabilität, freiwillig).',
  '<b>Notre-Dame</b>: Die <b>Figur mit Maske</b> zwischen der zweiten und dritten Chimäre ansehen. Mit <b>Türmer Gaudry</b> reden → „Die mit der Maske. Seit wann sitzt sie da?“ Sie wechselt den Platz und sitzt nun ganz rechts. Dort <b>nehmen</b> → „(Die Augen schließen und zugreifen)“ → <b>Schmaler Papierstreifen</b> (die fehlende Liedzeile).',
  '<b>Katakomben</b>: Mit <b>Aufseher Dutilleul</b> reden → Theatertruppe → „Lassen Sie mich hineingehen“ (Laterne) → „Wie finde ich den Weg?“. An den drei Kreuzungen: <b>Mitte</b> (der Strich an der Decke), dann <b>rechts</b> (die Schädel sehen weg), dann <b>links</b> (dort ist es still). Ein falscher Gang führt ohne Verlust zurück zum Anfang. Im Saal die <b>geritzte Wand</b> rechts ansehen: acht Namen, der neunte „lui-même“. Beim Hinaufgehen bleibt die Laterne bei Dutilleul.',
@@ -407,7 +408,7 @@ bullets(['Im Rauchsalon führt der <b>Gang zu den Kabinen</b> weiter: hinauf zum
 h2('Saint-Malo (zwischen Kervys und Nachtzug)')
 bullets(['<b>Quai:</b> Mit dem Zöllner Caradec reden. Links liegt das Hafenamt, rechts die Reederei, ganz rechts das Tor zum Zug.',
  '<b>Hafenamt, Seekarte:</b> Feuer wählen und die Peilung setzen: <b>Moines 120°, Arche 235°, Kervys 355°</b>. Ergebnis ist das Blatt mit der Peilung.',
- '<b>Reederei, Kartei:</b> Der Kette folgen: Lade <b>1925</b>, dann <b>1922</b>, dann <b>1895</b>. Danach nach dem Dampfer <b>Aldebaran</b> fragen: Es gibt den Ladeschein.',
+ '<b>Reederei, Kartei:</b> Der Kette folgen: Lade <b>1925</b>, dann <b>1922</b>, dann <b>1895</b>. In der Lade 1895 unter <b>Aldebaran</b> nachsehen. Der Name steht erst zur Wahl, wenn man ihn gehört hat: Schiffsmodell ansehen, Hafenbuch 1895 im Hafenamt öffnen, Peilungen lösen oder Mlle Le Bihan fragen. Dann gibt es den Ladeschein.',
  'Den <b>Ladeschein</b> dem Zöllner geben: Er öffnet das Strandgut und gibt die Zollplombe heraus.',
  'Das <b>Tor</b> fragt nach, bevor der Zug fährt.'])
 h2('Paris: Opéra und Père Lachaise')
@@ -415,7 +416,7 @@ bullets(['Beide Orte stehen auf dem Stadtplan und kosten keine Zeit.',
  '<b>Opéra:</b> Den Feuerwehrmann Mercier ansprechen und hinuntersteigen. Am Pfeiler die fünf Ringe in der Folge des Wiegenlieds anschlagen; rechts unten lässt es sich vorspielen. Von links gezählt: <b>4, 3, 2, 4, 5, 4, 3, 2, 1</b>. Fund: die Stimmgabel mit „H. V.“.',
  '<b>Père Lachaise:</b> Den Wärter Lantier nach dem Grab der Truppe fragen und um eine Abreibung bitten. Jede der neun Platten zweimal anklicken; wichtig ist die neunte unten rechts. Fund: die Abreibung.'])
 h2('London: Sphinx Theatre in Lambeth')
-bullets(['Nur bei Tag, kostet keine Zeit. Mrs. Hobbs nach den Franzosen und der Probe fragen, dann um das Licht bitten.',
+bullets(['Nur bei Tag, kostet keine Zeit. Mrs. Tilney nach den Franzosen und der Probe fragen, dann um das Licht bitten.',
  'Der Lichtstand steht im Regiebuch auf dem Tisch: <b>Weiß aus, Gelb ganz, Blau halb, Rot aus</b>. Fund: Probenfoto und gelbes Glas.'])
 h2('Villa: die Rede nach dem Diner')
 p('Beim Erkunden nach dem Diner bleibt die Uhr kurz vor halb elf stehen. Vautrins Rede beginnt erst, wenn man sich im Salon <b>aufs Sofa setzt</b> und sitzen bleibt. Vorher lässt sich jedes Zimmer in Ruhe ansehen.')
