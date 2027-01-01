@@ -956,7 +956,7 @@ const LOCK={hale:20,marchand:25,morrow:45,albers:30,ashby:20}, LIB={hale:75,marc
  OCC={hale:35,marchand:15,morrow:5,albers:10,ashby:40}, ART={hale:30,marchand:45,morrow:10,albers:15,ashby:70},
  BIO={hale:10,marchand:5,morrow:10,albers:55,ashby:20}, ACC={hale:30,marchand:15,morrow:10,albers:35,ashby:5};
 const hard=v=>Math.floor(v/2), extreme=v=>Math.floor(v/5);
-async function k4Raum(){ const F=ST.flags; if(!F.k4) return; F.k4Bes=F.k4Bes||{}; if(F.k4Bes[ST.room]) return; F.k4Bes[ST.room]=1; await tick(2); } // Max 1.1.: nur der erste Besuch kostet Zeit (2 statt 5 Minuten), Zurückgehen ist frei
+async function k4Raum(){ const F=ST.flags; if(!F.k4) return; F.k4Bes=F.k4Bes||{}; if(F.k4Bes[ST.room]) return; F.k4Bes[ST.room]=1; await tick(2); if(!F.rede&&!F.sofaErinnert&&["speise","salon","galerie","bibliothek","wintergarten"].every(r=>F.k4Bes[r])){ F.sofaErinnert=1; await say(ME(),"Jetzt kenne ich das Erdgeschoss. Ich kann mich weiter umsehen, solange ich will. Wenn ich genug habe: im Salon aufs Sofa setzen und auf die Rede warten."); } } // Max 1.1.: nur der erste Besuch kostet Zeit (2 statt 5 Minuten), Zurückgehen ist frei
 
 /* V1 Halle nach dem Diner */
 async function k4Start(){ ST.flags.k4=1; ST.time=105; ST.tmax=150;
@@ -9293,6 +9293,7 @@ NEU.unshift(["Das Stück liest mit: Gelb im Raum, Zeilen im Gespräch","Start im
    if(k==="kurz") return u0.apply(this,arguments); if(k!=="rede") return;
    await say(ME(),"Ich habe gesehen, was ich sehen wollte. Ich setze mich und warte."); await tick(Math.max(1,150-(ST.time||0))); };
   ACT.salon["use:sofa"]=warten; ACT.salon["use:sofa2"]=warten;
+  ["look:sofa","look:sofa2"].forEach(k=>{ const l0=ACT.salon[k]; ACT.salon[k]=async function(){ const F=ST.flags; if(l0) await l0.apply(this,arguments); if(F.k4&&!F.rede&&!F.k5&&!F.k6) await say(ME(),"Wenn ich fertig bin, setze ich mich hierhin und warte auf die Rede. Vorher läuft mir nichts weg."); }; });
   const e0=ROOMS.salon.enter; ROOMS.salon.enter=async function(){ if(e0) await e0.apply(this,arguments); const F=ST.flags; if(F.k4&&!F.rede&&!F.sofaTipp&&ST.room==="salon"){ F.sofaTipp=1; await say(ME(),"Das Haus läuft mir nicht weg. Wenn ich fertig bin, setze ich mich hier aufs Sofa und warte auf die Rede."); } }; }
 HINTS.push({id:"k4zeit",t:"Zeit bis zur Rede",a:()=>!!ST.flags.k4&&!ST.flags.rede,h:["Beim Erkunden kostet nur der erste Besuch eines Raums etwas Zeit. Zurückgehen ist frei.","Du verpasst nichts, wenn du dir Zeit lässt.","Wenn du fertig bist: im Salon das Sofa benutzen und bis zur Rede sitzen bleiben."]});
 NEU.unshift(["Villa erkunden ohne Eile","Halle nach dem Diner: Räume wechseln. Nur der erste Besuch kostet 2 Minuten, Zurückgehen nichts. Im Salon das Sofa benutzen: bis zur Rede warten",async()=>{ await neuBase(4); ST.flags.dinerEnde=1; ST.time=105; ST.tmax=150; await neuGo("halle",[250,112],"back"); }]);
