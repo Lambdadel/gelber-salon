@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022350"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022400"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -4864,7 +4864,7 @@ PARISORTE_ALL.push(
  {k:"prefecture",n:"Préfecture de Police",x:134,y:88,pos:[30,98],face:"right"},
  {k:"bn",n:"Bibliothèque nationale",x:190,y:54,pos:[32,114],face:"right"},
  {k:"charenton",n:"Asile de Charenton",x:300,y:112,pos:[26,90],face:"right",when:()=>!!ST.flags.charentonAdr},
- {k:"stcloud",n:"Saint-Cloud (bei Tag)",x:44,y:110,pos:[466,124],face:"left"});
+ {k:"stcloud",n:"Villa Vautrin · Parkmauer bei Tag",x:44,y:110,pos:[466,124],face:"left"});
 /* ---------- Hotel Lutetia, Suite 412 ---------- */
 let LUT_TUCH=null, LUT_PROJ=0;
 ROOMS.lutetia={bg:"lutetia",music:"paris",musvol:0.5,name:"Hotel Lutetia · Suite 412",w:480,
@@ -10117,7 +10117,7 @@ HINTS.push({id:"rueckblick",t:"Vautrins Rückblick",a:()=>VILLA()&&ST.flags.h22=
 NEU.unshift(["Vautrins Rückblick","Arbeitszimmer 1925 nach Hélènes Abend: Schreibtisch ansehen, Trauerflor aufheben. Drei Szenen als Sébastien: Teich am Morgen, Louvre, Gartensaal im Umbau. Danach Vautrin auf das Boot ansprechen",async()=>{ await neuBase(4); ST.flags.h22=2; await neuGo("arbeitszimmer",[200,112],"back"); }]);
 /* ================= Saint-Cloud, das Dorf: Platz und Wirtshaus (Max 1.1.2027) ================= */
 RG.paris.push("sc_platz","sc_wirt");
-PARISORTE_ALL.push({k:"sc_platz",n:"Dorf Saint-Cloud",x:36,y:132,pos:[24,128],face:"right"});
+PARISORTE_ALL.push({k:"sc_platz",n:"Saint-Cloud · Dorfplatz",x:36,y:132,pos:[24,128],face:"right"});
 ITEMS.kreide={n:"Stück Kreide",icon:"kreide",look:"Weiße Tafelkreide aus dem Wirtshaus der Maurer. An einem Ende abgegriffen, am anderen frisch gebrochen."};
 ITEMS.kammerplan={n:"Ménards Skizze",icon:"zettel",look:"Der Polier hat abgezeichnet, was der Junge auf den Tisch gemalt hat: ein Saal, eine Bühne, darunter eine Kammer mit zwei Kreuzen. Daneben steht in Zimmermannsschrift: „Im Plan des Architekten gibt es diese Kammer nicht.“"};
 ERK.scDorf="Im Dorf Saint-Cloud erfahren, was unter der Bühne liegt";
@@ -10518,7 +10518,7 @@ NEU.unshift(["Nebenaufgabe: Gepäckabschnitt Nr. 99","Paris, Gepäckaufbewahrung
    const k=await choose([{t:"(Noch in Paris bleiben)",k:"b",silent:1},{t:"(Jetzt zur Villa fahren. Das beendet Paris)",k:"f",silent:1}]);
    if(k!=="f"){ if(!F.parisFrei){ F.parisFrei=1; note("Ich habe die Einladung für heute Abend. Zur Villa fahre ich, wenn ich in Paris fertig bin: mit einem Taxi am Gare Montparnasse oder über den Stadtplan."); await say(ME(),"Der Abend ist noch nicht da. Ein Taxi am Bahnhof bringt mich hin, wenn es so weit ist."); } return; }
    return pe(); };
-  PARISORTE_ALL.push({k:"_villa",n:"Zur Villa fahren · beendet Paris",x:40,y:56,lx:36,pos:[0,0],when:()=>!!ST.flags.parisFrei&&!ST.flags.parisEnde});
+  PARISORTE_ALL.push({k:"_villa",n:"Zur Aufführung in die Villa · beendet Paris",x:26,y:96,lx:36,pos:[0,0],when:()=>!!ST.flags.parisFrei&&!ST.flags.parisEnde});
   const sp=stadtplan; stadtplan=async function(){ const o=await stadtplanPuz(); if(!o) return; if(o.k==="_villa") return parisEnde(); await fadeOut(); await gotoRoom(o.k,o.pos,o.face); };
   const t=ACT.gare["use:taxi"]; ACT.gare["use:taxi"]=async function(){ const F=ST.flags; if(F.parisFrei&&!F.parisEnde){ const k=await choose([{t:"(Zur Villa nach Saint-Cloud)",k:"v",silent:1},{t:"(Woandershin in Paris)",k:"p",silent:1}]); if(k==="v") return parisEnde(); } return t.apply(this,arguments); }; }
 HINTS.push({id:"parisfrei",t:"Wann geht es zur Villa?",a:()=>inR(RG.paris)&&ST.flags.parisFrei&&!ST.flags.parisEnde,h:["Du hast die Einladung und bestimmst selbst, wann Paris endet. Vorher kostet in Paris nichts Zeit.","Zur Villa kommst du über den Stadtplan (links oben, „Zur Villa fahren“) oder mit einem Taxi am Gare Montparnasse.","Danach gibt es kein Zurück nach Paris. Orte, die du auslässt, fehlen dir später nur als Hinweise, weiter kommst du immer."]});
@@ -10833,9 +10833,9 @@ ACT.ns_teich={"look:teich":async()=>{ await say(ME(),"Das Wasser ist schwarz und
  NEU.unshift(["Nachspiel: Auffahrt am Morgen (Ende 1)","Die Rückfrage mit Ja beantworten, alles ansehen, mit dem Inspecteur reden, durch das Tor gehen: das Ende erscheint",mk(1,null,5)]); }
 
 /* ================= Neuer Pariser Stadtplan, Reiselinie, Wahnfassung (Max 1.1.2027, 07:00) ================= */
-{ const P={_villa:[72,24],sc_platz:[34,46,"left",6,-9],stcloud:[24,70,"left",5,-9],louvre:[126,58],theater:[166,27],bn:[212,44],notredame:[168,84,"left",6,-10],prefecture:[146,88,"right",-6,-10],quai:[150,110,"left",6,-10],
+{ const P={_villa:[72,24],sc_platz:[34,46,"left",6,-9],stcloud:[94,36,"right",-6,-4],louvre:[126,58],theater:[166,27],bn:[212,44],notredame:[168,84,"left",6,-10],prefecture:[146,88,"right",-6,-10],quai:[150,110,"left",6,-10],
    eiffel:[86,110,"right",-6,-10],lutetia:[112,128,"right",-6,-10],rotonde:[146,138,"left",6,-10],gare:[40,140],gaite:[84,162],kat_gang:[124,152,"left",6,-10],mouffetard:[230,140],charenton:[290,108,"right",4,2]};
-  const N={_villa:"Zur Villa · beendet Paris",quai:"Quai des Grands-Augustins",mouffetard:"Rue Mouffetard · Le Chat Noir",stcloud:"Saint-Cloud bei Tag",gaite:"Rue de la Gaîté 14"};
+  const N={_villa:"Villa Vautrin · zur Aufführung",quai:"Quai des Grands-Augustins",mouffetard:"Rue Mouffetard · Le Chat Noir",stcloud:"Parkmauer der Villa · bei Tag",sc_platz:"Saint-Cloud · Dorf",gaite:"Rue de la Gaîté 14"};
   PARISORTE_ALL.forEach(o=>{ const p=P[o.k]; if(!p) return; o.x=p[0]; o.y=p[1]; o.la=p[2]||"center"; o.lx=p[3]||0; o.ly=p[4]||0; if(N[o.k]) o.n=N[o.k]; }); }
 function reiseLinie(pts,f,gelb){ if(f<=0||pts.length<2) return; const seg=[]; let ges=0; for(let i=1;i<pts.length;i++){ const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); seg.push(d); ges+=d; }
  let rest=ges*Math.min(1,f), kx=pts[0][0], ky=pts[0][1]; g.save(); g.lineCap="round"; g.lineJoin="round";
