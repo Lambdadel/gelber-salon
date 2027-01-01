@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701021820"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701021900"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -1970,7 +1970,7 @@ function drawTitle(now){
  const y3=(has||anyS)?176:160; titleBtns.push(["Optionen","opt",108,y3],["Anleitung","help",212,y3]);
  const kn=img("ui_knopf");
  titleBtns.forEach(([t,k,x,y])=>{ const hl=Math.abs(mouse.x-x)<50&&mouse.y>=y&&mouse.y<y+12; if(kn.complete&&kn.width){ g.save(); if(hl) g.filter="brightness(1.45)"; g.drawImage(kn,px(x-50),px(y-2.5),px(100),px(15.5)); g.restore(); } txt(t,x,y+0.5,hl?"#ffe060":"#e6d6a6","center",9,false); });
- const E=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); txt("Gefundene Enden: "+E.length+" / "+Object.keys(ENDINGS).length,160,193,"#6a6250","center",6,false);
+ const E=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); 
 }
 function titleClick(){ for(const [t,k,x,y] of titleBtns){ if(Math.abs(mouse.x-x)<50&&mouse.y>=y&&mouse.y<y+12){ if(k==="new"){ startAt="prolog"; mode="select"; } else if(k==="chap"){ mode="chap"; } else if(k==="load"){ load(); } else if(k==="slots"){ slotOpen("load","title"); } else if(k==="opt"){ OPT_RET="title"; mode="opt"; } else if(k==="help"){ HELP_RET="title"; HELP_PAGE=0; mode="help"; } } } }
 let selBoxes=[];
@@ -6037,7 +6037,7 @@ async function carcosaEnde(){ ST=JSON.parse(JSON.stringify(G0)); ST.endings=JSON
  if(!ST.endings.includes("carcosa")){ ST.endings.push("carcosa"); localStorage.setItem("gs-adv-endings",JSON.stringify(ST.endings)); }
  await endScreen({title:"Bonus-Ende",sub:"Carcosa",text:"Fünf Menschen, die einander nie begegnet sind, wachen in derselben Nacht auf. In Oxford, in London, in Kent, in Berlin, in Chelsea. Jeder hört dasselbe Lied, und jeder weiß plötzlich, wie es weitergeht.\n\nSie stehen auf. Sie ziehen sich an, sorgfältig, wie für einen Abend im Theater. Draußen gehen zwei Sonnen unter, wo keine sein dürften, und die Wolkenwellen brechen an einem Ufer, das es nicht gibt.\n\nIm kleinen roten Theater von Saint-Cloud hebt sich ein Vorhang vor leeren Rängen. Auf der Bühne fünf Stühle, auf jedem eine Karte: Reihe neun, Platz neun.\n\nDer Fremde nimmt keine Maske ab. Er hat nie eine getragen.\n\nDer zweite Akt beginnt.\n\n— Danke fürs Spielen. Du hast alle fünf Geschichten erzählt und die eine gesehen, die nie erzählt werden sollte."}); mode="title"; }
 { const dt=drawTitle; drawTitle=function(now){ dt(now); const E=JSON.parse(localStorage.getItem("gs-adv-endings")||"[]"); const L=END_COUNT(); const n=L.filter(k=>E.includes(k)||E.includes(String(k))).length;
-   px1(100,187,120,11,"#000"); txt("Gefundene Enden: "+n+" / "+L.length+(E.includes("carcosa")?" · Carcosa ✦":""),160,190,"#666","center",6,false);
+   txt("Gefundene Enden: "+n+" / "+L.length+(E.includes("carcosa")?" · Carcosa ✦":""),160,192.5,"#8a8068","center",6,true);
    if(carcosaFrei()){ const y=126, hl=Math.abs(mouse.x-160)<55&&mouse.y>=y&&mouse.y<y+12; { const kn=img("ui_knopf"); if(kn.complete&&kn.width){ g.save(); if(hl) g.filter="brightness(1.45)"; g.drawImage(kn,px(100),px(y-3),px(120),px(15.5)); g.restore(); } } txt("✦ Der zweite Akt ✦",160,y,hl?"#ffe060":`rgba(240,210,100,${0.75+0.25*Math.sin(now/400)})`,"center",9,true); } };
   const tc=titleClick; titleClick=function(){ if(carcosaFrei()&&Math.abs(mouse.x-160)<55&&mouse.y>=126&&mouse.y<138){ carcosaEnde(); return; } tc(); }; }
 
@@ -10854,8 +10854,8 @@ stadtplanPuz=function(){ let R=null; const von=()=>PARISORTE.find(o=>o.k===ST.ro
  click(x,y){ if(R){ R.t0=-1e9; return; } if(puzBack(x,y)) return; const o=PARISORTE.find(o=>Math.hypot(x-o.x,y-o.y)<11); if(!o) return; if(o.k===ST.room){ PUZ.msg="Hier bin ich schon."; return; }
   const a=von(); if(o.k!=="_villa") ST.flags.planVon=o.k; if(!a||a===o){ closePuz(o); return; } R={a,o,t0:performance.now(),d:Math.max(500,Math.min(1500,Math.hypot(o.x-a.x,o.y-a.y)*9))}; PUZ.msg="Unterwegs: "+o.n.replace(/ · .*/,""); } }); };
 /* Große Reise: rote Linie über der Canva-Reisekarte, in drei Etappen, weil Schiff und Kervys dazwischen gespielt werden */
-const RKARTE={a:[[228,24],[206,40],[178,50],[152,54],[146,64],[138,73]],b:[[138,73],[116,79],[96,88],[78,100],[60,112],[44,124]],
- c:[[44,126],[62,135],[82,141],[112,144],[150,144.5],[190,144],[220,140],[245,134],[260,129],[272,124],[282,120]]};
+const RKARTE={a:[[228,24],[206,40],[178,50],[152,54],[146,64],[138,73]],b:[[138,73],[116,79],[96,88],[78,100],[62,114],[52,130]],
+ c:[[52,132.5],[60,135.5],[70,137.3],[80,139.6],[90,141.3],[100,142.6],[110,143.4],[130,144],[150,144.6],[175,145],[200,145],[210,144.2],[220,141.8],[230,139.2],[240,136.3],[250,132.6],[258,129.3],[262,127.5],[270,123.5]]};
 function reiseKarte(pts,text,dauer,vorher){ const t0=performance.now(), D=dauer||4200; return openPuz({msg:text, draw(now){ puzFrame(); pimg("puz_reisekarte",0,0,320,180); (vorher||[]).forEach(v=>reiseLinie(v,1)); reiseLinie(pts,(now-t0-500)/D); g.fillStyle="#000"; g.fillRect(0,px(180),px(W),px(20)); txt(PUZ.msg,160,185,"#e8e0c8","center",7,false); if(now-t0>D+1900) closePuz(1); }, click(){ closePuz(1); } }); }
 { const t0=travel; travel=async function(){ try{ await fadeOut(); fade=0; fadeTarget=0; await reiseKarte(RKARTE.a,"Donnerstag: von London nach Southampton und hinaus auf den Kanal.",3600); }catch(_){ } return t0.apply(this,arguments); }; }
 { const k0=kervysStart; kervysStart=async function(){ try{ fade=0; fadeTarget=0; await reiseKarte(RKARTE.b,"Freitag, zwei Uhr früh: Die Hyades läuft vor Kervys auf.",3200,[RKARTE.a]); }catch(_){ } return k0.apply(this,arguments); }; }
