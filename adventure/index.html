@@ -28,7 +28,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701020700"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701020800"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(); i.src="gfx/"+n+".png?v="+GFXV; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 const sleep=ms=>new Promise(r=>{ const end=performance.now()+ms; (function w(){ const left=end-performance.now(); if(left<=0) r(); else setTimeout(w,Math.min(left,120)); })(); });
 
@@ -10058,7 +10058,7 @@ ROOMS.rb_saal={bg:"saal23",music:"winter",musvol:0.06,name:"Gartensaal · März 
   {id:"geruest",n:"Gerüst",r:[236,20,318,84],walk:[224,112],face:"right"},
   {id:"lampe",n:"Arbeitslampe",r:[266,114,286,136],walk:[226,130],face:"right"},
   {id:"kreide",n:"Kreidelinien",r:[60,112,226,140],walk:[140,122],face:"front"}],
- enter:async()=>{ const S=ST.flags.rbS; if(!S.saal){ S.saal=1; await narr("Hélènes Gartensaal. Hier hat sie die Wand zwischen den Fenstern angestarrt und gesagt, dort gehöre etwas hin. Ich habe die Wand gestern herausschlagen lassen. Sie hatte recht."); await say(ME(),"Die Arbeiter sind fort. Drei sind letzte Woche nicht wiedergekommen, und der Polier sagt, das sei auf Baustellen so. Ich habe nicht nachgefragt."); } }};
+ enter:async()=>{ const S=ST.flags.rbS; if(!S.saal){ S.saal=1; await narr("Hélènes Gartensaal. Hier hat sie die Wand zwischen den Fenstern angestarrt und gesagt, dort gehöre etwas hin. Ich habe die Wand gestern herausschlagen lassen. Sie hatte recht."); await say(ME(),"Die Leute aus dem Dorf kommen nicht mehr. Der Polier sagt, sie träumen schlecht, seit die Wand offen ist. Dann hole ich im Frühjahr andere, aus Paris. Die träumen nicht."); } }};
 async function rbKreide(){ const S=ST.flags.rbS; if(S.stuhl) return say(ME(),"Die Reihen stimmen. Es fehlen nur noch neunundneunzig.");
  await say(ME(),"Der Polier hat die Reihen angerissen und wartet auf eine Zahl. Wie viele Plätze, Monsieur?");
  const k=await choose([{t:"Neunundneunzig.",k:"99"},{t:"Hundert.",k:"100"},{t:"So viele, wie hineinpassen.",k:"viele"}]);
@@ -10075,7 +10075,7 @@ ACT.rb_saal={
  "look:buehne":()=>say(ME(),"Ein Loch in der Wand, mit rohem Holz gefasst. Dahinter war einmal die Garderobe. Jetzt ist dahinter Platz für ein Ufer."), "use:buehne":()=>say(ME(),"Ich gehe nicht hinein. Die Bühne gehört denen, die spielen. Ich war immer nur der, der die Dinge hinstellt."),
  "look:teppich":()=>say(ME(),"Der Läufer für den Mittelgang. Rot. Der Händler wollte mir Gelb verkaufen, und ich habe ihn angeschrien. Ich weiß nicht mehr, warum."),
  "look:geruest":()=>say(ME(),"Das Gerüst für die Decke. Die Fenster werden zugemauert, wenn die Sitze stehen. Ein Theater braucht kein Draußen."),
- "look:lampe":()=>say(ME(),"Eine Grubenlampe, die einer der drei stehen gelassen hat. Sie brennt noch. Niemand hat Öl nachgefüllt."), "take:lampe":()=>say(ME(),"Sie ist warm. Ich lasse sie stehen, falls sie doch wiederkommen."),
+ "look:lampe":()=>say(ME(),"Eine Grubenlampe, die einer der Maurer stehen gelassen hat. Sie brennt noch. Niemand hat Öl nachgefüllt."), "take:lampe":()=>say(ME(),"Sie ist warm. Ich lasse sie stehen, falls sie doch wiederkommen."),
  "look:kreide":()=>rbKreide(), "use:kreide":()=>rbKreide()};
 async function rbEnde(){ const F=ST.flags; await fadeOut(); ST.inv=(F.rbInv||[]).slice(); delete F.rbInv; if(F.rbT!=null){ ST.time=F.rbT; delete F.rbT; } F.rb=2; const p=F.rbPos||[200,112]; delete F.rbPos;
  await chapterCard("1925","Vautrins Arbeitszimmer"); await gotoRoom("arbeitszimmer",p,"back");
@@ -10092,6 +10092,116 @@ async function rbEnde(){ const F=ST.flags; await fadeOut(); ST.inv=(F.rbInv||[])
   return tv.apply(this,arguments); }; }
 HINTS.push({id:"rueckblick",t:"Vautrins Rückblick",a:()=>VILLA()&&ST.flags.h22===2&&ST.flags.rb!==2&&!ST.flags.k6,h:["Wer Hélènes Abend erlebt hat, findet in Vautrins Arbeitszimmer etwas auf dem Schreibtisch.","Schreibtisch ansehen und den Trauerflor aufheben. Am Teich Pantoffeln, Haarnadel und Buch ansehen. Im Louvre mit der Kopistin reden und auf der Zeichnung Boot, Himmel und die Ecke unten rechts anklicken.","Im Gartensaal die Kreidelinien benutzen und eine Zahl nennen. Danach kann man Vautrin auf das leere Boot ansprechen."]});
 NEU.unshift(["Vautrins Rückblick","Arbeitszimmer 1925 nach Hélènes Abend: Schreibtisch ansehen, Trauerflor aufheben. Drei Szenen als Sébastien: Teich am Morgen, Louvre, Gartensaal im Umbau. Danach Vautrin auf das Boot ansprechen",async()=>{ await neuBase(4); ST.flags.h22=2; await neuGo("arbeitszimmer",[200,112],"back"); }]);
+/* ================= Saint-Cloud, das Dorf: Platz und Wirtshaus (Max 1.1.2027) ================= */
+RG.paris.push("sc_platz","sc_wirt");
+PARISORTE_ALL.push({k:"sc_platz",n:"Dorf Saint-Cloud",x:36,y:132,pos:[24,128],face:"right"});
+ITEMS.kreide={n:"Stück Kreide",icon:"kreide",look:"Weiße Tafelkreide aus dem Wirtshaus der Maurer. An einem Ende abgegriffen, am anderen frisch gebrochen."};
+ITEMS.kammerplan={n:"Ménards Skizze",icon:"zettel",look:"Der Polier hat abgezeichnet, was der Junge auf den Tisch gemalt hat: ein Saal, eine Bühne, darunter eine Kammer mit zwei Kreuzen. Daneben steht in Zimmermannsschrift: „Im Plan des Architekten gibt es diese Kammer nicht.“"};
+ERK.scDorf="Im Dorf Saint-Cloud erfahren, was unter der Bühne liegt";
+ROOMS.sc_platz={bg:"sc_platz",music:"auffahrt",musvol:0.25,name:"Saint-Cloud · Dorfplatz",w:320,
+ walk:[[2,144],[318,144],[318,114],[196,114],[190,125],[122,125],[116,114],[2,114]], scale:[112,0.42,144,0.64],
+ hot:[
+  {id:"brett",n:"Anschlagbrett",r:[8,68,36,104],walk:[26,118],face:"back"},
+  {id:"kirche",n:"Kirche",r:[14,26,34,62],walk:[40,118],face:"back"},
+  {id:"villa",n:"Haus am Hang",r:[132,28,170,48],walk:[150,130],face:"back"},
+  {id:"brunnen",n:"Brunnen",r:[126,70,188,122],walk:[110,122],face:"right"},
+  {id:"laeden",n:"Fensterläden",r:[262,24,318,62],walk:[270,120],face:"back"},
+  {id:"schild",n:"Wirtshausschild",r:[278,44,298,68],walk:[272,120],face:"back"},
+  {id:"wirt",n:"Wirtshaus",r:[280,76,296,110],walk:[288,116],face:"back",exit:true},
+  {id:"zurueck",n:"Straße nach Paris",r:[0,112,10,144],walk:[8,130],face:"left",exit:true}],
+ enter:async()=>{ const F=ST.flags; if(!F.scDa){ F.scDa=1; await narr("Saint-Cloud, das Dorf unterhalb des Parks. Ein Platz, ein Brunnen, eine Kirche, ein Wirtshaus. Es ist Nachmittag, und kein Mensch ist auf der Straße."); } }};
+ACT.sc_platz={
+ "look:brett":()=>say(ME(),"Gemeindeanschläge, vom Regen halb gelöscht. Einer ist älter als die anderen: Maurer und Zimmerleute gesucht, für Arbeiten an der Villa am Hang, guter Lohn. Jemand hat mit Kohle quer darüber geschrieben: NON."),
+ "take:brett":()=>say(ME(),"Der Zettel zerfällt, wenn ich ihn anfasse. Er hängt seit zwei Wintern hier."),
+ "look:kirche":()=>say(ME(),"Die Kirche ist abgeschlossen. Im Fenster zum Hang hin fehlt das Glas. Man hat es nicht zerbrochen, man hat es herausgenommen und die Öffnung mit Brettern verschalt."),
+ "open:kirche":()=>say(ME(),"Abgeschlossen. Auf einem Dorf, am helllichten Tag."),
+ "look:villa":()=>say(ME(),"Oben am Hang steht ein helles Haus zwischen den Bäumen. Es hat einen grauen Anbau ohne ein einziges Fenster. Von hier unten sieht er aus wie ein Zahn, der nicht zum Gebiss gehört."),
+ "look:brunnen":async()=>{ await say(ME(),"Die Pumpe ist mit einer Kette festgemacht. In den Rand hat jemand Kerben geschnitten, sauber, in Reihen zu zehn."); await say(ME(),"Neun volle Reihen und neun Kerben. Für die hundertste war noch Platz."); },
+ "use:brunnen":()=>say(ME(),"Die Kette ist neu. Das Wasser trinkt hier offenbar niemand mehr."),
+ "look:laeden":()=>say(ME(),"Alle Läden sind zu, mitten am Nachmittag. Aber nur an den Fenstern, die zum Hang zeigen. Auf der anderen Seite der Häuser hängen Betten zum Lüften heraus."),
+ "look:schild":()=>say(ME(),"Eine gemalte Maurerkelle an einem Eisenarm. Ein Wirtshaus für Leute vom Bau."),
+ "look:wirt":()=>say(ME(),"Im Wirtshaus brennt Licht. Es ist das einzige Haus am Platz, in dem jemand zu sein scheint."),
+ "use:wirt":()=>gotoRoom("sc_wirt",[34,118],"right"), "open:wirt":()=>gotoRoom("sc_wirt",[34,118],"right"),
+ "use:zurueck":()=>stadtplan(), "look:zurueck":()=>say(ME(),"Die Straße zur Brücke und zurück in die Stadt.")};
+ROOMS.sc_wirt={bg:"sc_wirt",music:"auffahrt",musvol:0.12,name:"Saint-Cloud · Wirtshaus „Zur Kelle“",w:320,
+ walk:[[2,144],[318,144],[318,108],[236,108],[232,114],[196,114],[192,106],[134,106],[130,112],[30,112],[2,114]], scale:[104,1.02,144,1.24],
+ prep(){ const F=ST.flags;
+  mkActor("wirtin",{spr:"wirtin",x:96,y:100,face:"front",name:F.scWirtin?"Berthe Aubry":"Wirtin",col:"#d8c8b0",pose:"glas",sc:0.92});
+  mkActor("menard",{spr:"menard",x:150,y:112,face:"left",name:F.scMenard?"Polier Ménard":"Alter Maurer",col:"#c8b090",pose:"wein",sc:0.92});
+  mkActor("etienne",{spr:"etienne",x:243,y:106,face:"right",name:F.scEt?"Étienne":"Junger Mann",col:"#b8c0a8",pose:"sitzt"}); },
+ under(now){ if(ST.flags.scKreide){ const v=pimgL("sc_wirt"); if(v) g.drawImage(v,166,54,8,4,176,54,8,4); } },
+ props(now){ return [{y:102,f:()=>patch("sc_wirt",[36,61,98,42])}]; },
+ hot:[
+  {id:"tuer",n:"Tür zum Platz",r:[6,12,30,104],walk:[34,118],face:"left",exit:true},
+  {id:"regal",n:"Flaschenregal",r:[50,18,124,58],walk:[84,116],face:"back"},
+  {id:"tafel",n:"Schiefertafel",r:[134,16,192,52],walk:[168,110],face:"back"},
+  {id:"kreide",n:"Kreide",r:[174,52,186,59],walk:[176,110],face:"back",when:()=>!ST.flags.scKreide},
+  {id:"ofen",n:"Ofen",r:[198,50,222,102],walk:[200,116],face:"back"},
+  {id:"kellen",n:"Kellen an der Wand",r:[226,20,260,54],walk:[228,112],face:"back"},
+  {id:"tisch",n:"Tisch",r:[252,66,300,80],walk:[228,116],face:"right"},
+  {id:"wirtin",n:"Wirtin",actor:"wirtin",walk:[112,114],face:"left"},
+  {id:"menard",n:"Alter Maurer",actor:"menard",walk:[176,116],face:"left"},
+  {id:"etienne",n:"Junger Mann",actor:"etienne",walk:[222,114],face:"right"}],
+ enter:async()=>{ const F=ST.flags; if(!F.scWirtDa){ F.scWirtDa=1; await narr("Es riecht nach kaltem Rauch und nach Rotwein. Drei Menschen, und keiner sieht auf. Nur der Junge am Tisch bewegt sich: Er zieht mit dem Finger Linien durch eine Weinlache."); } }};
+function scNamen(){ const F=ST.flags, H=ROOMS.sc_wirt.hot, s=(id,n)=>{ const h=H.find(h=>h.id===id); if(h) h.n=n; if(actors[id]) actors[id].name=n; };
+ if(F.scWirtin) s("wirtin","Berthe Aubry"); if(F.scMenard) s("menard","Polier Ménard"); if(F.scEt) s("etienne","Étienne"); }
+{ const R=ROOMS.sc_wirt, p0=R.prep; R.prep=function(){ p0.call(this); scNamen(); }; }
+async function scWirtin(){ const F=ST.flags, a=actors.wirtin; ST._ticked=1;
+ if(!F.scWirtin){ F.scWirtin=1; scNamen(); await say("wirtin","„Aubry. Mir gehört der Laden.“ Sie poliert ein Glas, das längst sauber ist. „Fremde kommen hier nur durch, wenn sie sich verfahren haben. Oder wenn sie hinaufwollen.“"); }
+ while(true){ const o=[{t:"Warum sind hier alle Läden zu?",k:"laeden"},{t:"Hat das Dorf oben an der Villa gearbeitet?",k:"arbeit"}];
+  if(F.scWirtDa) o.push({t:"Wer ist der Junge am Tisch?",k:"junge"}); if(F.scFertig) o.push({t:"Er hat etwas gezeichnet.",k:"fertig"}); o.push({t:"(Gehen)",k:"x",silent:1});
+  const k=await choose(o); if(k==="x"||k==null) return;
+  if(k==="laeden") await say("wirtin","„Man sieht nicht hinauf. Das hat niemand beschlossen, das hat sich so ergeben.“ Sie stellt das Glas ab und nimmt dasselbe Glas wieder auf. „Wer lange hinsieht, schläft schlecht. Fragen Sie nicht, was er dann träumt. Es ist bei allen dasselbe.“");
+  if(k==="arbeit"){ await say("wirtin","„Vor zwei Jahren die halbe Gemeinde. Guter Lohn, bar, jeden Samstag.“ Sie nickt zu dem Alten an der Theke. „Dann hat Ménard seine Leute heruntergeholt, alle an einem Tag. Der Herr vom Hang hat sich andere aus Paris kommen lassen.“"); }
+  if(k==="junge"){ F.scEt=1; scNamen(); await say("wirtin","„Étienne. Der Sohn meiner Schwester.“ Zum ersten Mal sieht sie mich an. „Er ist im Jahr darauf noch einmal hinauf, allein, wegen des Geldes. Er ist auch wieder heruntergekommen. Jedenfalls das meiste von ihm.“"); await say("wirtin","„Seither zeichnet er. Mit dem Finger, mit Wein, mit Ruß. Ich wische es jeden Abend weg, und ich sehe dabei nicht hin.“"); }
+  if(k==="fertig") await say("wirtin","„Ich weiß, was er zeichnet.“ Sie greift nach dem Lappen. „Gehen Sie, bevor ich es wegwische. Ich mache dabei immer die Augen zu, und ich will nicht, dass jemand zusieht.“"); } }
+async function scMenard(){ const F=ST.flags; ST._ticked=1;
+ if(!F.scMenard){ F.scMenard=1; scNamen(); await say("menard","„Ménard. Polier, vierzig Jahre. Jetzt trinke ich.“ Er hebt das Glas nicht. „Sie wollen wissen, was mit dem Haus ist. Das sieht man Ihnen an. Alle, die fragen, haben diese Falte.“"); }
+ while(true){ const o=[{t:"Warum haben Sie Ihre Leute abgezogen?",k:"warum"},{t:"Und die Arbeiter aus Paris?",k:"paris"}];
+  if(F.scEt) o.push({t:"Der Junge war Ihr Lehrling?",k:"junge"}); if(F.scFertig&&!hasI("kammerplan")&&!F.scPlan) o.push({t:"Sehen Sie sich an, was er gezeichnet hat.",k:"plan"}); o.push({t:"(Gehen)",k:"x",silent:1});
+  const k=await choose(o); if(k==="x"||k==null) return;
+  if(k==="warum"){ await say("menard","„Wir sollten im Gartensaal eine Wand herausnehmen. Tragende Wand, schönes Mauerwerk, kein Grund der Welt.“ Er dreht das Glas. „Eine offene Wand zieht, das weiß jeder Maurer. Diese hat nicht gezogen. Diese hat geatmet. Ein und aus, langsam, wie einer, der schläft.“"); await say("menard","„Am nächsten Morgen hatten elf von meinen Leuten denselben Traum. Ich habe das Werkzeug zählen lassen und bin gegangen.“"); }
+  if(k==="paris"){ await say("menard","„Im Frühjahr darauf. Junge Kerle, gute Hände, keiner von hier. Die haben den Saal fertig gemacht, mit Bühne und allem.“ Er spricht leiser. „Zwei davon hat danach keiner mehr gesehen. Einer hieß Roux, ein Zimmermann. Es hieß, sie seien mit dem Lohn durchgebrannt. Ein Zimmermann lässt aber sein Werkzeug nicht liegen.“"); note("Dorf Saint-Cloud: Der Polier Ménard zog 1923 seine Leute von der Villa ab. Arbeiter aus Paris bauten 1924 weiter. Zwei von ihnen verschwanden, einer hieß Roux."); }
+  if(k==="junge"){ F.scKreideOk=1; await say("menard","„Der beste, den ich hatte. Konnte einen Dachstuhl aus dem Kopf aufreißen.“ Er sieht nicht hinüber. „Mit Wein wird das nichts, das verläuft. Geben Sie ihm Kreide. Kreide kennt seine Hand noch. Berthe mag es nicht, aber Berthe mag gar nichts mehr.“"); }
+  if(k==="plan"){ F.scPlan=1; setFace("menard","right"); await say("menard","Der Alte stellt das Glas ab, zum ersten Mal, und sieht von der Theke herüber. Er sieht lange hin. Dann zieht er den Zollstock aus der Weste, als müsse er sich an etwas festhalten."); await say("menard","„Die Kammer unter der Bühne. Die haben wir nie gemauert. Die steht auch in keinem Plan, den ich gesehen habe.“ Er reißt ein Blatt aus seinem Auftragsbuch und zeichnet ab, schnell und gerade. „Nehmen Sie das mit, wenn Sie wirklich hinaufgehen. Und wenn Sie die zwei finden: Einer hieß Roux.“"); addItem("kammerplan"); sfx("nimm"); } } }
+async function scEtienne(){ const F=ST.flags; ST._ticked=1;
+ if(F.scFertig) return say("etienne","Er summt. Vier Töne, immer dieselben, und bei jedem Durchgang zieht er mit dem Finger die Kammer nach.");
+ if(hasI("kreide")) return scZeichnen();
+ await say("etienne","Er sieht nicht auf. Sein Finger zieht ein Rechteck durch den Wein, dann noch eins darin. Der Wein läuft zusammen, und er fängt von vorn an.");
+ if(!F.scEt) await say(ME(),"Er hört mich nicht. Vielleicht weiß jemand hier, wie man mit ihm redet."); else if(!F.scKreideOk) await say(ME(),"Mit Wein auf Holz wird daraus nie ein Bild. Er bräuchte etwas, das hält. Der Alte an der Theke kennt ihn."); else await say(ME(),"Kreide, hat der Polier gesagt. An der Tafel liegt ein Stück."); }
+async function scZeichnen(){ const F=ST.flags, a=actors.etienne; removeItem("kreide"); F.scGab=1;
+ await say("etienne","Ich lege die Kreide neben seine Hand. Der Finger hält an. Dann nimmt er sie, so selbstverständlich, wie ein anderer eine Gabel nimmt, und zeichnet. Gerade Linien, ohne abzusetzen.");
+ const G={};
+ const ok=await new Promise(res=>{ openPuz({msg:"Étiennes Zeichnung auf dem Tisch. Ich sehe sie mir genau an.",
+  draw(now){ puzFrame(); pimg("puz_etienne",0,0,320,180); puzFoot(); },
+  click(x,y){ if(y>=182&&x>=270){ closePuz(false); res(false); return; }
+   let k=null; if(Math.hypot(x-157,y-66)<11) k="kreuze"; else if(Math.hypot(x-211,y-92)<17) k="figur"; else if(x>120&&x<198&&y>98&&y<150) k="reihen"; else if(x>134&&x<180&&y>40&&y<56) k="buehne"; else if(Math.hypot(x-88,y-142)<24) k="wein"; else if(Math.hypot(x-221,y-131)<12) k="stift";
+   if(!k){ PUZ.msg="Altes Holz, von tausend Gläsern gezeichnet."; return; } sfx("klick");
+   PUZ.msg={kreuze:"Unter der Bühne eine kleine Kammer. Darin zwei Kreuze, nebeneinander. Er hat sie zuerst gezeichnet, vor allem anderen.",figur:"Neben dem Saal steht eine Figur. Sie gehört zu keiner Reihe. Wo das Gesicht sein müsste, ist ein leeres Oval mit zwei Löchern.",reihen:"Sitzreihen, zwei Blöcke, ein Gang in der Mitte. Er hat jeden einzelnen Platz gezeichnet, und er hat dabei die Lippen bewegt, als zähle er.",buehne:"Ein Rechteck am Kopf des Saals. Die Bühne. Er hat fest aufgedrückt, die Kreide ist dort gebrochen.",wein:"Sein Glas, und der Wein, mit dem er es bisher versucht hat. Ein Jahr lang.",stift:"Der Rest der Kreide. Er hat sie hingelegt, als er fertig war. Er ist fertig."}[k];
+   if(k==="kreuze"||k==="figur"||k==="reihen") G[k]=1; if(G.kreuze&&G.figur&&G.reihen) setTimeout(()=>{ if(PUZ){ closePuz(true); res(true); } },3400); } }); });
+ F.scFertig=1; if(!ok){ await say(ME(),"Ich habe genug gesehen, um zu wissen, dass ich es ganz sehen sollte. Die Zeichnung bleibt auf dem Tisch."); }
+ await say("etienne","„Zwei haben gearbeitet“, sagt der Junge, klar und ohne Ton. „Der Dritte hat nur zugesehen. Der hatte kein Gesicht. Nur eins zum Vorbinden.“");
+ await say("etienne","Dann summt er wieder. Vier Töne. Die Wirtin an der Theke hat die Augen zugemacht.");
+ erkenntnis("scDorf"); note("Étiennes Zeichnung: unter der Bühne der Villa liegt eine Kammer, die in keinem Plan steht. Darin zwei Kreuze. Ein Dritter „mit einem Gesicht zum Vorbinden“ sah zu.");
+ const m=bwGib(1,"Étiennes Zeichnung"); toastTxt=m; toastUntil=performance.now()+2600; }
+ACT.sc_wirt={
+ "use:tuer":()=>gotoRoom("sc_platz",[288,118],"front"), "open:tuer":()=>gotoRoom("sc_platz",[288,118],"front"), "look:tuer":()=>say(ME(),"Die Tür zum Platz. Das Glas darin ist blind vom Rauch."),
+ "look:regal":()=>say(ME(),"Rotwein, Marc, Pastis. Die Flaschen in der obersten Reihe sind verstaubt. Hier wird seit einer Weile nur noch das Nötigste getrunken."),
+ "look:tafel":()=>say(ME(),"Die Anschreibetafel. Strichbündel zu fünft, eine Reihe für jeden, der hier seinen Wein schuldig bleibt. In der unteren Reihe fehlt in der Mitte ein Bündel. Jemand hat es mit dem Ärmel weggewischt."+(ST.flags.scKreide?"":" Auf der Leiste liegt ein Stück Kreide.")),
+ "look:kreide":()=>say(ME(),"Ein Stück weiße Tafelkreide auf der Leiste."),
+ "take:kreide":async()=>{ const F=ST.flags; ST._ticked=1; if(!F.scKreideOk){ setFace("wirtin","right"); return say("wirtin","„Die Kreide bleibt an der Tafel.“ Sie sagt es, ohne den Kopf zu heben."); }
+   await say("wirtin","Die Wirtin sieht zu dem Alten, dann zu dem Jungen. „Nehmen Sie. Aber ich wische es weg, wenn Sie fort sind.“"); F.scKreide=1; addItem("kreide"); sfx("nimm"); },
+ "look:ofen":()=>say(ME(),"Ein gusseiserner Ofen. Er ist geheizt, obwohl es draußen nicht kalt ist."), "use:ofen":()=>say(ME(),"Er ist heiß. Hier friert man offenbar aus anderen Gründen."),
+ "look:kellen":()=>say(ME(),"Maurerkellen und eine Wasserwaage, an die Wand gehängt wie in einer Kapelle. Unter jeder steht ein Name. Unter der letzten steht keiner."),
+ "take:kellen":()=>say(ME(),"Das sind keine Werkzeuge mehr. Das sind Andenken."),
+ "look:tisch":()=>ST.flags.scFertig?say(ME(),"Die Zeichnung ist noch da. Saal, Bühne, Kammer, zwei Kreuze. Und die Figur daneben."):say(ME(),"Eine Weinlache, durch die ein Finger immer dieselben Linien zieht. Ein Rechteck. Darin ein kleineres."),
+ "talk:wirtin":()=>scWirtin(), "look:wirtin":()=>say(ME(),"Eine kräftige Frau mit aufgekrempelten Ärmeln. Sie poliert ein Glas und sieht dabei auf die Theke, nie zum Fenster."),
+ "talk:menard":()=>scMenard(), "look:menard":()=>say(ME(),"Ein alter Mann mit Händen wie Pflastersteine. In der Westentasche steckt ein Zollstock. Sein Glas ist voll."),
+ "talk:etienne":()=>scEtienne(), "look:etienne":()=>say(ME(),"Höchstens zwanzig. Die Jacke ist ihm zu groß, als hätte er sie getragen, als er noch mehr war. Um den Hals ein Schal, der einmal gelb gewesen ist."),
+ "give:etienne:kreide":()=>scZeichnen(), "use:etienne:kreide":()=>scZeichnen(), "give:wirtin:kreide":()=>say("wirtin","„Behalten Sie sie. Ich weiß, für wen sie ist.“"), "give:menard:kreide":()=>say("menard","„Nicht mir. Ihm.“")};
+{ const R=ROOMS.kulissenlager, e0=R&&R.enter; if(R) R.enter=async function(){ if(e0) await e0.apply(this,arguments); const F=ST.flags; if(hasI("kammerplan")&&!F.scLager){ F.scLager=1; await say(ME(),"Ménards Skizze stimmt. Die Kammer unter der Bühne, die in keinem Plan steht: Ich stehe darin."); const m=bwGib(1,"Ménards Skizze"); toastTxt=m; toastUntil=performance.now()+2600; } }; }
+HINTS.push({id:"scdorf",t:"Das Dorf Saint-Cloud",a:()=>inR("sc_platz","sc_wirt")&&!hasI("kammerplan")&&!ST.flags.scPlan,h:["Im Wirtshaus am Dorfplatz sitzt ein Junge, der etwas zeichnen will. Wer kennt ihn?","Die Wirtin nach dem Jungen fragen, dann den alten Maurer nach seinem Lehrling. Danach darf man die Kreide von der Tafel nehmen und sie dem Jungen geben.","Auf der Zeichnung die zwei Kreuze, die Figur rechts und die Sitzreihen anklicken. Danach den Polier bitten, sich die Zeichnung anzusehen."]});
+NEU.unshift(["Paris: Dorf Saint-Cloud","Stadtplan, ganz links unten. Dorfplatz ansehen, Wirtshaus: Wirtin nach dem Jungen fragen, Polier nach dem Lehrling, Kreide nehmen, dem Jungen geben, Zeichnung ansehen, Polier zeigt die Skizze",async()=>{ await neuBase(5); await neuGo("sc_platz",[24,128],"right"); }]);
 { let TOUR=null, lauf=false; NEU.forEach(e=>{ if(!/^Jeder Klick/.test(e[1])) return; const f=e[2]; e[2]=async function(){ TOUR=f; lauf=true; try{ await f(); } finally{ lauf=false; } }; });
   addEventListener("pointerdown",ev=>{ if(!TOUR) return; if(mode!=="play"||!TEST){ TOUR=null; return; } if(mouse.y<12&&mouse.x>200) { TOUR=null; return; } ev.stopImmediatePropagation(); ev.preventDefault(); if(lauf){ if(typeof sayResolve==="function") sayResolve(); return; } lauf=true; Promise.resolve(TOUR()).catch(()=>{}).finally(()=>{ lauf=false; }); },true);
   const d0=drawUI; if(typeof d0==="function") drawUI=function(){ const r=d0.apply(this,arguments); if(TOUR&&mode==="play") txt("Klick ins Bild: nächster Ort",160,134,"#ffe060","center",7,true); return r; }; }

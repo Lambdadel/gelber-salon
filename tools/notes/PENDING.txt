@@ -213,3 +213,6 @@ Stand 31.12., 14:35 (Träume ausgebaut, Grafikumschalter als Test)
 
 [1.1., 05:10] Vautrins Rückblick (Idee 1 aus Teil B). Einstieg: arbeitszimmer look:tisch, wenn F.h22===2 und !F.rb. Räume rb_wg (wg_morgen), rb_louvre (louvre, Odile), rb_saal (saal23, Überlagerung saal23_stuhl). Stills rb_teich, puz_vorz. Figur spr_seb22 (tools/seb22.py, aus spr_vautrin umgefärbt). F.rb 1/2, F.rbS Zwischenstand, F.rbInv/rbT/rbPos gesichert. tick ruht in rb_-Räumen. talkVautrin-Wrapper: Satz vom leeren Boot (F.rbGesagt).
 - Mit der Maus gespielt: alle drei Szenen, Rückkehr, Inventar zurück. Nicht geprüft: Gespräch mit Vautrin danach, Ton. Tester-Falle: Klicks ins Rätselbild gehen daneben, wenn die Kamera gerollt ist.
+
+[1.1., 05:05] Dorf Saint-Cloud (Idee 3 aus Teil B): Räume sc_platz, sc_wirt; Figuren wirtin (Berthe Aubry), menard (Polier), etienne (sitzt); Still puz_etienne; Items kreide, kammerplan. Flags scEt, scKreideOk, scKreide, scFertig, scPlan, scLager. Mit der Maus gespielt. Offen: Wahnfassungen sc_platz_w/sc_wirt_w, Ton.
+[1.1., 04:47] Max' Mängelliste (17 Punkte) steht in der Projekt-Memory adventure-feedback-0101.md. Geht vor den restlichen Ideen aus Teil B.
