@@ -3,6 +3,7 @@
 from reportlab.lib.pagesizes import A4
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak, Image, Table, TableStyle, KeepTogether
 from reportlab.lib.styles import ParagraphStyle
+from reportlab.platypus import CondPageBreak
 from reportlab.lib import colors
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
@@ -16,17 +17,22 @@ pdfmetrics.registerFont(TTFont('CrimsonI',F+'CrimsonText-Italic.ttf'))
 from reportlab.lib.fonts import addMapping
 addMapping('Crimson',0,0,'Crimson'); addMapping('Crimson',1,0,'CrimsonB'); addMapping('Crimson',0,1,'CrimsonI'); addMapping('Crimson',1,1,'CrimsonB')
 GOLD=colors.HexColor('#8a6a1c'); DARK=colors.HexColor('#2a1c10')
+pdfmetrics.registerFont(TTFont('Zeichen','/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'))
 H1=ParagraphStyle('h1',fontName='CrimsonB',fontSize=20,leading=24,textColor=GOLD,spaceBefore=6,spaceAfter=8)
 H2=ParagraphStyle('h2',fontName='CrimsonB',fontSize=14,leading=17,textColor=DARK,spaceBefore=10,spaceAfter=4)
 H3=ParagraphStyle('h3',fontName='CrimsonB',fontSize=11.5,leading=14,textColor=GOLD,spaceBefore=6,spaceAfter=2)
 P=ParagraphStyle('p',fontName='Crimson',fontSize=10.5,leading=13.6,textColor=DARK,spaceAfter=3)
 B=ParagraphStyle('b',parent=P,leftIndent=12,bulletIndent=2)
 NOTE=ParagraphStyle('n',parent=P,fontName='CrimsonI',textColor=colors.HexColor('#5a4a3a'))
-BOX=ParagraphStyle('box',parent=P,backColor=colors.HexColor('#f3ead6'),borderColor=GOLD,borderWidth=0.6,borderPadding=6,spaceBefore=6,spaceAfter=10)
+BOX=ParagraphStyle('box',parent=P,backColor=colors.HexColor('#f3ead6'),borderColor=GOLD,borderWidth=0.6,borderPadding=6,spaceBefore=12,spaceAfter=13)
 S=[]
-def h1(t): S.append(Paragraph(t,H1))
-def h2(t): S.append(Paragraph(t,H2))
-def h3(t): S.append(Paragraph(t,H3))
+_cw=pdfmetrics.getFont('Crimson').face.charToGlyph
+_P0=Paragraph
+def Paragraph(t,*a,**k): return _P0(''.join(c if ord(c)<128 or ord(c) in _cw else "<font name='Zeichen' size='8.5'>"+c+'</font>' for c in t),*a,**k)
+# Überschriften nie allein am Seitenende
+def h1(t): S.append(CondPageBreak(55*mm)); S.append(Paragraph(t,H1))
+def h2(t): S.append(CondPageBreak(32*mm)); S.append(Paragraph(t,H2))
+def h3(t): S.append(CondPageBreak(24*mm)); S.append(Paragraph(t,H3))
 def p(t): S.append(Paragraph(t,P))
 def n(t): S.append(Paragraph(t,NOTE))
 def box(t): S.append(Paragraph(t,BOX))
@@ -58,7 +64,7 @@ table([['Aktion','So geht es'],
  ['Hervorheben','H oder Tab gedrückt halten: alle benutzbaren Objekte und Ausgänge werden beschriftet.'],
  ['Hinweismappe','Taste N oder „Mappe“ oben in der Leiste: alle gefundenen Hinweise.'],
  ['Charakterbogen','Taste C oder Menü: alle Fertigkeitswerte der Figur (auch bei der Figurenwahl über „Werte“).'],
- ['Optionen','„Optionen“ oben in der Leiste: Musik, Lautstärke, Sprachausgabe, <b>Raumklang</b> (leise Geräusche je Raum: Kaminfeuer, Uhren, Regen, Wind, Tropfen, Straße), Textgeschwindigkeit (langsam, normal, schnell oder <b>nur per Klick</b> – dann bleibt jeder Text stehen, bis man klickt oder die Leertaste drückt), Speichern.'],
+ ['Optionen','„Optionen“ oben in der Leiste: Musik, Lautstärke, Sprachausgabe, <b>Raumklang</b> (leise Geräusche je Raum: Kaminfeuer, Uhren, Regen, Wind, Tropfen, Straße), Textgeschwindigkeit (langsam, normal, schnell oder <b>nur per Klick</b> – dann bleibt jeder Text stehen, bis man klickt oder die Leertaste drückt), Speichern, Spielstände löschen (zweiter Klick bestätigt).'],
  ['Text weiter','Klick oder Leertaste.']],[45*mm,120*mm])
 p('Viele Handlungen hängen von Fertigkeitswürfen ab (oben im Bild eingeblendet). Misslingt ein Wurf, gibt es fast immer einen zweiten Weg; die Lösung nennt beide. Die fünf Figuren haben unterschiedliche Stärken: <b>Hale</b> (Bibliotheksnutzung, Latein), <b>Marchand</b> (Gesang, Charme), <b>Morrow</b> (Mechanik, Faustkampf, Feuerzeug), <b>Albers</b> (Medizin, Psychologie) und <b>Ashby</b> (Malerei, Verborgenes erkennen).')
 
@@ -74,7 +80,7 @@ steps(['Mit <b>Pembroke</b> reden: „Wie ist er gestorben?“, „Woran hat Hen
  'Optional: die Übersetzung lesen (Stabilität), Psychologie auf Pembroke (er gibt sich die Schuld).',
  'Durch die Tür verlassen: Der <b>Stadtplan von London</b> öffnet sich.'])
 h2('Drei Tage in London')
-p('Von Montagnachmittag bis Donnerstagabend hat man elf Tagesabschnitte. Jeder Ort kostet einen Abschnitt, Oxford zwei. Abends sind Scotland Yard, Verlag, Museum und Leichenhalle geschlossen. Die Leichenhalle ist nur bis Dienstag offen, die Beerdigung in Highgate nur am <b>Mittwochvormittag</b>. Am Donnerstagabend fährt automatisch der Nachtzug; über „Waterloo“ kann man jederzeit früher abreisen. Kein Ort in London ist Pflicht, außer dem Brief aus Gordon Square.')
+p('Von Montagnachmittag bis Donnerstagabend hat man sieben Abschnitte bei Tageslicht und drei Abende. Der erste Besuch eines Ortes kostet einen Abschnitt, Oxford zwei. Abends sind Verlag, Museum und Leichenhalle geschlossen. Die Leichenhalle ist nur bis Dienstag offen, die Beerdigung in Highgate nur am <b>Mittwochvormittag</b>. Am Donnerstagabend fährt automatisch der Zug zur Fähre; über „Waterloo“ kann man jederzeit früher abreisen. Kein Ort in London ist Pflicht, außer dem Brief aus Gordon Square.')
 h3('Gordon Square 14 – Henrys Wohnung (Pflicht)')
 bullets(['<b>Brief aus Paris</b> auf dem Schreibtisch nehmen (Pflicht: Kontakt zu Février, Le Chat Noir).',
  'Löschpapier ansehen (Verborgenes erkennen): das Gelbe Zeichen spiegelverkehrt.',
@@ -121,7 +127,7 @@ steps(['Von den <b>Parkettreihen</b> den Programmzettel nehmen: „Das Stück en
  'Vom <b>offenen Grab</b> eine Handvoll Erde nehmen und mit dem <b>Rampenlicht aus Grablichtern</b> benutzen: Das Stück fällt aus, man wacht erholt auf.',
  'Freiwillig: Das <b>Klavier</b> spielen lässt die Trauernde einmal zwei Hände von der Schnur nehmen. Sie <b>ansprechen</b> und unter den Schleier sehen kostet 3 Stabilität und bringt einen Bonuswürfel.'])
 h1('Kapitel 2 · London · Die Beerdigung')
-p('Mittwoch und Donnerstag. Am <b>Mittwochvormittag</b> wird Henry in <b>Highgate</b> beerdigt (nur dann): mit Pembroke und Mrs. Hobbs reden, den Mann in Grau ansprechen, im Gras den <b>Manschettenknopf</b> nehmen. Wer nach <b>Oxford</b> will, fährt spätestens am Donnerstag früh, der Zug kostet den ganzen Tag. Am Donnerstagabend geht der Zug zur Fähre von selbst; vorher fragt das Spiel nach. Was an den Kernorten zu tun ist, steht in Kapitel 1 unter „Drei Tage in London“. Die folgenden Orte sind freiwillig und kosten keine Zeit.')
+p('Mittwoch und Donnerstag. Am <b>Mittwochvormittag</b> wird Henry in <b>Highgate</b> beerdigt (nur dann): mit Pembroke und Mrs. Hobbs reden, den Mann in Grau ansprechen, im Gras den <b>Manschettenknopf</b> nehmen. Wer nach <b>Oxford</b> will, fährt spätestens am Donnerstag früh: Die Reise kostet beide Tagesabschnitte. Am Donnerstagabend geht der Zug zur Fähre von selbst; vorher fragt das Spiel nach. Was an den Kernorten zu tun ist, steht in Kapitel 1 unter „Drei Tage in London“. Die folgenden Orte sind freiwillig und kosten keine Zeit.')
 h2('Optional: London, Soho und das Embankment')
 p('Zwei Orte auf dem Londoner Stadtplan, die keine Zeit kosten. Soho ist nur tagsüber offen, das Embankment nur an den Abenden.')
 steps(['<b>Soho, Maskenwerkstatt Finch.</b> Die Gehilfin fragen: „Was sind das für weiße Masken?“, dann „Nach welchem Gesicht sind sie gemacht?“. Danach die <b>Gipsabgüsse</b> auf dem Bord ansehen und am mittleren drei Dinge anklicken: das <b>Gesicht</b>, den <b>Anhänger</b>, das <b>Stroh</b> der Kiste. Ertrag: Erkenntnis, Eintrag in der Mappe, ein Bonuswürfel.',
@@ -219,7 +225,7 @@ steps(['<b>Hotel Lutetia</b> (Stadtplan): Solange Adler zusieht, gibt er Tuch un
  'Das <b>Tuch</b> vom Gestell ziehen (Animation): ein Projektor. Projektor <b>benutzen</b> → Adlers Probefilm an der Wand: neun Gestalten (Stabilitätsverlust). Die <b>Filmdose</b> vom unteren Brett nehmen. Papiere auf dem Schreibtisch lesen.',
  'Die Filmdose Adler geben (im Hotel oder in der Villa) → <b>Handel: freies Geleit</b> (Alternative zum Telegramm). Wer sie mit dem Feuerzeug verbrennt, verliert diesen Handel.',
  '<b>Préfecture de Police</b>: Inspecteur <b>Lavergne</b> überzeugen – am sichersten mit <b>Barlows Empfehlung</b> (aus London), alternativ das <b>Foto der drei</b> zeigen oder Überzeugen-Probe. Man erhält den <b>Passierschein</b>.',
- 'Den <b>Aktenschrank</b> öffnen (Zahlenschloss, nach Jahr der Genehmigung): <b>1924</b> (der Gärtner in Saint-Cloud verrät „Frühjahr ’24“) → <b>Bauakte</b>: Castel genehmigte den Bau ohne Prüfung; Altgang vom Weinkeller zum Seineufer; L. Roux und M. Garnier „Unfall – nicht melden“.',
+ 'Den <b>Aktenschrank</b> öffnen (Zahlenschloss, nach Jahr der Genehmigung): <b>1924</b> (der Gärtner in Saint-Cloud verrät „Frühjahr ’24“) → <b>Bauakte</b>: Castel genehmigte den Bau ohne Prüfung; Altgang vom Weinkeller zum Seineufer; L. Roux, J. Morel und M. Dutrieux, „Unfall – nicht melden“.',
  'Lavergne fragen, ob er am Samstag kommt → „Zwei Männer ans Tor“: Gendarmen warten am Ende (Epilog).',
  '<b>Bibliothèque nationale</b>: Bei Mlle. Dufresne eine Zeitung bestellen: <b>Le Figaro, März 1896</b> (Hinweis: Katalog von 1896 „mars 1896“; den Katalog zeigen, dann nennt sie den Monat). Am <b>Lesetisch</b> lesen → Anselme Roche kam nach Charenton (neuer Ort), Requisiteur S. Vautrin.',
  'Mit dem Passierschein das <b>Archivgitter</b> öffnen → <b>Polizeibericht 1896</b>: Das Stück endete, als das Licht ausging und das Soufflierbuch verbrannte.',
@@ -258,7 +264,7 @@ bullets(['Am Portal fragt der Butler (Riedel) nach der Einladung. Möglichkeiten
 h1('Kapitel 10 · Der Empfang (ab 20:00)')
 bullets(['Vautrin kommt die Treppe herab und begrüßt dich. Verborgenes erkennen: sein <b>Ring mit dem gelben Stein</b>.',
  'Im Salon das <b>Porträt Hélènes</b> mehrmals ansehen; mit Gästen reden (Brun, Rivière, Orlow, Ellery, Duclos, Castel).',
- 'Um 20:45 kommen <b>Adler und Oberle</b>. In den Mänteln an der Garderobe steckt Adlers <b>Telegramm</b>. Wer es Adler vorhält, bekommt seinen Handel: <b>freies Geleit</b> gegen den Film (wichtig für Kapitel 10/9).',
+ 'Um 20:45 kommen <b>Adler und Oberle</b>. In den Mänteln an der Garderobe steckt Adlers <b>Telegramm</b>. Wer es Adler vorhält, bekommt seinen Handel: <b>freies Geleit</b> gegen den Film (wichtig für Kapitel 13 und 14).',
  'Um 21:00 ruft der Gong zum Diner.'])
 h1('Kapitel 11 · Das Diner (21:00–21:45)')
 bullets(['Man sitzt an der vorderen Seite der Tafel. Zwei der wichtigen Gäste sitzen ausgelost direkt daneben, die übrigen gegenüber. <b>Ansprechen kann man nur Tischnachbarn und die Gäste unmittelbar gegenüber</b>; über die Tafel zu rufen wäre unhöflich.','<b>Programmheft</b> nehmen, den <b>Sitzplan</b> lesen (Verborgenes erkennen), die acht leeren Plätze der Schauspieler bemerken.',
@@ -286,7 +292,7 @@ h2('Wirtschaftsflügel, Obergeschoss und Keller')
 p('Die linke Tür der Halle führt in die <b>Küche</b>. Mit <b>K</b> (oder „◈ Karte“ oben) öffnet sich in der Villa eine Übersichtskarte mit Erdgeschoss, Obergeschoss und Keller; besuchte Räume sind beschriftet.')
 table([['Ort','Was es dort gibt'],
  ['Halle (Livree)','An der <b>Garderobe</b> hängt hinter den Pelzen eine grüne <b>Dienerlivree</b> – für Vivienne und Dr. Albers ein <b>Dienstmädchenkleid</b> (Garderobe nehmen). Benutzen = anziehen, aber nur in einem Raum <b>ohne Zeugen</b> (z. B. im Flur des Obergeschosses). Solange man sie trägt, liegt im Inventar die <b>eigene Kleidung</b>; Benutzen = zurück umziehen. Diener und Leibwächter stellen beim Betreten eines Raumes bis zu drei Fragen. Richtig ist: eingestellt von <b>Monsieur Riedel</b>, unterwegs <b>in die Küche</b>, Theatertüren schließen <b>um halb zwölf</b> (oder Überreden). Eine falsche Antwort kostet die Verkleidung und zwei Punkte Aufmerksamkeit. In der Villa steigt die Aufmerksamkeit nicht mehr, und der Koch gibt einem „neuen Diener“ den Kellerschlüssel ohne Probe.'],
- ['Küche','Bis 22:00 ist der <b>Koch</b> da und wirft Gäste hinaus (Gäste haben hier „nichts verloren“). Bleiben darf, wer die <b>Livree</b> trägt, ihm <b>Champagner</b> anbietet oder ihn mit einer guten Ausrede überredet (jede Figur hat ihre eigene). Ihm ein Glas <b>Champagner</b> geben lenkt ihn ab; <b>oder</b> im Salon am <b>Klingelzug</b> (rote Samtkordel zwischen Fenster und Regal) ziehen – dann muss der Koch hinauf, die Küche ist eine Weile leer (der Koch verrät das selbst, wenn man ihn nach dem Feierabend fragt); sonst Verborgen bleiben/Fingerfertigkeit. <b>Schlüsselbrett</b>: Kellerschlüssel „CAVE“. Acht unberührte Tabletts für die Schauspieler. Die <b>Wendeltreppe</b> führt hinunter in den Keller und hinauf ins Obergeschoss (erst ab Kapitel 9).'],
+ ['Küche','Bis 22:00 ist der <b>Koch</b> da und wirft Gäste hinaus (Gäste haben hier „nichts verloren“). Bleiben darf, wer die <b>Livree</b> trägt, ihm <b>Champagner</b> anbietet oder ihn mit einer guten Ausrede überredet (jede Figur hat ihre eigene). Ihm ein Glas <b>Champagner</b> geben lenkt ihn ab; <b>oder</b> im Salon am <b>Klingelzug</b> (rote Samtkordel zwischen Fenster und Regal) ziehen – dann muss der Koch hinauf, die Küche ist eine Weile leer (der Koch verrät das selbst, wenn man ihn nach dem Feierabend fragt); sonst Verborgen bleiben/Fingerfertigkeit. <b>Schlüsselbrett</b>: Kellerschlüssel „CAVE“. Acht unberührte Tabletts für die Schauspieler. Die <b>Wendeltreppe</b> führt hinunter in den Keller und hinauf ins Obergeschoss (erst ab Kapitel 12).'],
  ['Garage','Durch die linke Küchentür. <b>Kartentisch</b>: „Motoren um Mitternacht“. In Adlers Wagen der <b>Filmkoffer</b>: Streichholz/Feuerzeug darauf benutzen verbrennt die Probenfilme; Schere auf den Wagen = Zündkabel durch (Mechanische Reparaturen).'],
  ['Galerieflur (OG)','Das <b>verhängte Bild</b> abnehmen: Hochzeitsfoto, Schild „S. & H. · 14 · V · 1901“ (der Tresorcode!). Hinter der gelben Tür singt es.'],
  ['Vautrins Zimmer','Fotowand (eine Gestalt zu viel). <b>Nachttisch</b> öffnen: Schlüssel mit gelbem Band. <b>Bild am Kopfende</b>: Wandtresor – „Der Tag, an dem sie Ja sagte“ → <b>14 – 5 – 1</b> → <b>Totenschein</b>.'],
@@ -342,7 +348,7 @@ bullets(['<b>Kamera anzünden</b> (Feuer auf die Kamera, Glück): Der Nitrofilm 
  'Saal verlassen: bis 23:30 frei; danach nur mit Henris Schlüssel, als Morrow mit Gewalt oder durch die Falltür.'])
 h2('Das andere Lied (neues Finale)')
 steps(['In den Sitzreihen <b>Platz nehmen</b> (+10 % auf die Probe), dann <b>Cassilda ansprechen</b>. Jede Figur hat ihr eigenes Gegenmittel: Hale Horaz auf Latein (50), Marchand Chanson (80), Morrow „Tipperary“ (50), Albers führt ihren Atem (60), Ashby nennt die wahren Farben (70).',
- 'Pro Akt gibt es <b>eine</b> Gelegenheit, für Marchand zwei. Jeder Erfolg lässt die Kulisse aufflackern, gibt Stabilität zurück, hält das Stück auf und macht den nächsten Versuch um 10 % leichter. Im dritten Akt ist er um 15 %, im Schlussakt um 10 % schwerer.',
+ 'Pro Akt gibt es <b>eine</b> Gelegenheit, für Marchand zwei. Jeder Erfolg lässt die Kulisse aufflackern, gibt Stabilität zurück, hält das Stück auf und macht den nächsten Versuch um 10 % leichter. Während des Maskenballs (letzte Szene des zweiten Akts) ist er um 15 %, im Schlussakt um 10 % schwerer.',
  'Nach dem <b>dritten Erfolg</b> – oder nach dem zweiten, wenn er im <b>Schlussakt</b> gelingt – hört Cassilda auf: „Weitermachen, bis zum Ende“ wählen. Danach fliehen (Ende 8).'])
 h1('Kapitel 15 · Schlussakt · Das Tor')
 bullets(['Nach der Demaskierung ist noch nicht Schluss. Es bleiben höchstens drei Takte: noch ein <b>Lied</b>, <b>Licht aus</b> und das Manuskript, oder der <b>Tunnel</b>.',
@@ -355,7 +361,7 @@ steps(['Das Angebot <b>ansehen</b> (Lesepult, Solange, Ambulanz, Bett drei, mitt
  '<b>Ablehnen:</b> Stabilitätswurf. Gelungen 1 Stabilität zurück, misslungen 1W3 Verlust.',
  '<b>Annehmen:</b> 1W6 Stabilität Verlust.'])
 h1('Kapitel 16 · Der Morgen danach')
-p('Vor fast jedem Ende fragt das Spiel, ob man den Morgen danach erleben möchte. Wer Ja sagt, steht noch einmal als Figur an einem Ort, der zu diesem Ende gehört, kann sich umsehen und mit den Anwesenden reden. Es kostet nichts und ändert nichts mehr: Das Ende ist dasselbe, es folgt, sobald man den Ort verlässt, und vorher fragt das Spiel nach. Kein Nachspiel haben Ende 2 (die Figur ist tot) und Ende 1, wenn die Bombe noch scharf war.')
+p('Vor fast jedem Ende fragt das Spiel, ob man den Morgen danach erleben möchte. Wer Ja sagt, steht noch einmal als Figur an einem Ort, der zu diesem Ende gehört, kann sich umsehen und mit den Anwesenden reden. Es kostet nichts und ändert nichts mehr: Das Ende ist dasselbe, es folgt, sobald man den Ort verlässt, und vorher fragt das Spiel nach. Kein Nachspiel haben Ende 2 und Ende 1, wenn die Bombe noch scharf war.')
 steps(['<b>Enden 1, 3, 6 und 8, Auffahrt der Villa:</b> mit Inspecteur Lavergne reden (drei Fragen; er erwähnt die Gäste, die man gewarnt hat), bei Ende 3 und 8 steht auch Vautrin an der Treppe. Durch das Tor gehen.',
  '<b>Ende 5, Gare Montparnasse:</b> beim Zeitungsjungen den Matin kaufen und im Inventar ansehen, dann in die Bahnhofshalle.',
  '<b>Ende 7, Reform Club:</b> mit Pembroke reden und ihm das Manuskript geben, dann zur Tür rechts.',
@@ -368,7 +374,7 @@ steps(['<b>See:</b> Mit dem Fährmann reden und eine Erinnerung als Lohn wählen
  '<b>Dunkle Tür:</b> Hineingehen führt wieder hinaus. Die Turmuhr läuft rückwärts: das Verb <b>Schließe</b> auf die Tür anwenden.',
  '<b>Galerie der fünf Spiegel:</b> Die Spiegel berühren (Benutze) in der Reihenfolge <b>fünf, vier, drei, zwei, eins</b>. Das Kind im ersten Spiegel singt das Wiegenlied vor und reicht, falls man es noch nicht hat, das Kinderbild.',
  '<b>Ballsaal</b> (Treppe in der Straße, nur mit Maske): Genau eine Tänzerin wirft einen <b>Schatten</b>; welche, wechselt von Spiel zu Spiel (Parkett ansehen). Sie ansprechen, das <b>Kinderbild zeigen</b> und das <b>Wiegenlied summen</b>. Drei falsche Masken ansprechen wirft einen auf die Straße.',
- '<b>Zum König:</b> Mit Hélène öffnet sich in der Galerie die Tür mit der Krone. Im Wortduell genügen zwei von drei Runden: (1) ihr Name oder das Kinderbild, (2) „Ich weiß es nicht. Aber ich merke, dass es fehlt.“, (3) das Manuskript aufschlagen oder Hélène das Lied zu Ende singen lassen. Jede Runde hat außerdem einen Würfelweg.',
+ '<b>Zum König:</b> Mit Hélène öffnet sich in der Galerie die Tür mit der Krone. Im Wortduell genügen zwei von drei Runden: (1) ihr Name oder das Kinderbild, (2) „Ich merke, dass es fehlt.“, (3) das Manuskript aufschlagen oder Hélène das Lied zu Ende singen lassen. Jede Runde hat außerdem einen Würfelweg.',
  '<b>Heimweg:</b> Durch das schwarze Becken zum See, dort mit dem Fährmann reden. Gewonnen: Ende „Der dritte Akt“. Verloren: Ende 4.'])
 h1('Zusätze: Schlüsse, Seiten, Träume, Verfolgung')
 p('<b>Hélènes Abend (Zwischenspiel).</b> Mit <b>Hélènes Tagebuch</b> (Bibliothek) im Gepäck in Hélènes Zimmer den <b>Spiegel benutzen</b> und näher treten. Man spielt Hélène am 5. August 1922 durch die Villa von damals. Sobald die Treppe trägt, steht das Haus offen: Man kann frei hin und her, auch wieder hinauf, und von der Halle durch die <b>Anrichtetür</b> in den Speisesaal, von dort in die Galerie und weiter in die Bibliothek. Dazu kommen Salon, Küche (Tür links in der Halle), Gartensaal (durch die Küche), Arbeitszimmer (links aus der Bibliothek) und Sébastiens Schlafzimmer (erste Tür im Flur oben). Der Teich sagt, was noch fehlt. Je weiter der Abend geht, desto öfter schlägt das Haus in seine zweite Fassung um. Die Uhr läuft währenddessen nicht weiter.')
@@ -388,7 +394,7 @@ table([['Schluss','Hinweis 1','Hinweis 2'],
  ['Das Licht','Polizeibericht 1896 (oder Anselme Roche)','Hauptsicherung K5 (oder Bauzeichnungen)'],
  ['Hélène','Totenschein (oder Hélènes Brief)','Vautrin spricht nachts am Teich'],
  ['Die hundertste Maske','Finchs Auftragsbuch','Totenmaske als Form'],
- ['Castel','Zwei verschwundene Arbeiter','Bauakte (oder gestoppte Vermisstenakte)'],
+ ['Castel','Drei verschwundene Arbeiter','Bauakte (oder gestoppte Vermisstenakte)'],
  ['Colette','Kellnerin beobachtet Castel (oder „Halb zwölf. Keller.“)','Drohbriefe (oder Werkzeugtaschen)'],
  ['Adler','Verlag: Konrad Adler','Telegramm nach Berlin'],
  ['Der Abend von 1896','Das Diner wiederholt das Menü','Requisitentruhe, Figaro oder Katalog 1896'],
@@ -482,7 +488,8 @@ p('Dieselben Hinweise, die im Spiel hinter der Laterne liegen – pro Situation 
 for _h in _H:
     if _h['id']=='allg': continue
     table([['Wink','Hinweis','Lösung'],[_h['h'][0],_h['h'][1],_h['h'][2]]],[50*mm,55*mm,60*mm]) if False else None
-    _x=[str(q or '') for q in (_h['h']+[_h['h'][-1]]*3)[:3]]; p('<b>'+str(_h.get('t') or _h['id'])+'</b> – <i>Wink:</i> '+_x[0]+' · <i>Hinweis:</i> '+_x[1]+' · <i>Lösung:</i> '+_x[2])
+    _n=['Wink','Hinweis','Lösung'] if len(_h['h'])>2 else ['Wink','Lösung']
+    p('<b>'+str(_h.get('t') or _h['id'])+'</b> – '+' · '.join('<i>'+a+':</i> '+str(b) for a,b in zip(_n,_h['h']) if b))
 out=os.path.join(ROOT,'adventure/Komplettloesung.pdf')
 def deco(c,d):
     c.saveState(); c.setFont('Crimson',8.5); c.setFillColor(GOLD); c.drawString(18*mm,10*mm,'Der Gelbe Salon · Komplettlösung'); c.drawRightString(192*mm,10*mm,str(d.page)); c.restoreState()

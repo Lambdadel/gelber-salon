@@ -131,7 +131,7 @@
   "h": [
    "Du weißt genug, um nach Paris zu fahren – oder willst du in London noch mehr herausfinden?",
    "Die übrigen Orte in London sind freiwillig, aber nützlich: Barlows Empfehlung, die Seiten aus Oxford, der Katalog von 1896.",
-   "Wähle auf dem Stadtplan „Waterloo“, um den Nachtzug zu nehmen – oder warte, bis er am Donnerstagabend von selbst fährt."
+   "Wähle auf dem Stadtplan „Waterloo“, um den Zug zur Fähre zu nehmen – oder warte, bis er am Donnerstagabend von selbst fährt."
   ]
  },
  {
@@ -365,7 +365,7 @@
   "h": [
    "Février ist nicht zu sehen. Vielleicht weiß die Nachbarschaft, wie man hineinkommt.",
    "Madame Picard am Fischstand kennt einen Zweitschlüssel – aber die Katze sitzt darauf.",
-   null
+   "Frag Madame Picard nach einem Fisch, gib der Katze die Sardine, heb den Blumentopf an, nimm den Ladenschlüssel und benutze ihn an der Ladentür."
   ]
  },
  {
@@ -571,8 +571,8 @@
   "t": "Palme, Uhr und Flügel",
   "h": [
    "Im Salon ist mehr versteckt als Champagner.",
-   null,
-   null
+   "Sieh in der Palme im Salon nach. Das Messingschlüsselchen passt zur Standuhr in der Halle. Auf dem Notenblatt steht: „Rückwärts, wie alles in Carcosa.“",
+   "Palme benutzen, mit dem Schlüsselchen die Standuhr öffnen, dann am Flügel rückwärts spielen: Es – E – D – A – H. Im Flügel liegt der Logenschlüssel."
   ]
  },
  {
@@ -680,7 +680,7 @@
   "h": [
    "Hélène kennt den Weg.",
    "Die Tür mit der Krone in der Galerie öffnet sich nur, wenn alle fünf Spiegel brennen und Hélène dabei ist.",
-   "Im Wortduell brauchst du zwei von drei Runden: ihr Name oder das Kinderbild, dann „Ich weiß es nicht …“, dann das Manuskript oder das Lied."
+   "Im Wortduell brauchst du zwei von drei Runden: ihr Name oder das Kinderbild, dann „Ich merke, dass es fehlt …“, dann das Manuskript oder das Lied."
   ]
  },
  {
