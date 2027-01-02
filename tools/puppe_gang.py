@@ -1,25 +1,26 @@
 """Sauberer Gang aus zwei Canva-Teilen (Oberkörper ohne Beine, ein gerades Bein, beide nach rechts blickend).
    Acht Phasen: Ferse setzt auf, Fuß flach, Fuß rollt ab, Bein schwingt mit gebeugtem Knie nach vorn. Erzeugt spr_<name>@<L>.png wie die übrigen Figuren
    (Bild 0-7 Gang, 8/9 und der Rest stehend).
-   puppe_gang.py <blatt.jpg> <name> <Anteil Oberkörper an der Höhe> <Beinmaß 1=gleicher Maßstab> <Hüfte x Anteil> <halbe Schrittweite Anteil> <Saumschwung Anteil> [Größenfaktor=1]"""
+   puppe_gang.py <blatt.jpg> <name> <Anteil Oberkörper an der Höhe> <Beinmaß 1=gleicher Maßstab> <Hüfte x Anteil> <halbe Schrittweite Anteil> <Saumschwung Anteil> [Größenfaktor=1]
+   Drittes Teil in der Mitte = einzelner Arm: ARM="<Schulter x Anteil>,<Schulter y Anteil>,<Ausschlag Grad>" als Umgebungsvariable, dann schwingen beide Arme gegengleich."""
 import sys,math,numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 big,name=sys.argv[1:3]; T,BM,HX,AW,SCHW=map(float,sys.argv[3:8]); GF=float(sys.argv[8]) if len(sys.argv)>8 else 1
-import os; G=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','adventure','gfx/'); HH=900
+import os; ARM=[float(v) for v in os.environ["ARM"].split(",")] if os.environ.get("ARM") else None; G=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','adventure','gfx/'); HH=900
 im=np.array(Image.open(big).convert('RGB').resize((1600,1600),Image.LANCZOS)).astype(float)
 bg=np.median(np.concatenate([im[:40].reshape(-1,3),im[-40:].reshape(-1,3)]),0); d=np.sqrt(((im-bg)**2).sum(2))
 # Grund: nur mit dem Rand verbundene oder eindeutig grundfarbene Flächen; weicher Rand, Farbsaum herausrechnen
-fest=d>95; L,n=nd.label(fest,np.ones((3,3))); s=nd.sum(fest,L,range(1,n+1)); keep=np.argsort(s)[-2:]+1; m=np.isin(L,keep); m=m|(nd.binary_fill_holes(m)&(d>38)); L,n=nd.label(m,np.ones((3,3)))
+fest=d>95; L,n=nd.label(fest,np.ones((3,3))); s=nd.sum(fest,L,range(1,n+1)); keep=np.argsort(s)[-(3 if ARM else 2):]+1; m=np.isin(L,keep); m=m|(nd.binary_fill_holes(m)&(d>38)); L,n=nd.label(m,np.ones((3,3)))
 m=nd.binary_opening(m,iterations=1); gr=m&(d<60); innen=nd.binary_erosion(m,iterations=4)&~nd.binary_dilation(gr,iterations=3); ix=nd.distance_transform_edt(~innen,return_indices=True)[1]; im=np.where(innen[...,None],im,im[ix[0],ix[1]])
 if bg[0]-bg[1]>60: # rosa Grund schimmert durch Schleier und Glas: entfärben
     ro=(np.minimum(im[...,0],im[...,2])-im[...,1])>14; gr2=im.min(2)*.8+10; im=np.where(ro[...,None],gr2[...,None],im)
 if 'pfarrer' in name: gn=(im[...,1]-np.maximum(im[...,0],im[...,2]))>6; im=np.where(gn[...,None],im.min(2)[...,None]*.7,im)   # grüner Saum an schwarzem Stoff
-L,n=nd.label(m,np.ones((3,3))); s=nd.sum(m,L,range(1,n+1)); bb=nd.find_objects(L); two=sorted(np.argsort(s)[-2:],key=lambda i:bb[i][1].start)
+L,n=nd.label(m,np.ones((3,3))); s=nd.sum(m,L,range(1,n+1)); bb=nd.find_objects(L); two=sorted(np.argsort(s)[-(3 if ARM else 2):],key=lambda i:bb[i][1].start)
 def teil(i): b=bb[i]; return np.dstack([im[b],np.where(L[b]==i+1,255.,0)])
-K,B=map(teil,two)
+K,B=map(teil,(two[0],two[-1])); AR=teil(two[1]) if ARM else None
 def skal(a,f): p=a.copy(); p[...,:3]*=p[...,3:]/255; h,w=round(a.shape[0]*f),round(a.shape[1]*f); q=np.dstack([np.array(Image.fromarray(p[...,i].astype('float32')).resize((w,h),Image.BICUBIC)) for i in range(4)]); q=np.clip(q,0,255); A=q[...,3:]/255; q[...,:3]=np.where(A>.02,q[...,:3]/np.maximum(A,.02),0); return np.clip(q,0,255)
-f=HH*T/K.shape[0]; K=skal(K,f); B=skal(B,f*BM); bh,bw=B.shape[:2]; KN,AN=.50,.885
+f=HH*T/K.shape[0]; K=skal(K,f); AR=skal(AR,f) if ARM else None; B=skal(B,f*BM); bh,bw=B.shape[:2]; KN,AN=.50,.885
 al=B[...,3]>128; cx=np.zeros(bh); 
 for y in range(bh): r=np.where(al[y])[0]; cx[y]=(r[0]+r[-1])/2 if len(r) else (cx[y-1] if y else bw/2)
 ya=round(bh*AN); r=np.where(al[ya-6])[0]; ank=(r[0]+r[-1])/2; cx[ya:]=ank; a0=cx[round(bh*.06)]; cx[:ya]=nd.gaussian_filter1d(cx,bh*.05)[:ya]; cx=nd.gaussian_filter1d(cx,8)
@@ -44,9 +45,20 @@ def bein(C,hx,hy,ph,dun,gx):
     k=S[...,3]>128; ox=np.round(OX[k]).astype(int); oy=np.round(OY[k]).astype(int); g=(ox>=0)&(ox<W)&(oy>=0)&(oy<HH+30); Z=np.zeros((HH+30,W,4)); c=S[k][g]; c[:,:3]*=dun; c[:,3]=255; Z[oy[g],ox[g]]=c
     # kleine Löcher schließen
     l=Z[...,3]>0; z=nd.binary_closing(l,iterations=3)&~l; ix=nd.distance_transform_edt(~l,return_indices=True)[1]; Z[z]=Z[ix[0][z],ix[1][z]]; l=Z[...,3]>0; C[l]=Z[l]
+def arm(C,sx,sy,w,beuge,dun):
+    """Arm um die Schulter gedreht (w positiv = nach vorn), Unterarm zusätzlich gebeugt"""
+    h,b=AR.shape[:2]; U=3; y=np.arange(h*U)/U; j=h*.10; r=np.where(AR[int(j),:,3]>128)[0]; mx=(r[0]+r[-1])/2
+    e=np.clip((y-h*.38)/(h*.16),0,1); th=w+beuge*e*e*(3-2*e); MX=np.cumsum(np.sin(th))/U; MY=np.cumsum(np.cos(th))/U; i0=int(j*U); MX+=sx-MX[i0]; MY+=sy-MY[i0]
+    xs=np.arange(b*U)/U; S=AR[np.minimum(y.astype(int),h-1)][:,np.minimum(xs.astype(int),b-1)]; off=xs[None,:]-mx; OX=MX[:,None]+off*np.cos(th)[:,None]; OY=MY[:,None]-off*np.sin(th)[:,None]
+    k=S[...,3]>128; ox=np.round(OX[k]).astype(int); oy=np.round(OY[k]).astype(int); g=(ox>=0)&(ox<W)&(oy>=0)&(oy<HH+30); Z=np.zeros((HH+30,W,4)); c=S[k][g]; c[:,:3]*=dun; c[:,3]=255; Z[oy[g],ox[g]]=c
+    l=Z[...,3]>0; z=nd.binary_closing(l,iterations=3)&~l; ix=nd.distance_transform_edt(~l,return_indices=True)[1]; Z[z]=Z[ix[0][z],ix[1][z]]; l=Z[...,3]>0; C[l]=Z[l]
 def bild(p,steht=False):
     C=np.zeros((HH+30,W,4)); bob=0 if steht else HH*.009*math.cos(4*math.pi*p); kh,kw=K.shape[:2]; oben=HH*(1-GESAMT)+bob+ (0 if steht else HH*.006)
     hx=X0; hy=HH-(l1+l2)*.995-AH+bob+(HH*.004 if steht else HH*.006)
+    if ARM:
+        sx,sy=hx-kw*HX+kw*ARM[0],oben+kh*ARM[1]; q=0 if steht else math.cos(2*math.pi*(p-.03)); aw=math.radians(ARM[2])
+        sw1=-aw*q; sw2=aw*q; beu=lambda w:0 if steht else math.radians(6)+.55*max(0,w)
+        arm(C,sx+HH*.008,sy,sw2,beu(sw2),.62)
     if steht: bein2(C,hx+HH*.012,hy,.74); bein2(C,hx-HH*.006,hy,1)
     else: bein(C,hx+HH*.006,hy,p+.5,.70,hx); bein(C,hx,hy,p,1,hx)
     k0=round(hx-kw*HX); y=np.arange(kh); sw=0 if steht else SCHW*HH*math.sin(4*math.pi*p+.9); sh=(np.clip((y/kh-.45)/.55,0,1)**1.6*sw).round().astype(int)
@@ -67,6 +79,7 @@ def bild(p,steht=False):
         if 0<=Y<HH+30:
             r=np.where(K[i,:,3]>128)[0]
             if len(r): C[Y,r+k0+sh[i]]=K[i,r]; C[Y,r+k0+sh[i],3]=255
+    if ARM: arm(C,sx,sy,sw1,beu(sw1),1)
     return C
 def bein2(C,hx,hy,dun): # stehend: gerades Bein
     for y in range(bh):
