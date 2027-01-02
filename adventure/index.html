@@ -33,7 +33,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022710"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(), u="gfx/"+n+".png?v="+GFXV; let v=0; i.onerror=()=>{ if(v++<5) setTimeout(()=>{ i.src=u+"&n="+v; },1500*v); }; /* Netz kurz weg: Bild nachladen */ i.src=u; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022720"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(), u="gfx/"+n+".png?v="+GFXV; let v=0; i.onerror=()=>{ if(v++<5) setTimeout(()=>{ i.src=u+"&n="+v; },1500*v); }; /* Netz kurz weg: Bild nachladen */ i.src=u; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 /* Sprachaufnahmen der Figuren ruhen, bis alles vertont ist (1.1.2027). true schaltet Stimmen und Optionszeile wieder ein; Dateien bleiben in audio/. */
 const STIMMEN=false;
@@ -7660,7 +7660,7 @@ ROOMS.kv_hafen={bg:"kv_hafen",music:"kervys",musvol:0.6,name:"Kervys · Hafen",w
  enter:async()=>{ const F=ST.flags; if(F.kvEnde) return; if(!F.kvHafen){ F.kvHafen=1; await narr("Kervys: elf Häuser, eine Mole, eine Kapelle. Und dort, wo das Feuer sein sollte, ein schwarzer Finger vor schwarzem Himmel."); } }};
 ROOMS.kv_gasthof={bg:"kv_gasthof",music:"kervys",musvol:0.7,name:"Kervys · Gasthof „Zum Anker“",w:400,
  walk:[[4,143],[396,143],[396,126],[372,120],[334,107],[300,99],[200,97],[100,97],[32,104],[6,112]],scale:[97,0.84,144,1.14],
- prep(){ const F=ST.flags; mkActor("rozenn",{spr:"rozenn",x:345,y:89,clip:51,sc:0.92,face:"front",name:"Rozenn",col:"#ffc47a"}); mkActor("alcott",{spr:"pass_pelz",x:262,y:106,face:"left",name:"Mrs. Alcott",col:"#eb99ff"}); mkActor("finch",{spr:"finch",x:196,y:104,face:"left",name:"Arthur Finch",col:"#ffdc8a"}); if(F.sfEnde&&F.sfMaske==="behalten") holdPose("finch","maske"); },
+ prep(){ const F=ST.flags; mkActor("rozenn",{spr:"rozenn",x:345,y:89,clip:53,sc:0.92,face:"front",name:"Rozenn",col:"#ffc47a"}); mkActor("alcott",{spr:"pass_pelz",x:262,y:106,face:"left",name:"Mrs. Alcott",col:"#eb99ff"}); mkActor("finch",{spr:"finch",x:196,y:104,face:"left",name:"Arthur Finch",col:"#ffdc8a"}); if(F.sfEnde&&F.sfMaske==="behalten") holdPose("finch","maske"); },
  under(now){ ambDraw(AMBX.kv_gasthof,now); },
  hot:[{id:"tuer",n:"Tür zum Hafen",r:[0,0,28,106],walk:[18,112],face:"back",exit:true},{id:"alkoven",n:"Schrankbett",r:[40,8,108,92],walk:[76,104],face:"back"},{id:"kamin",n:"Kamin",r:[112,20,194,92],walk:[152,104],face:"back"},{id:"bilder",n:"Alte Stiche",r:[200,0,242,54],walk:[222,104],face:"back"},
   {id:"truhe",n:"Seemannstruhe",r:[200,66,240,90],walk:[222,102],face:"back"},{id:"fenster",n:"Fenster",r:[254,0,302,54],walk:[280,106],face:"back"},{id:"tisch",n:"Tisch",r:[240,60,318,96],walk:[286,106],face:"back"},{id:"theke",n:"Theke",r:[318,48,390,112],walk:[330,112],face:"right"},{id:"faesser",n:"Weinfässer",r:[336,14,380,48],walk:[332,112],face:"right"},
@@ -8304,6 +8304,11 @@ NEU.unshift(["Carcosa: Ankunft","Neues Kapitel: Wer das Manuskript im Dunkeln li
 NEU.unshift(["Bombe: grüner Draht, Karte oben rechts","Unterbühne mit Schere und Karte: Kiste öffnen. Der grüne Draht ist jetzt grün, „Karte lesen“ steht oben rechts",async()=>{ await neuFinale({t:200,p:20,r:"unterbuehne",f:{warn1:1}}); ["schere","drahtkarte","streich"].forEach(k=>{ if(!ST.inv.includes(k)) addItem(k); }); }]);
 NEU.unshift(["Einlass ins Theater ohne Hänger","Kapitel 11 von vorn: Maske nehmen und dabei wild klicken – der Weg in den Saal läuft trotzdem durch, der Vorhang hebt sich",async()=>{ await neuBase(5); ST.flags._k6go=1; ST.time=180; await neuGo("theatergang",[270,104],"front"); await k6Start(); }]);
 /* Im Dunkeln (Licht aus) sind die Figuren unter der Bühne und im Sicherungsraum mit abgedunkelt */
+/* Hinter der Theke: je vier Canva-Haltungen (Hände auf dem Tresen, redet, trocknet ab, schaut auf), im Licht des Raums (Max 2.1.2027: Rozenn wirkte aufgesetzt). y = Oberkante des Bilds, c = Zeile, ab der nichts mehr wippt */
+const THEKE={rozenn:{b:"rozenn_theke",y:17,c:26,r:"kv_gasthof"},wirtin:{b:"wirtin_theke",y:27,c:26,r:"sc_wirt"}}; for(const k in THEKE) img(THEKE[k].b);
+{ const _dr=drawActor; drawActor=function(a,id,now){ const T=THEKE[id]; if(!T||ST.room!==T.r||a.walking) return _dr(a,id,now); const im=img(T.b); if(!im.complete||!im.width) return _dr(a,id,now);
+  const w=im.width/4, h=im.height, t=now%16000; let f=0; if(a.pose==="becher"&&a.hold) f=now%2600<1700?2:3; else if(a.talk) f=now%1900<1250?1:0; else if(t>6000) f=t<10500?2:t<12300?3:t<15000?2:0;
+  const x=Math.round(a.x-w/2), y=T.y, up=now%3400>1700?1:0, cut=T.c; g.save(); g.imageSmoothingEnabled=false; if(up) g.drawImage(im,f*w,cut-1,w,1,x,y+cut-1,w,1); g.drawImage(im,f*w,cut,w,h-cut,x,y+cut,w,h-cut); g.drawImage(im,f*w,up,w,cut-up,x,y,w,cut-up); g.restore(); }; }
 { const _da9=drawActor; drawActor=function(a,id,now){ if(ST&&ST.flags&&ST.flags.dunkel&&(ST.room==="sicherungen"||ST.room==="unterbuehne")){ g.save(); g.filter="brightness(0.55)"; try{ _da9(a,id,now); } finally{ g.restore(); } } else _da9(a,id,now); }; }
 /* ================= Nachtquartier und Träume (Idee Max, 31.12.) ================= */
 ITEMS.traumkrug={n:"Krug vom Waschtisch",icon:"krug",look:"Der Krug vom Waschtisch. Im Traum ist er schwerer als wach, auch wenn er leer ist."};
@@ -9916,7 +9921,7 @@ ROOMS.kat_gang={bg:"kat_gang",music:"paris",musvol:0.12,name:"Katakomben · Unte
   {id:"dutilleul",n:"Aufseher",actor:"dutilleul",walk:[184,114],face:"left",when:()=>katS()===0}],
  enter:async()=>{ const F=ST.flags; if(!F.katIntro){ F.katIntro=1; await narr("Hundertdreißig Stufen hinunter, und Paris ist fort. Es riecht nach Kalk und nach Wasser, das nie Licht gesehen hat. Die Wände sind aus Menschen gebaut, sauber geschichtet, Schenkel an Schenkel, Schädel in Reihen."); } }};
 async function katDut(){ const F=ST.flags, a=actors.dutilleul;
- if(!F.katDut){ F.katDut=1; if(a) a.name="Aufseher Dutilleul"; ROOMS.kat_gang.hot.find(h=>h.id==="dutilleul").n="Aufseher Dutilleul"; await say("dutilleul","„Dutilleul, Inspection des Carrières. Führungen am ersten und dritten Samstag. Heute ist keiner von beiden.“ Er sieht mich lange an. „Aber Sie sind nicht wegen der Führung hier.“"); }
+ if(!F.katDut){ F.katDut=1; if(a) a.name="Aufseher Dutilleul"; ROOMS.kat_gang.hot.find(h=>h.id==="dutilleul").n="Aufseher Dutilleul"; await say("dutilleul","„Dutilleul, Inspection des Carrières. Führungen am ersten und dritten Samstag. Das wäre heute. Ich habe sie abgesagt.“ Er sieht mich lange an. „Aber Sie sind nicht wegen der Führung hier.“"); }
  while(true){ const o=[{t:"Wie weit reichen die Gänge?",k:"weit",keep:1}];
   if(!F.katTruppe) o.push({t:"War hier unten je eine Theatertruppe?",k:"truppe"});
   if(F.katTruppe&&!ST.inv.includes("katlaterne")&&!F.katFertig) o.push({t:"Lassen Sie mich hineingehen.",k:"rein"});
@@ -10206,7 +10211,7 @@ ROOMS.sc_wirt={bg:"sc_wirt",music:"auffahrt",musvol:0.12,name:"Saint-Cloud · Wi
   mkActor("menard",{spr:"menard",x:150,y:112,face:"left",name:F.scMenard?"Polier Ménard":"Alter Maurer",col:"#efb76b",pose:"wein",sc:0.92});
   mkActor("etienne",{spr:"etienne",x:243,y:106,face:"right",name:F.scEt?"Étienne":"Junger Mann",col:"#c2eb70",pose:"sitzt"}); },
  under(now){ if(ST.flags.scKreide){ const v=pimgL("sc_wirt"); if(v) g.drawImage(v,166,54,8,4,176,54,8,4); } },
- props(now){ return [{y:102,f:()=>patch("sc_wirt",[36,61,98,42])}]; },
+ props(now){ return [{y:102,f:()=>patch("sc_wirt",[36,63,98,40])}]; },
  hot:[
   {id:"tuer",n:"Tür zum Platz",r:[6,12,30,104],walk:[34,118],face:"left",exit:true},
   {id:"regal",n:"Flaschenregal",r:[50,18,124,58],walk:[84,116],face:"back"},

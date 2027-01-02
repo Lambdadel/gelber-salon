@@ -58,3 +58,8 @@
 - Wahnbild immer mit `tools/wahn_passen.py` auf das normale Raumbild ausrichten; Türen, Bodenkante und Horizont müssen übereinanderliegen. Das Zeichen darin ist das aus dem Buch.
 - Nach jedem neuen Raum prüfen, ob der Ausgangspfeil auf der Tür sitzt.
 - Fernes hinter Masten über Clip aussparen (`fernAus`), nie Hintergrundstücke darüberzeichnen.
+
+## Lehren vom 2.1.2027, Figuren hinter Theken
+- Wer hinter einer Theke steht, bekommt ein eigenes Blatt mit Händen auf dem Tresen (`tools/theke.py`, Tabelle `THEKE`). Die Unterkante folgt der Schräge der Theke, die Farbe dem Raumlicht.
+- Raumbilder auf schwarze Randzeilen prüfen (`tools/rand_schwarz.py`), sie fallen erst im Nahblick auf.
+- Einblendbilder eines Raums (etwa `notredame_a/b`) mit erneuern, wenn das Raumbild wechselt.
