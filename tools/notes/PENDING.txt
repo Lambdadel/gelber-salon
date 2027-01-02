@@ -395,3 +395,11 @@ Außerdem: Eiffelturm-Empfänger wieder mit eigenem Bild (puz_eiffunk), Hale ben
 - Kapitel (Max 02:27): „Spielstaende loeschen“ setzt jetzt auch gs-adv-kap zurueck (auch ohne Spielstand moeglich). kapVon zaehlte Rueckblenden rf_/rb_ als Paris, jetzt werden Erinnerungen, Traeume, 1922 und fe_ uebergangen. Einmalige Bereinigung aus vorhandenen Staenden (gs-adv-kapv=5).
 - Picard: Fischfrage braucht nur noch picSchl ODER katzeProb.
 - Maus-Durchlauf 2.1. bis 03:06: alle Kapitel, alle neun Enden bis zum Schlussbild (Nr. 3 und 4 mit gesetzten Flags ab Theater/Weinkeller). Zusammenfassung fuer Max: https://claude.ai/artifact/TfwkNCoKkkTDcfdaVbc6aM
+
+STAND 2.1.2027 frueh (Auftrag Max 04:08 bis 04:48, sieben Punkte „Leben im Hintergrund“)
+- Block „Leben im Hintergrund“ am Ende von index.html: Passanten (ABUND), Ratten, Enten, Reiher, Papagei, Igel, Fledermaeuse, Spinnen, fernFahrt (Zug, Kahn, Dampfer mit Rauch), windStoff, Laub, Zeitungen, Laterne, Diener mit Tablett, gastWechsel, glasSchatten, bildAugen, spaeterSchatten, Masken. Testfelder „Leben: ...“ unter ?test.
+- Falle: q=(now-Z.t)/1000 wird vor dem Zustandswechsel gerechnet. Nach Z.t=now immer q=0 setzen, sonst ist die Bewegung sofort zu Ende (Reiher, Fledermaeuse, Ratten verschwanden).
+- Raumeffekte aus Canva-Bildern (fx_*), Lichter am Bild nachgemessen, Moebel umgestellt, Luna und Mira neu (Gang, Sitzen, Streicheln mit Hand, Nahbild).
+- Spirale in salon3_w und arbeitszimmer3_w durch das Buchzeichen ersetzt. Koenig-Sprechbild neu.
+- Weiter gerechnet: Abdunklungen, Bodenschatten, Spiegelung, Lampenkegel, Leuchtturmraetsel, Regen auf Aussenflaechen teilweise.
+- Ungeprueft: Klang, EXE unter Windows.
