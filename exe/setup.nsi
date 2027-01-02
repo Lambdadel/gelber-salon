@@ -2,7 +2,7 @@ Unicode true
 !include "MUI2.nsh"
 Name "Der Gelbe Salon"
 OutFile "dist/DerGelbeSalon-Setup.exe"
-!define VERSION "1.0.2"
+!define VERSION "1.1.0"
 !define REGWEG "Software\Microsoft\Windows\CurrentVersion\Uninstall\DerGelbeSalon"
 InstallDir "$LOCALAPPDATA\Programs\Der Gelbe Salon"
 InstallDirRegKey HKCU "${REGWEG}" "InstallLocation"

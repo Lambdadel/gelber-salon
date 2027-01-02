@@ -9,7 +9,8 @@ for o in ('adventure','audio'):
     sha[o]=subprocess.check_output(['git','-C',w,'rev-parse',ref+':'+o],text=True).strip()
     for l in subprocess.check_output(['git','-C',w,'-c','core.quotepath=off','ls-tree','-r',ref+':'+o],text=True).splitlines():
         a,p=l.split('\t',1); d[o+'/'+p]=a.split()[2]
-json.dump({'sha':sha,'dateien':d},open('tree.json','w'))
+huelle=subprocess.check_output(['git','-C',w,'rev-parse',ref+':exe/huelle'],text=True).strip()
+json.dump({'sha':sha,'dateien':d,'huelle':huelle},open('tree.json','w'))
 print('Grundstand',sha,len(d),'Dateien')
 P
 [ "$2" = "nurdaten" ] && exit 0

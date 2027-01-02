@@ -1,0 +1,24 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Der Gelbe Salon</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{background:#000 center/cover no-repeat;display:flex;align-items:center;justify-content:center}
+body.rahmen{background-image:url(img/rahmen.png)}
+iframe{border:0;display:block;background:#000;flex:none}
+</style></head><body class="rahmen"><iframe id="f" allow="autoplay; fullscreen"></iframe>
+<script>
+const f=document.getElementById('f'), S=window.salonSpiel; let E=S?S.lies():{format:'rahmen'};
+/* Bildformat: rahmen und schwarz = 16:10 eingepasst, ganz = nur ganze Vielfache von 320×200, strecken = füllt den Bildschirm */
+function mass(){ const w=innerWidth,h=innerHeight,d=devicePixelRatio||1; let k=Math.min(w/320,h/200); if(E.format==='ganz') k=Math.max(1,Math.floor(k*d))/d;
+  const b=Math.round(320*k*d)/d,t=Math.round(200*k*d)/d; f.style.width=b+'px'; f.style.height=t+'px'; f.style.transform=E.format==='strecken'?`scale(${w/b},${h/t})`:''; document.body.className=E.format==='rahmen'||E.format==='ganz'?'rahmen':''; }
+addEventListener('resize',mass); mass();
+if(S){
+  const opt=()=>{ try{ return JSON.parse(localStorage.getItem('gs-adv-opt')||'{}')||{}; }catch(_){ return {}; } };
+  const her=()=>{ const m=localStorage.getItem('gs-adv-vol'), x=opt().fx; if(m!==null&&isFinite(+m)) S.setze('musik',+m); if(typeof x==='number') S.setze('fx',x); };
+  if(E.musik!==null) localStorage.setItem('gs-adv-vol',E.musik); if(E.fx!==null) localStorage.setItem('gs-adv-opt',JSON.stringify(Object.assign({txt:1},opt(),{fx:E.fx}))); her();
+  addEventListener('storage',e=>{ if(e.key==='gs-adv-vol'||e.key==='gs-adv-opt') her(); });
+  S.beiWechsel(o=>{ E=o; mass(); });
+}
+f.addEventListener('load',()=>f.contentWindow.focus()); addEventListener('focus',()=>f.contentWindow.focus());
+f.src='salon://spiel/adventure/index.html';
+</script>
+</body></html>

@@ -67,3 +67,8 @@
 - Figuren hinter Theken behalten die Farbpalette der übrigen Figuren, nur etwa ein Drittel Raumlicht (`tools/theke.py`, letzter Wert).
 - Figurenblätter auf Lücken prüfen: auf grellem Grund ansehen; `tools/gang_ruhig.py` schließt Ritzen und Einzelpunkte und nennt sie.
 - Figuren, die in jeder Haltung sitzen (Étienne), auch beim Reden ansehen: Stuhl und Haltung müssen bleiben. Wer über `walkActor` läuft, braucht echte Laufbilder.
+
+## Ergänzt am 2.1.2027, vormittags
+- Gang: Der vordere Arm schwingt vor und zurück, samt Laterne oder Schlüsselring. Nie ein dritter Arm. Blattbreite muss durch 25 teilbar sein (`tools/raster_genau.py`).
+- EXE: `exe/main.js` ist nur der Starter und steckt fest in der EXE. Alles in `exe/huelle/` patcht sich ab 1.1.0 selbst: vor jedem Push mit Linux-Electron starten, denn ein Fehler dort erreicht alle Spieler. Neue Dateien der Hülle nur nach `exe/huelle/`.
+- Optionen: Das Spiel muss in drei Umgebungen gehen: Browser, EXE 1.0.x ohne Brücke (`alteExe()`), EXE ab 1.1.0 (`exeEin()`).

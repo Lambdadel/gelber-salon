@@ -33,7 +33,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022770"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(), u="gfx/"+n+".png?v="+GFXV; let v=0; i.onerror=()=>{ if(v++<5) setTimeout(()=>{ i.src=u+"&n="+v; },1500*v); }; /* Netz kurz weg: Bild nachladen */ i.src=u; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022780"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(), u="gfx/"+n+".png?v="+GFXV; let v=0; i.onerror=()=>{ if(v++<5) setTimeout(()=>{ i.src=u+"&n="+v; },1500*v); }; /* Netz kurz weg: Bild nachladen */ i.src=u; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 /* Sprachaufnahmen der Figuren ruhen, bis alles vertont ist (1.1.2027). true schaltet Stimmen und Optionszeile wieder ein; Dateien bleiben in audio/. */
 const STIMMEN=false;
@@ -3411,7 +3411,22 @@ function fxBus(C){ if(!MUS.fx||MUS.fx.context!==C){ MUS.fx=C.createGain(); MUS.f
 function setFxVol(v){ OPT.fx=Math.round(Math.max(0,Math.min(1,v))*10)/10; optSave(); musInit(); fxBus(MUS.ctx).gain.setTargetAtTime(0.7*OPT.fx,MUS.ctx.currentTime,0.05); sfx("klick"); }
 let OPT_DEL=0; /* Spielstände löschen (Max, 1.1.2027, 16:14): zweiter Klick innerhalb von vier Sekunden bestätigt; setzt auch die freien Kapitel zurück (Max, 2.1.2027), Enden und Optionen bleiben */
 function optSaves(){ let n=0; try{ if(localStorage.getItem("gs-adv-save")) n++; for(let i=0;i<12;i++) if(localStorage.getItem("gs-adv-slot"+(i+1))) n++; }catch(e){} return n; }
+/* Anzeige und Bildformat (Max, 2.1.2027, 10:39). Neue EXE: Brücke parent.salonSpiel zu den Einstellungen des Startfensters. Browser: Vollbild der Seite. Alte EXE: nur F11. */
+function exeEin(){ try{ return parent!==window&&parent.salonSpiel||null; }catch(e){ return null; } }
+const FORMATE=[["rahmen","16:10 mit Rahmen"],["schwarz","16:10, schwarzer Rand"],["ganz","16:10, pixelgenau"],["strecken","Bildschirm füllen"]];
+/* EXE 1.0.x ohne Brücke: Das Spiel stellt das Bildformat selbst am umgebenden Rahmen ein (exe/spiel.html), damit niemand neu installieren muss. */
+function alteExe(){ try{ return location.protocol==="salon:"&&parent!==window&&!parent.salonSpiel&&!!parent.document.getElementById("f"); }catch(e){ return false; } }
+function altFormat(){ try{ return localStorage.getItem("gs-adv-format")||"rahmen"; }catch(e){ return "rahmen"; } }
+function altMass(){ if(!alteExe()) return; const P=parent,f=P.document.getElementById("f"),F=altFormat(),w=P.innerWidth,h=P.innerHeight,d=P.devicePixelRatio||1; let k=Math.min(w/320,h/200); if(F==="ganz") k=Math.max(1,Math.floor(k*d))/d;
+ const b=Math.round(320*k*d)/d,t=Math.round(200*k*d)/d; f.style.flex="none"; f.style.width=b+"px"; f.style.height=t+"px"; f.style.transform=F==="strecken"?`scale(${w/b},${h/t})`:""; P.document.body.style.backgroundImage=F==="schwarz"||F==="strecken"?"none":""; }
+if(alteExe()){ parent.addEventListener("resize",altMass); altMass(); }
+function optAnzeige(){ const b=exeEin(); if(b){ const E=b.lies(), f=FORMATE.findIndex(x=>x[0]===E.format); return [["Anzeige",E.anzeige==="voll"?"Vollbild":"Fenster",()=>b.setze("anzeige",E.anzeige==="voll"?"fenster":"voll")],["Bildformat",(FORMATE[f]||FORMATE[0])[1],()=>b.setze("format",FORMATE[(f+1)%FORMATE.length][0])]]; }
+ if(alteExe()){ const f=Math.max(0,FORMATE.findIndex(x=>x[0]===altFormat())); return [["Anzeige","Vollbild oder Fenster: Taste F11",()=>{}],["Bildformat",FORMATE[f][1],()=>{ try{ localStorage.setItem("gs-adv-format",FORMATE[(f+1)%FORMATE.length][0]); }catch(e){} altMass(); }]]; }
+ if(!document.fullscreenEnabled) return [];
+ return [["Anzeige",document.fullscreenElement?"Vollbild":"Fenster",()=>{ try{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); else document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){} }]]; }
+const OPT_Z=11; /* Zeilenabstand der Optionen */
 function optRows(){ return [
+ ...optAnzeige(),
  ["Musik",MUS.on?"an":"aus",()=>{ MUS.on=!MUS.on; if(!MUS.on) musStop(); else if(ST&&ROOMS[ST.room]&&ROOMS[ST.room].music) musPlay(ROOMS[ST.room].music); }],
  ["Lautstärke Musik","◀ "+Math.round(MUS.user*100)+" % ▶",x=>{ if(x>=246) setUserVol(MUS.user+0.1); else if(x>=208) setUserVol(MUS.user-0.1); }],
  ["Lautstärke Geräusche","◀ "+Math.round((OPT.fx??0.6)*100)+" % ▶",x=>{ if(x>=246) setFxVol((OPT.fx??0.6)+0.1); else if(x>=208) setFxVol((OPT.fx??0.6)-0.1); }],
@@ -3425,10 +3440,10 @@ function optRows(){ return [
  ["Speichern","Speicherplätze (F5)",()=>{ save(); slotOpen("save","opt"); }],
  ["Spielstände löschen",performance.now()<OPT_DEL?"wirklich? noch einmal klicken":(optSaves()?optSaves()+" vorhanden":kapFreiLies()>0?"nur Kapitel frei":"keine vorhanden"),()=>{ if(!optSaves()&&!(kapFreiLies()>0)) return; if(performance.now()<OPT_DEL){ try{ localStorage.removeItem("gs-adv-save"); for(let i=0;i<12;i++) localStorage.removeItem("gs-adv-slot"+(i+1)); localStorage.setItem("gs-adv-kap","0"); }catch(e){} OPT_DEL=0; sfx("klack"); } else OPT_DEL=performance.now()+4000; }]].filter(r=>OPT_RET!=="title"||!["Speichern"].includes(r[0])); }
 function drawOpt(now){ g.fillStyle="#0c0a12"; g.fillRect(0,0,px(W),px(H)); txt("Optionen",160,8,"#e8c44a","center",11,true);
- optRows().forEach(([n,v],i)=>{ const y=26+i*12, hl=mouse.y>=y-3&&mouse.y<y+8.5&&mouse.x>40&&mouse.x<280; g.fillStyle=hl?"#2a2440":"#17141f"; g.fillRect(px(40),px(y-3),px(240),px(11.5)); txt(n,52,y,"#e8e0c8","left",8,false); txt(v,268,y,hl?"#ffe060":"#9ad0ff","right",8,false); });
+ optRows().forEach(([n,v],i)=>{ const y=24+i*OPT_Z, hl=mouse.y>=y-3&&mouse.y<y+8.5&&mouse.x>40&&mouse.x<280; g.fillStyle=hl?"#2a2440":"#17141f"; g.fillRect(px(40),px(y-3),px(240),px(OPT_Z-.5)); txt(n,52,y,"#e8e0c8","left",8,false); txt(v,268,y,hl?"#ffe060":"#9ad0ff","right",8,false); });
  txt("Tasten: H/Tab halten = Hervorheben · N = Mappe · Leertaste = Text weiter · M = Musik",160,172,"#cfc2a4","center",6,false);
  txt("Zurück",160,184,mouse.y>=182?"#ffe060":"#9ad0ff","center",9,false); }
-function optClick(){ if(mouse.y>=180){ mode=OPT_RET||"play"; return; } optRows().forEach(([n,v,f],i)=>{ const y=26+i*12; if(mouse.y>=y-3&&mouse.y<y+8.5&&mouse.x>40&&mouse.x<280) f(mouse.x); }); }
+function optClick(){ if(mouse.y>=180){ mode=OPT_RET||"play"; return; } optRows().forEach(([n,v,f],i)=>{ const y=24+i*OPT_Z; if(mouse.y>=y-3&&mouse.y<y+8.5&&mouse.x>40&&mouse.x<280) f(mouse.x); }); }
 
 // Während der Aufführung sitzen alle Gäste im Saal: in den übrigen Räumen nur Diener und Wachen
 const K6KEEP=new Set(["me","leib","leib2","diener","henri","louis","souffleur","souff","riedel","chauffeur","gaertner"]), K6SAAL=new Set(["oberle","cassilda","blasser","blasser2","fremder"]);
