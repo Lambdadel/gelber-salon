@@ -66,3 +66,4 @@
 - Laufblätter (Bilder 0-7) nach jedem Neubau mit `tools/gang_ruhig.py` beruhigen: Kopfhöhe, Kopflage, ein Kopf für alle Bilder, Zwischenschritte statt doppelt gezeigter Haltungen. Quelle ist immer das unbehandelte Blatt. Große Schritte der Spielfiguren bleiben (Max 2.1.2027).
 - Figuren hinter Theken behalten die Farbpalette der übrigen Figuren, nur etwa ein Drittel Raumlicht (`tools/theke.py`, letzter Wert).
 - Figurenblätter auf Lücken prüfen: auf grellem Grund ansehen; `tools/gang_ruhig.py` schließt Ritzen und Einzelpunkte und nennt sie.
+- Figuren, die in jeder Haltung sitzen (Étienne), auch beim Reden ansehen: Stuhl und Haltung müssen bleiben. Wer über `walkActor` läuft, braucht echte Laufbilder.

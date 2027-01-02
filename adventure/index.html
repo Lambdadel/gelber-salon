@@ -33,7 +33,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022750"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(), u="gfx/"+n+".png?v="+GFXV; let v=0; i.onerror=()=>{ if(v++<5) setTimeout(()=>{ i.src=u+"&n="+v; },1500*v); }; /* Netz kurz weg: Bild nachladen */ i.src=u; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022760"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(), u="gfx/"+n+".png?v="+GFXV; let v=0; i.onerror=()=>{ if(v++<5) setTimeout(()=>{ i.src=u+"&n="+v; },1500*v); }; /* Netz kurz weg: Bild nachladen */ i.src=u; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 /* Sprachaufnahmen der Figuren ruhen, bis alles vertont ist (1.1.2027). true schaltet Stimmen und Optionszeile wieder ein; Dateien bleiben in audio/. */
 const STIMMEN=false;
@@ -5488,7 +5488,9 @@ const IDLE_ANIM={
  brun:[[null,2400],["skizze",3000],[null,1200],["glas",1400],[null,900],["skizze",2200]]};
 const IDLE_T={}; for(const [k,s] of Object.entries(IDLE_ANIM)) IDLE_T[k]=s.reduce((a,b)=>a+b[1],0);
 { const _da=drawActor; drawActor=function(a,id,now){ const seq=IDLE_ANIM[a.spr];
-  if(seq&&id!=="me"){ if(!a.hold&&!a.walking&&!a.talk&&!a.act&&a.clip==null&&a.face!=="back"&&!a.clap){ let t=(now+(a.x*97))%IDLE_T[a.spr], p=null; for(const [ps,d] of seq){ if(t<d){ p=ps; break; } t-=d; } a.pose=p; a._idleP=1; }
+  if(seq&&id!=="me"){ const SITZ=seq.every(q=>q[0]);   /* wer immer sitzt (Étienne samt Stuhl), steht beim Reden nicht plötzlich ohne Stuhl da */
+   if(SITZ&&a.talk&&!a.hold&&!a.walking&&!a.act){ a.pose=seq[0][0]; a._idleP=1; }
+   else if(!a.hold&&!a.walking&&!a.talk&&!a.act&&a.clip==null&&(SITZ||a.face!=="back")&&!a.clap){ let t=(now+(a.x*97))%IDLE_T[a.spr], p=null; for(const [ps,d] of seq){ if(t<d){ p=ps; break; } t-=d; } a.pose=p; a._idleP=1; }
    else if(a._idleP){ a.pose=null; a._idleP=0; } }
   return _da(a,id,now); }; }
 
@@ -12365,6 +12367,7 @@ Object.assign(ERK,{parkKleid:"Das gelbe Kleid aus dem Teich von Saint-Cloud gezo
 Object.assign(RK_MAP,{park_tag:"wind"});
 Object.assign(KENN,{basile:{re:"Basile",k:"Garderobier",g:"m",vok:"Monsieur",voll:"Basile"}}); { const K=KENN.basile; K.rx=new RegExp("(^|[^A-Za-zÄÖÜäöüß])("+K.re+")(s)?(?![A-Za-zÄÖÜäöüß])","g"); const k0=kennt; kennt=function(id){ return (id==="basile"&&!!(ST&&ST.flags&&ST.flags.pkBas))||k0(id); }; }
 HD_LIST.push("basile"); HD_HAS.add("basile"); Object.assign(window.SPR_K||(window.SPR_K={}),{basile:0.97});
+Object.assign(IDLE_ANIM,{helene:[[null,4600],["hand",2800],[null,3000],["gefaltet",3600]]}); IDLE_T.helene=14000;
 Object.assign(IDLE_ANIM,{basile:[[null,4200],["haken",3800]]}); IDLE_T.basile=8000;
 
 ROOMS.park_tag={bg:"park_tag",music:"auffahrt",musvol:0.3,name:"Villa Vautrin · im Park, bei Tag",w:400,
