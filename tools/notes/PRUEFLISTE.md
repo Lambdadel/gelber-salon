@@ -76,3 +76,4 @@
 - SIDESTEP je Figur aus dem Blatt messen (Ferse zu Ferse), sonst wirkt der Gang wie Rennen.
 - Ausschnitte nie nur auf Magenta prüfen, dort sind lila Reste unsichtbar. Immer auf Graugrün (120,150,140), Dunkel (25,20,35) und Hell. Köpfe und Mützenschirme dürfen nicht gerade abgeschnitten sein.
 - Canva-Vorlagen für Figuren: glatt gemalt, nie pixelig, und mit „completely flat opaque light blue background“. Auf Weiß kommt das Blatt manchmal durchsichtig mit verstecktem Schein zurück. Ausschneiden mit `tools/seite_neu.py`, alte Blätter säubern mit `tools/reste.py`. Quellbilder: Projektordner adventure/quellen/seite_0201.
+- Sonderhaltungen neben die Grundfigur stellen: gleiche Kopfhöhe (bei erhobenem Arm zählt der Kopf, nicht die Hand), gleiche Haut- und Haarfarbe, Maske auf dem Gesicht, abgestellte Dinge am Boden.
