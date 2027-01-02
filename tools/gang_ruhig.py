@@ -24,6 +24,25 @@ def farben(F):
             if s>0:
                 k=M[i][z]; p=f[k][:,:3]; q=(p-S[i,z,0])*np.clip(R[z,1]/np.maximum(S[i,z,1],1),.8,1.25)+R[z,0]; f[k,:3]=np.clip(p*(1-s)+q*s,0,255)
     return mx
+def luecken(f,L):
+    """Waagerechte Ritzen schließen (bei Albers fehlte die dunkle Saumlinie zwischen Mantel und Rock): durchsichtig, aber dicht darüber und darunter Stoff"""
+    m=f[...,3]>128; z=0; t,b=np.where(m.any(1))[0][[0,-1]]
+    for h in ((1,2) if L>=70 else (1,)):
+        for y in range(t+round((b-t)*.15),b-round((b-t)*.1)):
+            if y+h>=f.shape[0]: break
+            k=m[y-1]&m[y+h]&~m[y:y+h].any(0); r=np.where(k)[0]
+            for q in np.split(r,np.where(np.diff(r)>1)[0]+1):
+                if len(q)>=2:
+                    for i in range(h): f[y+i,q,:3]=np.minimum(f[y-1,q,:3],f[y+h,q,:3])*.7; f[y+i,q,3]=255
+                    m[y:y+h,q]=1; z+=len(q)*h
+    return z
+def loecher(f):
+    """Einzelne durchsichtige Punkte mitten in der Figur schließen"""
+    from scipy import ndimage as nd
+    m=f[...,3]>128; l,n=nd.label(nd.binary_fill_holes(m)&~m)
+    for i in range(1,n+1):
+        k=l==i
+        if k.sum()<=3: u=nd.binary_dilation(k)&m; f[k,:3]=f[u][:,:3].mean(0)*.75; f[k,3]=255
 def ruhig(F,L):
     H=F[0].shape[0]; T=[lage(f)[1] for f in F]; tm=min(T); sp=max(T)-tm; a=BOB*L/76; out=[]
     for f,t in zip(F,T):
@@ -70,6 +89,7 @@ def ein_kopf(F):
         for y in range(h): f[t+y,rr[y]+d]=Rf[tr+y,rr[y]]
     return F
 KOPF_EIN=.125; EINKOPF={'hale','vautrin','oberle','ashby','marchand','morrow','riedel','seb22','diener','louis','summer','albers','helene22'}
+RING={'gardien','pompier','caradec'}   # Schlüsselring und Laternen sind durchbrochen
 OHNE={'orlow'}   # Stock stünde schief
 FARBE={'hale','hale_maske','vautrin'}   # nur hier schwankt die Farbe wirklich; sonst ändert sich nur, wie viel Schürze oder Hemd zu sehen ist
 if __name__=='__main__':
@@ -81,10 +101,17 @@ if __name__=='__main__':
         if im.width%NB or im.width<NB*L*.3: continue
         a=np.array(im).astype(float); w=im.width//NB; F=[a[:,i*w:(i+1)*w].copy() for i in range(8)]
         if any(not (f[...,3]>128).any() for f in F) or all(np.array_equal(F[0],f) for f in F): continue
+        zu=[luecken(f,L) for f in F]
         doppelt=np.abs(F[0]-F[1]).mean()<3 and np.abs(F[4]-F[5]).mean()<3 and np.abs(F[2]-F[3]).mean()<3
         if doppelt and n not in OHNE: F=[F[0],mitte(F[0],L),F[2],mitte(F[4],L),F[4],mitte(F[4],L),F[6],mitte(F[0],L)]
         c=farben(F) if n in FARBE else 0; F,sp,kx=ruhig(F,L); F=ein_kopf(F) if n.split('_')[0] in EINKOPF else F
+        if n not in RING: [loecher(f) for f in F]
         if n=='orlow': a[:,8*w:9*w]=a[:,9*w:10*w]=a[:,2*w:3*w]   # im Standbild fehlte ein Stück des Stocks
+        for i in range(8,NB):      # Stand, vorn und hinten: nur Lücken schließen
+            f=a[:,i*w:(i+1)*w]
+            if (f[...,3]>128).any():
+                k=luecken(f,L); q=(f[...,3]>128).sum(); n in RING or loecher(f); k+=(f[...,3]>128).sum()-q
+                if k and L==76: print('  ',n,'Bild',i,'geschlossen',k)
         for i,f in enumerate(F): a[:,i*w:(i+1)*w]=f
         Image.fromarray(a.round().astype('uint8'),'RGBA').save(f'{Z}/spr_{n}@{L}.png')
-        if L==76: print(n,'Kopf hoch',sp,'quer',round(kx,1),'Farbe',round(c),'mit Zwischenbildern' if doppelt else '')
+        if L==76: print(n,'Kopf hoch',sp,'quer',round(kx,1),'Farbe',round(c),'Lücken',zu if any(zu) else '-','mit Zwischenbildern' if doppelt else '')
