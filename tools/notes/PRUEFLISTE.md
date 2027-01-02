@@ -72,3 +72,5 @@
 - Gang: Der vordere Arm schwingt vor und zurück, samt Laterne oder Schlüsselring. Nie ein dritter Arm. Blattbreite muss durch 25 teilbar sein (`tools/raster_genau.py`).
 - EXE: `exe/main.js` ist nur der Starter und steckt fest in der EXE. Alles in `exe/huelle/` patcht sich ab 1.1.0 selbst: vor jedem Push mit Linux-Electron starten, denn ein Fehler dort erreicht alle Spieler. Neue Dateien der Hülle nur nach `exe/huelle/`.
 - Optionen: Das Spiel muss in drei Umgebungen gehen: Browser, EXE 1.0.x ohne Brücke (`alteExe()`), EXE ab 1.1.0 (`exeEin()`).
+- Nach jedem neuen oder gerechneten Laufblatt `tools/kanten.py` laufen lassen und ALLE acht Gangbilder auf einfarbigem, grellem Grund mindestens vierfach vergrößert ansehen (gezackte Ränder fallen auf dunklem Grund nicht auf).
+- SIDESTEP je Figur aus dem Blatt messen (Ferse zu Ferse), sonst wirkt der Gang wie Rennen.

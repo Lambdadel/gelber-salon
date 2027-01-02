@@ -33,7 +33,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022780"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(), u="gfx/"+n+".png?v="+GFXV; let v=0; i.onerror=()=>{ if(v++<5) setTimeout(()=>{ i.src=u+"&n="+v; },1500*v); }; /* Netz kurz weg: Bild nachladen */ i.src=u; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022790"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(), u="gfx/"+n+".png?v="+GFXV; let v=0; i.onerror=()=>{ if(v++<5) setTimeout(()=>{ i.src=u+"&n="+v; },1500*v); }; /* Netz kurz weg: Bild nachladen */ i.src=u; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 /* Sprachaufnahmen der Figuren ruhen, bis alles vertont ist (1.1.2027). true schaltet Stimmen und Optionszeile wieder ein; Dateien bleiben in audio/. */
 const STIMMEN=false;
@@ -1692,10 +1692,11 @@ function txt(t,x,y,col,align="center",size=8,outline=true){ t=String(t).replace(
 function wrap(t,maxw,size=8){ g.font=`${size*S}px Px, monospace`; const words=t.split(" "); const lines=[]; let cur=""; for(const w of words){ const tt=cur?cur+" "+w:w; if(g.measureText(tt).width/S>maxw&&cur){ lines.push(cur); cur=w; } else cur=tt; } if(cur) lines.push(cur); return lines; }
 const FW=40, FH=80;
 // Schrittweite je Figur (aus der Fußspanne der Laufbilder): verhindert Rutschen/Ruckeln beim Seitwärtslaufen
-const SIDESTEP={duclos:9.2,adler:9.2,albers:9.2,ashby:9.2,brun:5,chauffeur:5,colette:9.2,diener:9.2,ellery:9.2,hale:9.2,leib:5,louis:9.2,marchand:9.2,morrow:9.2,oberle:9.2,orlow:5,pembroke:5,riedel:9.2,riviere:5,summer:9.2,vautrin:9.2};
+/* Weg je Laufbild in Punkten bei Größe 76, aus den Blättern gemessen (Ferse zu Ferse im weitesten Schritt, zwei Schritte auf acht Bilder). Kleinere Werte lassen die Figur trippeln oder rennen. */
+const SIDESTEP={duclos:9.2,adler:9.6,ainsworth:10.4,albers:9.2,amory:8.9,anselme:9.6,ashby:9.2,bibliothekarin:8.4,blasser:9.6,boissard:8,caradec:9.6,colette:9.4,dawes:9.4,diener:9.2,ellery:9,ferguson:9.4,fevrier:8.6,fremder:8.2,gaertner:8.5,hale:9.2,helene:9.4,hobbs:8,junge:7,lavergne:8.6,leib:9.4,louis:9.2,marchand:9.2,morrow:9.2,oberle:9.2,orlow:6.5,pembroke:8.5,portier:8.6,quere:9.6,quill:7.4,riedel:9.2,souffleur:9.4,summer:9.2,vautrin:9.2,yann:9.4};
 function frameOf(a,now){
  const side=a.face==="left"||a.face==="right";
- if(a.walking){ const st=Math.floor((a.dist||0)/(SIDESTEP[a.spr]||6.2)); if(side) return st%8; const nfb=FBN[a.spr]||6, s6=Math.floor((a.dist||0)/(nfb===4?6.2:4.6))%nfb; if(a.face==="back") return 19+s6; return 13+s6; }
+ if(a.walking){ const st=Math.floor((a.dist||0)/(SIDESTEP[a.spr]||9)); if(side) return st%8; const nfb=FBN[a.spr]||6, s6=Math.floor((a.dist||0)/(nfb===4?14:9.3))%nfb; if(a.face==="back") return 19+s6; return 13+s6; }
  const t=a.talk&&Math.floor(now/150)%2;
  if(side&&a.spr!=="hobbs") return 8; if(a.face==="back") return 12; return 10; }
 const SPR_LV=[28,31,34,37,40,43,46,49,52,55,58,61,64,67,70,73,76,82,88,94,100], NFR=25, BIGSPR={hale:1,marchand:1,morrow:1,albers:1,ashby:1,summer:1};
