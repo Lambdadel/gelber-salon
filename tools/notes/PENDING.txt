@@ -376,3 +376,20 @@ Außerdem: Eiffelturm-Empfänger wieder mit eigenem Bild (puz_eiffunk), Hale ben
 - Pembroke nennt beim Auftrag drei Adressen aus Henrys Mantel (Soho, Sphinx, Embankment), damit die Orte einen Anlass haben.
 - Mappe: Eintraege werden nicht mehr ueber Seiten gerissen (17 Zeilen je Seite).
 - Sprechtext beginnt ab y=12, Kopfzeile bleibt frei. Verfolger-Zeitschritt hoechstens 50 ms.
+
+== 2.1.2027: dritte Pruefliste, Fortsetzung (Max 01:12: am Schluss komplette Zusammenfassung aller Fehler) ==
+- 16 Figuren verloren nach dem Laden ihren Namen (Tabelle am Dateiende setzt ihn nach Flag).
+- Fuenfte Kiste: Widersprueche Theater/Lagerhaus/Saint-Malo bereinigt. Mabel Croft stellt sich vor, "Vier fehlen".
+- Barlow: Proben verbrauchten Bonuswuerfel umsonst, Psychologie-Frage blieb stehen. choose ohne Fragen: "keine weiteren Fragen".
+- Karten: Beschriftungen am Rand abgeschnitten/ueberlappend. PLAN_FERTIG auch fuer die sieben Londoner Kernorte.
+- kammer_tag: Hotelzimmer morgens hell. Falsches Zeichen (drei Haken) in kammer_w, traum6_w, ca_strasse_w ersetzt (alt: tools/ref/zeichen/alt).
+- Texte nannten nicht sichtbare Leute (Highgate, Lesesaal, Schlafender Student in der BN, jetzt "Vergessene Hefte").
+- Klickfelder: 19 gerueckt, zwei Ahnenbilder dazu, Loeschpapier an sichtbarer Stelle nehmbar, Notizblock unter der Lampe im Arbeitszimmer, o_*-Figuren mit ganzem Koerper (h.actor). Schild in der Leichenhalle entfernt.
+- Satzzeile "Benutze X mit X". Wuerfelauswahl "(Mit Bonuswuerfel, noch n)" war abgeschnitten.
+- LWARN: Nachfrage vor dem letzten Abschnitt am Donnerstag (vorher fuhr der Zug nach Oxford ohne Warnung).
+- Sicherungsraum: Ausgang „Zum Kellergang“ lag auf der Wand statt auf dem gemalten Durchgang (R setzt jetzt auch _r0, sonst bleibt der Pfeil am alten Platz).
+- Satzzeile: „Gehe zu Zum Flur“ heißt „Gehe zum Flur“, bei anderen Verben „Öffne: Zum Flur“.
+- Doppelklick laesst die Figur eilen; Lesetisch und Gaité-Text angepasst.
+- Maus-Bot: kein Hänger in der Albers-Rückblende (eigenes Menü des Stethoskops kannte nur der Bot nicht), Präparategläser und Fotopuzzle in Ordnung.
+- ERNST (Maus-Durchlauf 02:17): „Benutze“ + Gegenstand lief sofort, wenn im Raum ein gleichnamiges Objekt liegt (gleichnamig(): Riemen am Strand, dadurch Boot und Schiffsglocke unerreichbar) oder der Gegenstand ueberall allein wirkt (kombiHier(): Ainsworths Lupe an der Leiche fuer alle ausser Hale, Kinderbild am Teich, Spieldose bei den Taenzern). Jetzt wartet „Benutze“ auf das Ziel, zweimal anklicken benutzt den Gegenstand allein. Skriptlaeufe rufen ACT direkt auf und sehen so etwas nie.
+- Kapitel (Max 02:27): „Spielstaende loeschen“ setzt jetzt auch gs-adv-kap zurueck (auch ohne Spielstand moeglich). kapVon zaehlte Rueckblenden rf_/rb_ als Paris, jetzt werden Erinnerungen, Traeume, 1922 und fe_ uebergangen. Einmalige Bereinigung aus vorhandenen Staenden (gs-adv-kapv=5).

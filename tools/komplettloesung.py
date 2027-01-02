@@ -58,7 +58,7 @@ S.append(PageBreak())
 
 h1('Bedienung')
 table([['Aktion','So geht es'],
- ['Laufen / Ausgang','Linksklick. Über Ausgängen erscheint ein Pfeil. Doppelklick auf einen Ausgang wechselt sofort den Raum.'],
+ ['Laufen / Ausgang','Linksklick. Über Ausgängen erscheint ein Pfeil. Doppelklick auf ein Ziel lässt die Figur schneller gehen, auf einen Ausgang wechselt er sofort den Raum.'],
  ['Verben','Unten ein Verb wählen (Gib, Öffne, Nimm, Schau an, Rede mit, Benutze, Drücke, Ziehe), dann auf Objekt oder Person klicken. Rechtsklick führt die Standardaktion aus.'],
  ['Gegenstände kombinieren','„Benutze“ oder „Gib“, Gegenstand im Inventar, dann Ziel.'],
  ['Hervorheben','H oder Tab gedrückt halten: alle benutzbaren Objekte und Ausgänge werden beschriftet.'],
@@ -73,7 +73,7 @@ p('<b>Erkenntnisse und Bonuswürfel:</b> Für clevere oder alternative Lösungen
 p('<b>Wahnsinn:</b> Sinkt die Stabilität, verändern sich die Räume (vor der Villa nur kurz flackernd, in der Villa dauerhaft). Jede Figur kommentiert das auf ihre eigene Art. Bei starkem Verlust zeigt sich manchmal <b>der Fremde</b> kurz in einem Fenster oder Spiegel – anklicken lässt ihn verschwinden (einmalig −1 Stabilität). Für die Lösung ist er nicht nötig.')
 p('<b>Lesen als Versuchung:</b> Die halb verbrannten Seiten aus Oxford lassen sich <b>benutzen</b> (weiterlesen). Jede der drei Stellen kostet mehr Stabilität (1, 2, 3) – aber nur wer sie kennt, kann Vautrin im Salon mit dem Stück antworten.')
 h1('Kapitel 1 · London · Henrys Tod')
-n('<b>Kapitelwahl:</b> Das Spiel hat 17 Kapitel. London ist zweigeteilt (Kapitel 1 „Henrys Tod“, Montag und Dienstag; Kapitel 2 „Die Beerdigung“, Mittwoch und Donnerstag), Paris ebenso (Kapitel 7 bis zu Févriers Tresor, Kapitel 8 die freien Orte danach). Saint-Malo (5), der Schlussakt (15) und der Morgen danach (16) sind eigene Kapitel, Carcosa ist Kapitel 17. Ein Kapitel wird wählbar, sobald man es im Spiel erreicht hat.')
+n('<b>Kapitelwahl:</b> Das Spiel hat 17 Kapitel. London ist zweigeteilt (Kapitel 1 „Henrys Tod“, Montag und Dienstag; Kapitel 2 „Die Beerdigung“, Mittwoch und Donnerstag), Paris ebenso (Kapitel 7 bis zu Févriers Tresor, Kapitel 8 die freien Orte danach). Saint-Malo (5), der Schlussakt (15) und der Morgen danach (16) sind eigene Kapitel, Carcosa ist Kapitel 17. Ein Kapitel wird wählbar, sobald man es im Spiel erreicht hat. „Spielstände löschen“ in den Optionen sperrt auch die Kapitel wieder; gefundene Enden bleiben.')
 p('Montag und Dienstag. Alle Londoner Orte stehen von Anfang an auf dem Stadtplan; die folgende Liste gilt für beide Londoner Kapitel, die Fristen stehen gelb unter den Orten.')
 h2('Reform Club')
 steps(['Mit <b>Pembroke</b> reden: „Wie ist er gestorben?“, „Woran hat Henry gearbeitet?“ und <b>„Was soll ich für Sie tun?“</b> – erst dann kann man gehen. Man bekommt den Schlüssel zu Henrys Wohnung.',
