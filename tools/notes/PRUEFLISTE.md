@@ -44,3 +44,10 @@
 - [ ] Komplettlösung und tools/hinweise.json aktualisiert, PDF kopiert
 - [ ] PENDING.txt und Projektnotiz ergänzt
 - [ ] Max ehrlich sagen, was geprüft ist und was nicht (Ton kann ich nicht hören)
+
+## Lehren vom 2.1.2027
+- [ ] Raummaßstab an Türhöhe, Tresen und Stühlen messen, nicht nur am Boden
+- [ ] Passanten nur dort, wo wirklich Publikum ist; Gang immer mit acht echten Phasen
+- [ ] Boote nur mit genug Wasser und einem Weg aus dem Bild hinaus
+- [ ] Nichts Kleines auf fertige Figuren oder Bilder aufsetzen (Augen, Masken): eigenes Bild
+- [ ] Figuren im Hintergrund stehen auf Boden, nicht vor Grabsteinen, Möbeln oder Wänden

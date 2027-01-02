@@ -404,3 +404,13 @@ STAND 2.1.2027 frueh (Auftrag Max 04:08 bis 04:48, sieben Punkte „Leben im Hin
 - Weiter gerechnet: Abdunklungen, Bodenschatten, Spiegelung, Lampenkegel, Leuchtturmraetsel, Regen auf Aussenflaechen teilweise.
 - Ungeprueft: Klang, EXE unter Windows.
 - Nachtrag 2.1., 06:00: fernTon (Zug, Dampferhorn, Kahnmotor, Enten) leise und gedaempft, hoechstens einmal je Vorbeifahrt, nicht waehrend Gespraechen; fensterLicht (Themse, Eiffelturm, Notre-Dame, Quai, Seineufer, Saint-Cloud) und wechselnde Gaubenfenster der Villa (auffahrt). Klang nur gemessen, nicht gehoert.
+
+STAND 2.1.2027, 08:20 (Maengelliste Max 07:23 bis 07:46)
+- Passanten: echter Gang mit acht Phasen (puppe_gang.py, GANGL), nur noch Louvre, Themse, sc_platz, sm_quai (ABUND) sowie Bahnhof, Theater, Mouffetard, Quai. Keine Zufallsleute an ruhigen Orten.
+- Boote nur noch Seineufer, Themse (kahnFahrt), Kervys und Deck (fernFahrt), immer mit Weg aus dem Bild hinaus.
+- Halbmasken als eigene Figurenblaetter (_maske), Portraets drehen den Kopf (bildKoepfe).
+- Cafe rotonde4 neu, Massstab opera/sm_quai/lachaise gesenkt, Lampen Club/Galerie, Fenster Hinterzimmer.
+- Karten: Nadeln auf gemalten Gebaeuden, Legende kartLeg, tools/karten_neu.py (auch Wahnfassung).
+- Kreise, Schatten, Verlaeufe sind Canva-Bilder (fx_*, fxKreis, schatten). Gerechnet bleiben nur Reiselinie und Ausschnittrahmen der Karte, feine Zeiger in Raetseln.
+- Mrs. Hobbs: schwarzer Saum weg (tools/front_sauber.py).
+- Ungeprueft: Klang (flattern.mp3, schwinge.mp3 nur gemessen), EXE unter Windows.
