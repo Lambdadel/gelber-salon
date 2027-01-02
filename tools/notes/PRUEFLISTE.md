@@ -63,3 +63,5 @@
 - Wer hinter einer Theke steht, bekommt ein eigenes Blatt mit Händen auf dem Tresen (`tools/theke.py`, Tabelle `THEKE`). Die Unterkante folgt der Schräge der Theke, die Farbe dem Raumlicht.
 - Raumbilder auf schwarze Randzeilen prüfen (`tools/rand_schwarz.py`), sie fallen erst im Nahblick auf.
 - Einblendbilder eines Raums (etwa `notredame_a/b`) mit erneuern, wenn das Raumbild wechselt.
+- Laufblätter (Bilder 0-7) nach jedem Neubau mit `tools/gang_ruhig.py` beruhigen: Kopfhöhe, Kopflage, ein Kopf für alle Bilder, Zwischenschritte statt doppelt gezeigter Haltungen. Quelle ist immer das unbehandelte Blatt. Große Schritte der Spielfiguren bleiben (Max 2.1.2027).
+- Figuren hinter Theken behalten die Farbpalette der übrigen Figuren, nur etwa ein Drittel Raumlicht (`tools/theke.py`, letzter Wert).

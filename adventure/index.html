@@ -33,7 +33,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022720"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(), u="gfx/"+n+".png?v="+GFXV; let v=0; i.onerror=()=>{ if(v++<5) setTimeout(()=>{ i.src=u+"&n="+v; },1500*v); }; /* Netz kurz weg: Bild nachladen */ i.src=u; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022730"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(), u="gfx/"+n+".png?v="+GFXV; let v=0; i.onerror=()=>{ if(v++<5) setTimeout(()=>{ i.src=u+"&n="+v; },1500*v); }; /* Netz kurz weg: Bild nachladen */ i.src=u; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 /* Sprachaufnahmen der Figuren ruhen, bis alles vertont ist (1.1.2027). true schaltet Stimmen und Optionszeile wieder ein; Dateien bleiben in audio/. */
 const STIMMEN=false;
@@ -1624,7 +1624,7 @@ async function click(right){
  return run(vv,null,{hot:h});
 }
 
-const ACTSPR={hale:1,marchand:1,morrow:1,albers:1,ashby:1}, FBN={hale:4,marchand:4,morrow:4,albers:4,ashby:4,vautrin:4,summer:9.2,riedel:4,diener:4,adler:4,oberle:4,colette:4,ellery:4}, LEFTSET={albers:1};
+const ACTSPR={hale:1,marchand:1,morrow:1,albers:1,ashby:1}, FBN={hale:4,marchand:4,morrow:4,albers:4,ashby:4,vautrin:4,summer:4,riedel:4,diener:4,adler:4,oberle:4,colette:4,ellery:4}, LEFTSET={albers:1};
 const NOHIGH={stcloud:1,seineufer:1,auffahrt:1,quai:1,gare:1,theater:1,highgate:1};
 const ACT2={hale:1,marchand:1,morrow:1,albers:1,ashby:1};
 async function gesture(t,v){ const m=actors.me; if(m&&m.spr==="helene22"&&t.r&&!m.pose&&(m.face==="left"||m.face==="right")){ m.pose="greift"; m.poseFlip=m.face==="left"; await sleep(560); if(m.pose==="greift"){ m.pose=null; m.poseFlip=false; } await sleep(100); return; }
