@@ -1,0 +1,27 @@
+{
+ "NSC": {
+  "chimaere": {
+   "n": "Chimäre",
+   "s": "Die sechste Figur mit der Maske (Notre-Dame, M2)"
+  }
+ },
+ "WIRKUNG": {
+  "zw": "Die Orte M1 bis M7 stehen links als eigene Einträge. Wie die Gruppe hinfindet und was die Besuche am Samstag bewirken, steht auf den Seiten von Band 2 weiter unten.",
+  "s5": "<b>M1</b> Sender angepeilt: Vautrins Stimme wird erkannt, <b>ein Bonuswürfel</b> auf die erste Probe Psychologie oder Überzeugen gegen ihn. · <b>M1</b> auf die Stimme geantwortet: Vautrin nennt die genaue Zahl der Gruppe, <b>Aufmerksamkeit</b> startet um 1 höher. · <b>M6</b> Die Abreibung einem Gast zeigen: Er geht ohne Probe vor 23 Uhr und nimmt zwei andere mit, das Tor braucht eine Runde länger. Nur einmal.",
+  "s7": "<b>M4</b> Odiles Rat: Das Gemälde in der Galerie (V4, F6) kostet diese Figur keine Stabilität. · <b>M2</b> Die Liedzeile vor Hélènes Porträt (V2) oder am Teich (V7) leise sprechen: 1 Punkt Stabilität zurück, einmal für die Gruppe. · <b>M3</b> Mit der Gipsmaske: Bonuswürfel auf Verborgen bleiben im Theater. · <b>M7</b> Étiennes Zeichnung gesehen: Die Toten in K3 kosten diese Figur nur <b>0/1W3</b> STA. · <b>M7</b> Ménards Skizze: <b>Bonuswürfel</b> auf die erste Probe Überzeugen bei Colette.",
+  "s11": "<b>M4</b> Odiles Rat: Auf das Boot sehen zählt als <b>Wegsehen</b>. · <b>M2</b> Die Liedzeile im <b>Gegenlied</b>: auch ab Stufe 3 regulär statt schwierig würfeln. · <b>M5</b> Die Stimmgabel einmal anschlagen, ohne Probe: In dieser Runde braucht niemand eine MA-Probe, um zu handeln. Danach springt sie. · <b>M2 und M5</b> Liedzeile und Stimmgabel zusammen: Das erste <b>Gegenlied</b> bekommt zusätzlich einen <b>Bonuswürfel</b>.",
+  "s12": "<b>M3</b> Die geritzte Wand gelesen: <b>Bonuswürfel</b> auf die STA-Probe beim ersten Anblick des Fremden. · <b>M2</b> Die Liedzeile im <b>Gegenlied</b>: regulär statt schwierig. · <b>M2 und M5</b> Liedzeile und Stimmgabel zusammen: Das erste <b>Gegenlied</b> bekommt zusätzlich einen <b>Bonuswürfel</b>.",
+  "s13": "<b>M2</b> Die Liedzeile im <b>Gegenlied</b>: auch ab Stufe 3 regulär statt schwierig würfeln."
+ },
+ "WELT": {
+  "Sender angepeilt (M1)": 1,
+  "Auf die Stimme geantwortet (M1)": 1,
+  "Fehlende Liedzeile gefunden (M2)": 1,
+  "Geritzte Wand gelesen (M3)": 1,
+  "Odiles Rat gehört (M4)": 1,
+  "Stimmgabel gefunden (M5)": 1,
+  "Abreibung mitgenommen (M6)": 1,
+  "Étiennes Zeichnung gesehen (M7)": 1,
+  "Ménards Skizze erhalten (M7)": 1
+ }
+}

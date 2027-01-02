@@ -1,0 +1,484 @@
+{
+ "m1": {
+  "karte": "Karte7a_Eiffelturm",
+  "bild": "karte-eif",
+  "t": "Karte 7a · Eiffelturm, zweite Plattform",
+  "masse": [1400, 1113],
+  "ho": [
+   "M1"
+  ],
+  "nsc": [
+   "lenoir"
+  ],
+  "music": [
+   "paris"
+  ],
+  "sub": "Freitag Nacht · ein Block",
+  "hint": "M1 · Räume: Aufzug, Aussichtsplattform, Funkbude",
+  "raeume": [
+   [
+    "Aufzug",
+    [
+     [985, 385, 1165, 710],
+     [920, 545, 990, 655]
+    ]
+   ],
+   [
+    "Aussichtsplattform",
+    [
+     [270, 458, 925, 830],
+     [605, 200, 1030, 458],
+     [270, 300, 322, 460],
+     [350, 830, 1050, 965],
+     [920, 722, 1130, 832],
+     [1030, 310, 1130, 350]
+    ]
+   ],
+   [
+    "Funkbude",
+    [
+     [338, 160, 590, 408],
+     [442, 400, 518, 460]
+    ]
+   ]
+  ],
+  "eingang": [
+   [1040, 600, "Aufzug"]
+  ],
+  "objekte": [
+   [358, 190, 410, 262, "Rahmenantenne"],
+   [450, 232, 518, 290, "Funkempfänger mit Kopfhörer"],
+   [374, 262, 448, 294, "Aufgeschlagenes Dienstbuch"],
+   [355, 294, 520, 335, "Werkzeugkiste unter dem Tisch"],
+   [440, 400, 566, 472, "Tür der Funkbude"],
+   [512, 780, 678, 965, "Fernrohr – es zeigt nach Westen"],
+   [724, 826, 846, 965, "Orientierungstisch mit Orten und Gradzahlen"],
+   [985, 385, 1165, 710, "Aufzug – der Weg hinab"]
+  ],
+  "gaenge": []
+ },
+ "m2": {
+  "karte": "Karte7b_NotreDame",
+  "bild": "karte-nd",
+  "t": "Karte 7b · Notre-Dame, Galerie zwischen den Türmen",
+  "masse": [1700, 578],
+  "ho": [
+   "M2"
+  ],
+  "nsc": [
+   "gaudry",
+   "chimaere"
+  ],
+  "music": [
+   "paris"
+  ],
+  "sub": "Freitag Abend, in der Dämmerung · ein Block",
+  "hint": "M2 · Die sechste Figur setzt du im Spieltisch als NSC „Chimäre“ auf Punkt 4. Wenn alle wegsehen, zieh sie auf Punkt 5.",
+  "raeume": [
+   [
+    "Nordturm",
+    [
+     [75, 123, 338, 418]
+    ]
+   ],
+   [
+    "Galerie der Chimären",
+    [
+     [376, 228, 1325, 446],
+     [330, 246, 384, 368]
+    ]
+   ],
+   [
+    "Südturm",
+    [
+     [1355, 118, 1630, 418],
+     [1315, 246, 1362, 368]
+    ]
+   ]
+  ],
+  "eingang": [
+   [300, 300, "Wendeltreppe"]
+  ],
+  "objekte": [
+   [92, 138, 290, 385, "Wendeltreppe hinab zur Straße"],
+   [408, 238, 444, 296, "Laterne"],
+   [478, 333, 556, 446, "Chimäre"],
+   [645, 333, 725, 446, "Chimäre"],
+   [810, 333, 890, 446, "Chimäre"],
+   [977, 333, 1057, 446, "Chimäre"],
+   [1150, 333, 1230, 446, "Chimäre"],
+   [1308, 238, 1364, 368, "Tür zum Südturm"]
+  ],
+  "gaenge": []
+ },
+ "m3": {
+  "karte": "Karte7c_Katakomben",
+  "bild": "karte-kat",
+  "t": "Karte 7c · Katakomben",
+  "masse": [1700, 646],
+  "ho": [
+   "M3"
+  ],
+  "nsc": [
+   "dutilleul"
+  ],
+  "music": [
+   "paris"
+  ],
+  "verbergen": [0, 0, 300, 646],
+  "sub": "Place Denfert-Rochereau · ein Block",
+  "hint": "M3 · Nur für die Spielleitung, die ganze Karte verrät den Weg. „Links“ ist oben. Im Spieltisch klicken die Spieler an jeder Kreuzung den Gang an: Falsche Gänge führen zurück zu Dutilleul, richtige weiter.",
+  "raeume": [
+   [
+    "Eingang und Kreuzung A",
+    [
+     [78, 203, 283, 437],
+     [270, 290, 682, 357],
+     [552, 120, 622, 530]
+    ]
+   ],
+   [
+    "Kreuzung B",
+    [
+     [716, 290, 1020, 357],
+     [905, 120, 978, 530]
+    ]
+   ],
+   [
+    "Kreuzung C",
+    [
+     [1054, 290, 1302, 357],
+     [1197, 120, 1268, 530]
+    ]
+   ],
+   [
+    "Der Saal",
+    [
+     [1336, 290, 1392, 357],
+     [1380, 140, 1640, 535]
+    ]
+   ]
+  ],
+  "eingang": [
+   [225, 385, "Wendeltreppe"]
+  ],
+  "objekte": [
+   [76, 298, 194, 430, "Wendeltreppe hinauf nach Denfert-Rochereau"],
+   [134, 232, 218, 292, "Klapptisch mit Laterne und Besucherbuch"],
+   [552, 120, 622, 215, "Linker Gang"],
+   [622, 290, 682, 357, "Mittlerer Gang"],
+   [552, 435, 622, 530, "Rechter Gang"],
+   [905, 120, 978, 215, "Linker Gang"],
+   [978, 290, 1020, 357, "Mittlerer Gang"],
+   [905, 435, 978, 530, "Rechter Gang"],
+   [1197, 120, 1268, 215, "Linker Gang"],
+   [1268, 290, 1302, 357, "Mittlerer Gang"],
+   [1197, 435, 1268, 530, "Rechter Gang"],
+   [1336, 290, 1378, 357, "Der Gang zurück"],
+   [1415, 145, 1595, 222, "Zerschlissener gelber Vorhang"],
+   [1410, 222, 1600, 305, "Bühne aus Brettern, frische Kerzen"],
+   [1422, 335, 1592, 450, "Acht leere Stühle"],
+   [1597, 165, 1640, 300, "Gipsmaske, daneben Schrift an der Wand"]
+  ],
+  "gaenge": [
+   [552, 120, 622, 215, "", 240, 400, "in den linken Gang"],
+   [622, 290, 682, 357, "", 740, 323, "in den mittleren Gang"],
+   [552, 435, 622, 530, "", 240, 400, "in den rechten Gang"],
+   [905, 120, 978, 215, "", 240, 400, "in den linken Gang"],
+   [978, 290, 1020, 357, "", 240, 400, "in den mittleren Gang"],
+   [905, 435, 978, 530, "", 1078, 323, "in den rechten Gang"],
+   [1197, 120, 1268, 215, "", 1410, 500, "in den linken Gang"],
+   [1268, 290, 1302, 357, "", 240, 400, "in den mittleren Gang"],
+   [1197, 435, 1268, 530, "", 240, 400, "in den rechten Gang"],
+   [1336, 290, 1378, 357, "", 240, 323, "zurück zu Dutilleul"]
+  ]
+ },
+ "m4": {
+  "karte": "Karte7d_Louvre",
+  "bild": "karte-lou",
+  "t": "Karte 7d · Louvre, Grande Galerie",
+  "masse": [1700, 714],
+  "ho": [
+   "M4"
+  ],
+  "nsc": [
+   "odile"
+  ],
+  "music": [
+   "paris"
+  ],
+  "sub": "Freitag Nachmittag, kurz vor der Schließung · ein Block",
+  "hint": "M4",
+  "raeume": [
+   [
+    "Treppe zum Ausgang",
+    [
+     [115, 235, 362, 548],
+     [140, 108, 362, 245]
+    ]
+   ],
+   [
+    "Grande Galerie",
+    [
+     [378, 158, 1583, 593],
+     [355, 308, 385, 458]
+    ]
+   ]
+  ],
+  "eingang": [
+   [258, 275, "Treppe"]
+  ],
+  "objekte": [
+   [185, 108, 330, 245, "Treppe zum Ausgang"],
+   [130, 452, 217, 545, "Platz des Wärters"],
+   [185, 418, 234, 480, "Tischchen des Wärters mit Fundkasten"],
+   [767, 160, 935, 216, "Claude Lorrain: ein Hafen"],
+   [484, 160, 636, 216, "Gemälde in goldenem Rahmen"],
+   [1085, 160, 1250, 216, "Gemälde in goldenem Rahmen"],
+   [1390, 160, 1535, 216, "Gemälde in goldenem Rahmen"],
+   [490, 540, 636, 593, "Gemälde in goldenem Rahmen"],
+   [770, 540, 930, 593, "Gemälde in goldenem Rahmen"],
+   [1083, 540, 1235, 593, "Gemälde in goldenem Rahmen"],
+   [1380, 540, 1535, 593, "Gemälde in goldenem Rahmen"],
+   [797, 348, 1026, 406, "Samtbank"],
+   [1440, 195, 1545, 358, "Staffelei mit einer Leinwand"],
+   [1410, 330, 1450, 392, "Hocker"],
+   [1447, 355, 1542, 472, "Malkasten, drei neue Tuben Neapelgelb"]
+  ],
+  "gaenge": []
+ },
+ "m5": {
+  "karte": "Karte7e_Opera",
+  "bild": "karte-ope",
+  "t": "Karte 7e · Opéra, der See unter dem Haus",
+  "masse": [1400, 902],
+  "ho": [
+   "M5"
+  ],
+  "nsc": [
+   "mercier"
+  ],
+  "music": [
+   "paris"
+  ],
+  "sub": "Freitag oder Samstag, nachmittags vor dem Einlass · ein Block",
+  "hint": "M5 · Ringe von links nach rechts, 1 bis 5. Lösung: 4 – 3 – 2 – 4 – 5 – 4 – 3 – 2 – 1. Im Spieltisch ansagen lassen, welcher Ring angeschlagen wird.",
+  "raeume": [
+   [
+    "Wendeltreppe",
+    [
+     [98, 628, 234, 806]
+    ]
+   ],
+   [
+    "Steg",
+    [
+     [222, 722, 1288, 806]
+    ]
+   ],
+   [
+    "Der See",
+    [
+     [98, 140, 1288, 738],
+     [584, 84, 812, 150]
+    ]
+   ]
+  ],
+  "mauern": [
+   [219, 385, 292, 482],
+   [440, 385, 512, 482],
+   [658, 385, 731, 482],
+   [876, 385, 949, 482],
+   [1095, 385, 1168, 482]
+  ],
+  "eingang": [
+   [262, 768, "Wendeltreppe"]
+  ],
+  "objekte": [
+   [98, 628, 232, 806, "Wendeltreppe hinauf zum Vestibül"],
+   [584, 628, 790, 702, "Kahn der Feuerwehr"],
+   [1215, 692, 1290, 775, "Sturmlaterne am Haken"],
+   [655, 82, 735, 210, "Gelbes Licht an der Rückwand"],
+   [216, 385, 296, 505, "Eisenring an einer Kette, Ring 1"],
+   [436, 385, 516, 505, "Eisenring an einer Kette, Ring 2"],
+   [654, 385, 734, 505, "Eisenring an einer Kette, Ring 3"],
+   [872, 385, 952, 505, "Eisenring an einer Kette, Ring 4"],
+   [1091, 385, 1171, 505, "Eisenring an einer Kette, Ring 5"]
+  ],
+  "gaenge": []
+ },
+ "m6": {
+  "karte": "Karte7f_PereLachaise",
+  "bild": "karte-lac",
+  "t": "Karte 7f · Père Lachaise, Grab der Truppe",
+  "masse": [1400, 909],
+  "ho": [
+   "M6",
+   "M6b"
+  ],
+  "nsc": [
+   "lantier"
+  ],
+  "music": [
+   "paris"
+  ],
+  "sub": "Division der Künstler · Samstag Vormittag · ein Block",
+  "hint": "M6 · Erst das Handout mit acht Platten zeigen. Das zweite mit der neunten Platte kommt ganz zuletzt.",
+  "raeume": [
+   [
+    "Tor und Wärterhaus",
+    [
+     [20, 205, 112, 600],
+     [100, 90, 545, 600],
+     [170, 590, 545, 790]
+    ]
+   ],
+   [
+    "Grab der Truppe",
+    [
+     [540, 45, 1000, 815]
+    ]
+   ],
+   [
+    "Kreuz und Engel",
+    [
+     [995, 45, 1150, 850],
+     [1140, 100, 1270, 720],
+     [1260, 270, 1350, 690]
+    ]
+   ]
+  ],
+  "mauern": [
+   [172, 85, 400, 238],
+   [548, 45, 692, 202],
+   [722, 50, 862, 175],
+   [886, 50, 1000, 170],
+   [1025, 50, 1148, 190]
+  ],
+  "eingang": [
+   [150, 400, "Tor"]
+  ],
+  "objekte": [
+   [30, 210, 100, 575, "Tor zum Boulevard"],
+   [172, 85, 400, 348, "Wärterhaus"],
+   [548, 45, 692, 258, "Grabkapelle"],
+   [722, 50, 862, 258, "Grabkapelle"],
+   [886, 50, 1000, 258, "Grabkapelle"],
+   [1025, 50, 1148, 265, "Grabkapelle"],
+   [703, 384, 765, 446, "Steinerne Theatermaske, in der Mitte gesprungen"],
+   [550, 340, 920, 590, "Breites Grab mit dunklen Platten, die Schrift ist verwittert"],
+   [640, 636, 838, 725, "Steinbank"],
+   [1112, 262, 1250, 445, "Schiefes Steinkreuz"],
+   [1205, 450, 1320, 655, "Steinerner Engel"]
+  ],
+  "gaenge": []
+ },
+ "m7": {
+  "karte": "Karte7g_Dorfplatz",
+  "bild": "karte-dor",
+  "t": "Karte 7g · Saint-Cloud, der Dorfplatz",
+  "masse": [1400, 896],
+  "ho": [
+   "M7"
+  ],
+  "nsc": [
+   "berthe",
+   "menard",
+   "etienne"
+  ],
+  "music": [
+   "paris"
+  ],
+  "sub": "Dorfplatz und Wirtshaus „Zur Kelle“ · Samstag Nachmittag · ein Block",
+  "hint": "M7 · Im Spieltisch führt die Tür der „Kelle“ auf die Karte des Wirtshauses und wieder zurück.",
+  "raeume": [
+   [
+    "Straße nach Paris",
+    [
+     [0, 425, 300, 535]
+    ]
+   ],
+   [
+    "Dorfplatz",
+    [
+     [200, 100, 640, 430],
+     [285, 410, 1215, 650],
+     [635, 170, 1020, 430],
+     [1010, 250, 1340, 610],
+     [195, 545, 930, 860],
+     [925, 560, 1235, 850]
+    ]
+   ],
+   [
+    "Weg zum Hang",
+    [
+     [600, 0, 830, 215]
+    ]
+   ]
+  ],
+  "mauern": [
+   [288, 90, 575, 238],
+   [815, 125, 995, 300],
+   [1040, 270, 1330, 436],
+   [275, 545, 510, 780],
+   [617, 650, 866, 792],
+   [972, 590, 1170, 805]
+  ],
+  "eingang": [
+   [250, 480, "Straße nach Paris"]
+  ],
+  "objekte": [
+   [508, 294, 572, 352, "Anschlagbrett"],
+   [285, 90, 575, 360, "Kirche, die Tür ist abgeschlossen"],
+   [655, 410, 775, 545, "Brunnen, die Pumpe ist angekettet"],
+   [700, 60, 800, 210, "Weg zum Hang hinauf"],
+   [1085, 440, 1170, 520, "Tür zum Wirtshaus"],
+   [992, 362, 1032, 410, "Wirtshausschild: eine Maurerkelle"],
+   [1035, 245, 1330, 560, "Wirtshaus „Zur Kelle“"],
+   [815, 125, 995, 365, "Haus mit geschlossenen Läden"],
+   [275, 545, 510, 820, "Haus mit geschlossenen Läden"],
+   [617, 650, 866, 840, "Haus mit geschlossenen Läden"],
+   [972, 590, 1170, 850, "Haus mit geschlossenen Läden"]
+  ],
+  "gaenge": [
+   [1085, 440, 1170, 520, "Karte7h_Wirtshaus", 205, 470, "ins Wirtshaus"]
+  ]
+ },
+ "m7b": {
+  "zu": "m7",
+  "karte": "Karte7h_Wirtshaus",
+  "bild": "karte-wir",
+  "t": "Karte 7h · Wirtshaus „Zur Kelle“",
+  "masse": [1400, 956],
+  "hint": "M7 · Berthe steht hinter der Theke, Ménard am mittleren Tisch, Étienne hinten an der Weinlache.",
+  "raeume": [
+   [
+    "Schankraum",
+    [
+     [142, 104, 1228, 814],
+     [66, 368, 150, 542]
+    ]
+   ]
+  ],
+  "eingang": [
+   [205, 470, "Tür zum Platz"]
+  ],
+  "objekte": [
+   [66, 368, 135, 542, "Tür zum Platz"],
+   [142, 272, 612, 392, "Theke"],
+   [155, 120, 525, 210, "Regal mit Flaschen und Krügen"],
+   [155, 212, 212, 272, "Weinfass"],
+   [582, 126, 716, 192, "Schiefertafel mit Strichbündeln, ein Stück Kreide"],
+   [720, 205, 762, 270, "Brennholz"],
+   [760, 55, 876, 308, "Gusseiserner Ofen"],
+   [872, 150, 918, 270, "Ascheeimer und Schürhaken"],
+   [966, 134, 1158, 222, "Vier Maurerkellen an der Wand"],
+   [285, 490, 520, 755, "Leerer Tisch"],
+   [638, 496, 872, 775, "Tisch mit einem vollen Glas Wein"],
+   [1028, 370, 1212, 632, "Hinterer Tisch mit einer Weinlache"]
+  ],
+  "gaenge": [
+   [66, 368, 135, 542, "Karte7g_Dorfplatz", 1120, 560, "auf den Dorfplatz"]
+  ]
+ }
+}

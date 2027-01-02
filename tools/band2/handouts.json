@@ -1,0 +1,36 @@
+{
+ "M1": [
+  "M1 · Lenoirs Dienstbuch (Eiffelturm)",
+  ".blatt.prot"
+ ],
+ "M2": [
+  "M2 · Der gelbe Papierstreifen (Notre-Dame)",
+  ".streif"
+ ],
+ "M3": [
+  "M3 · Die geritzte Wand (Katakomben)",
+  ".wand"
+ ],
+ "M4": [
+  "M4 · Odiles Leinwand (Louvre)",
+  ".lw"
+ ],
+ "M5": [
+  "M5 · Merciers Wachbuch (Opéra)",
+  ".blatt.prot >> nth=1"
+ ],
+ "M6": [
+  "M6 · Abreibung, acht Platten (Père Lachaise)",
+  ".abr",
+  ".abr .n9{color:transparent!important}"
+ ],
+ "M6b": [
+  "M6b · Abreibung mit der neunten Platte (Père Lachaise)",
+  ".abr",
+  ".abr .n9{color:#efe7d3!important}"
+ ],
+ "M7": [
+  "M7 · Étiennes Zeichnung (Saint-Cloud)",
+  ".lw >> nth=1"
+ ]
+}
