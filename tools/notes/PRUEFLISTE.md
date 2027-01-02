@@ -74,3 +74,5 @@
 - Optionen: Das Spiel muss in drei Umgebungen gehen: Browser, EXE 1.0.x ohne Brücke (`alteExe()`), EXE ab 1.1.0 (`exeEin()`).
 - Nach jedem neuen oder gerechneten Laufblatt `tools/kanten.py` laufen lassen und ALLE acht Gangbilder auf einfarbigem, grellem Grund mindestens vierfach vergrößert ansehen (gezackte Ränder fallen auf dunklem Grund nicht auf).
 - SIDESTEP je Figur aus dem Blatt messen (Ferse zu Ferse), sonst wirkt der Gang wie Rennen.
+- Ausschnitte nie nur auf Magenta prüfen, dort sind lila Reste unsichtbar. Immer auf Graugrün (120,150,140), Dunkel (25,20,35) und Hell. Köpfe und Mützenschirme dürfen nicht gerade abgeschnitten sein.
+- Canva-Vorlagen für Figuren: glatt gemalt, nie pixelig, und mit „completely flat opaque light blue background“. Auf Weiß kommt das Blatt manchmal durchsichtig mit verstecktem Schein zurück. Ausschneiden mit `tools/seite_neu.py`, alte Blätter säubern mit `tools/reste.py`. Quellbilder: Projektordner adventure/quellen/seite_0201.
