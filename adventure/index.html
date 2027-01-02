@@ -33,7 +33,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022730"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(), u="gfx/"+n+".png?v="+GFXV; let v=0; i.onerror=()=>{ if(v++<5) setTimeout(()=>{ i.src=u+"&n="+v; },1500*v); }; /* Netz kurz weg: Bild nachladen */ i.src=u; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022740"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(), u="gfx/"+n+".png?v="+GFXV; let v=0; i.onerror=()=>{ if(v++<5) setTimeout(()=>{ i.src=u+"&n="+v; },1500*v); }; /* Netz kurz weg: Bild nachladen */ i.src=u; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 /* Sprachaufnahmen der Figuren ruhen, bis alles vertont ist (1.1.2027). true schaltet Stimmen und Optionszeile wieder ein; Dateien bleiben in audio/. */
 const STIMMEN=false;
@@ -2066,8 +2066,10 @@ function wipe(name,rect,dir,dur){ img(name); return anim(dur,p=>{ const im=img(n
   g.drawImage(im,cx,cy,cw,ch,cx,cy,cw,ch); }); }
 function sprState(o,now){ const a=o.anim?o.anim(now,o)||{}:{}; return {img:a.img||o.img,x:o.x+(a.dx||0),y:o.y+(a.dy||0),alpha:a.alpha,clipY:a.clipY}; }
 function sprRect(o){ const st=sprState(o,performance.now()), im=img(st.img); return [st.x,st.y,st.x+(im.width||0),st.y+(im.height||0)]; }
-function patchPoly(name,P){ const im=img(name); if(!im.complete||!im.width) return; g.save(); g.beginPath(); P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y)); g.closePath(); g.clip(); g.drawImage(im,0,0); g.restore(); }
-function patch(name,rect){ const im=img(name); if(!im.complete) return; const [x,y,w,h]=rect; g.drawImage(im,x,y,w,h,x,y,w,h); }
+/* Vordergrundstücke kommen immer aus dem Raumbild, das gerade zu sehen ist (im Wahn also aus dem Wahnbild) */
+function raumJetzt(n){ const R=ST&&ROOMS[ST.room]; return R&&R.bg===n&&WAHN[n]?wahnBg(n,performance.now()):n; }
+function patchPoly(name,P){ const im=img(raumJetzt(name)); if(!im.complete||!im.width) return; g.save(); g.beginPath(); P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y)); g.closePath(); g.clip(); g.drawImage(im,0,0); g.restore(); }
+function patch(name,rect){ const im=img(raumJetzt(name)); if(!im.complete) return; const [x,y,w,h]=rect; g.drawImage(im,x,y,w,h,x,y,w,h); }
 function prop(name,x,y,o={}){ const im=img(name); if(!im.complete||!im.width) return; const w=im.width*(o.s||1), h=im.height*(o.s||1); g.save(); g.imageSmoothingEnabled=false; if(o.a!=null) g.globalAlpha=o.a;
   if(o.flip){ g.translate(Math.round(x+w/2),0); g.scale(-1,1); g.drawImage(im,0,Math.round(y-h),w,h); } else g.drawImage(im,Math.round(x-w/2),Math.round(y-h),w,h); g.restore(); }
 function sprFrame(spr,L,fr,x,y){ const im=img("spr_"+spr+"@"+L); if(!im.complete||!im.width) return; const FW=Math.round(im.width/25); g.drawImage(im,fr*FW,0,FW,im.height,Math.round(x-FW/2),Math.round(y-im.height),FW,im.height); }
