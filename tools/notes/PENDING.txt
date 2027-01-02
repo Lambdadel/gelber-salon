@@ -414,3 +414,5 @@ STAND 2.1.2027, 08:20 (Maengelliste Max 07:23 bis 07:46)
 - Kreise, Schatten, Verlaeufe sind Canva-Bilder (fx_*, fxKreis, schatten). Gerechnet bleiben nur Reiselinie und Ausschnittrahmen der Karte, feine Zeiger in Raetseln.
 - Mrs. Hobbs: schwarzer Saum weg (tools/front_sauber.py).
 - Ungeprueft: Klang (flattern.mp3, schwinge.mp3 nur gemessen), EXE unter Windows.
+
+2.1.2027, zweite Raumprüfung (Max 08:13 und 08:18): 15 Maßstäbe berichtigt; gaite_zimmer2, og_gast4, og_vautrin4 neu (360 breit, tools/zimmer_neu.py, samt _w); Wahnbilder kv_klippe_w, kv_watt_w, mouffetard_w, seineufer_w, gare_w neu (tools/wahn_passen.py); Stuhl und Schrank der Gaîté neu; Ausgangspfeile folgen der neuen Tür (_r0 in layerRoom); Rozenn steht hinter der Theke; Hand liegt auf Miras Kopf.

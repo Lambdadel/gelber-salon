@@ -51,3 +51,10 @@
 - [ ] Boote nur mit genug Wasser und einem Weg aus dem Bild hinaus
 - [ ] Nichts Kleines auf fertige Figuren oder Bilder aufsetzen (Augen, Masken): eigenes Bild
 - [ ] Figuren im Hintergrund stehen auf Boden, nicht vor Grabsteinen, Möbeln oder Wänden
+
+## Lehren vom 2.1.2027, zweite Raumprüfung
+- Raummaßstab an Tür (rund 2 m), Theke, Stuhl (0,9 m) und Bett messen, nicht schätzen. Betten und Türen ins Raumbild malen lassen, nicht als kleine Einzelteile aufstellen.
+- Raumbild und Beschreibungstext gegenlesen: Was der Text nennt, muss zu sehen sein.
+- Wahnbild immer mit `tools/wahn_passen.py` auf das normale Raumbild ausrichten; Türen, Bodenkante und Horizont müssen übereinanderliegen. Das Zeichen darin ist das aus dem Buch.
+- Nach jedem neuen Raum prüfen, ob der Ausgangspfeil auf der Tür sitzt.
+- Fernes hinter Masten über Clip aussparen (`fernAus`), nie Hintergrundstücke darüberzeichnen.
