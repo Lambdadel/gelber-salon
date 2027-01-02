@@ -403,3 +403,4 @@ STAND 2.1.2027 frueh (Auftrag Max 04:08 bis 04:48, sieben Punkte „Leben im Hin
 - Spirale in salon3_w und arbeitszimmer3_w durch das Buchzeichen ersetzt. Koenig-Sprechbild neu.
 - Weiter gerechnet: Abdunklungen, Bodenschatten, Spiegelung, Lampenkegel, Leuchtturmraetsel, Regen auf Aussenflaechen teilweise.
 - Ungeprueft: Klang, EXE unter Windows.
+- Nachtrag 2.1., 06:00: fernTon (Zug, Dampferhorn, Kahnmotor, Enten) leise und gedaempft, hoechstens einmal je Vorbeifahrt, nicht waehrend Gespraechen; fensterLicht (Themse, Eiffelturm, Notre-Dame, Quai, Seineufer, Saint-Cloud) und wechselnde Gaubenfenster der Villa (auffahrt). Klang nur gemessen, nicht gehoert.

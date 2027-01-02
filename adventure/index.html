@@ -33,7 +33,7 @@ const cv=document.getElementById("cv"); let g=cv.getContext("2d"); g.imageSmooth
 const scv=document.createElement("canvas"); scv.width=320; scv.height=144; const gs=scv.getContext("2d"); gs.imageSmoothingEnabled=false;
 function fit(){ const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)); cv.style.width=Math.floor(W*k)+"px"; cv.style.height=Math.floor(H*k)+"px"; }
 addEventListener("resize",fit); fit();
-const GFXV="202701022680"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(), u="gfx/"+n+".png?v="+GFXV; let v=0; i.onerror=()=>{ if(v++<5) setTimeout(()=>{ i.src=u+"&n="+v; },1500*v); }; /* Netz kurz weg: Bild nachladen */ i.src=u; IMG[n]=i; } return IMG[n]; }
+const GFXV="202701022690"; const IMG={}; function img(n){ if(!IMG[n]){ const i=new Image(), u="gfx/"+n+".png?v="+GFXV; let v=0; i.onerror=()=>{ if(v++<5) setTimeout(()=>{ i.src=u+"&n="+v; },1500*v); }; /* Netz kurz weg: Bild nachladen */ i.src=u; IMG[n]=i; } return IMG[n]; }
 const AUD={}; let audioOn=true;
 /* Sprachaufnahmen der Figuren ruhen, bis alles vertont ist (1.1.2027). true schaltet Stimmen und Optionszeile wieder ein; Dateien bleiben in audio/. */
 const STIMMEN=false;
@@ -12874,8 +12874,17 @@ Object.keys(RATTEN).forEach(room=>{ if(!ROOMS[room]) return; RATTEN[room].forEac
   const x=Z.x; lebOrt("ratte",room,x,r[2],9,8); return [{y:r[2],f:()=>prop("tier_ratte"+b.replace(/(\d)$/,"_$1"),x,r[2],{flip:fl,a})}]; })); });
 
 /* 2 Enten: ziehen in kleinen Bögen, tauchen den Kopf ein */
+/* Töne aus der Ferne: leise, gedämpft, höchstens einmal je Vorbeifahrt und nie in Gespräche hinein */
+function fernTon(art){ if(!MUS.ctx||!FXAN()||OPT.raumklang===0) return; const C=MUS.ctx, t=C.currentTime+0.02, f=C.createBiquadFilter(), v=C.createGain(); f.type="lowpass"; f.connect(v); v.connect(fxBus(C)); v.gain.setValueAtTime(0.0001,t);
+  const osz=(typ,hz,a,e)=>{ const o=C.createOscillator(); o.type=typ; o.frequency.setValueAtTime(hz,a); o.connect(f); o.start(a); o.stop(e); return o; };
+  if(art==="zug"){ const b=sndBuf("zug"), p=sndBuf("pfiff"); if(!b) return; f.frequency.value=650; const n=C.createBufferSource(); n.buffer=b; n.connect(f); v.gain.linearRampToValueAtTime(0.3,t+1.8); v.gain.setValueAtTime(0.3,t+3.5); v.gain.linearRampToValueAtTime(0.0001,t+6.5); n.start(t,2,6.6); if(p){ const q=C.createBufferSource(), pf=C.createBiquadFilter(), pv=C.createGain(); pf.type="lowpass"; pf.frequency.value=1400; q.buffer=p; pv.gain.setValueAtTime(0.09,t+0.9); pv.gain.setValueAtTime(0.09,t+2); pv.gain.linearRampToValueAtTime(0.0001,t+3.4); q.connect(pf); pf.connect(pv); pv.connect(fxBus(C)); q.start(t+0.9,0,2.6); } return; }
+  if(art==="horn"){ f.frequency.value=420; [98,123.5,98.7].forEach(h=>osz("sawtooth",h,t,t+2.9)); v.gain.linearRampToValueAtTime(0.06,t+0.25); v.gain.setValueAtTime(0.06,t+1.7); v.gain.exponentialRampToValueAtTime(0.0001,t+2.8); return; }
+  if(art==="tucker"){ f.frequency.value=260; osz("triangle",72,t,t+6.2); for(let i=0;i<22;i++){ const a=t+i*0.27, k=0.11*Math.sin(Math.PI*(i+1)/23); v.gain.setValueAtTime(0.0001,a); v.gain.linearRampToValueAtTime(k,a+0.03); v.gain.exponentialRampToValueAtTime(0.0001,a+0.2); } return; }
+  if(art==="quak"){ f.type="bandpass"; f.frequency.value=1150; f.Q.value=2.2; const n=2+Math.floor(Math.random()*3); for(let i=0;i<n;i++){ const a=t+i*0.24, o=osz("sawtooth",265,a,a+0.17); o.frequency.linearRampToValueAtTime(205,a+0.16); v.gain.setValueAtTime(0.0001,a); v.gain.linearRampToValueAtTime(0.13*(1-i*0.16),a+0.025); v.gain.exponentialRampToValueAtTime(0.0001,a+0.16); } } }
+function fernEinmal(k,now,sperre,art){ const Z=lebZ("ton"+k,()=>({t:-1e9})); if(now-Z.t<sperre) return; Z.t=now; if(lebSpiel()&&!dlg&&!talkText&&!busy) fernTon(art); }
+function entenTon(now){ const Z=lebZ("tonenten",()=>({t:now+9000})); if(now<Z.t) return; Z.t=now+22000+Math.random()*26000; if(lebSpiel()&&!dlg&&!talkText&&!busy) fernTon("quak"); }
 function enten(now,cx,cy,rx,ry,n,o=0,c){ const im=i=>fxTon("tier_ente_"+i,c||"190,176,184"); for(let i=0;i<n;i++){ const t=now/1000*0.11+o+i*0.55, a=t+Math.sin(t*0.7)*0.5+i*1.5, x=cx+Math.cos(a)*rx, y=cy+Math.sin(a)*ry+(i%2), r=Math.cos(a+0.05)*rx>Math.cos(a)*rx, k=(now/1000+i*3.7)%11; fxRing(x+(r?-5:5),y,7+(now/1000*3+i)%4,0.28); lebBild(im(k<1.3?1:(i%3===1?3:(k>6?2:0))),x,y+1,{flip:!r}); } }
-lebUnter("seineufer",now=>enten(now,58,75,17,6,3)); lebUnter("ns_ufer",now=>enten(now,58,75,17,6,2,2)); lebUnter("stcloud",now=>{ enten(now,196,73,44,3,3); enten(now,262,70,18,2,1,3); });
+lebUnter("seineufer",now=>{ entenTon(now); enten(now,58,75,17,6,3); }); lebUnter("ns_ufer",now=>{ entenTon(now); enten(now,58,75,17,6,2,2); }); lebUnter("stcloud",now=>{ entenTon(now); enten(now,196,73,44,3,3); enten(now,262,70,18,2,1,3); });
 
 /* 2 Reiher am Ufer: steht, zieht den Hals ein, fischt; fliegt auf, wenn man kommt */
 if(ROOMS.seineufer) addProps("seineufer",now=>{ const X=152,Y=113, Z=lebZ("reiher",()=>({m:0,t:now})), me=lebMe(); if(Z.m===0&&me&&me.x<X+54&&lebSpiel()){ Z.m=1; Z.t=now; sfx("flatter"); } const q=(now-Z.t)/1000;
@@ -12906,22 +12915,22 @@ spinne("keller",0,158,0,34,47); spinne("kat_gang",0,268,18,36,39); spinne("kat_g
 
 /* 3 Verkehr in der Ferne. tier_zug_0: Lok rechts, Schornstein bei 57; tier_kahn_0: bei 5; tier_dampfer_0: bei 31 */
 function fernPatch(room,L){ const bg=wahnBg(ROOMS[room].bg,performance.now()); L.forEach(r=>r.length===4&&typeof r[0]==="number"?patch(bg,[r[0],r[1],r[2]-r[0],r[3]-r[1]]):patchPoly(bg,r)); }
-function fernFahrt(room,o){ if(!ROOMS[room]) return; lebUnter(room,now=>{ const t=(now/1000+(o.o||0))%o.per, W=o.w, a=o.clip[0]-W, b=o.clip[2], d=t*o.v; if(d>b-a+30) return; const r=o.dir>0, x=r?a+d:b-d, im=fxTon(o.bild,o.c), y=o.y; g.save(); g.beginPath(); g.rect(o.clip[0],o.clip[1],o.clip[2]-o.clip[0],o.clip[3]-o.clip[1]); g.clip();
+function fernFahrt(room,o){ if(!ROOMS[room]) return; lebUnter(room,now=>{ const t=(now/1000+(o.o||0))%o.per, W=o.w, a=o.clip[0]-W, b=o.clip[2], d=t*o.v; if(d>b-a+30) return; if(o.ton&&d>W*0.4&&d<W*1.2) fernEinmal("f"+room+o.bild,now,o.per*700,o.ton); const r=o.dir>0, x=r?a+d:b-d, im=fxTon(o.bild,o.c), y=o.y; g.save(); g.beginPath(); g.rect(o.clip[0],o.clip[1],o.clip[2]-o.clip[0],o.clip[3]-o.clip[1]); g.clip();
   if(o.rauch){ const sx=r?x+o.sx:x+W-o.sx; fxRauch(sx,y-o.h+1,now/1000,{h:o.rh||12,c:o.rc||"150,146,144",a:o.ra||1,g0:o.rg0||3,g1:o.rg||10,n:13,v:0.22,s:1,glatt:1,wind:(r?-1:1)*(o.rw||14)}); }
   if(im){ g.imageSmoothingEnabled=false; if(o.a) g.globalAlpha=o.a; if(!r){ g.translate(Math.round(x)+W,0); g.scale(-1,1); g.drawImage(im,0,y-o.h,W,o.h); } else g.drawImage(im,Math.round(x),y-o.h,W,o.h); } g.restore();
   if(o.licht) o.licht.forEach(l=>fxPunkt((r?x+l[0]:x+W-l[0]),y-l[1],3,0.5+0.15*Math.sin(now/300+l[0]),"255,206,130"));
   if(o.welle&&x<b&&x+W>a+W) { g.save(); g.beginPath(); g.rect(o.clip[0],o.clip[1],o.clip[2]-o.clip[0],o.clip[3]-o.clip[1]); g.clip(); fxRing(r?x:x+W,y,8+(now/90)%8,0.35); g.restore(); }
   if(o.vorn) fernPatch(room,o.vorn); }); }
 const UFERV=[[[150,46],[172,49],[190,58],[206,70],[206,90],[150,80],[146,74],[168,68],[160,54]]];
-["seineufer","ns_ufer"].forEach((r,i)=>{ fernFahrt(r,{bild:"tier_zug_0",c:"104,100,120",w:62,h:6,a:0.6,y:40,v:22,per:58,o:20+i*9,dir:1,clip:[60,26,164,46],rauch:1,sx:57,rh:11,rw:26,rg:9,rc:"214,200,206"}); fernFahrt(r,{bild:"tier_kahn_0",c:"150,140,150",w:61,h:10,y:62,v:7,per:74,o:50,dir:-1,clip:[0,30,196,70],rauch:1,sx:5,rh:16,rc:"205,190,196",welle:1,vorn:UFERV}); });
-fernFahrt("quai",{bild:"tier_kahn_1",c:"150,156,176",w:43,h:7,y:70,v:6,per:61,o:8,dir:1,clip:[150,40,265,76],rauch:1,sx:4,rh:14,rc:"205,210,226",welle:1,vorn:[[172,70,224,78]]});
-fernFahrt("lo_themse",{bild:"tier_dampfer_0",c:"150,112,96",w:63,h:15,y:72,v:7,per:88,o:20,dir:1,clip:[57,30,320,77],rauch:1,sx:31,rh:24,rw:24,rg:15,rg0:4,rc:"186,140,112",welle:1,licht:[[14,6],[24,7],[40,7],[50,6]],vorn:[[67,24,73,64],[63,60,77,80],[157,24,163,64],[152,60,167,80],[299,24,305,64],[294,60,310,80],[56,70,320,80]]});
-fernFahrt("kv_hafen",{bild:"tier_dampfer_1",c:"84,88,116",w:25,h:6,y:61,v:2.6,per:84,o:12,dir:-1,clip:[190,40,290,64],rauch:1,sx:12,rh:10,rg:7,rc:"150,154,180",licht:[[6,3],[18,3]],vorn:[[205,38,208,64],[246,38,250,64]]});
-fernFahrt("sf_deck",{bild:"tier_dampfer_1",c:"84,90,116",w:25,h:6,y:59,v:2.4,per:76,o:30,dir:1,clip:[112,40,192,62],rauch:1,sx:12,rh:10,rg:7,rc:"150,154,180",licht:[[6,3],[18,3]]});
+["seineufer","ns_ufer"].forEach((r,i)=>{ fernFahrt(r,{bild:"tier_zug_0",c:"104,100,120",w:62,h:6,a:0.6,y:40,v:22,per:58,o:20+i*9,dir:1,clip:[60,26,164,46],rauch:1,sx:57,rh:11,rw:26,rg:9,rc:"214,200,206",ton:"zug"}); fernFahrt(r,{bild:"tier_kahn_0",c:"150,140,150",w:61,h:10,y:62,v:7,per:74,o:50,dir:-1,clip:[0,30,196,70],rauch:1,sx:5,rh:16,rc:"205,190,196",welle:1,vorn:UFERV,ton:"tucker"}); });
+fernFahrt("quai",{bild:"tier_kahn_1",c:"150,156,176",w:43,h:7,y:70,v:6,per:61,o:8,dir:1,clip:[150,40,265,76],rauch:1,sx:4,rh:14,rc:"205,210,226",welle:1,ton:"tucker",vorn:[[172,70,224,78]]});
+fernFahrt("lo_themse",{bild:"tier_dampfer_0",c:"150,112,96",w:63,h:15,y:72,v:7,per:88,o:20,dir:1,clip:[57,30,320,77],rauch:1,sx:31,ton:"horn",rh:24,rw:24,rg:15,rg0:4,rc:"186,140,112",welle:1,licht:[[14,6],[24,7],[40,7],[50,6]],vorn:[[67,24,73,64],[63,60,77,80],[157,24,163,64],[152,60,167,80],[299,24,305,64],[294,60,310,80],[56,70,320,80]]});
+fernFahrt("kv_hafen",{bild:"tier_dampfer_1",c:"84,88,116",w:25,h:6,y:61,v:2.6,per:84,o:12,dir:-1,clip:[190,40,290,64],rauch:1,sx:12,ton:"horn",rh:10,rg:7,rc:"150,154,180",licht:[[6,3],[18,3]],vorn:[[205,38,208,64],[246,38,250,64]]});
+fernFahrt("sf_deck",{bild:"tier_dampfer_1",c:"84,90,116",w:25,h:6,y:59,v:2.4,per:76,o:30,dir:1,clip:[112,40,192,62],rauch:1,sx:12,ton:"horn",rh:10,rg:7,rc:"150,154,180",licht:[[6,3],[18,3]]});
 /* Saint-Malo: die Lok am Bahnsteig steht unter Dampf */
 lebUnter("sm_quai",now=>{ g.save(); g.beginPath(); g.rect(424,18,56,40); g.clip(); fxRauch(438,52,now/1000,{h:26,c:"176,128,104",a:0.5,g0:3,g1:13,n:7,v:0.2,s:2,wind:12}); g.restore(); });
 /* Gare: hinter den hohen Fenstern fährt ein Zug ein und aus */
-lebUnter("gare",now=>{ const t=(now/1000+4)%49; if(t>19) return; const im=fxTon("tier_zug_1","170,166,184"); if(!im) return; const x=-166+t*34; g.save(); g.beginPath(); g.rect(64,18,26,28); g.rect(250,22,45,33); g.clip(); g.globalAlpha=0.55; g.imageSmoothingEnabled=false; const Y=x+166>200?33:27; g.drawImage(im,Math.round(x),Y); fxRauch(x+166-16,Y+3,now/1000,{h:22,c:"176,176,190",a:0.8,g0:6,g1:18,n:9,v:0.35,wind:-30,glatt:1}); g.restore(); });
+lebUnter("gare",now=>{ const t=(now/1000+4)%49; if(t>19) return; if(t>3&&t<5) fernEinmal("fgare",now,34000,"zug"); const im=fxTon("tier_zug_1","170,166,184"); if(!im) return; const x=-166+t*34; g.save(); g.beginPath(); g.rect(64,18,26,28); g.rect(250,22,45,33); g.clip(); g.globalAlpha=0.55; g.imageSmoothingEnabled=false; const Y=x+166>200?33:27; g.drawImage(im,Math.round(x),Y); fxRauch(x+166-16,Y+3,now/1000,{h:22,c:"176,176,190",a:0.8,g0:6,g1:18,n:9,v:0.35,wind:-30,glatt:1}); g.restore(); });
 
 /* 4 Wind: jede Bildzeile wird zwischen festen Rändern gedehnt und gestaucht, so bleibt kein Rest vom alten Stoff stehen */
 function windStoff(now,L){ const R=ROOMS[ST.room], im=img(wahnBg(R.bg,now)); if(!im.complete||!im.width) return; const k=im.width/roomW(), t0=now/1000; g.save(); g.imageSmoothingEnabled=false;
@@ -12978,6 +12987,18 @@ lebZiel("seineufer","enten","Enten",[120,122],"left",["Drei Stockenten. Sie zieh
 lebZiel("stcloud","enten","Enten",[200,100],"back",["Zwei, drei Enten auf dem Becken. Das Haus dahinter kümmert sie nicht. Beneidenswert.","Sie weichen aus, ohne sich zu beeilen."],[150,66,186,77]);
 [0,1,2].forEach(i=>lebZiel("kv_kapelle","fledermaus"+i,"Fledermaus",[i<2?204:222,118],"back",["Eine Fledermaus hängt am Balken und schläft. In dieser Kirche hat wenigstens jemand Ruhe gefunden.","Zu hoch. Und ich störe niemanden im Schlaf."]));
 [0,1].forEach(i=>lebZiel("og_dach","fledermaus"+i,"Fledermaus",[i?330:182,122],"back",["Sie hat die Flügel um sich gelegt wie einen Mantel.","Zu hoch. Und ich störe niemanden im Schlaf."]));
+/* Ferne Fenster: gehen langsam an und aus. Villa: gemalte Gaubenfenster werden untereinander getauscht, sonst kleine Lichter aus fx_licht */
+function fensterAn(now,i,per){ const t=(now/1000+i*17.3+lebH(i)*per)%per, an=per*(0.35+0.3*lebH(i+40)); return Math.max(0,Math.min(1,t/0.5,(an-t)/0.5)); }
+function fensterLicht(room,L){ if(!ROOMS[room]) return; lebUnter(room,now=>{ if(wahnBg(ROOMS[room].bg,performance.now())!==ROOMS[room].bg) return; L.forEach((l,i)=>fxPunkt(l[0],l[1],l[2]||3,(l[3]||0.85)*fensterAn(now,i+l[0],38+(i*7)%29),l[4]||"255,160,70")); }); }
+fensterLicht("lo_themse",[[88,49],[97,51],[109,48],[121,50],[133,47],[149,49],[168,50],[187,48],[199,49],[211,51]].map(a=>[...a,3,0.6,"255,140,60"]));
+fensterLicht("eiffel",[[118,57],[133,55],[152,54],[171,56],[189,53],[206,57],[222,55],[252,56],[266,60],[277,57]]);
+fensterLicht("notredame",[[82,52],[93,55],[101,50],[143,50],[152,52],[195,53],[257,52],[268,49],[274,55]]);
+fensterLicht("quai",[[159,52],[170,54],[181,51],[193,53]]);
+["seineufer","ns_ufer"].forEach(r=>fensterLicht(r,[[9,36],[23,37],[36,35],[61,36]]));
+fensterLicht("sc_platz",[[141,43],[149,44],[155,42]].map(a=>[...a,3,0.7]));
+{ const AN=[190,24], AUS=[207,24], F=[[190,1],[207,0],[224,1],[241,0],[258,0]]; /* Mitte der Gaube, im Bild hell? */
+  lebUnter("auffahrt",now=>{ const bg=ROOMS.auffahrt.bg; if(wahnBg(bg,performance.now())!==bg) return; const im=img(bg); if(!im.width) return; F.forEach(([x,hell],i)=>{ const an=fensterAn(now,i*3+2,61+i*9), a=hell?1-an:an; if(a<=0) return; const q=hell?AUS[0]:AN[0], k=im.height/144; g.save(); g.globalAlpha*=a; g.imageSmoothingEnabled=false; g.drawImage(im,(q-4)*k,21*k,8*k,10*k,x-4,21,8,10); g.restore(); }); }); }
+
 NEU.unshift(["Leben: Seineufer","Reiher, Enten, Kahn mit Rauch, Zug auf der Brücke, Spaziergänger",async()=>{ await neuBase(3); await neuGo("seineufer",[400,124],"left"); }],
  ["Leben: Themse","Dampfer mit Rauch und Lichtern, Passanten",async()=>{ await neuBase(0); await neuGo("lo_themse",[200,128],"right"); }],
  ["Leben: Gare de Lyon","Zug hinter den Bogenfenstern",async()=>{ await neuBase(3); await neuGo("gare",[150,130],"right"); }],
